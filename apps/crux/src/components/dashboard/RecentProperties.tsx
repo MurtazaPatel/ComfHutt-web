@@ -37,7 +37,7 @@ export function RecentProperties() {
               Grade your first property
             </p>
             <p className="text-[13px] text-crux-text-secondary">
-              Enter a project name or address in Gujarat above to start.
+              Enter a project name or address in Ahmedabad above to start.
             </p>
           </div>
         </Surface>

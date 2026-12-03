@@ -94,7 +94,7 @@ export default function AnonymousStartPage() {
         <div className="mb-10">
           <WelcomeHeader userName={null} isLoading={false} />
           <p className="mt-2 text-[15px] text-crux-text-secondary">
-            Grade any property in Gujarat, free — no signup required.
+            Grade any RERA-registered project in Ahmedabad, free — no signup required.
           </p>
         </div>
 

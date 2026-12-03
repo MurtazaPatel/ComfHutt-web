@@ -35,7 +35,7 @@ export function WelcomeHeader({ userName, isLoading = false }: WelcomeHeaderProp
       transition={{ duration: 0.5, ease: "easeOut" }}
     >
       <h1 className={`mb-2 ${TITLE_CLASS}`}>Welcome{userName ? `, ${userName}` : ""}</h1>
-      <p className={SUBTITLE_CLASS}>Find intelligence on any property in Gujarat.</p>
+      <p className={SUBTITLE_CLASS}>Find intelligence on any RERA-registered project in Ahmedabad.</p>
     </motion.div>
   );
 }

@@ -13,7 +13,7 @@ const STEPS: Array<{ icon: LucideIcon; title: string; detail: string }> = [
   {
     icon: MapPin,
     title: "Name the property",
-    detail: "Type a project name or address in Gujarat — that is the area CRUX covers.",
+    detail: "Type a project name or address in Ahmedabad — that is the area CRUX covers today.",
   },
   {
     icon: FileSearch,

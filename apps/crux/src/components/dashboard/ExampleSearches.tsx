@@ -5,15 +5,13 @@ import { cn } from "@/lib/utils";
 /**
  * Localities inside CRUX's coverage.
  *
- * Every example the chips used to offer was outside Gujarat, so tapping one
- * demonstrated the product failing.
+ * Examples must be inside CRUX's coverage (Ahmedabad), so tapping one never
+ * demonstrates the product failing.
  */
+// TODO(A5): replace with 4-6 real Ahmedabad project names, each checked against
+// prod to have a published grade and to resolve through project search.
 const EXAMPLES = [
   "Bodakdev, Ahmedabad",
-  "Vesu, Surat",
-  "Alkapuri, Vadodara",
-  "Kalawad Road, Rajkot",
-  "Sector 11, Gandhinagar",
 ];
 
 interface ExampleSearchesProps {

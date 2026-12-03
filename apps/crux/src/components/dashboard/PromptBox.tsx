@@ -123,7 +123,7 @@ export function PromptBox() {
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Something went wrong";
       if (msg.includes("geocode") || msg.includes("find") || msg.includes("not found")) {
-        setError("Could not find this project or address in Gujarat. Try adding the area and city.");
+        setError("Could not find this project or address in Ahmedabad. Try adding the area and city.");
       } else if (msg.includes("rate") || msg.includes("429")) {
         setError("Too many requests. Try again in a few minutes.");
       } else {
@@ -186,7 +186,7 @@ export function PromptBox() {
               }}
               {...suggest.comboboxProps}
               aria-label="Project name or address to grade"
-              placeholder="Project name or address in Gujarat…"
+              placeholder="Project name or address in Ahmedabad…"
               disabled={isSubmitting}
               rows={1}
               className={cn(
@@ -209,7 +209,7 @@ export function PromptBox() {
             />
           )}
           <p className="mt-1 ml-[28px] text-[13px] text-crux-text-secondary">
-            Ahmedabad, Surat, Vadodara, Rajkot, Gandhinagar and the rest of Gujarat.
+            Ahmedabad today, with more of Gujarat coming.
           </p>
         </div>
 

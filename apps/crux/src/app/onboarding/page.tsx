@@ -33,14 +33,10 @@ const QUESTIONS = [
   },
   {
     id: "city",
-    question: "Where in Gujarat are you looking?",
-    subtitle: "CRUX covers Gujarat today. Ahmedabad has the deepest record so far.",
+    question: "Where are you looking?",
+    subtitle: "CRUX covers Ahmedabad today. Tell us if you are looking elsewhere in Gujarat.",
     options: [
       { value: "ahmedabad", label: "Ahmedabad" },
-      { value: "surat", label: "Surat" },
-      { value: "vadodara", label: "Vadodara" },
-      { value: "rajkot", label: "Rajkot" },
-      { value: "gandhinagar", label: "Gandhinagar" },
       { value: "other_gujarat", label: "Elsewhere in Gujarat" },
     ],
   },

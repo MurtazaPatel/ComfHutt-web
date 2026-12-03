@@ -28,7 +28,7 @@ const VP = { once: true, margin: "-100px" } as const;
 const TRUST_SIGNALS: Array<{ Icon: LucideIcon; label: string }> = [
   { Icon: Lock, label: "3 grades without an account" },
   { Icon: Link2, label: "Every finding linked to its record" },
-  { Icon: MapPin, label: "Gujarat today" },
+  { Icon: MapPin, label: "Ahmedabad today" },
 ];
 
 /**
@@ -103,7 +103,7 @@ export default function FooterCTA({ methodologyVersion, methodologyHash }: Foote
             </h2>
 
             <p className="t-lead relative mx-auto mt-6 max-w-[52ch] text-crux-ink-muted">
-              Name a RERA-registered project in Gujarat and CRUX will grade it from
+              Name a RERA-registered project in Ahmedabad and CRUX will grade it from
               the filings and public records. Free, and the first three need no
               account.
             </p>
