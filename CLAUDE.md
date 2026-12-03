@@ -32,3 +32,9 @@ Key routing rules:
 Any PR that changes CGM code, constants, weights or the methodology hash MUST regenerate
 `crux-data-miner/CGM_CURRENT_SPEC.md` in the same change (Parts A/B/C, rule numbers stable, version + hash +
 changelog entry at the top). CI fails when the methodology hash changes but the spec's recorded hash does not.
+
+## CRUX web (apps/crux) — truth pass
+- **Lens shows "Coming soon" until it is rebuilt.** The Sidebar item and the "Lens Chat" action both open `/dashboard/lens`, which is a Coming-soon page; `/dashboard/lens/[propertyId]` redirects there. Do not promise Lens in pricing, quota walls or upsells. `components/dashboard/lens/**` and `hooks/useLensSession.ts` stay in the repo, unused.
+- **CRUX is Ahmedabad-first.** Coverage copy says Ahmedabad, with more of Gujarat coming. Terms and the methodology coverage line are static text; do not name Surat, Vadodara or Rajkot in coverage copy.
+- **Stats come from `GET /crux/stats/landing`** via `lib/landing-stats.ts` (3s timeout, `null` on failure, UI hides the block). Never hardcode corpus numbers, never render a dash or an old number.
+- **Court copy:** CRUX reads the RERA Appellate Tribunal and IBBI insolvency records today. High Court and Supreme Court appear only in "are next" lines. `pnpm copy:check` enforces this.
