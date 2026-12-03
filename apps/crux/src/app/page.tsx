@@ -34,14 +34,13 @@ export const revalidate = 3600;
  * rather than two more full-height sections.
  */
 export default async function Home() {
-  // One round trip, server-side. Every failure degrades to null, and each section
-  // renders an em dash rather than a zero — a zero is a claim, null is silence.
+  // One round trip, server-side. Any failure is null and the stats UI is hidden.
   const stats = await getLandingStats();
 
   return (
     <>
       <main className="flex-1">
-        <HeroSection districtCount={stats.districtCount} />
+        <HeroSection stats={stats} />
         <ProblemSection />
         <HowItWorks />
         <SevenChecks />
@@ -49,8 +48,8 @@ export default async function Home() {
         <InvestTeaser />
       </main>
       <FooterCTA
-        methodologyVersion={stats.methodologyVersion}
-        methodologyHash={stats.methodologyHash}
+        methodologyVersion={stats?.methodologyVersion ?? null}
+        methodologyHash={stats?.methodologyHash ?? null}
       />
     </>
   );

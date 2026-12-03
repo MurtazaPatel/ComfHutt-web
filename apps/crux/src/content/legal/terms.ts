@@ -1,19 +1,12 @@
 /**
  * `/terms` — Terms of Use.
  *
- * One value on this page is live rather than fixed: the coverage sentence in
- * clause 3 names how many districts CRUX actually grades, read from the same
- * counter the marketing page uses. A Terms of Use that claims broader coverage
- * than the engine delivers is the one kind of drafting error that cannot be
- * argued away, so the number is never hard-coded here.
- *
- * That is why this module exports a function where the other three export a
- * constant: the document cannot be built until the count has been fetched.
+ * Clause 3 states coverage as Ahmedabad, as fixed text. Coverage is a promise about
+ * the product and widens only when the engine does, by an edit to this file.
  */
 
 import type { LegalDoc } from "./types";
 import { bullets, link, para, rich, strong } from "./types";
-import { formatCount } from "@/lib/landing-stats";
 import {
   CIN_TEXT,
   EFFECTIVE_DATE_LABEL,
@@ -23,31 +16,7 @@ import {
   SUPPORT_EMAIL,
 } from "./facts";
 
-/**
- * The coverage phrase for clause 3, e.g. "5 districts in Gujarat".
- *
- * Zero is never printed. A zero would read as "CRUX grades nothing", which is a
- * claim; in practice it means the counter failed, which is silence.
- *
- * Unlike everywhere else on the site, a failed count here does NOT render an em
- * dash. "Coverage is currently limited to — districts" in a Terms of Use reads
- * as a document somebody forgot to finish, and this clause is one a developer's
- * counsel may well quote back. The fallback is a sentence that is true whatever
- * the counter is doing, and that still limits coverage — which is the only work
- * this clause has to do.
- */
-export function formatDistricts(districtCount: number | null): string {
-  const count = districtCount !== null && districtCount > 0 ? districtCount : null;
-  if (count === null) return "the districts of Gujarat in which CRUX currently operates";
-  return `${formatCount(count)} ${count === 1 ? "district" : "districts"} in Gujarat`;
-}
-
-export interface TermsContext {
-  /** Output of `formatDistricts()` — the live coverage phrase. */
-  readonly districts: string;
-}
-
-export function termsDoc({ districts }: TermsContext): LegalDoc {
+export function termsDoc(): LegalDoc {
   return {
     title: "Terms of Use",
     lastUpdated: EFFECTIVE_DATE_LABEL,
@@ -93,7 +62,7 @@ export function termsDoc({ districts }: TermsContext): LegalDoc {
             "CRUX produces opinion-based credibility grades for real estate projects registered with the Gujarat Real Estate Regulatory Authority, together with supporting analysis and an AI assistant that explains published grades.",
           ),
           para(
-            `Coverage is currently limited to ${districts}. We do not grade every project, and we do not promise to grade any particular project.`,
+            `Coverage is currently limited to Ahmedabad. We do not grade every project, and we do not promise to grade any particular project.`,
           ),
           para(
             strong("The nature and limits of a CRUX Grade are set out in the "),

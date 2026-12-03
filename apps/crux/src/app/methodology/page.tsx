@@ -7,11 +7,10 @@ import {
   gradeBand,
   scoreColor,
 } from "@/lib/grade";
-import { CITED_CORPUS, formatCount, getLandingStats } from "@/lib/landing-stats";
+import { formatAsOf, formatCount, getLandingStats } from "@/lib/landing-stats";
 import {
   AUTHORITY_TIERS,
   CHANGELOG,
-  DISTRICTS,
   GATES,
   GRADE_BAND_ROWS,
   LOW_COVERAGE_FLOOR,
@@ -52,7 +51,7 @@ import {
  *
  * Revalidated hourly, matching the landing page and the stats endpoint's own
  * s-maxage. The version and hash come from the live API; when it is unreachable
- * they render as an em dash, never as a stale or zeroed value.
+ * those lines are hidden, never shown as a placeholder or a stale value.
  */
 export const revalidate = 3600;
 
@@ -102,8 +101,6 @@ const SCORE_STEPS = [
 
 export default async function MethodologyPage() {
   const stats = await getLandingStats();
-  const version = stats.methodologyVersion ?? "—";
-  const hash = stats.methodologyHash ?? "—";
   const notRated = gradeBand("NR");
 
   return (
@@ -145,27 +142,30 @@ export default async function MethodologyPage() {
               months ago can be told apart.
             </p>
 
+            {stats && (
+              <>
             <dl className="mt-8 grid max-w-[68ch] gap-px overflow-hidden rounded-2xl border border-crux-border bg-crux-border shadow-[var(--shadow-premium-sm)] sm:grid-cols-[auto_1fr]">
               <dt className="bg-white px-5 py-4 text-[12px] font-semibold uppercase tracking-[0.12em] text-crux-text-muted">
                 Version in force
               </dt>
               <dd className="bg-white px-5 py-4 font-mono text-[14px] font-medium text-crux-text-primary">
-                {version}
+                {stats.methodologyVersion}
               </dd>
               <dt className="bg-white px-5 py-4 text-[12px] font-semibold uppercase tracking-[0.12em] text-crux-text-muted">
                 Methodology hash
               </dt>
               <dd className="min-w-0 bg-white px-5 py-4 font-mono text-[12px] break-all text-crux-text-primary">
-                {hash}
+                {stats.methodologyHash}
               </dd>
             </dl>
             <p className={`mt-3 max-w-[68ch] ${MUTED}`}>
               The hash is a SHA-256 of the engine&rsquo;s rule tables, serialised in
               a fixed order. Change any published rule and the hash changes with it
-              — that is what it is for. Both values are read from the grading
-              service; an em dash means the service did not answer, not that there
-              is no rulebook.
+              — that is what it is for. Both values are read live from the grading
+              service.
             </p>
+              </>
+            )}
 
             <nav aria-label="On this page" className="mt-10">
               <h2 className="text-[10px] font-semibold uppercase tracking-[0.18em] text-crux-text-muted">
@@ -342,9 +342,15 @@ export default async function MethodologyPage() {
             <p className={`mt-4 max-w-[68ch] ${BODY}`}>
               Four families, and no others. A module verdict that cannot point at a
               record in this list does not get published. CRUX grades RERA-registered
-              projects in Gujarat; the districts with a corpus deep enough to grade
-              from today are {DISTRICTS.slice(0, -1).join(", ")} and{" "}
-              {DISTRICTS[DISTRICTS.length - 1]}.
+              projects in Ahmedabad today, with more of Gujarat coming.
+              {stats && (
+                <>
+                  {" "}
+                  Our corpus holds {formatCount(stats.projectsCount)}{" "}
+                  {stats.projectsCount === 1 ? "project" : "projects"} as of{" "}
+                  {formatAsOf(stats.measuredAt)}. Source: GujRERA public records.
+                </>
+              )}
             </p>
 
             <ul className="mt-8 grid list-none gap-3 p-0 lg:grid-cols-2">
@@ -517,13 +523,6 @@ export default async function MethodologyPage() {
                 The four gates that turn on a legal finding need a match confidence
                 of at least {MATCH_FULL_WEIGHT_AT.toFixed(2)} before they may fire.
               </p>
-              <p className={`mt-4 max-w-[68ch] ${MUTED}`}>
-                Of {formatCount(CITED_CORPUS.casesPulled)} court records pulled
-                across the five forums, {formatCount(CITED_CORPUS.casesAttributed)}{" "}
-                cleared the threshold to count. The rest are shown as possible cases
-                and excluded from every grade. Source: {CITED_CORPUS.source},
-                measured {CITED_CORPUS.asOfLabel}.
-              </p>
             </div>
 
             <div className={`mt-3 ${CARD}`}>
@@ -635,11 +634,13 @@ export default async function MethodologyPage() {
               and a change to any published rule shows up as a different hash
               whether or not the version number moved.
             </p>
+            {stats && (
             <p className={`mt-4 max-w-[68ch] ${BODY}`}>
               Currently in force:{" "}
-              <span className="font-mono font-medium text-crux-text-primary">{version}</span>,
-              hash <span className="font-mono text-[13px] break-all">{hash}</span>.
+              <span className="font-mono font-medium text-crux-text-primary">{stats.methodologyVersion}</span>,
+              hash <span className="font-mono text-[13px] break-all">{stats.methodologyHash}</span>.
             </p>
+            )}
 
             <h3 className={`mt-10 ${H3}`}>Changelog</h3>
             <ol className="mt-4 flex list-none flex-col gap-3 p-0">

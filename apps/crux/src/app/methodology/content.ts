@@ -266,5 +266,3 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
   },
 ];
 
-/** Districts with a corpus deep enough to grade from today. */
-export const DISTRICTS = ["Ahmedabad", "Gandhinagar", "Surat", "Vadodara", "Rajkot"] as const;
