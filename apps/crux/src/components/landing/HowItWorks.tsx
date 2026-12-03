@@ -31,7 +31,7 @@ const STEPS: Array<{ title: string; body: string }> = [
   },
   {
     title: "You get a grade you can check.",
-    body: "A+ to D, how it ranks against comparable projects, seven module verdicts, and a link to the evidence behind every one.",
+    body: "A+ to D, how it ranks against comparable projects, seven module verdicts, and the record behind every one.",
   },
 ];
 

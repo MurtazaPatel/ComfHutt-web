@@ -27,7 +27,7 @@ const VP = { once: true, margin: "-100px" } as const;
  */
 const TRUST_SIGNALS: Array<{ Icon: LucideIcon; label: string }> = [
   { Icon: Lock, label: "3 grades without an account" },
-  { Icon: Link2, label: "Every finding linked to its record" },
+  { Icon: Link2, label: "Every finding names the record it came from." },
   { Icon: MapPin, label: "Ahmedabad today" },
 ];
 
