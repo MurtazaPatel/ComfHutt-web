@@ -253,7 +253,7 @@ export const CHANGELOG: readonly ChangelogEntry[] = [
     date: "16 September 2026",
     changes: [
       "The fallback severity class — the one a case type lands in when the taxonomy does not recognise it — was lowered, so an unrecognised matter barely moves a grade. The named serious classes were left untouched: a live title suit still scores the same as it did.",
-      "Cross-checking of a builder's self-published claims against the regulator's record was added. A contradiction is published as a flag with both sides quoted and a link to the page it came from, and costs a little confidence. It can never move a module score, and it can never push a grade to Not Rated or away from it.",
+      "Built the check that compares a builder's own claims with the record. It is not switched on yet.",
     ],
   },
   {
