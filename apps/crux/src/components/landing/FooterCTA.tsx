@@ -104,7 +104,7 @@ export default function FooterCTA({ methodologyVersion, methodologyHash }: Foote
 
             <p className="t-lead relative mx-auto mt-6 max-w-[52ch] text-crux-ink-muted">
               Name a RERA-registered project in Gujarat and CRUX will grade it from
-              the filings and the court record. Free, and the first three need no
+              the filings and public records. Free, and the first three need no
               account.
             </p>
 

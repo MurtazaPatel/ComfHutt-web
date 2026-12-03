@@ -36,7 +36,7 @@ const SITE_URL = "https://crux.comfhutt.com";
 // specific coverage statement.
 const SITE_TITLE = "The CRUX of any property, in minutes";
 const SITE_DESCRIPTION =
-  "CRUX grades every RERA-registered project in Gujarat from A+ to D, using certified filings and court records. Free for buyers. Published method.";
+  "CRUX grades every RERA-registered project in Gujarat from A+ to D, using certified filings and public records. Free for buyers. Published method.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

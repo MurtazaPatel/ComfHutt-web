@@ -33,11 +33,8 @@ const VP = { once: true, margin: "-100px" } as const;
 
 const SOURCES = [
   "GujRERA filings",
-  "GujRERA appellate tribunal",
-  "eCourts",
-  "Gujarat High Court",
-  "Supreme Court",
-  "IBBI",
+  "RERA Appellate Tribunal",
+  "IBBI insolvency records",
   "Azure Maps",
 ];
 
@@ -100,8 +97,8 @@ export default function SevenChecks() {
           <p className="max-w-[78ch] text-pretty text-[15px] leading-relaxed text-crux-green-deep">
             When the data is too thin for a responsible grade, CRUX says{" "}
             <strong className="font-semibold text-crux-ink">Not Rated</strong>{" "}
-            instead of guessing. When our court search is incomplete, we say so rather
-            than calling a project clean.
+            instead of guessing. When a search of the records is incomplete, we say so
+            rather than calling a project clean.
           </p>
         </div>
         </motion.div>
@@ -152,6 +149,9 @@ export default function SevenChecks() {
               </li>
             ))}
           </ul>
+          <p className="mt-3 text-center text-[12px] text-crux-text-muted">
+            High Court and Supreme Court records are next.
+          </p>
         </div>
       </div>
     </section>

@@ -187,7 +187,7 @@ export default function HeroSection({ stats }: HeroSectionProps) {
             style={{ animationDelay: "0.08s" }}
           >
             CRUX grades every RERA-registered project in Gujarat from A+ to D — using
-            the builder&rsquo;s own certified filings and the court record. Free for
+            the builder&rsquo;s own certified filings and public records. Free for
             every buyer.
           </p>
 

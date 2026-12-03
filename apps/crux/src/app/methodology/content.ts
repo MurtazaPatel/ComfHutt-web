@@ -161,9 +161,9 @@ export const SOURCE_FAMILIES: readonly SourceFamily[] = [
     halfLife: "90 days",
   },
   {
-    name: "eCourts, Gujarat High Court, Supreme Court and IBBI",
+    name: "RERA Appellate Tribunal and IBBI",
     records:
-      "Case listings and their status, mapped to a severity class by a versioned keyword taxonomy that is itself part of the methodology hash.",
+      "Case listings and their status, mapped to a severity class by a versioned keyword taxonomy that is itself part of the methodology hash. We do not yet search the Gujarat High Court, the Supreme Court, district courts, NCLT or consumer commissions. These are next.",
     modules: ["L"],
     tier: "T1",
     halfLife: "90 days",
@@ -180,7 +180,7 @@ export const SOURCE_FAMILIES: readonly SourceFamily[] = [
 
 /** Which family each module leans on. Keyed by the codes in `lib/grade.ts`. */
 export const MODULE_SOURCE: Record<string, string> = {
-  L: "GujRERA authority and tribunal; eCourts, High Court, Supreme Court, IBBI",
+  L: "GujRERA authority and tribunal; RERA Appellate Tribunal and IBBI",
   D: "GujRERA quarterly filings",
   T: "GujRERA promoter profile",
   F: "GujRERA Form 3 and escrow filings",

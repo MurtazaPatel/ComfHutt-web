@@ -158,14 +158,14 @@ export const MODULE_LABEL: Record<string, string> = {
  * One plain line on what each module reads.
  *
  * The allowed source families are fixed: GujRERA filings, the GujRERA authority
- * and appellate tribunal, eCourts / Gujarat High Court / Supreme Court / IBBI,
+ * and appellate tribunal, RERA Appellate Tribunal / IBBI,
  * and Azure Maps. Nothing else may be named on a grade-path claim — company
  * filings (MCA21), registry (IGR), price indices, air quality and satellite data
  * are all off the list, so a line that would have leaned on one describes the
  * question the module answers instead.
  */
 export const MODULE_BLURB: Record<string, string> = {
-  L: "Court and tribunal cases tied to the promoter, and what could not be tied to them.",
+  L: "Disputes and insolvency on record at the RERA Appellate Tribunal and IBBI.",
   D: "Whether the project is being built at the pace its own filings promised.",
   T: "The developer's track record across everything they have registered.",
   F: "What the project's own escrow and fund-utilisation filings say about the money.",
