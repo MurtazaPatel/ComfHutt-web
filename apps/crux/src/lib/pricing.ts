@@ -64,7 +64,6 @@ export const PLANS: PlanDefinition[] = [
       "All seven module verdicts",
       "Confidence on every grade",
       "Evidence links back to the filing or case",
-      "CRUX Lens, the AI assistant",
       "Shareable verdict card",
       "3 grades without an account, unlimited with a free one",
     ],

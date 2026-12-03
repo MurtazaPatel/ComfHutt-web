@@ -138,7 +138,7 @@ export function PropertyActions({
       key: "lens",
       label: "Lens Chat",
       icon: MessageSquare,
-      action: () => router.push(`/dashboard/lens/${propertyId}`),
+      action: () => router.push("/dashboard/lens"),
     },
     {
       key: "report",
