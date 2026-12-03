@@ -249,6 +249,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    version: "CGM-1.2",
+    date: "29 October 2026",
+    changes: [
+      "The full rulebook is now written out rule by rule, so any part of a grade can be traced to the rule that produced it.",
+      "A filing too large to read safely is now recorded as filed but unread. It still counts as filed.",
+    ],
+  },
+  {
     version: "CGM-1.1",
     date: "16 September 2026",
     changes: [
