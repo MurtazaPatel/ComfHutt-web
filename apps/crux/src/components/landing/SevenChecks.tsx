@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { motion, MotionConfig } from "framer-motion";
 import { ArrowRight } from "lucide-react";
-import { MODULE_ORDER, MODULE_LABEL, MODULE_BLURB } from "@/lib/grade";
 
 /**
  * What goes into a grade.
+ *
+ * TEMPORARY (until CGM-2.1 is live): the per-module list was removed so this section
+ * is not tied to either engine. Re-add the CGM-2.1 checks with the 2.1 launch.
  *
  * Replaces the old engine section, which printed a six-category weight table
  * (Location 30% / Developer 20% / Legal 20% / Market 15% / Structural 10% /
@@ -51,7 +53,7 @@ export default function SevenChecks() {
           transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
         >
           <h2 className="t-h2 text-crux-text-primary">
-            Seven checks. One grade.
+            One grade, from the public record.
           </h2>
           <p className="t-voice mx-auto mt-5 max-w-[46ch] text-[22px] leading-[1.3] text-crux-green-dark md:text-[26px]">
             Same filings, same grade, every time.
@@ -67,33 +69,9 @@ export default function SevenChecks() {
           viewport={VP}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.08 }}
         >
-        <ul className="grid gap-px bg-crux-border md:grid-cols-2">
-          {MODULE_ORDER.map((code) => (
-            <li
-              key={code}
-              className="crux-row flex items-start gap-4 bg-white p-5 transition-colors duration-300 hover:bg-crux-bg-primary motion-reduce:transition-none md:p-6 md:last:col-span-2"
-            >
-              <span
-                aria-hidden
-                className="crux-row-tile mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-green-tint font-mono text-[13px] font-semibold text-crux-green-dark ring-1 ring-crux-green/25"
-              >
-                {code}
-              </span>
-              <div className="min-w-0">
-                <h3 className="text-[16px] font-semibold tracking-[-0.01em] text-crux-text-primary">
-                  {MODULE_LABEL[code]}
-                </h3>
-                <p className="mt-1.5 text-pretty text-[14px] leading-relaxed text-crux-text-secondary">
-                  {MODULE_BLURB[code]}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-
         {/* Honesty panel. This is the section's most load-bearing paragraph: it is
             the difference between a rating and a guess dressed as one. */}
-        <div className="border-t border-crux-border bg-crux-bg-accent p-5 md:p-6">
+        <div className="bg-crux-bg-accent p-5 md:p-6">
           <p className="max-w-[78ch] text-pretty text-[15px] leading-relaxed text-crux-green-deep">
             When the data is too thin for a responsible grade, CRUX says{" "}
             <strong className="font-semibold text-crux-ink">Not Rated</strong>{" "}
@@ -115,7 +93,7 @@ export default function SevenChecks() {
             Agents do the research. Rules do the rating.
           </h3>
           <p className="mt-5 text-pretty text-[16px] leading-[1.7] text-crux-text-secondary md:text-[17px]">
-            Our AI plans the searches, reads the documents and answers your questions.
+            Our AI plans the searches and reads the documents.
             It never decides the grade. The grade comes from published rules, so the
             same filings always produce the same result — and every grade carries a
             fingerprint of the exact rulebook that produced it.

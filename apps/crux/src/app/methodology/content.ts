@@ -236,41 +236,4 @@ export const NOT_RATED_INPUT_NAMES: Record<string, string> = {
   P: "price benchmark",
 };
 
-/* ────────────────────────────────────────────────────────────────────────────
- * Changelog. Dates are taken only where the engine records one.
- * ──────────────────────────────────────────────────────────────────────────── */
-
-export interface ChangelogEntry {
-  version: string;
-  /** Rendered only when the engine records a date for the change. */
-  date: string | null;
-  changes: readonly string[];
-}
-
-export const CHANGELOG: readonly ChangelogEntry[] = [
-  {
-    version: "CGM-1.2",
-    date: "29 October 2026",
-    changes: [
-      "The full rulebook is now written out rule by rule, so any part of a grade can be traced to the rule that produced it.",
-      "A filing too large to read safely is now recorded as filed but unread. It still counts as filed.",
-    ],
-  },
-  {
-    version: "CGM-1.1",
-    date: "16 September 2026",
-    changes: [
-      "The fallback severity class — the one a case type lands in when the taxonomy does not recognise it — was lowered, so an unrecognised matter barely moves a grade. The named serious classes were left untouched: a live title suit still scores the same as it did.",
-      "Built the check that compares a builder's own claims with the record. It is not switched on yet.",
-    ],
-  },
-  {
-    version: "CGM-1.0",
-    date: null,
-    changes: [
-      "The seven-module engine, the letter bands, the five gates, the confidence and Not Rated rules, and the legal match-confidence thresholds.",
-      "The methodology hash became a SHA-256 of the rule tables themselves, replacing a constant string that identified nothing.",
-    ],
-  },
-];
 

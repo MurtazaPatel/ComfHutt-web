@@ -10,7 +10,6 @@ import {
 import { formatAsOf, formatCount, getLandingStats } from "@/lib/landing-stats";
 import {
   AUTHORITY_TIERS,
-  CHANGELOG,
   GATES,
   GRADE_BAND_ROWS,
   LOW_COVERAGE_FLOOR,
@@ -89,7 +88,7 @@ const CONTENTS = [
   { id: "confidence", label: "Confidence and Not Rated" },
   { id: "gates", label: "The gates" },
   { id: "limits", label: "What a grade is not" },
-  { id: "version", label: "Version, hash and changes" },
+  { id: "version", label: "Version and hash" },
 ];
 
 /** The module-score colour scale, exactly as `scoreColor()` splits it. */
@@ -621,11 +620,11 @@ export default async function MethodologyPage() {
           </div>
         </section>
 
-        {/* ── 7. Version, hash and changelog ── */}
+        {/* ── 7. Version and hash ── */}
         <section id="version" aria-labelledby="version-heading" className={`scroll-mt-20 bg-white ${SECTION}`}>
           <div className={CONTAINER}>
             <h2 id="version-heading" className={H2}>
-              Version, hash and changes
+              Version and hash
             </h2>
             <p className={`mt-4 max-w-[68ch] ${BODY}`}>
               Every grade records the version and the hash of the rules that
@@ -642,36 +641,7 @@ export default async function MethodologyPage() {
             </p>
             )}
 
-            <h3 className={`mt-10 ${H3}`}>Changelog</h3>
-            <ol className="mt-4 flex list-none flex-col gap-3 p-0">
-              {CHANGELOG.map((entry) => (
-                <li key={entry.version} className="rounded-xl border border-crux-border bg-crux-bg-primary p-5">
-                  <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                    <h4 className="font-mono text-[15px] font-bold text-crux-text-primary">
-                      {entry.version}
-                    </h4>
-                    <span className="text-[12px] text-crux-text-muted">
-                      {entry.date ?? "Date not recorded in the rule tables"}
-                    </span>
-                  </div>
-                  <ul className="mt-3 flex list-none flex-col gap-2 p-0">
-                    {entry.changes.map((change) => (
-                      <li
-                        key={change}
-                        className="text-pretty text-[14px] leading-relaxed text-crux-text-secondary"
-                      >
-                        {change}
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              ))}
-            </ol>
-            <p className={`mt-4 max-w-[68ch] ${MUTED}`}>
-              Entries record changes to the published rules. A grade produced under
-              an earlier version keeps that version&rsquo;s hash and is not silently
-              restated under the current rules.
-            </p>
+
 
           </div>
         </section>
