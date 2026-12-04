@@ -3,15 +3,18 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Localities inside CRUX's coverage.
- *
- * Examples must be inside CRUX's coverage (Ahmedabad), so tapping one never
- * demonstrates the product failing.
+ * Real Ahmedabad projects from established builders (Shivalik, Shilp, Sun Builders,
+ * Aaryan, Satyamev, Ganesh Housing). Each name was checked on 4 Dec 2026 to come back
+ * as the top hit in the live project search, so tapping one never shows the
+ * product failing.
  */
-// TODO(A5): replace with 4-6 real Ahmedabad project names, each checked against
-// prod to have a published grade and to resolve through project search.
 const EXAMPLES = [
-  "Bodakdev, Ahmedabad",
+  "Shivalik Platinum",
+  "Shilp Serene",
+  "Sun Parkwest",
+  "Aaryan Aayam",
+  "Satyamev Luxor",
+  "Ganesh Valencia",
 ];
 
 interface ExampleSearchesProps {
