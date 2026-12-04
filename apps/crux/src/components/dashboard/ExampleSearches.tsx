@@ -3,17 +3,18 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Localities inside CRUX's coverage.
- *
- * Every example the chips used to offer was outside Gujarat, so tapping one
- * demonstrated the product failing.
+ * Real Ahmedabad projects from established builders (Shivalik, Shilp, Sun Builders,
+ * Aaryan, Satyamev, Ganesh Housing). Each name was checked on 4 Dec 2026 to come back
+ * as the top hit in the live project search, so tapping one never shows the
+ * product failing.
  */
 const EXAMPLES = [
-  "Bodakdev, Ahmedabad",
-  "Vesu, Surat",
-  "Alkapuri, Vadodara",
-  "Kalawad Road, Rajkot",
-  "Sector 11, Gandhinagar",
+  "Shivalik Platinum",
+  "Shilp Serene",
+  "Sun Parkwest",
+  "Aaryan Aayam",
+  "Satyamev Luxor",
+  "Ganesh Valencia",
 ];
 
 interface ExampleSearchesProps {

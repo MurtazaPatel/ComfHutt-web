@@ -5,6 +5,7 @@ import { motion, MotionConfig, useInView, type Variants } from "framer-motion";
 import Link from "next/link";
 import ChatInput from "@/components/ChatInput";
 import ProofStrip from "@/components/landing/ProofStrip";
+import type { LandingStats } from "@/lib/landing-stats";
 import ScrollProgress from "@/components/motion/ScrollProgress";
 import SurveyCrosshair from "@/components/motion/SurveyCrosshair";
 import { MODULE_ORDER, MODULE_LABEL } from "@/lib/grade";
@@ -16,12 +17,8 @@ import { MODULE_ORDER, MODULE_LABEL } from "@/lib/grade";
  */
 
 interface HeroSectionProps {
-  /**
-   * Distinct Gujarat districts represented in the database, counted server-side.
-   * Null when the query failed — the eyebrow then names the state without a count
-   * rather than printing a zero, which would read as "we cover nowhere".
-   */
-  districtCount: number | null;
+  /** Live corpus counters. Null when the stats endpoint did not answer: the strip is then hidden. */
+  stats: LandingStats | null;
 }
 
 /**
@@ -57,7 +54,7 @@ const NAV_LINK =
 
 const noopSubscribe = () => () => {};
 
-export default function HeroSection({ districtCount }: HeroSectionProps) {
+export default function HeroSection({ stats }: HeroSectionProps) {
   // The card's "being read" sequence: a reading line, the verdicts filing in,
   // the grade stamping down. It plays when the card scrolls into view rather
   // than on load, because on most screens the card starts below the fold.
@@ -157,12 +154,7 @@ export default function HeroSection({ districtCount }: HeroSectionProps) {
                 <span className="relative w-1.5 h-1.5 rounded-full bg-crux-green-mid" />
               </span>
               <span className="t-eyebrow text-crux-text-secondary">
-                {/* Counted server-side. On a failed query the count is dropped
-                    entirely rather than rendered as 0 — "Gujarat · 0 districts"
-                    would be a worse claim than naming no number at all. */}
-                {districtCount === null
-                  ? "Gujarat"
-                  : `Gujarat · ${districtCount} ${districtCount === 1 ? "district" : "districts"}`}
+                Ahmedabad
               </span>
             </div>
           </div>
@@ -194,9 +186,9 @@ export default function HeroSection({ districtCount }: HeroSectionProps) {
             className="anim t-lead mt-6 text-center text-crux-text-secondary max-w-[600px] mx-auto"
             style={{ animationDelay: "0.08s" }}
           >
-            CRUX grades every RERA-registered project in Gujarat from A+ to D — using
-            the builder&rsquo;s own certified filings and the court record. Free for
-            every buyer.
+            CRUX grades RERA-registered projects in Ahmedabad, with more of Gujarat
+            coming. A+ to D, from the builder&rsquo;s own certified filings and
+            public records. Free for every buyer.
           </p>
 
           <div
@@ -215,12 +207,12 @@ export default function HeroSection({ districtCount }: HeroSectionProps) {
                 queried; a hardcoded list of names was not. */}
             No signup for your first 3 grades
             <span aria-hidden className="mx-1.5 text-crux-green-mid">·</span> Method published
-            <span aria-hidden className="mx-1.5 text-crux-green-mid">·</span> Gujarat-first
+            <span aria-hidden className="mx-1.5 text-crux-green-mid">·</span> Ahmedabad first
           </p>
 
           {/* Proof strip — four corpus counters, replacing the source marquee. */}
           <div className="anim mt-14 w-full" style={{ animationDelay: "0.3s" }}>
-            <ProofStrip />
+            <ProofStrip stats={stats} />
           </div>
         </div>
 

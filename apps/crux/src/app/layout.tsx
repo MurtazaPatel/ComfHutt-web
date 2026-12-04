@@ -29,14 +29,14 @@ const instrumentSerif = Instrument_Serif({
 
 const SITE_URL = "https://crux.comfhutt.com";
 // Metadata states only what CRUX does today: a letter grade for RERA-registered
-// projects in Gujarat. The previous copy promised any property in the country and
+// projects in Ahmedabad. The previous copy promised any property in the country and
 // a live signal count nothing in the code supports — neither is true, and both
 // were the first thing a search result showed.
 // Title is the hero line (founder-approved 2026-11-09); the description keeps the
 // specific coverage statement.
 const SITE_TITLE = "The CRUX of any property, in minutes";
 const SITE_DESCRIPTION =
-  "CRUX grades every RERA-registered project in Gujarat from A+ to D, using certified filings and court records. Free for buyers. Published method.";
+  "CRUX grades RERA-registered projects in Ahmedabad, with more of Gujarat coming. A+ to D, from certified filings and public records. Free for buyers. Published method.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

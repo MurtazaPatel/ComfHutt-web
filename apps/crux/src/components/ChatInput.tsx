@@ -14,15 +14,14 @@ import { ProjectSuggestionList } from "./ProjectSuggestionList";
  * Placeholders name the area CRUX actually covers.
  *
  * The old set invited an address anywhere in the country and offered to take a
- * pasted listing-portal link. CRUX grades RERA-registered projects in Gujarat and
+ * pasted listing-portal link. CRUX grades RERA-registered projects in Ahmedabad and
  * cannot read a portal listing, so both were promises this box could not keep.
  * Keep the third line: "Satellite" is the Ahmedabad locality, nothing to do with
  * imagery, and it has been mistaken for a banned source before.
  */
 const PLACEHOLDERS = [
-  "A project or locality in Gujarat…",
+  "A project or locality in Ahmedabad…",
   "Try: 2BHK Satellite, Ahmedabad",
-  "Try: Vesu, Surat",
 ];
 
 /** True when the visitor has asked for less motion — the typewriter is motion. */
@@ -145,7 +144,7 @@ export default function ChatInput({
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Something went wrong";
       if (msg.includes("geocode") || msg.includes("find") || msg.includes("not found")) {
-        setError("Could not find this project. Try a project name or locality in Gujarat.");
+        setError("Could not find this project. Try a project name or locality in Ahmedabad.");
       } else if (msg.includes("rate") || msg.includes("429")) {
         setError("Too many requests. Try again in a few minutes.");
       } else {

@@ -25,7 +25,7 @@ export const disclaimerDoc: LegalDoc = {
         para(
           "A CRUX Grade is an ",
           strong("opinion"),
-          ". It is produced by applying a published set of rules — the CRUX Grading Mechanism — to information obtained from public records, principally filings made by developers themselves with the Gujarat Real Estate Regulatory Authority and records published by Indian courts and tribunals.",
+          ". It is produced by applying a published set of rules — the CRUX Grading Mechanism — to information obtained from public records, principally filings made by developers themselves with the Gujarat Real Estate Regulatory Authority and records published by the RERA Appellate Tribunal and the Insolvency and Bankruptcy Board of India.",
         ),
         para(
           "A CRUX Grade is a statement of our opinion about the information available to us on the date shown. It is not a statement of fact about any project, promoter, developer or person, and it must not be read as one.",
@@ -71,7 +71,7 @@ export const disclaimerDoc: LegalDoc = {
             "Filings made by developers with the Gujarat Real Estate Regulatory Authority, including certified forms and quarterly progress reports;",
           ),
           rich(
-            "Records published by the eCourts system, the High Court of Gujarat, the Supreme Court of India, and the Insolvency and Bankruptcy Board of India;",
+            "Records published by the RERA Appellate Tribunal and the Insolvency and Bankruptcy Board of India. We do not yet search the Gujarat High Court, the Supreme Court, district courts, NCLT or consumer commissions; these are next;",
           ),
           rich(
             "Complaint and order records of the Gujarat real estate regulatory authority and its appellate tribunal;",

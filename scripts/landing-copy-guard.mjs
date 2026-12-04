@@ -76,6 +76,15 @@ const RULES = [
   [/<\s*90s|90 seconds|results in seconds|\binstant(ly)?\b/i, "unsourced timing claim"],
   [/free forever|completely free/i, "absolute claim; say what the free tier includes"],
 
+  // ── Truth pass (Group A): claims removed because the product does not do them ──
+  [/five court forums/i, "CRUX does not search five court forums"],
+  [/every RERA-registered project in Gujarat/i, "coverage is Ahmedabad, with more of Gujarat coming"],
+  [/\b5,996\b|\b37,870\b|\b8,288\b|\b2,810\b/, "frozen corpus number; counts come live from /crux/stats/landing"],
+  [/\b(51|38)\s?%/, "frozen percentage from a corpus that no longer exists"],
+  // Only the "next" line may name these courts: "High Court and Supreme Court records are next."
+  [/^(?!.*\bare next\b).*\b(High Court|Supreme Court)\b/, "CRUX does not search these courts yet; name them only in a 'next' line"],
+  [/\b(Surat|Vadodara|Rajkot)\b/, "not covered yet; coverage copy names Ahmedabad (config/legal.ts is not scanned)"],
+
   // ── Vocabulary bans ────────────────────────────────────────────────────────
   [/\bfraud\w*|\bscams?\b|\bcheats?\b|\bdubious\b|\bshady\b/i, "forbidden word about a named business"],
   [/\bguaranteed\b|verified safe/i, "no warranty may be implied"],

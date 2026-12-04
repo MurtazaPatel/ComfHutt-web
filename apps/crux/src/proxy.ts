@@ -5,8 +5,6 @@ const isPublicRoute = createRouteMatcher([
   "/signin(.*)",
   "/signup(.*)",
   "/forgot-password(.*)",
-  "/api/webhook(.*)",
-  "/sso-callback(.*)",
   "/__clerk/(.*)",
   // Anonymous scoring (WS2): 3 free scores, no signup — quota is enforced
   // server-side (crux_anon_quota / crux_ip_compute_ledger), never trusted
@@ -39,6 +37,9 @@ const isPublicRoute = createRouteMatcher([
   // D59 fact-sheet pages: public reading, but the backend 404s unless the feature flag is on
   // or a founder preview token is supplied, so listing the route here exposes nothing by itself.
   "/projects/(.*)/facts",
+  // Shared grade cards and their opengraph-image: a share link has to open for
+  // someone with no account, and link-preview crawlers cannot sign in.
+  "/card(.*)",
 ]);
 
 export default clerkMiddleware(

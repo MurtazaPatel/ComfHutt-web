@@ -39,7 +39,7 @@ interface PropertyResponse {
  */
 const MIN_QUERY_LENGTH = 3;
 
-export function PromptBox({ actionType = "score" }: { actionType?: "score" | "lens" }) {
+export function PromptBox() {
   const router = useRouter();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { addProperty } = useRecentProperties();
@@ -119,19 +119,11 @@ export function PromptBox({ actionType = "score" }: { actionType?: "score" | "le
         scoredAt: new Date().toISOString(),
       });
 
-      if (actionType === "lens") {
-        // Lens mode means "find this project, then open a chat on it". The field
-        // holds a project or address, never the question — forwarding it as
-        // `initialMessage` used to send the geocoded text back as the user's first
-        // message. The user asks their question inside the chat.
-        router.push(`/dashboard/lens/${property.id}`);
-      } else {
-        router.push(`/dashboard/properties/${property.id}`);
-      }
+      router.push(`/dashboard/properties/${property.id}`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Something went wrong";
       if (msg.includes("geocode") || msg.includes("find") || msg.includes("not found")) {
-        setError("Could not find this project or address in Gujarat. Try adding the area and city.");
+        setError("Could not find this project or address in Ahmedabad. Try adding the area and city.");
       } else if (msg.includes("rate") || msg.includes("429")) {
         setError("Too many requests. Try again in a few minutes.");
       } else {
@@ -193,12 +185,8 @@ export function PromptBox({ actionType = "score" }: { actionType?: "score" | "le
                 setIsFocused(false);
               }}
               {...suggest.comboboxProps}
-              aria-label={
-                actionType === "lens"
-                  ? "Project name or address to open in Lens"
-                  : "Project name or address to grade"
-              }
-              placeholder="Project name or address in Gujarat…"
+              aria-label="Project name or address to grade"
+              placeholder="Project name or address in Ahmedabad…"
               disabled={isSubmitting}
               rows={1}
               className={cn(
@@ -221,9 +209,7 @@ export function PromptBox({ actionType = "score" }: { actionType?: "score" | "le
             />
           )}
           <p className="mt-1 ml-[28px] text-[13px] text-crux-text-secondary">
-            {actionType === "lens"
-              ? "Name the project or address first — then ask your questions in the chat."
-              : "Ahmedabad, Surat, Vadodara, Rajkot, Gandhinagar and the rest of Gujarat."}
+            Ahmedabad today, with more of Gujarat coming.
           </p>
         </div>
 
@@ -252,11 +238,11 @@ export function PromptBox({ actionType = "score" }: { actionType?: "score" | "le
             {isSubmitting ? (
               <>
                 <Loader2 size={14} aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
-                {actionType === "lens" ? "Opening chat…" : "Grading…"}
+                Grading…
               </>
             ) : (
               <>
-                {actionType === "lens" ? "Open chat" : "Grade it"}
+                Grade it
                 <ArrowRight size={14} aria-hidden="true" />
               </>
             )}

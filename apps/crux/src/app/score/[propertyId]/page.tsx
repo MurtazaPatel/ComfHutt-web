@@ -123,8 +123,8 @@ export default function AnonymousScorePage() {
             You&rsquo;ve used your {quotaExceeded.maxReports} free grades
           </h1>
           <p className="mx-auto mb-8 max-w-[420px] text-sm text-crux-text-secondary">
-            Create a free account to keep scoring — unlimited properties, full CRUX Lens access,
-            and your report history saved.
+            Create a free account to keep scoring — unlimited properties and your report
+            history saved.
           </p>
           <Link
             href="/signup"
@@ -309,8 +309,8 @@ export default function AnonymousScorePage() {
             <Surface className="bg-crux-bg-accent ring-crux-green/20" padding="tight">
               <h3 className="mb-2 text-[14px] font-semibold text-crux-text-primary">Want more?</h3>
               <p className="mb-4 text-[13px] text-crux-text-secondary">
-                Create a free account to ask CRUX Lens about this property, read the full report, and keep your
-                scored properties in one place.
+                Create a free account to read the full report and keep your scored properties in
+                one place.
               </p>
               <Link
                 href="/signup"

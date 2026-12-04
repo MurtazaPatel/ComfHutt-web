@@ -161,9 +161,9 @@ export const SOURCE_FAMILIES: readonly SourceFamily[] = [
     halfLife: "90 days",
   },
   {
-    name: "eCourts, Gujarat High Court, Supreme Court and IBBI",
+    name: "RERA Appellate Tribunal and IBBI",
     records:
-      "Case listings and their status, mapped to a severity class by a versioned keyword taxonomy that is itself part of the methodology hash.",
+      "Case listings and their status, mapped to a severity class by a versioned keyword taxonomy that is itself part of the methodology hash. We do not yet search the Gujarat High Court, the Supreme Court, district courts, NCLT or consumer commissions. These are next.",
     modules: ["L"],
     tier: "T1",
     halfLife: "90 days",
@@ -180,7 +180,7 @@ export const SOURCE_FAMILIES: readonly SourceFamily[] = [
 
 /** Which family each module leans on. Keyed by the codes in `lib/grade.ts`. */
 export const MODULE_SOURCE: Record<string, string> = {
-  L: "GujRERA authority and tribunal; eCourts, High Court, Supreme Court, IBBI",
+  L: "GujRERA authority and tribunal; RERA Appellate Tribunal and IBBI",
   D: "GujRERA quarterly filings",
   T: "GujRERA promoter profile",
   F: "GujRERA Form 3 and escrow filings",
@@ -236,35 +236,4 @@ export const NOT_RATED_INPUT_NAMES: Record<string, string> = {
   P: "price benchmark",
 };
 
-/* ────────────────────────────────────────────────────────────────────────────
- * Changelog. Dates are taken only where the engine records one.
- * ──────────────────────────────────────────────────────────────────────────── */
 
-export interface ChangelogEntry {
-  version: string;
-  /** Rendered only when the engine records a date for the change. */
-  date: string | null;
-  changes: readonly string[];
-}
-
-export const CHANGELOG: readonly ChangelogEntry[] = [
-  {
-    version: "CGM-1.1",
-    date: "16 September 2026",
-    changes: [
-      "The fallback severity class — the one a case type lands in when the taxonomy does not recognise it — was lowered, so an unrecognised matter barely moves a grade. The named serious classes were left untouched: a live title suit still scores the same as it did.",
-      "Cross-checking of a builder's self-published claims against the regulator's record was added. A contradiction is published as a flag with both sides quoted and a link to the page it came from, and costs a little confidence. It can never move a module score, and it can never push a grade to Not Rated or away from it.",
-    ],
-  },
-  {
-    version: "CGM-1.0",
-    date: null,
-    changes: [
-      "The seven-module engine, the letter bands, the five gates, the confidence and Not Rated rules, and the legal match-confidence thresholds.",
-      "The methodology hash became a SHA-256 of the rule tables themselves, replacing a constant string that identified nothing.",
-    ],
-  },
-];
-
-/** Districts with a corpus deep enough to grade from today. */
-export const DISTRICTS = ["Ahmedabad", "Gandhinagar", "Surat", "Vadodara", "Rajkot"] as const;

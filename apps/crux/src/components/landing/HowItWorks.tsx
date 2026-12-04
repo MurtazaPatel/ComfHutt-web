@@ -27,11 +27,11 @@ const STEPS: Array<{ title: string; body: string }> = [
   },
   {
     title: "Our agents do the research.",
-    body: "They plan and run the search across GujRERA filings, escrow and progress reports, and five court forums — then throw out the case records that belong to a different builder with a similar name.",
+    body: "They plan and run the search across GujRERA filings, escrow and progress reports, searches the RERA Appellate Tribunal and IBBI insolvency records — then throw out the case records that belong to a different builder with a similar name.",
   },
   {
     title: "You get a grade you can check.",
-    body: "A+ to D, how it ranks against comparable projects, seven module verdicts, and a link to the evidence behind every one.",
+    body: "A+ to D, seven module verdicts, and the record behind every one.",
   },
 ];
 

@@ -86,7 +86,7 @@ export default function OpengraphImage() {
             color: MUTED,
           }}
         >
-          Certified filings and court records. Free for buyers. Published method.
+          Certified filings and public records. Free for buyers. Published method.
         </div>
       </div>
     ),

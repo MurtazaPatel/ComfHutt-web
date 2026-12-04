@@ -63,8 +63,7 @@ export const PLANS: PlanDefinition[] = [
       "Cohort percentile once the corpus supports one",
       "All seven module verdicts",
       "Confidence on every grade",
-      "Evidence links back to the filing or case",
-      "CRUX Lens, the AI assistant",
+      "Every finding names its filing or case.",
       "Shareable verdict card",
       "3 grades without an account, unlimited with a free one",
     ],
@@ -78,7 +77,7 @@ export const PLANS: PlanDefinition[] = [
     priceRupees: 999,
     priceLabel: "one-time",
     features: [
-      "Counted court cases with match confidence and links",
+      "Counted tribunal and insolvency cases with match confidence",
       "RERA complaints against the promoter",
       "Escrow and construction-progress trend",
       "Price fairness against comparables, for a price you enter",
