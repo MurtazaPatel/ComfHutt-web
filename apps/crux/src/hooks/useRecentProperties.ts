@@ -61,11 +61,7 @@ export function useRecentProperties(limit: number = 10) {
   const [error, setError] = useState<string | null>(null);
 
   const fetchRecent = useCallback(async () => {
-    if (!isSignedIn) {
-      setProperties([]);
-      setIsLoading(false);
-      return;
-    }
+    if (!isSignedIn) return;
 
     try {
       const resp = await apiFetch<SearchesResponse>("/crux/searches/recent");
@@ -98,11 +94,14 @@ export function useRecentProperties(limit: number = 10) {
     } finally {
       setIsLoading(false);
     }
-  }, [isSignedIn, limit]);
+  }, [apiFetch, isSignedIn, limit]);
 
   useEffect(() => {
-    if (!isLoaded) return;
-    fetchRecent();
+    if (!isLoaded || !isSignedIn) return;
+    async function load() {
+      await fetchRecent();
+    }
+    void load();
 
     const handleSync = (e: Event) => {
       const ce = e as CustomEvent;
@@ -122,7 +121,7 @@ export function useRecentProperties(limit: number = 10) {
 
     window.addEventListener('crux-search-sync', handleSync);
     return () => window.removeEventListener('crux-search-sync', handleSync);
-  }, [fetchRecent, isLoaded, limit]);
+  }, [fetchRecent, isLoaded, isSignedIn, limit]);
 
   const addProperty = useCallback((property: PropertySummary) => {
     // Dispatch globally so all hooks sync this optimistic addition
@@ -135,5 +134,11 @@ export function useRecentProperties(limit: number = 10) {
     }
   }, []);
 
-  return { properties, isLoading, error, addProperty, refetch: fetchRecent };
+  return {
+    properties: isSignedIn ? properties : [],
+    isLoading: !isLoaded || Boolean(isSignedIn && isLoading),
+    error: isSignedIn ? error : null,
+    addProperty,
+    refetch: fetchRecent,
+  };
 }

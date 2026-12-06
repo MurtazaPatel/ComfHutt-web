@@ -31,13 +31,7 @@ export function useCruxUser() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isLoaded) return;
-
-    if (!isSignedIn) {
-      setUser(null);
-      setIsLoading(false);
-      return;
-    }
+    if (!isLoaded || !isSignedIn) return;
 
     let cancelled = false;
 
@@ -67,7 +61,11 @@ export function useCruxUser() {
     return () => {
       cancelled = true;
     };
-  }, [isSignedIn, isLoaded]);
+  }, [apiFetch, isSignedIn, isLoaded]);
 
-  return { user, isLoading, error };
+  return {
+    user: isSignedIn ? user : null,
+    isLoading: !isLoaded || Boolean(isSignedIn && isLoading),
+    error: isSignedIn ? error : null,
+  };
 }

@@ -53,11 +53,7 @@ export function useDashboardStats() {
 
 
   const fetchStats = useCallback(async () => {
-    if (!isSignedIn) {
-      setStats(EMPTY);
-      setIsLoading(false);
-      return;
-    }
+    if (!isSignedIn) return;
 
     try {
       const resp = await apiFetch<SearchesResponse>("/crux/searches/recent");
@@ -88,12 +84,20 @@ export function useDashboardStats() {
     } finally {
       setIsLoading(false);
     }
-  }, [isSignedIn]);
+  }, [apiFetch, isSignedIn]);
 
   useEffect(() => {
-    if (!isLoaded) return;
-    fetchStats();
-  }, [fetchStats, isLoaded]);
+    if (!isLoaded || !isSignedIn) return;
+    async function load() {
+      await fetchStats();
+    }
+    void load();
+  }, [fetchStats, isLoaded, isSignedIn]);
 
-  return { stats, isLoading, error, refetch: fetchStats };
+  return {
+    stats: isSignedIn ? stats : EMPTY,
+    isLoading: !isLoaded || Boolean(isSignedIn && isLoading),
+    error: isSignedIn ? error : null,
+    refetch: fetchStats,
+  };
 }
