@@ -1,4 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
 
 const isPublicRoute = createRouteMatcher([
   "/",
@@ -40,10 +41,20 @@ const isPublicRoute = createRouteMatcher([
   // Shared grade cards and their opengraph-image: a share link has to open for
   // someone with no account, and link-preview crawlers cannot sign in.
   "/card(.*)",
+  // FG1 public grades, QR entry and the rollback page: no account or quota (D-18).
+  "/p/(.*)",
+  "/e",
+  "/preview-paused",
+  "/contact",
 ]);
 
 export default clerkMiddleware(
   async (auth, request) => {
+    const fg1Route = request.nextUrl.pathname === "/" || request.nextUrl.pathname.startsWith("/p/");
+    const siteLive = process.env.FG1_SITE_LIVE === "1" || (process.env.NODE_ENV === "development" && process.env.FG1_SITE_LIVE !== "0");
+    if (fg1Route && !siteLive) {
+      return NextResponse.rewrite(new URL("/preview-paused", request.url));
+    }
     if (!isPublicRoute(request)) {
       await auth.protect();
     }

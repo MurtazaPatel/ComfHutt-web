@@ -87,6 +87,27 @@ export const privacyDoc: LegalDoc = {
               ),
             ],
             [
+              rich("City waitlist, project or full-report notification email"),
+              rich(
+                "To record your vote and provide only the launch or availability notification you asked for. We do not display, export, sell or add this address to a marketing list",
+              ),
+              rich("Your explicit consent, given by ticking the box under the email field"),
+            ],
+            [
+              rich("Feedback, and an optional email"),
+              rich(
+                "To understand and review your feedback, including a report that a grade looks wrong. If you leave an email, we may use it only to respond about that feedback",
+              ),
+              rich("Your consent for the optional email; feedback without an email is anonymous"),
+            ],
+            [
+              rich("Free Preview usage events"),
+              rich(
+                "To count searches, grade views, shares and feature use. These events contain a random tab identifier, page or project and time, but no IP address, account id, email or search text",
+              ),
+              rich("Our legitimate use in measuring and operating the public service"),
+            ],
+            [
               rich("Documents and statements you send us in a dispute"),
               rich("To review and decide the dispute"),
               rich("Your consent"),
@@ -114,7 +135,7 @@ export const privacyDoc: LegalDoc = {
       heading: "3. Cookies and analytics",
       blocks: [
         para(
-          "We use cookies that are necessary for the site to work and to keep you signed in, and privacy-respecting analytics to count visits and understand which pages are used. We do not use advertising cookies and we do not run cross-site advertising trackers. You can control cookies through your browser; blocking necessary cookies will break sign-in.",
+          "We use cookies that are necessary for the site to work and to keep you signed in. Vercel Analytics counts pageviews. Our own Free Preview events are append-only and contain no IP address, user id, email or search text; a random identifier lasts only for the browser tab and is not kept on your device across days. We do not use advertising cookies, cross-site advertising trackers or a third-party behavioural analytics tool. You can control cookies through your browser; blocking necessary cookies will break sign-in.",
         ),
       ],
     },
@@ -134,7 +155,7 @@ export const privacyDoc: LegalDoc = {
             "AI model providers, for the specific purpose of generating the explanation or answer you requested.",
           ),
           rich(
-            "a mapping provider (Microsoft Azure Maps), which receives the address or project name you enter, and the map coordinates of graded projects, to place them on a map and measure distances to transit and amenities. It does not receive your name, email or account details.",
+            "mapping and public-data providers used in the nightly grade computation, including Google Maps, Google Air Quality and Overture Maps. Public free-grade visits do not send these providers your name, email, account details or a per-visitor request.",
           ),
         ),
         para(
@@ -150,7 +171,7 @@ export const privacyDoc: LegalDoc = {
           "We store personal data on servers located in India wherever the service supports it, and otherwise with reputable providers subject to contractual protections. Some processing may occur outside India; we will not transfer personal data to any territory restricted by the Central Government.",
         ),
         para(
-          "Address lookups and location measurements are processed by Microsoft Azure Maps in the European Union (North Europe region), because the service is not offered from India. They contain the address you typed, not your identity. Results are cached by us in India wherever the service supports it.",
+          "Public map and neighbourhood data is processed in the nightly computation and only the resulting counts and measurements appear on a grade. Visitor searches run against our cached public project index; they are not sent as per-keystroke requests to a mapping provider.",
         ),
         para("We keep personal data only as long as the purpose requires:"),
         bullets(
@@ -162,6 +183,12 @@ export const privacyDoc: LegalDoc = {
           ),
           rich("Dispute records: 3 years from the decision."),
           rich("Security and access logs: at least 1 year, as required under the DPDP Rules."),
+          rich(
+            "Waitlist and notification emails: until the requested notification is complete, you withdraw consent, or you ask us to erase the record, whichever comes first. Feedback email: only while we review and respond to that feedback.",
+          ),
+          rich(
+            "Free Preview usage events: retained as aggregate product measurements without IP address, user id, email or search text. The random tab identifier is not a login and cannot identify you by itself.",
+          ),
         ),
         para(
           "We will notify you at least 48 hours before we erase data under a retention rule.",

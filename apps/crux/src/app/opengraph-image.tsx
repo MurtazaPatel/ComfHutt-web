@@ -44,6 +44,9 @@ export default function OpengraphImage() {
         >
           CRUX
         </div>
+        <div style={{ marginTop: 12, padding: "8px 18px", borderRadius: 999, background: "#022C22", color: "#ECFDF5", fontSize: 22, fontWeight: 700 }}>
+          CRUX PREVIEW · AHMEDABAD
+        </div>
 
         {/* The letter grade leads. The composite number is never the headline. */}
         <div style={{ display: "flex", gap: 12, marginTop: 24 }}>
@@ -86,7 +89,7 @@ export default function OpengraphImage() {
             color: MUTED,
           }}
         >
-          Certified filings and public records. Free for buyers. Published method.
+          Seven CGM-2.1 checks. Named public sources. Free for buyers.
         </div>
       </div>
     ),

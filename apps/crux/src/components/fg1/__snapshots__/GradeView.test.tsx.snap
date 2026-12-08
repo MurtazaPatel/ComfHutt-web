@@ -1,0 +1,1914 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`GradeView > matches the lettered snapshot 1`] = `
+<div>
+  <article
+    class="bg-crux-bg-primary text-crux-text-primary "
+  >
+    <header
+      class="surface-panel overflow-hidden"
+    >
+      <div
+        class="bg-crux-green-tint p-5 sm:p-7"
+      >
+        <div
+          class="flex flex-wrap items-center gap-3"
+        >
+          <span
+            class="crux-chip"
+          >
+            CRUX Preview
+          </span>
+          <span
+            class="text-xs font-medium text-crux-green-deep"
+          >
+            Preview, not a valuation
+          </span>
+        </div>
+        <h1
+          class="t-h3 mt-5"
+        >
+          Example Residency
+        </h1>
+        <p
+          class="mt-2 text-sm leading-6 text-crux-green-deep"
+        >
+          Example Builders LLP · Shela, Ahmedabad
+        </p>
+        <div
+          class="mt-6 flex flex-wrap items-end justify-between gap-5"
+        >
+          <div>
+            <p
+              class="text-6xl font-bold leading-none tracking-tight"
+              style="color: rgb(4, 120, 87);"
+            >
+              A
+            </p>
+            <p
+              class="t-eyebrow mt-3 text-crux-green-deep"
+            >
+              full
+               result
+            </p>
+          </div>
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-file-check-corner h-10 w-10 text-crux-green-dark"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M10.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v6"
+            />
+            <path
+              d="M14 2v5a1 1 0 0 0 1 1h5"
+            />
+            <path
+              d="m14 20 2 2 4-4"
+            />
+          </svg>
+        </div>
+        <p
+          class="mt-5 max-w-[62ch] text-base leading-7 text-crux-green-deep"
+        >
+          The public record is strong on legal and delivery evidence, with some location gaps.
+        </p>
+        <p
+          class="mt-3 text-sm text-crux-green-deep"
+        >
+          Higher evidence confidence
+        </p>
+        <p
+          class="mt-4 text-sm font-medium text-crux-green-deep"
+        >
+          Records last checked 
+          6 Dec 2026
+        </p>
+      </div>
+      <div
+        class="grid grid-cols-2 gap-5 p-5 sm:p-7"
+      >
+        <div
+          class="border-t border-crux-border pt-4"
+        >
+          <p
+            class="t-eyebrow text-crux-text-secondary"
+          >
+            Safety
+          </p>
+          <p
+            class="mt-2 text-lg font-semibold text-crux-text-primary"
+          >
+            <span
+              class="t-num"
+            >
+              80
+              /100
+            </span>
+          </p>
+          <p
+            class="mt-1 text-xs text-crux-text-secondary"
+          >
+            4
+             
+            checks
+             scored
+          </p>
+        </div>
+        <div
+          class="border-t border-crux-border pt-4"
+        >
+          <p
+            class="t-eyebrow text-crux-text-secondary"
+          >
+            Worth
+          </p>
+          <p
+            class="mt-2 text-lg font-semibold text-crux-text-primary"
+          >
+            <span
+              class="t-num"
+            >
+              72
+              /100
+            </span>
+          </p>
+          <p
+            class="mt-1 text-xs text-crux-text-secondary"
+          >
+            3
+             
+            checks
+             scored
+          </p>
+        </div>
+      </div>
+    </header>
+    <section
+      aria-labelledby="property-facts"
+      class="surface-card mt-5 p-5 sm:p-7"
+    >
+      <h2
+        class="text-xl font-semibold"
+        id="property-facts"
+      >
+        Property facts
+      </h2>
+      <p
+        class="mt-2 text-sm text-crux-text-secondary"
+      >
+        Source: GujRERA public records
+      </p>
+      <dl
+        class="mt-3 divide-y divide-crux-border"
+      >
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Project name
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            Example Residency
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Builder
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            Example Builders LLP
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Area and district
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            Shela, Ahmedabad
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            GujRERA registration
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            <span
+              class="t-num"
+            >
+              PR/GJ/AHMEDABAD/AHMEDABAD CITY/AUDA/RAA00000/010101
+            </span>
+            <a
+              class="mt-1 flex min-h-11 w-fit items-center gap-2 font-medium text-crux-green-dark underline underline-offset-4"
+              href="https://example.com/gujrera-record"
+              rel="noreferrer"
+              target="_blank"
+            >
+              Open GujRERA record 
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-external-link h-4 w-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M15 3h6v6"
+                />
+                <path
+                  d="M10 14 21 3"
+                />
+                <path
+                  d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                />
+              </svg>
+              <span
+                class="sr-only"
+              >
+                 (opens in a new tab)
+              </span>
+            </a>
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Project type
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            Residential
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            GujRERA status
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            Under construction
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            RERA completion date
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            31 Dec 2027
+            <span
+              class="mt-1 block text-crux-text-secondary"
+            >
+              12 months left
+            </span>
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Units and booked share
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            72 booked of 120 units (60% booked)
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Carpet-area range
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            650–1,100 sq ft
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Recorded price
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            <span
+              class="t-num"
+            >
+              ₹
+              4,250
+              /sq ft
+            </span>
+            <span
+              class="mt-1 block text-crux-text-secondary"
+            >
+              Price as of 
+              15 Oct 2026
+               · 
+              Unbooked units
+            </span>
+          </dd>
+        </div>
+      </dl>
+    </section>
+    <section
+      aria-labelledby="neighbourhood-facts"
+      class="surface-card mt-5 p-5 sm:p-7"
+    >
+      <h2
+        class="text-xl font-semibold"
+        id="neighbourhood-facts"
+      >
+        Nearby essentials
+      </h2>
+      <dl
+        class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4"
+      >
+        <div
+          class="border-t border-crux-border pt-3"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Shops
+          </dt>
+          <dd
+            class="t-num mt-2 text-xl font-semibold"
+          >
+            24
+          </dd>
+        </div>
+        <div
+          class="border-t border-crux-border pt-3"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Schools
+          </dt>
+          <dd
+            class="t-num mt-2 text-xl font-semibold"
+          >
+            5
+          </dd>
+        </div>
+        <div
+          class="border-t border-crux-border pt-3"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Hospitals
+          </dt>
+          <dd
+            class="t-num mt-2 text-xl font-semibold"
+          >
+            3
+          </dd>
+        </div>
+        <div
+          class="border-t border-crux-border pt-3"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Nearest metro
+          </dt>
+          <dd
+            class="t-num mt-2 text-xl font-semibold"
+          >
+            18 min
+          </dd>
+        </div>
+      </dl>
+      <p
+        class="mt-4 text-xs text-crux-text-secondary"
+      >
+        Map data as of 
+        4 Dec 2026
+      </p>
+    </section>
+    <section
+      aria-labelledby="seven-checks"
+      class="mt-7"
+    >
+      <div
+        class="mb-4"
+      >
+        <h2
+          class="text-xl font-semibold"
+          id="seven-checks"
+        >
+          The seven checks
+        </h2>
+        <p
+          class="mt-2 text-sm leading-6 text-crux-text-secondary"
+        >
+          Tap a check to read its reason, evidence confidence and sources.
+        </p>
+      </div>
+      <ol
+        class="surface-card divide-y divide-crux-border overflow-hidden"
+      >
+        <li>
+          <button
+            aria-controls="check-L-details"
+            aria-expanded="false"
+            aria-label="L Legal: Scored"
+            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
+            type="button"
+          >
+            <span
+              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+            >
+              L
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+              >
+                <span
+                  class="font-semibold text-crux-text-primary"
+                >
+                  Legal
+                </span>
+                <span
+                  class="text-xs text-crux-text-secondary"
+                >
+                  Scored
+                </span>
+              </span>
+              <span
+                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+              >
+                Legal records support this result.
+              </span>
+            </span>
+            <span
+              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
+            >
+              82
+            </span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </button>
+        </li>
+        <li>
+          <button
+            aria-controls="check-D-details"
+            aria-expanded="false"
+            aria-label="D Delivery: Scored"
+            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
+            type="button"
+          >
+            <span
+              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+            >
+              D
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+              >
+                <span
+                  class="font-semibold text-crux-text-primary"
+                >
+                  Delivery
+                </span>
+                <span
+                  class="text-xs text-crux-text-secondary"
+                >
+                  Scored
+                </span>
+              </span>
+              <span
+                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+              >
+                Delivery records support this result.
+              </span>
+            </span>
+            <span
+              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
+            >
+              78
+            </span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </button>
+        </li>
+        <li>
+          <button
+            aria-controls="check-B-details"
+            aria-expanded="false"
+            aria-label="B Builder: Scored"
+            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
+            type="button"
+          >
+            <span
+              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+            >
+              B
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+              >
+                <span
+                  class="font-semibold text-crux-text-primary"
+                >
+                  Builder
+                </span>
+                <span
+                  class="text-xs text-crux-text-secondary"
+                >
+                  Scored
+                </span>
+              </span>
+              <span
+                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+              >
+                Builder records support this result.
+              </span>
+            </span>
+            <span
+              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
+            >
+              74
+            </span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </button>
+        </li>
+        <li>
+          <button
+            aria-controls="check-C-details"
+            aria-expanded="false"
+            aria-label="C Paperwork: Scored"
+            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
+            type="button"
+          >
+            <span
+              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+            >
+              C
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+              >
+                <span
+                  class="font-semibold text-crux-text-primary"
+                >
+                  Paperwork
+                </span>
+                <span
+                  class="text-xs text-crux-text-secondary"
+                >
+                  Scored
+                </span>
+              </span>
+              <span
+                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+              >
+                Paperwork records support this result.
+              </span>
+            </span>
+            <span
+              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
+            >
+              70
+            </span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </button>
+        </li>
+        <li>
+          <button
+            aria-controls="check-X-details"
+            aria-expanded="false"
+            aria-label="X Location: Scored"
+            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
+            type="button"
+          >
+            <span
+              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+            >
+              X
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+              >
+                <span
+                  class="font-semibold text-crux-text-primary"
+                >
+                  Location
+                </span>
+                <span
+                  class="text-xs text-crux-text-secondary"
+                >
+                  Scored
+                </span>
+              </span>
+              <span
+                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+              >
+                Location records support this result.
+              </span>
+            </span>
+            <span
+              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
+            >
+              66
+            </span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </button>
+        </li>
+        <li>
+          <button
+            aria-controls="check-P-details"
+            aria-expanded="false"
+            aria-label="P Price: Scored"
+            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
+            type="button"
+          >
+            <span
+              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+            >
+              P
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+              >
+                <span
+                  class="font-semibold text-crux-text-primary"
+                >
+                  Price
+                </span>
+                <span
+                  class="text-xs text-crux-text-secondary"
+                >
+                  Scored
+                </span>
+              </span>
+              <span
+                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+              >
+                Price records support this result.
+              </span>
+            </span>
+            <span
+              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
+            >
+              62
+            </span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </button>
+        </li>
+        <li>
+          <button
+            aria-controls="check-Z-details"
+            aria-expanded="false"
+            aria-label="Z Land: Scored"
+            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
+            type="button"
+          >
+            <span
+              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+            >
+              Z
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+              >
+                <span
+                  class="font-semibold text-crux-text-primary"
+                >
+                  Land
+                </span>
+                <span
+                  class="text-xs text-crux-text-secondary"
+                >
+                  Scored
+                </span>
+              </span>
+              <span
+                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+              >
+                Land records support this result.
+              </span>
+            </span>
+            <span
+              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
+            >
+              58
+            </span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </button>
+        </li>
+      </ol>
+    </section>
+    <section
+      aria-labelledby="could-not-check"
+      class="surface-card mt-5 p-5 sm:p-7"
+    >
+      <h2
+        class="text-xl font-semibold"
+        id="could-not-check"
+      >
+        What we couldn’t check yet and why
+      </h2>
+      <ul
+        class="mt-3 list-disc space-y-3 pl-5 text-sm leading-6 text-crux-text-secondary"
+      >
+        <li>
+          <strong
+            class="font-medium text-crux-text-primary"
+          >
+            Checking land fields
+            :
+          </strong>
+           
+          Land fields are not present in the stored filing.
+        </li>
+      </ul>
+    </section>
+    <footer
+      class="mt-6 border-t border-crux-border py-5"
+    >
+      <p
+        class="text-sm leading-6 text-crux-text-secondary"
+      >
+        Source: GujRERA public records. Includes Overture Maps data.
+      </p>
+      <p
+        class="mt-2 text-sm text-crux-text-secondary"
+      >
+        CRUX Preview, not a valuation.
+      </p>
+      <div
+        class="mt-3 flex flex-wrap gap-x-5 gap-y-2"
+      >
+        <a
+          class="inline-flex min-h-11 items-center font-medium text-crux-green-dark underline underline-offset-4"
+          href="/methodology"
+        >
+          How CRUX grades
+        </a>
+        <a
+          class="inline-flex min-h-11 items-center font-medium text-crux-green-dark underline underline-offset-4"
+          href="/disclaimer"
+        >
+          Read the disclaimer
+        </a>
+      </div>
+    </footer>
+  </article>
+</div>
+`;
+
+exports[`GradeView > matches the scorecard snapshot without showing a letter 1`] = `
+<div>
+  <article
+    class="bg-crux-bg-primary text-crux-text-primary "
+  >
+    <header
+      class="surface-panel overflow-hidden"
+    >
+      <div
+        class="bg-crux-green-tint p-5 sm:p-7"
+      >
+        <div
+          class="flex flex-wrap items-center gap-3"
+        >
+          <span
+            class="crux-chip"
+          >
+            CRUX Preview
+          </span>
+          <span
+            class="text-xs font-medium text-crux-green-deep"
+          >
+            Preview, not a valuation
+          </span>
+        </div>
+        <h1
+          class="t-h3 mt-5"
+        >
+          Example Residency
+        </h1>
+        <p
+          class="mt-2 text-sm leading-6 text-crux-green-deep"
+        >
+          Example Builders LLP · Shela, Ahmedabad
+        </p>
+        <div
+          class="mt-6 flex flex-wrap items-end justify-between gap-5"
+        >
+          <div>
+            <p
+              class="text-2xl font-semibold tracking-tight text-crux-green-deep"
+            >
+              Scorecard, 
+              4
+               of 7 checks
+            </p>
+            <p
+              class="t-eyebrow mt-3 text-crux-green-deep"
+            >
+              partial
+               result
+            </p>
+          </div>
+          <svg
+            aria-hidden="true"
+            class="lucide lucide-file-check-corner h-10 w-10 text-crux-green-dark"
+            fill="none"
+            height="24"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M10.5 22H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v6"
+            />
+            <path
+              d="M14 2v5a1 1 0 0 0 1 1h5"
+            />
+            <path
+              d="m14 20 2 2 4-4"
+            />
+          </svg>
+        </div>
+        <p
+          class="mt-5 max-w-[62ch] text-base leading-7 text-crux-green-deep"
+        >
+          The stored records support four checks; the remaining gaps are explained below.
+        </p>
+        <p
+          class="mt-3 text-sm text-crux-green-deep"
+        >
+          Medium evidence confidence
+        </p>
+        <p
+          class="mt-4 text-sm font-medium text-crux-green-deep"
+        >
+          Records last checked 
+          6 Dec 2026
+        </p>
+      </div>
+      <div
+        class="grid grid-cols-2 gap-5 p-5 sm:p-7"
+      >
+        <div
+          class="border-t border-crux-border pt-4"
+        >
+          <p
+            class="t-eyebrow text-crux-text-secondary"
+          >
+            Safety
+          </p>
+          <p
+            class="mt-2 text-lg font-semibold text-crux-text-primary"
+          >
+            <span
+              class="t-num"
+            >
+              76
+              /100
+            </span>
+          </p>
+          <p
+            class="mt-1 text-xs text-crux-text-secondary"
+          >
+            4
+             
+            checks
+             scored
+          </p>
+        </div>
+        <div
+          class="border-t border-crux-border pt-4"
+        >
+          <p
+            class="t-eyebrow text-crux-text-secondary"
+          >
+            Worth
+          </p>
+          <p
+            class="mt-2 text-lg font-semibold text-crux-text-primary"
+          >
+            Not assessed
+          </p>
+          <p
+            class="mt-1 text-xs text-crux-text-secondary"
+          >
+            0
+             
+            checks
+             scored
+          </p>
+        </div>
+      </div>
+    </header>
+    <section
+      aria-labelledby="property-facts"
+      class="surface-card mt-5 p-5 sm:p-7"
+    >
+      <h2
+        class="text-xl font-semibold"
+        id="property-facts"
+      >
+        Property facts
+      </h2>
+      <p
+        class="mt-2 text-sm text-crux-text-secondary"
+      >
+        Source: GujRERA public records
+      </p>
+      <dl
+        class="mt-3 divide-y divide-crux-border"
+      >
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Project name
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            Example Residency
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Builder
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            Example Builders LLP
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Area and district
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            Shela, Ahmedabad
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            GujRERA registration
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            <span
+              class="t-num"
+            >
+              PR/GJ/AHMEDABAD/AHMEDABAD CITY/AUDA/RAA00000/010101
+            </span>
+            <a
+              class="mt-1 flex min-h-11 w-fit items-center gap-2 font-medium text-crux-green-dark underline underline-offset-4"
+              href="https://example.com/gujrera-record"
+              rel="noreferrer"
+              target="_blank"
+            >
+              Open GujRERA record 
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-external-link h-4 w-4"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="M15 3h6v6"
+                />
+                <path
+                  d="M10 14 21 3"
+                />
+                <path
+                  d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"
+                />
+              </svg>
+              <span
+                class="sr-only"
+              >
+                 (opens in a new tab)
+              </span>
+            </a>
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Project type
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            Residential
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            GujRERA status
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            Under construction
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            RERA completion date
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            31 Dec 2027
+            <span
+              class="mt-1 block text-crux-text-secondary"
+            >
+              12 months left
+            </span>
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Units and booked share
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            72 booked of 120 units (60% booked)
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Carpet-area range
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            650–1,100 sq ft
+          </dd>
+        </div>
+        <div
+          class="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Recorded price
+          </dt>
+          <dd
+            class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
+          >
+            <span
+              class="t-num"
+            >
+              ₹
+              4,250
+              /sq ft
+            </span>
+            <span
+              class="mt-1 block text-crux-text-secondary"
+            >
+              Price as of 
+              15 Oct 2026
+               · 
+              Unbooked units
+            </span>
+          </dd>
+        </div>
+      </dl>
+    </section>
+    <section
+      aria-labelledby="neighbourhood-facts"
+      class="surface-card mt-5 p-5 sm:p-7"
+    >
+      <h2
+        class="text-xl font-semibold"
+        id="neighbourhood-facts"
+      >
+        Nearby essentials
+      </h2>
+      <dl
+        class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4"
+      >
+        <div
+          class="border-t border-crux-border pt-3"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Shops
+          </dt>
+          <dd
+            class="t-num mt-2 text-xl font-semibold"
+          >
+            24
+          </dd>
+        </div>
+        <div
+          class="border-t border-crux-border pt-3"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Schools
+          </dt>
+          <dd
+            class="t-num mt-2 text-xl font-semibold"
+          >
+            5
+          </dd>
+        </div>
+        <div
+          class="border-t border-crux-border pt-3"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Hospitals
+          </dt>
+          <dd
+            class="t-num mt-2 text-xl font-semibold"
+          >
+            3
+          </dd>
+        </div>
+        <div
+          class="border-t border-crux-border pt-3"
+        >
+          <dt
+            class="text-sm text-crux-text-muted"
+          >
+            Nearest metro
+          </dt>
+          <dd
+            class="t-num mt-2 text-xl font-semibold"
+          >
+            18 min
+          </dd>
+        </div>
+      </dl>
+      <p
+        class="mt-4 text-xs text-crux-text-secondary"
+      >
+        Map data as of 
+        4 Dec 2026
+      </p>
+    </section>
+    <section
+      aria-labelledby="seven-checks"
+      class="mt-7"
+    >
+      <div
+        class="mb-4"
+      >
+        <h2
+          class="text-xl font-semibold"
+          id="seven-checks"
+        >
+          The seven checks
+        </h2>
+        <p
+          class="mt-2 text-sm leading-6 text-crux-text-secondary"
+        >
+          Tap a check to read its reason, evidence confidence and sources.
+        </p>
+      </div>
+      <ol
+        class="surface-card divide-y divide-crux-border overflow-hidden"
+      >
+        <li>
+          <button
+            aria-controls="check-L-details"
+            aria-expanded="false"
+            aria-label="L Legal: Scored"
+            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
+            type="button"
+          >
+            <span
+              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+            >
+              L
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+              >
+                <span
+                  class="font-semibold text-crux-text-primary"
+                >
+                  Legal
+                </span>
+                <span
+                  class="text-xs text-crux-text-secondary"
+                >
+                  Scored
+                </span>
+              </span>
+              <span
+                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+              >
+                Legal records support this result.
+              </span>
+            </span>
+            <span
+              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
+            >
+              82
+            </span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </button>
+        </li>
+        <li>
+          <button
+            aria-controls="check-D-details"
+            aria-expanded="false"
+            aria-label="D Delivery: Scored"
+            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
+            type="button"
+          >
+            <span
+              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+            >
+              D
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+              >
+                <span
+                  class="font-semibold text-crux-text-primary"
+                >
+                  Delivery
+                </span>
+                <span
+                  class="text-xs text-crux-text-secondary"
+                >
+                  Scored
+                </span>
+              </span>
+              <span
+                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+              >
+                Delivery records support this result.
+              </span>
+            </span>
+            <span
+              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
+            >
+              78
+            </span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </button>
+        </li>
+        <li>
+          <button
+            aria-controls="check-B-details"
+            aria-expanded="false"
+            aria-label="B Builder: Scored"
+            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
+            type="button"
+          >
+            <span
+              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+            >
+              B
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+              >
+                <span
+                  class="font-semibold text-crux-text-primary"
+                >
+                  Builder
+                </span>
+                <span
+                  class="text-xs text-crux-text-secondary"
+                >
+                  Scored
+                </span>
+              </span>
+              <span
+                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+              >
+                Builder records support this result.
+              </span>
+            </span>
+            <span
+              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
+            >
+              74
+            </span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </button>
+        </li>
+        <li>
+          <button
+            aria-controls="check-C-details"
+            aria-expanded="false"
+            aria-label="C Paperwork: Scored"
+            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
+            type="button"
+          >
+            <span
+              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+            >
+              C
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+              >
+                <span
+                  class="font-semibold text-crux-text-primary"
+                >
+                  Paperwork
+                </span>
+                <span
+                  class="text-xs text-crux-text-secondary"
+                >
+                  Scored
+                </span>
+              </span>
+              <span
+                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+              >
+                Paperwork records support this result.
+              </span>
+            </span>
+            <span
+              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
+            >
+              70
+            </span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </button>
+        </li>
+        <li>
+          <button
+            aria-controls="check-X-details"
+            aria-expanded="false"
+            aria-label="X Location: Not assessed"
+            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
+            type="button"
+          >
+            <span
+              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+            >
+              X
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+              >
+                <span
+                  class="font-semibold text-crux-text-primary"
+                >
+                  Location
+                </span>
+                <span
+                  class="text-xs text-crux-text-secondary"
+                >
+                  Not assessed
+                </span>
+              </span>
+              <span
+                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+              >
+                Location evidence is not complete yet.
+              </span>
+            </span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </button>
+        </li>
+        <li>
+          <button
+            aria-controls="check-P-details"
+            aria-expanded="false"
+            aria-label="P Price: Not assessed"
+            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
+            type="button"
+          >
+            <span
+              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+            >
+              P
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+              >
+                <span
+                  class="font-semibold text-crux-text-primary"
+                >
+                  Price
+                </span>
+                <span
+                  class="text-xs text-crux-text-secondary"
+                >
+                  Not assessed
+                </span>
+              </span>
+              <span
+                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+              >
+                Price evidence is not complete yet.
+              </span>
+            </span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </button>
+        </li>
+        <li>
+          <button
+            aria-controls="check-Z-details"
+            aria-expanded="false"
+            aria-label="Z Land: Coming soon"
+            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
+            type="button"
+          >
+            <span
+              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+            >
+              Z
+            </span>
+            <span
+              class="min-w-0 flex-1"
+            >
+              <span
+                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+              >
+                <span
+                  class="font-semibold text-crux-text-primary"
+                >
+                  Land
+                </span>
+                <span
+                  class="text-xs text-crux-text-secondary"
+                >
+                  Coming soon
+                </span>
+              </span>
+              <span
+                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+              >
+                Land records are coming soon.
+              </span>
+            </span>
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="m6 9 6 6 6-6"
+              />
+            </svg>
+          </button>
+        </li>
+      </ol>
+    </section>
+    <section
+      aria-labelledby="could-not-check"
+      class="surface-card mt-5 p-5 sm:p-7"
+    >
+      <h2
+        class="text-xl font-semibold"
+        id="could-not-check"
+      >
+        What we couldn’t check yet and why
+      </h2>
+      <ul
+        class="mt-3 list-disc space-y-3 pl-5 text-sm leading-6 text-crux-text-secondary"
+      >
+        <li>
+          <strong
+            class="font-medium text-crux-text-primary"
+          >
+            Location
+            :
+          </strong>
+           
+          The available records were not enough for a useful assessment.
+        </li>
+        <li>
+          <strong
+            class="font-medium text-crux-text-primary"
+          >
+            Price
+            :
+          </strong>
+           
+          The available records were not enough for a useful assessment.
+        </li>
+        <li>
+          <strong
+            class="font-medium text-crux-text-primary"
+          >
+            Land
+            :
+          </strong>
+           
+          The land fields are not in our records yet.
+        </li>
+        <li>
+          <strong
+            class="font-medium text-crux-text-primary"
+          >
+            Checking land fields
+            :
+          </strong>
+           
+          Land fields are not present in the stored filing.
+        </li>
+      </ul>
+    </section>
+    <footer
+      class="mt-6 border-t border-crux-border py-5"
+    >
+      <p
+        class="text-sm leading-6 text-crux-text-secondary"
+      >
+        Source: GujRERA public records. Includes Overture Maps data.
+      </p>
+      <p
+        class="mt-2 text-sm text-crux-text-secondary"
+      >
+        CRUX Preview, not a valuation.
+      </p>
+      <div
+        class="mt-3 flex flex-wrap gap-x-5 gap-y-2"
+      >
+        <a
+          class="inline-flex min-h-11 items-center font-medium text-crux-green-dark underline underline-offset-4"
+          href="/methodology"
+        >
+          How CRUX grades
+        </a>
+        <a
+          class="inline-flex min-h-11 items-center font-medium text-crux-green-dark underline underline-offset-4"
+          href="/disclaimer"
+        >
+          Read the disclaimer
+        </a>
+      </div>
+    </footer>
+  </article>
+</div>
+`;
