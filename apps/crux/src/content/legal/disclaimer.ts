@@ -25,7 +25,7 @@ export const disclaimerDoc: LegalDoc = {
         para(
           "A CRUX Grade is an ",
           strong("opinion"),
-          ". It is produced by applying a published set of rules — the CRUX Grading Mechanism — to information obtained from public records, principally filings made by developers themselves with the Gujarat Real Estate Regulatory Authority and records published by the RERA Appellate Tribunal and the Insolvency and Bankruptcy Board of India.",
+          ". It is produced by applying CGM-2.1, a published set of rules, to information obtained from public records, principally filings made by developers themselves with the Gujarat Real Estate Regulatory Authority, GujRERA complaint records and insolvency records matched to the promoter by Corporate Identity Number.",
         ),
         para(
           "A CRUX Grade is a statement of our opinion about the information available to us on the date shown. It is not a statement of fact about any project, promoter, developer or person, and it must not be read as one.",
@@ -71,12 +71,12 @@ export const disclaimerDoc: LegalDoc = {
             "Filings made by developers with the Gujarat Real Estate Regulatory Authority, including certified forms and quarterly progress reports;",
           ),
           rich(
-            "Records published by the RERA Appellate Tribunal and the Insolvency and Bankruptcy Board of India. We do not yet search the Gujarat High Court, the Supreme Court, district courts, NCLT or consumer commissions; these are next;",
+            "Insolvency records published by the Insolvency and Bankruptcy Board of India and matched to the promoter by Corporate Identity Number. Name-only court matches are not shown or scored in the public Preview;",
           ),
           rich(
-            "Complaint and order records of the Gujarat real estate regulatory authority and its appellate tribunal;",
+            "Complaint and order records published by the Gujarat Real Estate Regulatory Authority;",
           ),
-          rich("Location and connectivity data from Microsoft Azure Maps."),
+          rich("Neighbourhood counts and connectivity from Overture Maps, government school, hospital and transport records, and Google Places Aggregate; Google Maps data is credited where used. Air quality, where shown, is a Google Air Quality average for the period named on the page and is not scored in the Preview."),
         ),
         para(
           "We do not control any of these sources. They may be incomplete, out of date, mis-indexed or wrong. Records may be added or removed without notice. ",
@@ -91,18 +91,12 @@ export const disclaimerDoc: LegalDoc = {
       heading: "4. Court records and identity matching",
       blocks: [
         para(
-          "Indian court records are indexed by party name. Names repeat, and companies share names with unrelated companies. CRUX therefore applies a documented matching procedure and assigns each potential match a confidence value.",
+          "Public Preview legal items are limited to GujRERA complaint records and insolvency records matched to the promoter by Corporate Identity Number (CIN), with a source link. A similar or identical name by itself is not enough to connect a court record to a project or promoter.",
         ),
         bullets(
-          rich(
-            "Where confidence is high, the matter is counted in the grade and shown to signed-in users with a link to the underlying record.",
-          ),
-          rich(
-            "Where confidence is moderate, the matter is ",
-            strong("not counted"),
-            " in the grade, and is shown only as something a user should verify independently.",
-          ),
-          rich("Where confidence is low, the matter is excluded entirely."),
+          rich("Name-only High Court, Supreme Court and other court matches are never publicly shown or scored in the Preview."),
+          rich("Complaint and insolvency items use neutral, factual wording and link to the public record where one is available."),
+          rich("No public banner names an individual. Pending proceedings are not findings of guilt, liability or misconduct."),
         ),
         callout(
           strong(
@@ -120,8 +114,8 @@ export const disclaimerDoc: LegalDoc = {
       heading: '5. "No cases found" does not mean "clean"',
       blocks: [
         para(
-          "Where our search of a forum is incomplete, CRUX says so and limits the grade accordingly. Where we have too little verified information to form a responsible opinion, CRUX refuses to grade and marks the project ",
-          strong("Not Rated"),
+          "Where our search of a forum is incomplete, CRUX says so and limits the grade accordingly. Where we have enough records for only part of the picture, the event Preview may show a Scorecard with the number of checks completed and no letter. Where the records do not meet that minimum, the project is marked ",
+          strong("Not graded yet"),
           ". An absence of adverse findings on CRUX is never evidence that no adverse facts exist.",
         ),
       ],

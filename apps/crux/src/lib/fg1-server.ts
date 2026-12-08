@@ -1,0 +1,44 @@
+import type { GradePayload } from "@/lib/fg1/types";
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api";
+
+export type ServerGradeResult =
+  | { kind: "graded"; payload: GradePayload }
+  | { kind: "not_graded"; payload: GradePayload | null; reason: string }
+  | { kind: "suppressed"; reason: string }
+  | { kind: "unavailable" };
+
+interface GradeEnvelope {
+  payload?: GradePayload;
+  error?: { code?: string; message?: string };
+  reason_code?: string;
+}
+
+/** Server-side ISR read. It never runs the engine and never contains visitor data. */
+export async function fetchPublicGrade(projectId: string): Promise<ServerGradeResult> {
+  if (!/^\d{1,10}$/.test(projectId)) {
+    return { kind: "not_graded", payload: null, reason: "This project is not in our records yet." };
+  }
+  try {
+    const response = await fetch(`${API_URL}/cgm21/public/grade/${projectId}`, {
+      next: { revalidate: 3600 },
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(8000),
+    });
+    const body = await response.json().catch(() => null) as GradeEnvelope | null;
+    if (response.ok && body?.payload) return { kind: "graded", payload: body.payload };
+    if (response.status === 404 && body?.reason_code === "temporarily_unavailable") {
+      return { kind: "suppressed", reason: "This project is temporarily unavailable while we review its records." };
+    }
+    if (response.status === 404) {
+      return {
+        kind: "not_graded",
+        payload: body?.payload ?? null,
+        reason: body?.payload?.not_graded_reason || body?.error?.message || "Not enough checked records yet for a public grade.",
+      };
+    }
+    return { kind: "unavailable" };
+  } catch {
+    return { kind: "unavailable" };
+  }
+}

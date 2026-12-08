@@ -1,0 +1,160 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`NotGradedView > matches the not-graded snapshot with identity, reason and no grade 1`] = `
+<div>
+  <section
+    aria-label="Project not graded yet"
+    class="bg-crux-bg-primary px-5 py-8 text-crux-text-primary sm:px-8 "
+  >
+    <div
+      class="mx-auto max-w-2xl"
+    >
+      <span
+        class="crux-chip"
+      >
+        CRUX Preview
+      </span>
+      <h1
+        class="t-h3 mt-5"
+      >
+        Not graded yet
+      </h1>
+      <p
+        class="t-lead mt-4 max-w-[60ch] text-crux-text-secondary"
+      >
+        Delivery and location records are not complete enough for a useful public result.
+      </p>
+      <section
+        aria-labelledby="not-graded-project"
+        class="surface-card mt-6 p-5 sm:p-6"
+      >
+        <h2
+          class="text-lg font-semibold"
+          id="not-graded-project"
+        >
+          Example Residency
+        </h2>
+        <dl
+          class="mt-4 space-y-3 text-sm leading-6"
+        >
+          <div>
+            <dt
+              class="text-crux-text-muted"
+            >
+              Builder
+            </dt>
+            <dd>
+              Example Builders LLP
+            </dd>
+          </div>
+          <div>
+            <dt
+              class="text-crux-text-muted"
+            >
+              Location
+            </dt>
+            <dd>
+              Shela, Ahmedabad
+            </dd>
+          </div>
+          <div>
+            <dt
+              class="text-crux-text-muted"
+            >
+              GujRERA registration
+            </dt>
+            <dd
+              class="t-num break-words"
+            >
+              PR/GJ/AHMEDABAD/AHMEDABAD CITY/AUDA/RAA00000/010101
+            </dd>
+          </div>
+        </dl>
+      </section>
+      <section
+        aria-labelledby="notify-title"
+        class="surface-card mt-5 p-5 sm:p-6"
+      >
+        <h2
+          class="text-lg font-semibold"
+          id="notify-title"
+        >
+          Keep this project on your list
+        </h2>
+        <p
+          class="mt-2 text-sm leading-6 text-crux-text-secondary"
+        >
+          Save a notify request and we’ll keep your email private.
+        </p>
+        <form
+          class="mt-5"
+          novalidate=""
+        >
+          <label
+            class="t-eyebrow block text-crux-text-secondary"
+            for="_r_0_-email"
+          >
+            Email address
+          </label>
+          <input
+            aria-describedby="_r_0_-consent"
+            autocomplete="email"
+            class="min-h-12 w-full rounded-[var(--radius-control)] border border-crux-border bg-crux-bg-primary px-4 py-3 text-base text-crux-text-primary placeholder:text-crux-text-muted focus:border-crux-green-mid disabled:opacity-60 mt-2"
+            id="_r_0_-email"
+            inputmode="email"
+            placeholder="you@example.com"
+            required=""
+            type="email"
+            value=""
+          />
+          <label
+            class="mt-3 flex min-h-11 cursor-pointer items-start gap-3 text-sm leading-6 text-crux-text-secondary"
+            id="_r_0_-consent"
+          >
+            <input
+              class="mt-1 h-5 w-5 shrink-0 accent-crux-green"
+              required=""
+              type="checkbox"
+            />
+            <span>
+              I consent to CRUX storing my email privately for this notify request. It won’t be shared or exported.
+            </span>
+          </label>
+          <button
+            class="btn-crux btn-crux--block mt-4"
+            type="submit"
+          >
+            <svg
+              aria-hidden="true"
+              class="lucide lucide-bell h-4 w-4"
+              fill="none"
+              height="24"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              viewBox="0 0 24 24"
+              width="24"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M10.268 21a2 2 0 0 0 3.464 0"
+              />
+              <path
+                d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"
+              />
+            </svg>
+            Save notify request
+          </button>
+        </form>
+      </section>
+      <p
+        class="mt-5 text-sm text-crux-text-secondary"
+      >
+        Records last checked 
+        6 Dec 2026
+      </p>
+    </div>
+  </section>
+</div>
+`;
