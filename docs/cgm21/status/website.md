@@ -4,6 +4,7 @@ _Updated 2026-12-07. Source: CRUX_FG1_LAUNCH_SPEC.md v1.1 LOCKED and CGM-2.1 Par
 
 ## Branch
 - `launch/free-grade`, worktree `~/Desktop/ComfHutt-web-fg1`.
+- Release commit `ee1264e` pushed to `origin/launch/free-grade`. PR handoff: https://github.com/MurtazaPatel/ComfHutt-web/pull/new/launch/free-grade (`gh` CLI unavailable locally).
 - D-24 complete: truth-pass fast-forwarded to `main` at `4fe2910`; nested `apps/crux/.git` renamed to `.git.pre-fg1-backup`.
 - Public copy treats this as the official Free Grade product launch, not an event-only microsite. D-34 Scorecard sunset is unchanged.
 
