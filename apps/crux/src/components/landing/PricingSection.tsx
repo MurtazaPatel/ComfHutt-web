@@ -25,7 +25,7 @@ export default function PricingSection() {
             <p className="t-eyebrow text-crux-mint">Live now</p><h3 className="t-h3 mt-3 text-crux-ink-text">CRUX Free Grade</h3>
             <p className="mt-5 text-[42px] font-extrabold leading-none text-crux-ink-text">₹0</p><p className="mt-2 text-[13px] text-crux-ink-muted">Every project, every visitor</p>
             <div className="flex-1"><Features items={FREE_FEATURES} dark /></div>
-            <Link href="/#search" className="btn-crux btn-crux--block mt-7 min-h-12">Grade a project free</Link>
+            <Link href="/#search" className="btn-crux btn-crux--block mt-7 min-h-12">Search the Ahmedabad catalog</Link>
           </article>
 
           <article className="surface-card flex flex-col rounded-[var(--radius-panel)] p-6 md:p-7">

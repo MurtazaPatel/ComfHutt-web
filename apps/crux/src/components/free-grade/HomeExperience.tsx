@@ -229,7 +229,7 @@ export default function HomeExperience() {
             <Link href="#features" className="hidden min-h-11 items-center text-[13px] font-medium text-crux-text-secondary hover:text-crux-text-primary lg:inline-flex">Seven checks</Link>
             <Link href="#pricing" className="hidden min-h-11 items-center text-[13px] font-medium text-crux-text-secondary hover:text-crux-text-primary md:inline-flex">Pricing</Link>
             <Link href={isSignedIn ? "/dashboard" : "/signin"} className="inline-flex min-h-11 items-center px-2 text-[13px] font-medium text-crux-text-secondary hover:text-crux-text-primary">{isSignedIn ? "Dashboard" : "Sign in"}</Link>
-            <Link href="#search" className="btn-crux btn-crux--sm hidden sm:inline-flex">Grade a project</Link>
+            <Link href="#search" className="btn-crux btn-crux--sm hidden sm:inline-flex">Search catalog</Link>
           </div>
         </div>
       </nav>
@@ -320,7 +320,7 @@ export default function HomeExperience() {
         {searched && !searching && results.length === 0 && query.trim().length >= 2 && phase === "idle" && (
           <section className="surface-card mx-auto mt-6 max-w-2xl p-6" aria-labelledby="no-result-title">
             <h2 id="no-result-title" className="t-h3">Not in the current project index</h2>
-            <p className="mt-2 text-[14px] leading-relaxed text-crux-text-secondary">We haven’t graded that search yet. Leave your email only if you want an availability notification.</p>
+            <p className="mt-2 text-[14px] leading-relaxed text-crux-text-secondary">That search is not in the Ahmedabad catalog yet. Leave your email only if you want to hear when more projects are added; this does not start a new grading request.</p>
             <NotifyForm className="mt-5" query={query.trim().slice(0, 80)} onSubmit={submitNotify} onNotify={() => trackEvent("notify_signup")} />
           </section>
         )}

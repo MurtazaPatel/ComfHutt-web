@@ -66,7 +66,7 @@ export default function FooterCTA({ methodologyVersion, methodologyHash }: Foote
             </p>
           </div>
           <p className="mt-5 max-w-[85ch] text-[13px] leading-relaxed text-crux-text-secondary">
-            CRUX is independent. It is not affiliated with or endorsed by GujRERA, any court, government body, developer or listing portal. Something look wrong? <Link href="/dispute" className="font-medium text-crux-green-dark underline underline-offset-2">Tell us through the correction process</Link>.
+            CRUX is independent. It is not affiliated with or endorsed by GujRERA, any court, government body, developer or listing portal. Something look wrong? <Link href="/dispute" className="inline-flex min-h-11 items-center font-medium text-crux-green-dark underline underline-offset-2">Tell us through the correction process</Link>.
           </p>
         </section>
 
