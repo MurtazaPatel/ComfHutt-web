@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import FooterCTA from "@/components/landing/FooterCTA";
+import AskChat from "@/components/ask/AskChat";
+import { ASK_CHAT_ENABLED, ASK_TYPED_ENABLED } from "@/config/ask";
 import PublicProject from "@/components/free-grade/PublicProject";
 import { fetchPublicGrade } from "@/lib/fg1-server";
 
@@ -35,6 +37,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function PublicGradePage({ params }: PageProps) {
   const { id } = await params;
   const result = await fetchPublicGrade(id);
+  // Keyed by project: moving between two shared links starts a fresh chat.
+  if (ASK_CHAT_ENABLED) return <AskChat key={id} initial={{ projectId: id, result }} typedQuestions={ASK_TYPED_ENABLED} />;
   const payload = "payload" in result ? result.payload : null;
   return (
     <>
