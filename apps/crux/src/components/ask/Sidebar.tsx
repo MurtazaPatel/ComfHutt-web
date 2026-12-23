@@ -1,0 +1,190 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState, type MouseEvent } from "react";
+import { Bookmark, ChevronDown, Columns3, LayoutDashboard, ListChecks, PanelLeftClose, SquarePen, X } from "lucide-react";
+import type { VisitProject } from "@/lib/ask/visit";
+import type { KeptData } from "@/lib/ask/kept";
+import { CHAT_HOME } from "@/config/ask";
+import { cn } from "@/lib/utils";
+import type { AskView, KeptView } from "./views";
+import { useDialog } from "./useDialog";
+import type { Viewer } from "./useKept";
+
+const ABOUT = [
+  { href: "/", label: "CRUX home page" },
+  { href: "/methodology", label: "How CRUX grades" },
+  { href: "/disclaimer", label: "Clear Limits" },
+  { href: "/dispute", label: "Dispute a grade" },
+  { href: "/terms", label: "Terms of Use" },
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/contact", label: "Contact" },
+];
+
+const ROW =
+  "flex min-h-11 w-full touch-manipulation items-center gap-3 rounded-[var(--radius-control)] px-3 text-left text-[14px] text-crux-text-primary transition-colors duration-150 hover:bg-crux-green-tint active:bg-crux-green-tint aria-[current=page]:bg-crux-green-tint aria-[current=page]:font-medium motion-reduce:transition-none";
+const ICON_BUTTON =
+  "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-crux-text-secondary transition-colors duration-150 hover:bg-crux-green-tint hover:text-crux-text-primary focus-visible:rounded-full motion-reduce:transition-none";
+
+export interface SidebarProps {
+  view: AskView;
+  viewer: Viewer;
+  visit: VisitProject[];
+  kept: KeptData;
+  /** The project on screen, marked in the list. */
+  openId?: string;
+  signInHref: string;
+  onNewCheck: () => void;
+  onProject: (project: VisitProject) => void;
+  onView: (view: KeptView) => void;
+  /** Signing in from here is not about one project, so nothing is waiting to be finished. */
+  onSignIn: () => void;
+}
+
+export function plainClick(event: MouseEvent) {
+  return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+}
+
+export function Wordmark() {
+  return (
+    <>
+      <span className="text-[20px] font-bold tracking-[-0.03em]">CRUX</span>
+      <span className="flex items-end gap-1.5 pb-0.5">
+        <span className="text-[11px] text-crux-text-secondary">by</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/comfhutt-logo.svg" alt="ComfHutt" width={64} height={13} className="h-[13px] w-auto opacity-60" />
+      </span>
+    </>
+  );
+}
+
+function SidebarContent({ view, viewer, visit, kept, openId, signInHref, onNewCheck, onProject, onView, onSignIn, onHide, hideLabel, HideIcon }: SidebarProps & {
+  onHide: () => void;
+  hideLabel: string;
+  HideIcon: typeof X;
+}) {
+  const [about, setAbout] = useState(false);
+  const newCheck = (event: MouseEvent) => {
+    if (!plainClick(event)) return;
+    event.preventDefault();
+    onNewCheck();
+  };
+  const lists = [
+    { view: "saved" as const, label: "Saved", Icon: Bookmark, count: kept.projects.length },
+    { view: "compare" as const, label: "Compare", Icon: Columns3, count: 0 },
+    { view: "checklist" as const, label: "My checklist", Icon: ListChecks, count: Object.keys(kept.checklists).length },
+  ];
+
+  return (
+    <div className="flex h-full w-full flex-col bg-crux-bg-primary">
+      <div className="flex h-14 shrink-0 items-center justify-between pl-5 pr-2">
+        <Link href={CHAT_HOME} onClick={newCheck} className="flex min-h-11 items-center gap-2.5 text-crux-text-primary"><Wordmark /></Link>
+        <button type="button" onClick={onHide} aria-label={hideLabel} title={hideLabel} className={ICON_BUTTON}><HideIcon aria-hidden size={19} /></button>
+      </div>
+
+      <nav aria-label="Your checks" className="flex min-h-0 flex-1 flex-col px-2 pt-2">
+        <Link href={CHAT_HOME} onClick={newCheck} className={cn(ROW, "font-medium")}><SquarePen aria-hidden size={18} />New check</Link>
+        <div className="mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3">
+          <h2 className="px-3 text-[12px] font-medium leading-5 text-crux-text-secondary">This visit</h2>
+          {visit.length === 0
+            ? <p className="mt-1 px-3 text-[13px] leading-5 text-crux-text-secondary">Projects you check appear here until you close this tab.</p>
+            : (
+              <ul className="mt-1">
+                {visit.map((project) => (
+                  <li key={project.id}>
+                    <button type="button" onClick={() => onProject(project)} aria-current={view === "chat" && project.id === openId ? "page" : undefined} className={ROW}>
+                      <span className="min-w-0 flex-1 truncate" title={project.name}>{project.name}</span>
+                      <span className="shrink-0 text-[12px] text-crux-text-secondary">{project.outcome.replace(/^Grade /, "")}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+        </div>
+
+        {/* One height for both, so the list above never moves when the sign-in check finishes. */}
+        <div className="flex min-h-[148px] shrink-0 flex-col justify-end border-t border-crux-line py-2">
+          {viewer === "in" && lists.map(({ view: target, label, Icon, count }) => (
+            <button key={target} type="button" onClick={() => onView(target)} aria-current={view === target ? "page" : undefined} className={ROW}>
+              <Icon aria-hidden size={18} className="shrink-0" />
+              <span className="flex-1">{label}</span>
+              {count > 0 && <span className="text-[12px] text-crux-text-secondary">{count}</span>}
+            </button>
+          ))}
+          {viewer === "out" && (
+            <div className="ask-in px-3 pb-2 pt-1">
+              <p className="text-[13px] leading-5 text-crux-text-secondary">Sign in to save projects, compare them and keep a checklist. Grades stay free without it.</p>
+              <Link href={signInHref} onClick={onSignIn} className="btn-crux btn-crux--outline mt-3 w-full">Sign in</Link>
+            </div>
+          )}
+        </div>
+
+        <div className="shrink-0 border-t border-crux-line py-2">
+          <button type="button" aria-expanded={about} onClick={() => setAbout((open) => !open)} className={cn(ROW, "text-crux-text-secondary")}>
+            <span className="flex-1">About CRUX</span>
+            <ChevronDown aria-hidden size={16} className={cn("transition-transform duration-200 motion-reduce:transition-none", !about && "rotate-180")} />
+          </button>
+          {about && (
+            <ul className="ask-in max-h-[40svh] overflow-y-auto">
+              {ABOUT.map((link) => <li key={link.href}><Link href={link.href} className={cn(ROW, "text-crux-text-secondary")}>{link.label}</Link></li>)}
+              {viewer === "in" && <li><Link href="/dashboard" className={cn(ROW, "text-crux-text-secondary")}><LayoutDashboard aria-hidden size={16} />Dashboard</Link></li>}
+            </ul>
+          )}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+/** Beside the chat on a computer. It opens by default and folds away completely. */
+export function DockedSidebar({ open, onHide, ...props }: SidebarProps & { open: boolean; onHide: () => void }) {
+  return (
+    <aside
+      aria-label="Sidebar"
+      inert={!open}
+      className={cn(
+        "hidden shrink-0 overflow-hidden transition-[width] duration-200 ease-[var(--ease-crux)] motion-reduce:transition-none lg:block",
+        open ? "w-[264px]" : "w-0",
+      )}
+    >
+      <div className="h-full w-[264px] border-r border-crux-line">
+        <SidebarContent {...props} onHide={onHide} hideLabel="Close sidebar" HideIcon={PanelLeftClose} />
+      </div>
+    </aside>
+  );
+}
+
+/** Over the chat on a phone or tablet, closed until asked for. */
+export function SidebarDrawer({ open, onClose, ...props }: SidebarProps & { open: boolean; onClose: () => void }) {
+  const dialog = useDialog(open, onClose);
+
+  // Widening the window past the drawer's size must not leave the page behind it inert.
+  useEffect(() => {
+    if (!open) return;
+    const wide = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => { if (wide.matches) onClose(); };
+    wide.addEventListener("change", onChange);
+    return () => wide.removeEventListener("change", onChange);
+  }, [open, onClose]);
+
+  const after = <Args extends unknown[]>(action: (...args: Args) => void) => (...args: Args) => {
+    dialog.ref.current?.close();
+    action(...args);
+  };
+
+  return (
+    <dialog {...dialog} aria-label="Menu" className="ask-drawer">
+      {open && (
+        <SidebarContent
+          {...props}
+          onNewCheck={after(props.onNewCheck)}
+          onProject={after(props.onProject)}
+          onView={after(props.onView)}
+          onHide={() => dialog.ref.current?.close()}
+          hideLabel="Close menu"
+          HideIcon={X}
+        />
+      )}
+    </dialog>
+  );
+}

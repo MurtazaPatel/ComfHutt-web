@@ -45,6 +45,23 @@ export const QUESTIONS: Record<QuestionId, string> = {
 export const NOT_IN_RECORDS = "isn’t in the records CRUX reads";
 export const NO_ADVICE = "CRUX doesn’t tell you whether to buy. That decision is yours.";
 
+/** What helps next after each answer, so the row of questions moves on with the reader. */
+const FOLLOWS: Record<QuestionId, QuestionId[]> = {
+  why: ["missing", "ask_builder", "on_time"],
+  on_time: ["ask_builder", "missing", "why"],
+  missing: ["ask_builder", "on_time", "why"],
+  ask_builder: ["on_time", "missing", "why"],
+};
+
+/** Every question stays on offer. The ones already asked about this project go to the end. */
+export function nextQuestions(payload: GradePayload, asked: readonly QuestionId[]): QuestionId[] {
+  const offered = questionsFor(payload);
+  const last = asked.at(-1);
+  const order = last ? [...FOLLOWS[last], last] : offered;
+  const allowed = order.filter((question) => offered.includes(question));
+  return [...allowed.filter((question) => !asked.includes(question)), ...allowed.filter((question) => asked.includes(question))];
+}
+
 /** A project with no grade already states its reason, so "Why this grade?" is not offered. */
 export function questionsFor(payload: GradePayload): QuestionId[] {
   return payload.display_mode === "not_graded"
@@ -168,16 +185,9 @@ function onTime(payload: GradePayload): Pick<Answer, "lead" | "points"> {
   return { lead: { text: lead, sources: [records] }, points };
 }
 
-function missing(payload: GradePayload): Pick<Answer, "lead" | "points"> {
-  const { project, facts } = payload;
-  const records = recordSource(payload);
-  const points: AnswerPoint[] = orderedChecks(payload)
-    .filter((check) => check.state !== "scored")
-    .map((check) => ({ label: check.name, text: sentence(gapReason(check)), sources: checkSources(check, payload) }));
-  for (const step of payload.grading_steps.filter((item) => item.status === "missing")) {
-    points.push({ label: step.label, text: sentence(step.finding), sources: stepSources(step, payload) });
-  }
-  const absent = [
+/** Details a buyer would expect that the stored record does not hold. */
+export function absentFacts({ project, facts }: GradePayload): string[] {
+  return [
     !project.rera_registration && "GujRERA registration number",
     !project.promoter_name && "builder name",
     !project.rera_completion_date && "RERA completion date",
@@ -186,6 +196,18 @@ function missing(payload: GradePayload): Pick<Answer, "lead" | "points"> {
     !facts?.unit_carpet_sqft && "carpet-area range",
     !facts?.price && "recent price",
   ].filter((item): item is string => Boolean(item));
+}
+
+function missing(payload: GradePayload): Pick<Answer, "lead" | "points"> {
+  const { project } = payload;
+  const records = recordSource(payload);
+  const points: AnswerPoint[] = orderedChecks(payload)
+    .filter((check) => check.state !== "scored")
+    .map((check) => ({ label: check.name, text: sentence(gapReason(check)), sources: checkSources(check, payload) }));
+  for (const step of payload.grading_steps.filter((item) => item.status === "missing")) {
+    points.push({ label: step.label, text: sentence(step.finding), sources: stepSources(step, payload) });
+  }
+  const absent = absentFacts(payload);
   if (absent.length > 0) {
     points.push({ label: "Not on the stored record", text: sentence(absent.join(", ")), sources: [records] });
   }
