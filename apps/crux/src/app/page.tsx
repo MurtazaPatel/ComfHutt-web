@@ -1,31 +1,32 @@
+import type { Metadata } from "next";
 import HomeExperience from "@/components/free-grade/HomeExperience";
+import HeroSection from "@/components/landing/HeroSection";
 import HowItWorks from "@/components/landing/HowItWorks";
 import SevenChecks from "@/components/landing/SevenChecks";
 import FeedbackSection from "@/components/free-grade/FeedbackSection";
 import PricingSection from "@/components/landing/PricingSection";
 import FooterCTA from "@/components/landing/FooterCTA";
-import AskChat from "@/components/ask/AskChat";
-import { ASK_CHAT_ENABLED, ASK_TYPED_ENABLED } from "@/config/ask";
+import { ASK_CHAT_ENABLED } from "@/config/ask";
 
 /** Static shell; the public index and grades load once from CDN in the browser. */
 export const revalidate = 3600;
 
+const LANDING_DESCRIPTION =
+  "See what the public records say about RERA-registered projects in Ahmedabad: seven checks, each with its reason and source. Free, no sign-in.";
+
+export const metadata: Metadata = ASK_CHAT_ENABLED
+  ? {
+      description: LANDING_DESCRIPTION,
+      openGraph: { type: "website", url: "/", siteName: "CRUX Preview by ComfHutt", title: "The CRUX of any property, in minutes", description: LANDING_DESCRIPTION, locale: "en_IN" },
+      twitter: { card: "summary_large_image", title: "The CRUX of any property, in minutes", description: LANDING_DESCRIPTION },
+    }
+  : {};
+
 export default function Home() {
-  if (ASK_CHAT_ENABLED) {
-    return (
-      <AskChat typedQuestions={ASK_TYPED_ENABLED}>
-        <HowItWorks />
-        <SevenChecks />
-        <FeedbackSection />
-        <PricingSection />
-        <FooterCTA />
-      </AskChat>
-    );
-  }
   return (
     <>
       <main className="flex-1">
-        <HomeExperience />
+        {ASK_CHAT_ENABLED ? <HeroSection /> : <HomeExperience />}
         <HowItWorks />
         <SevenChecks />
         <FeedbackSection />

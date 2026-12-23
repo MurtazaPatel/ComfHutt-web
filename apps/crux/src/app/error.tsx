@@ -1,5 +1,6 @@
 "use client";
 
+import { gradeHref } from "@/config/ask";
 import Link from "next/link";
 
 export default function ErrorPage({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
@@ -13,7 +14,7 @@ export default function ErrorPage({ retry }: { error: Error & { digest?: string 
         </p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
           <button type="button" onClick={retry} className="btn-crux min-h-12 px-6">Try again</button>
-          <Link href="/#search" className="btn-crux btn-crux--outline min-h-12 px-6">Back to search</Link>
+          <Link href={gradeHref()} className="btn-crux btn-crux--outline min-h-12 px-6">Back to search</Link>
         </div>
       </section>
     </main>

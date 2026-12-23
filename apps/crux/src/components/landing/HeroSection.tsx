@@ -3,41 +3,29 @@
 import { useRef, useSyncExternalStore } from "react";
 import { motion, MotionConfig, useInView, type Variants } from "framer-motion";
 import Link from "next/link";
-import ChatInput from "@/components/ChatInput";
-import ProofStrip from "@/components/landing/ProofStrip";
-import type { LandingStats } from "@/lib/landing-stats";
+import { useAuth } from "@clerk/nextjs";
+import HeroBox from "@/components/landing/HeroBox";
+import { CHAT_HOME } from "@/config/ask";
+import { CGM21_CHECKS } from "@/content/cgm21";
+import { withReturn } from "@/lib/auth/return-path";
 import ScrollProgress from "@/components/motion/ScrollProgress";
 import SurveyCrosshair from "@/components/motion/SurveyCrosshair";
-import { MODULE_ORDER, MODULE_LABEL } from "@/lib/grade";
-
-/**
- * The source list that used to sit here has moved to SevenChecks — it belongs
- * with "what we check", not with the headline, and moving it made room for the
- * proof strip the ticker used to occupy.
- */
-
-interface HeroSectionProps {
-  /** Live corpus counters. Null when the stats endpoint did not answer: the strip is then hidden. */
-  stats: LandingStats | null;
-}
 
 /**
  * An illustration of the grade surface, labelled as one.
  *
  * Every figure below is invented, which is why the frame says so twice: a badge
- * in the chrome and a line under the card. The old mockup showed a 0–100 number
- * as the headline, plus a fair value, a gross yield and an environmental-risk row,
- * as though they were output from a real report — three of those four are not
- * products CRUX has, and none of the numbers came from anywhere.
+ * in the chrome and a line under the card. The checks are the seven CRUX runs today,
+ * and one is left unscored because that is what a real record often looks like.
  */
-const EXAMPLE_VERDICTS: Record<string, string> = {
-  L: "2 cases found",
+const EXAMPLE_VERDICTS: Record<(typeof CGM21_CHECKS)[number]["code"], string> = {
+  L: "2 complaints on record",
   D: "On its filed pace",
-  T: "6 projects registered",
-  F: "Filings current",
-  C: "Registration valid",
-  X: "Mapped",
-  P: "Not assessed",
+  B: "5 of 6 finished",
+  C: "Filings current",
+  X: "Daily needs within 1 km",
+  P: "Close to similar projects",
+  Z: "Not scored",
 };
 
 const mockupVariants: Variants = {
@@ -54,7 +42,8 @@ const NAV_LINK =
 
 const noopSubscribe = () => () => {};
 
-export default function HeroSection({ stats }: HeroSectionProps) {
+export default function HeroSection() {
+  const { isSignedIn } = useAuth();
   // The card's "being read" sequence: a reading line, the verdicts filing in,
   // the grade stamping down. It plays when the card scrolls into view rather
   // than on load, because on most screens the card starts below the fold.
@@ -132,13 +121,18 @@ export default function HeroSection({ stats }: HeroSectionProps) {
               </a>
             </div>
 
-            {/* Anonymous grading entry point — no signup for the first three. */}
-            <Link
-              href="/score"
-              className="btn-crux btn-crux--sm"
-            >
-              Grade a project
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                href={isSignedIn ? `${CHAT_HOME}/saved` : withReturn("/signin", CHAT_HOME)}
+                className="inline-flex min-h-11 items-center px-3 text-[14px] font-medium text-crux-text-secondary transition-colors hover:text-crux-text-primary motion-reduce:transition-none"
+              >
+                {isSignedIn ? "Saved projects" : "Sign in"}
+              </Link>
+              {/* On a phone the same button is already in view under the box. */}
+              <Link href={CHAT_HOME} className="btn-crux btn-crux--outline btn-crux--sm hidden! sm:inline-flex!">
+                Grade a project
+              </Link>
+            </div>
           </div>
         </nav>
 
@@ -186,34 +180,24 @@ export default function HeroSection({ stats }: HeroSectionProps) {
             className="anim t-lead mt-6 text-center text-crux-text-secondary max-w-[600px] mx-auto"
             style={{ animationDelay: "0.08s" }}
           >
-            CRUX grades RERA-registered projects in Ahmedabad, with more of Gujarat
-            coming. A+ to D, from the builder&rsquo;s own certified filings and
-            public records. Free for every buyer.
+            Name a RERA-registered project in Ahmedabad. CRUX shows what its public
+            records say across seven checks, what they leave out, and the source
+            beside each answer.
           </p>
 
           <div
-            className="anim mt-9 w-full max-w-[580px] mx-auto"
+            className="anim relative z-20 mt-9 w-full"
             style={{ animationDelay: "0.16s" }}
           >
-            <ChatInput size="large" />
+            <HeroBox />
           </div>
 
           <p
             className="anim mt-4 text-[12px] sm:text-[13px] text-crux-text-muted text-center"
             style={{ animationDelay: "0.22s" }}
           >
-            {/* The district names that used to end this line were a five-district
-                claim nothing in the database supported. The count in the eyebrow is
-                queried; a hardcoded list of names was not. */}
-            No signup for your first 3 grades
-            <span aria-hidden className="mx-1.5 text-crux-green-mid">·</span> Method published
-            <span aria-hidden className="mx-1.5 text-crux-green-mid">·</span> Ahmedabad first
+            Free, no sign-in. Builders never pay for a grade.
           </p>
-
-          {/* Proof strip — four corpus counters, replacing the source marquee. */}
-          <div className="anim mt-14 w-full" style={{ animationDelay: "0.3s" }}>
-            <ProofStrip stats={stats} />
-          </div>
         </div>
 
         {/* Illustration of the grade surface */}
@@ -250,7 +234,7 @@ export default function HeroSection({ stats }: HeroSectionProps) {
                 />
               )}
               <div className="grid gap-5 sm:grid-cols-[auto_1fr] sm:items-start sm:gap-7">
-                {/* Letter first, composite second and smaller. */}
+                {/* Letter first, then how much of the record stands behind it. */}
                 <div className="flex items-center gap-4 sm:flex-col sm:items-start">
                   <div
                     className={`${phase === "play" ? "anim-stamp" : armed} flex h-24 w-24 items-center justify-center rounded-[var(--radius-card)] border border-crux-green/30 bg-crux-green-tint shadow-[var(--shadow-premium-sm)] motion-reduce:opacity-100`}
@@ -262,16 +246,14 @@ export default function HeroSection({ stats }: HeroSectionProps) {
                   </div>
                   <div>
                     <p className="text-[12px] text-crux-text-secondary">
-                      Composite 72
-                      <span className="text-crux-text-muted">/100</span>
+                      6 of 7 checks scored
                     </p>
-                    <p className="text-[12px] text-crux-text-muted">Confidence: medium</p>
                   </div>
                 </div>
 
-                {/* The seven modules, named from the engine's own table. */}
+                {/* The seven modules, named as the seven checks below name them. */}
                 <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-crux-border bg-crux-border md:grid-cols-2">
-                  {MODULE_ORDER.map((code, i) => (
+                  {CGM21_CHECKS.map(({ code, name }, i) => (
                     <li
                       key={code}
                       className="crux-row flex items-center justify-between gap-3 bg-white px-3.5 py-2.5 md:last:col-span-2"
@@ -286,7 +268,7 @@ export default function HeroSection({ stats }: HeroSectionProps) {
                         {/* Wraps rather than truncates: a module name cut to "Develo…" on a
                             320px screen tells the reader nothing. */}
                         <span className="text-[11px] leading-tight text-crux-text-secondary">
-                          {MODULE_LABEL[code]}
+                          {name}
                         </span>
                       </span>
                       {/* The verdicts file in behind the reading line. */}

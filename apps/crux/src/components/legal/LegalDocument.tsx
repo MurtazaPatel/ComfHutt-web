@@ -1,3 +1,4 @@
+import { gradeHref } from "@/config/ask";
 import Link from "next/link";
 import type { Inline, LegalBlock, LegalDoc, Rich } from "@/content/legal/types";
 
@@ -180,7 +181,7 @@ export default function LegalDocument({
             CRUX
           </Link>
           <Link
-            href="/score"
+            href={gradeHref("/score")}
             className={`inline-flex min-h-11 items-center rounded-full bg-crux-green px-4 text-[13px] font-semibold text-crux-ink no-underline shadow-[var(--shadow-premium-sm)] transition-colors duration-200 motion-reduce:transition-none hover:bg-crux-green-bright ${FOCUS_RING}`}
           >
             Grade a project

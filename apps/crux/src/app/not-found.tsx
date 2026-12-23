@@ -1,3 +1,4 @@
+import { gradeHref } from "@/config/ask";
 import Link from "next/link";
 
 export default function NotFound() {
@@ -9,7 +10,7 @@ export default function NotFound() {
         <p className="mx-auto mt-5 max-w-[46ch] text-[15px] leading-relaxed text-crux-text-secondary">
           The link may be old or mistyped. Search for a registered project instead, or ask to be notified if it is not in our records yet.
         </p>
-        <Link href="/#search" className="btn-crux mt-8 min-h-12 px-6">Find a project</Link>
+        <Link href={gradeHref()} className="btn-crux mt-8 min-h-12 px-6">Find a project</Link>
       </section>
     </main>
   );

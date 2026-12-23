@@ -1,3 +1,4 @@
+import { gradeHref } from "@/config/ask";
 import type { Metadata } from "next";
 import Link from "next/link";
 import FooterCTA from "@/components/landing/FooterCTA";
@@ -28,7 +29,7 @@ export default function MethodologyPage() {
         <header className="border-b border-crux-line bg-white">
           <div className="crux-container flex min-h-16 items-center justify-between">
             <Link href="/" className="inline-flex min-h-11 items-center text-[22px] font-bold tracking-[-0.03em]">CRUX</Link>
-            <PageLink href="/#search">Find a project</PageLink>
+            <PageLink href={gradeHref()}>Find a project</PageLink>
           </div>
         </header>
 
@@ -115,7 +116,7 @@ export default function MethodologyPage() {
           <div className="crux-container max-w-4xl">
             <h2 id="version" className="t-h2">The exact rulebook behind each grade</h2>
             <p className="mt-5 text-[15px] leading-relaxed text-crux-text-secondary">Every grade carries its own CGM methodology version and hash. That fingerprint identifies the rules used for that project; the site does not substitute a global or older engine version.</p>
-            <div className="mt-6"><PageLink href="/#search">Open a project grade</PageLink></div>
+            <div className="mt-6"><PageLink href={gradeHref()}>Open a project grade</PageLink></div>
           </div>
         </section>
       </main>

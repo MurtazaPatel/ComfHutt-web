@@ -1,5 +1,6 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { ASK_CHAT_ENABLED } from "@/config/ask";
 
 const isPublicRoute = createRouteMatcher([
   "/",
@@ -46,11 +47,16 @@ const isPublicRoute = createRouteMatcher([
   "/e",
   "/preview-paused",
   "/contact",
+  // The chat needs no account. Its Saved, Compare and Checklist screens explain themselves to someone
+  // signed out, and hold nothing on the server to protect. Off with the chat switch.
+  ...(ASK_CHAT_ENABLED ? ["/ask", "/ask/(.*)"] : []),
 ]);
 
 export default clerkMiddleware(
   async (auth, request) => {
-    const fg1Route = request.nextUrl.pathname === "/" || request.nextUrl.pathname.startsWith("/p/");
+    const { pathname } = request.nextUrl;
+    const chatRoute = ASK_CHAT_ENABLED && (pathname === "/ask" || pathname.startsWith("/ask/"));
+    const fg1Route = pathname === "/" || pathname.startsWith("/p/") || chatRoute;
     const siteLive = process.env.FG1_SITE_LIVE === "1" || (process.env.NODE_ENV === "development" && process.env.FG1_SITE_LIVE !== "0");
     if (fg1Route && !siteLive) {
       return NextResponse.rewrite(new URL("/preview-paused", request.url));

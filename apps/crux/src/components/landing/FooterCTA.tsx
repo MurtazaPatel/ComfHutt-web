@@ -1,3 +1,4 @@
+import { ASK_CHAT_ENABLED, gradeHref } from "@/config/ask";
 import Link from "next/link";
 import { LEGAL } from "@/config/legal";
 
@@ -20,7 +21,7 @@ export default function FooterCTA({ methodologyVersion, methodologyHash }: Foote
               CRUX
             </Link>
             <p className="mt-2 max-w-[34ch] text-[14px] leading-relaxed text-crux-text-secondary">
-              The crux of any property in minutes. CRUX Preview: Ahmedabad, with more cities every week.
+              The crux of any property in minutes. {ASK_CHAT_ENABLED ? "CRUX Preview covers Ahmedabad today." : "CRUX Preview: Ahmedabad, with more cities every week."}
             </p>
             <p className="mt-4 text-[13px] text-crux-text-muted">© 2026 ComfHutt Technologies Pvt. Ltd.</p>
           </div>
@@ -29,7 +30,7 @@ export default function FooterCTA({ methodologyVersion, methodologyHash }: Foote
             <div>
               <h2 className="t-eyebrow text-crux-text-muted">Product</h2>
               <ul className="mt-3 space-y-1">
-                <li><Link className={LINK_CLASS} href="/#search">Find a project</Link></li>
+                <li><Link className={LINK_CLASS} href={gradeHref()}>Find a project</Link></li>
                 <li><Link className={LINK_CLASS} href="/#how-it-works">How it works</Link></li>
                 <li><Link className={LINK_CLASS} href="/#pricing">Pricing</Link></li>
                 <li><Link className={LINK_CLASS} href="/methodology">Methodology</Link></li>
