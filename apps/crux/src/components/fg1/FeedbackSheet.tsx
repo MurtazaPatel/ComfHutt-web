@@ -25,6 +25,8 @@ export interface FeedbackSheetProps {
   onSent?: (reaction: FeedbackReaction) => void;
   onClose?: () => void;
   className?: string;
+  /** Where the trigger sits. Defaults to the floating corner button. */
+  triggerWrapperClassName?: string;
 }
 
 const reactions: { value: FeedbackReaction; label: string; icon: typeof ThumbsUp }[] = [
@@ -42,6 +44,7 @@ export function FeedbackSheet({
   onSent,
   onClose,
   className = "",
+  triggerWrapperClassName = "pointer-events-none fixed bottom-4 right-4 z-40",
 }: FeedbackSheetProps) {
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -148,7 +151,7 @@ export function FeedbackSheet({
 
   return (
     <>
-      <div className="pointer-events-none fixed bottom-4 right-4 z-40">
+      <div className={triggerWrapperClassName}>
         <button
           ref={triggerRef}
           type="button"
