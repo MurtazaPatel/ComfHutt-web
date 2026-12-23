@@ -14,6 +14,7 @@ import { topAreas } from "@/lib/ask/intent";
 import { cn } from "@/lib/utils";
 import { ChatHeader } from "./ChatHeader";
 import { Composer } from "./Composer";
+import { HomeLine } from "./HomeLine";
 import { ProjectPicker } from "./ProjectPicker";
 import { outcome, ReplyView, type ReplyActions } from "./ReplyView";
 import { useAskThread, type Turn } from "./useAskThread";
@@ -307,9 +308,7 @@ export default function AskChat({ initial, typedQuestions = false, children }: A
             </div>
           ) : (
             <div className="flex min-h-[26svh] flex-1 flex-col justify-end px-4 pb-8 sm:px-6">
-              <h1 className="t-voice anim-rise text-center text-crux-ink" style={{ fontSize: "clamp(34px, 6vw, 52px)", lineHeight: 1.08 }}>
-                Which property are you checking?
-              </h1>
+              <HomeLine />
             </div>
           )}
 
