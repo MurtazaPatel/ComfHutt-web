@@ -109,7 +109,7 @@ export default function HeroSection() {
               </span>
             </Link>
 
-            <div className="hidden md:flex items-center gap-8">
+            <div className="hidden lg:flex items-center gap-8">
               <a href="#how-it-works" className={NAV_LINK}>
                 How it works
               </a>
@@ -129,7 +129,7 @@ export default function HeroSection() {
                 {isSignedIn ? "Saved projects" : "Sign in"}
               </Link>
               {/* On a phone the same button is already in view under the box. */}
-              <Link href={CHAT_HOME} className="btn-crux btn-crux--outline btn-crux--sm hidden! sm:inline-flex!">
+              <Link href={CHAT_HOME} className="btn-crux btn-crux--outline btn-crux--sm hidden! min-h-11! sm:inline-flex!">
                 Grade a project
               </Link>
             </div>
@@ -139,7 +139,7 @@ export default function HeroSection() {
         {/* Hero content */}
         {/* The entrance runs in CSS so the headline — the LCP element — paints
             with the first frame instead of waiting on hydration. */}
-        <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-4 pt-14 pb-12">
+        <div className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-4 pt-14 pb-12">
           {/* Coverage badge — states the area plainly instead of claiming a first. */}
           <div className="anim">
             <div className="inline-flex items-center gap-2.5 pl-3 pr-4 py-1.5 rounded-full border border-crux-border bg-white shadow-[var(--shadow-premium-sm)]">

@@ -500,6 +500,11 @@
   display: none;
 }
 
+/* More questions wait past the edge: they fade out there instead of being cut. */
+.ask-fade-end {
+  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+}
+
 /* ── Section spacing ── */
 .section-padding {
   padding-top: 5rem;

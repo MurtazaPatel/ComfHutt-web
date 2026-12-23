@@ -233,6 +233,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
       setView("chat");
       setInChat(true);
     }
+    setNotice(null);
     setText("");
     setMatches(null);
     lookup.current += 1;
@@ -258,6 +259,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
 
   function openView(next: KeptView) {
     settle();
+    setNotice(null); // It spoke about the screen being left, and would cover the next title.
     if (view !== next) window.history.pushState({}, "", `${CHAT_HOME}/${next}`);
     setView(next);
   }
@@ -546,7 +548,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
                 )}
                 <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-gradient-to-t from-white to-transparent" />
                 <div className="-mx-4 sm:-mx-6">
-                  <div role="group" aria-label={subject ? `Questions about ${subject.project.name}` : "Suggested questions"} className="ask-scroll-x flex min-h-11 gap-2 overflow-x-auto px-4 sm:px-6">
+                  <div role="group" aria-label={subject ? `Questions about ${subject.project.name}` : "Suggested questions"} className="ask-scroll-x ask-fade-end flex min-h-11 gap-2 overflow-x-auto px-4 sm:px-6">
                     {subject && questions.map((question) => (
                       <button key={question} type="button" onClick={() => enter(() => thread.ask(question, subject))} className={cn(CHIP, "ask-in")}>
                         {QUESTIONS[question]}

@@ -179,7 +179,8 @@ export function CompareView({ kept, picked, onPick, onCheck }: {
   onPick: (ids: string[]) => void;
   onCheck: () => void;
 }) {
-  const chosen = picked.flatMap((id) => kept.projects.find((project) => project.id === id) ?? []);
+  // In the order of the buttons above the table, so the two read the same way.
+  const chosen = kept.projects.filter((project) => picked.includes(project.id));
   const { grade, retry } = useGrades(chosen.map((project) => project.id));
   const full = chosen.length >= MAX_COMPARE;
   const hint = useId();
