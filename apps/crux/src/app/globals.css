@@ -360,25 +360,66 @@
 
 /* ── Chat screen (components/ask) ── */
 
-/* One wash of the brand tint behind the empty state, with a fine paper grain so
-   it reads as a surface and does not band. Never placed behind long text. */
+/* A living wash of brand tints behind the empty state: four soft lights that drift slowly and lean
+   towards the box while it is in use. Only transform and opacity move, so it stays on the compositor.
+   A fine paper grain keeps it from banding. Never placed behind long text. */
 .ask-wash {
   position: absolute;
   inset: 0;
+  overflow: hidden;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 58% 46% at 26% 30%, color-mix(in srgb, var(--color-crux-mint) 24%, transparent), transparent 72%),
-    radial-gradient(ellipse 52% 50% at 76% 52%, color-mix(in srgb, var(--color-crux-green) 14%, transparent), transparent 74%),
-    linear-gradient(to bottom, var(--color-crux-green-tint), #fff 88%);
+  background: linear-gradient(to bottom, var(--color-crux-green-tint), #fff 88%);
   mask-image: linear-gradient(to bottom, #000 62%, transparent);
   -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+}
+.ask-light {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  background: radial-gradient(closest-side, var(--tint), color-mix(in srgb, var(--tint) 58%, transparent) 38%, color-mix(in srgb, var(--tint) 16%, transparent) 72%, transparent);
+  animation: askDrift var(--t) ease-in-out infinite alternate;
+  will-change: transform;
+}
+.ask-light:nth-child(1) { --x: 24%; --y: 28%; --w: max(74vw, 560px); --h: 78svh; --t: 13s; --dx: -9vw; --dy: 26svh; --tint: color-mix(in srgb, var(--color-crux-mint) 38%, transparent); }
+.ask-light:nth-child(2) { --x: 80%; --y: 46%; --w: max(66vw, 520px); --h: 84svh; --t: 17s; --dx: 8vw; --dy: -30svh; --tint: color-mix(in srgb, var(--color-crux-green) 22%, transparent); }
+.ask-light:nth-child(3) { --x: 62%; --y: 8%; --w: max(56vw, 440px); --h: 58svh; --t: 11s; --dx: -30vw; --dy: 6svh; --tint: color-mix(in srgb, var(--color-crux-green-bright) 20%, transparent); }
+/* The light behind the box: breathes when idle, opens when someone starts typing. */
+.ask-glow {
+  position: absolute;
+  inset: 30svh 0 auto;
+  height: 46svh;
+  margin-inline: auto;
+  width: min(1080px, 120vw);
+  opacity: 0.55;
+  transition: opacity 0.6s var(--ease-crux), transform 0.9s var(--ease-crux);
+}
+.ask-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-crux-mint) 34%, transparent), transparent);
+  animation: askBreathe 7s ease-in-out infinite alternate;
+}
+:has(> .ask-wash):has(#search textarea:focus) .ask-glow {
+  opacity: 1;
+  transform: scale(1.12);
+}
+@keyframes askDrift {
+  from { transform: translate3d(calc(var(--dx) * -0.5), calc(var(--dy) * -0.5), 0) scale(0.92); }
+  to   { transform: translate3d(var(--dx), var(--dy), 0) scale(1.14); }
+}
+@keyframes askBreathe {
+  from { transform: scale(0.9); }
+  to   { transform: scale(1.08); }
 }
 .ask-wash::after {
   content: "";
   position: absolute;
   inset: 0;
-  opacity: 0.22;
-  mix-blend-mode: soft-light;
+  opacity: 0.05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
@@ -578,8 +619,13 @@
     display: none;
   }
   .ask-in,
-  .ask-wait {
+  .ask-wait,
+  .ask-light,
+  .ask-glow::before {
     animation: none;
+  }
+  .ask-glow {
+    transition: none;
   }
   .crux-frame::after {
     animation: none !important;

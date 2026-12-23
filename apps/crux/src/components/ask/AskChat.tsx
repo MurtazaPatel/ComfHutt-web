@@ -239,7 +239,14 @@ export default function AskChat({ initial, typedQuestions = false, children }: A
           chatting ? "fixed inset-x-0 top-[var(--ask-top,0px)] z-40 h-[var(--ask-height,100dvh)]" : "min-h-svh",
         )}
       >
-        {!chatting && <div aria-hidden className="ask-wash -z-10" />}
+        {!chatting && (
+          <div aria-hidden className="ask-wash -z-10">
+            <span className="ask-light" />
+            <span className="ask-light" />
+            <span className="ask-light" />
+            <span className="ask-glow" />
+          </div>
+        )}
         <ChatHeader
           showNewChat={chatting}
           onHome={onHomePage ? goHome : undefined}
