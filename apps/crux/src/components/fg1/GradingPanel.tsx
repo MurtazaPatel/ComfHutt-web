@@ -185,8 +185,8 @@ export function GradingPanel({
   }, [payload.project.project_id, reducedMotion, stepsSignature]);
 
   const steps = payload.grading_steps;
-  const summary =
-    payload.display_mode === "scorecard" ? "Checked across 7 checks" : "Graded across 7 checks";
+  const scoredCount = payload.checks.filter((check) => check.state === "scored").length;
+  const summary = `${scoredCount} of ${payload.checks.length} checks scored`;
 
   const toggleStep = (index: number) => {
     setExpandedSteps((current) => {

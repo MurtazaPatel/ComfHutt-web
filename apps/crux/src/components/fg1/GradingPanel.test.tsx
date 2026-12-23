@@ -1,8 +1,12 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import type { GradePayload } from "@/lib/fg1/types";
 import GradingPanel from "./GradingPanel";
 import { makeGradePayload } from "./test-fixtures";
 import { mockMatchMedia } from "./test-setup";
+
+const scoredHeading = (p: GradePayload) =>
+  `${p.checks.filter((check) => check.state === "scored").length} of 7 checks scored`;
 
 describe("GradingPanel", () => {
   it("reveals only payload steps one at a time at the clamped interval", () => {
@@ -49,7 +53,7 @@ describe("GradingPanel", () => {
     expect(onComplete).toHaveBeenCalledWith(payload);
     expect(onAnimationCompleted).toHaveBeenCalledWith("10038");
     expect(onPlayingChange).toHaveBeenLastCalledWith(false);
-    expect(screen.getByRole("heading", { name: "Graded across 7 checks" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: scoredHeading(payload) })).toBeInTheDocument();
     expect(screen.queryByText(payload.grading_steps[0].label)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Review checks/ }));
@@ -81,7 +85,7 @@ describe("GradingPanel", () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onAnimationSkipped).toHaveBeenCalledWith("10038");
     expect(onAnimationCompleted).not.toHaveBeenCalled();
-    expect(screen.getByRole("heading", { name: "Graded across 7 checks" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: scoredHeading(payload) })).toBeInTheDocument();
     expect(window.localStorage.getItem("crux:fg1:grade-seen:10038")).toBe("1");
 
     act(() => vi.advanceTimersByTime(10000));
@@ -99,7 +103,7 @@ describe("GradingPanel", () => {
     expect(screen.getByText(payload.grading_steps[0].label)).toBeInTheDocument();
     expect(screen.getByText(payload.grading_steps[9].label)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Skip animation/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Graded across 7 checks" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: scoredHeading(payload) })).toBeInTheDocument();
   });
 
   it("replays a remembered project in about 1.2 seconds", () => {
@@ -123,7 +127,7 @@ describe("GradingPanel", () => {
     const { unmount } = render(<GradingPanel payload={payload} onComplete={onComplete} />);
 
     act(() => vi.advanceTimersByTime(6000));
-    expect(screen.getByRole("heading", { name: "Checked across 7 checks" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: scoredHeading(payload) })).toBeInTheDocument();
     unmount();
     act(() => vi.advanceTimersByTime(10000));
     expect(onComplete).toHaveBeenCalledTimes(1);
