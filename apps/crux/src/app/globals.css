@@ -358,6 +358,58 @@
 
 }
 
+/* ── Chat screen (components/ask) ── */
+
+/* One wash of the brand tint behind the empty state, with a fine paper grain so
+   it reads as a surface and does not band. Never placed behind long text. */
+.ask-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 58% 46% at 26% 30%, color-mix(in srgb, var(--color-crux-mint) 24%, transparent), transparent 72%),
+    radial-gradient(ellipse 52% 50% at 76% 52%, color-mix(in srgb, var(--color-crux-green) 14%, transparent), transparent 74%),
+    linear-gradient(to bottom, var(--color-crux-green-tint), #fff 88%);
+  mask-image: linear-gradient(to bottom, #000 62%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent);
+}
+.ask-wash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The page is the surface in a chat, so the grade's own cards sit flat on it. */
+.ask-thread .surface-panel,
+.ask-thread .surface-card {
+  box-shadow: none;
+}
+
+/* A reply arrives; it does not type itself out. */
+@keyframes askIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.ask-in {
+  animation: askIn 0.2s var(--ease-crux) both;
+}
+@keyframes askWait {
+  50% { opacity: 0.35; }
+}
+.ask-wait {
+  animation: askWait 1.2s ease-in-out infinite;
+}
+
+.ask-scroll-x {
+  scrollbar-width: none;
+}
+.ask-scroll-x::-webkit-scrollbar {
+  display: none;
+}
+
 /* ── Section spacing ── */
 .section-padding {
   padding-top: 5rem;
@@ -524,6 +576,10 @@
   }
   .anim-scan {
     display: none;
+  }
+  .ask-in,
+  .ask-wait {
+    animation: none;
   }
   .crux-frame::after {
     animation: none !important;
