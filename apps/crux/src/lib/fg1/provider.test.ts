@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { PublicApiError } from "./api";
 import { createSnapshotAdapter, SnapshotUnavailableError } from "./booth";
 import { createMockGradePayload, createMockPublicIndex, createMockStats } from "./factories";
 import { Fg1DataProvider, OfflineFeatureUnavailableError, type Fg1ReadApi } from "./provider";
@@ -42,6 +43,17 @@ describe("FG1 cached provider and booth fallback", () => {
     expect(result).toMatchObject({ source: "booth", offline: true });
     expect(result.data.payload.project.project_id).toBe("10038");
     expect(api.getGrade).toHaveBeenCalledTimes(2);
+  });
+
+  it("stays online when projects are not found, and still notices a real outage afterwards", async () => {
+    const missing = new PublicApiError("not_found", "x", { status: 404, retryable: false });
+    const getGrade = vi.fn().mockRejectedValueOnce(missing).mockRejectedValueOnce(missing).mockRejectedValueOnce(missing);
+    getGrade.mockRejectedValue(new Error("offline"));
+    const provider = new Fg1DataProvider({ api: mockApi({ getGrade }), snapshot });
+    for (let i = 0; i < 3; i += 1) await expect(provider.getGrade("1")).rejects.toBe(missing);
+    expect(provider.isOffline).toBe(false);
+    await expect(provider.getGrade("10038")).rejects.toThrow("offline");
+    expect((await provider.getGrade("10038")).offline).toBe(true);
   });
 
   it("does not fetch per keystroke", async () => {

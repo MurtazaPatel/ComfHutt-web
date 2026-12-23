@@ -116,9 +116,6 @@ export function useAskThread(options: {
       trackPageView({ project_id: projectId });
     } catch (error) {
       if (error instanceof PublicApiError && error.kind === "not_found") {
-        // The provider counts this 404 as a failed read, and two failures switch it to offline
-        // mode. The service did answer, so clear the count before the next project.
-        getFg1DataProvider().reset();
         setReply(id, error.options.retryable
           ? { ...base, stage: "suppressed", reason: "This project is temporarily unavailable while we review its records." }
           : { ...base, stage: "uncovered", reason: "This project is not in our records yet." });

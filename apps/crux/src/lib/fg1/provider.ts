@@ -1,4 +1,4 @@
-import { publicApi } from "./api";
+import { PublicApiError, publicApi } from "./api";
 import {
   boothSnapshot,
   fixtureSnapshot,
@@ -99,6 +99,11 @@ export class Fg1DataProvider {
   }
 
   private readFailed(error: unknown): void {
+    if (error instanceof PublicApiError && error.kind === "not_found") {
+      // The service answered: this project is not there. That is not a lost connection.
+      this.readSucceeded();
+      return;
+    }
     this.consecutiveFailures += 1;
     if (this.consecutiveFailures < 2 || this.offline) return;
     this.offline = true;
