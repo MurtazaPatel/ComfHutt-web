@@ -12,11 +12,14 @@ import AuthDivider from "@/components/auth/AuthDivider";
 import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth";
 import AuthErrorBanner from "@/components/auth/AuthErrorBanner";
 import Link from "next/link";
+import { DEFAULT_RETURN, returnPathFrom, withReturn } from "@/lib/auth/return-path";
+import { useAuthReturn } from "@/components/auth/useAuthReturn";
 
 export default function SignInForm() {
   const { isLoaded, signIn, setActive } = useSignIn();
   const { isSignedIn } = useAuth();
   const reduceMotion = useReducedMotion();
+  const { returnTo, reason } = useAuthReturn();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,7 +31,7 @@ export default function SignInForm() {
 
   useEffect(() => {
     if (isLoaded && isSignedIn) {
-      window.location.href = "/dashboard";
+      window.location.href = returnPathFrom(window.location.search) ?? DEFAULT_RETURN;
     }
   }, [isLoaded, isSignedIn]);
 
@@ -63,7 +66,7 @@ export default function SignInForm() {
           await setActive({ session: sessionId });
         }
         // Full page navigation ensures session cookie is set
-        window.location.href = "/dashboard";
+        window.location.href = returnPathFrom(window.location.search) ?? DEFAULT_RETURN;
       } else {
         setBanner({
           message:
@@ -96,7 +99,7 @@ export default function SignInForm() {
           Welcome back
         </h1>
         <p className="text-[15px] leading-[1.55] text-[var(--color-crux-text-secondary)] mt-2.5 break-words">
-          Sign in to your CRUX account
+          {reason ? `${reason}. You’ll come straight back.` : "Sign in to your CRUX account"}
         </p>
       </div>
 
@@ -123,7 +126,7 @@ export default function SignInForm() {
               Password
             </label>
             <Link
-              href="/forgot-password"
+              href={withReturn("/forgot-password", returnTo)}
               className="-my-3 py-3 text-[12px] font-medium text-[var(--color-crux-green-dark)] underline-offset-4 hover:underline"
             >
               Forgot?
@@ -174,7 +177,7 @@ export default function SignInForm() {
       <p className="text-center text-[14px] text-[var(--color-crux-text-secondary)] mt-6">
         Don&apos;t have an account?{" "}
         <Link
-          href="/signup"
+          href={withReturn("/signup", returnTo)}
           className="text-[var(--color-crux-green-dark)] font-medium underline-offset-4 hover:underline"
         >
           Sign up

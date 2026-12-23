@@ -12,6 +12,8 @@ import AuthDivider from "@/components/auth/AuthDivider";
 import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth";
 import AuthErrorBanner from "@/components/auth/AuthErrorBanner";
 import Link from "next/link";
+import { DEFAULT_RETURN, returnPathFrom, withReturn } from "@/lib/auth/return-path";
+import { useAuthReturn } from "@/components/auth/useAuthReturn";
 
 type Screen = "form" | "verify-email";
 
@@ -19,6 +21,7 @@ export default function SignUpForm() {
   const { isLoaded, signUp, setActive } = useSignUp();
   const { isSignedIn } = useAuth();
   const reduceMotion = useReducedMotion();
+  const { returnTo, reason } = useAuthReturn();
 
   const [screen, setScreen] = useState<Screen>("form");
   const [name, setName] = useState("");
@@ -34,7 +37,7 @@ export default function SignUpForm() {
 
   useEffect(() => {
     if (isLoaded && isSignedIn) {
-      window.location.href = "/dashboard";
+      window.location.href = returnPathFrom(window.location.search) ?? DEFAULT_RETURN;
     }
   }, [isLoaded, isSignedIn]);
 
@@ -77,7 +80,7 @@ export default function SignUpForm() {
       }
       // Full page navigation ensures the session cookie is written before the
       // middleware runs on /dashboard.
-      window.location.href = "/dashboard";
+      window.location.href = returnPathFrom(window.location.search) ?? DEFAULT_RETURN;
       return;
     }
 
@@ -309,7 +312,9 @@ export default function SignUpForm() {
           Create your account
         </h1>
         <p className="text-[15px] leading-[1.55] text-[var(--color-crux-text-secondary)] mt-2.5 break-words">
-          Unlimited grades, free — no card, no builder pays for a rating
+          {reason
+            ? `${reason.replace("Sign in", "Create an account")}. You’ll come straight back.`
+            : "Unlimited grades, free — no card, no builder pays for a rating"}
         </p>
       </div>
 
@@ -402,7 +407,7 @@ export default function SignUpForm() {
       <p className="text-center text-[14px] text-[var(--color-crux-text-secondary)] mt-6">
         Already have an account?{" "}
         <Link
-          href="/signin"
+          href={withReturn("/signin", returnTo)}
           className="text-[var(--color-crux-green-dark)] font-medium underline-offset-4 hover:underline"
         >
           Sign in

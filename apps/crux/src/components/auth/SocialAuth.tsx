@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useSignIn } from "@clerk/nextjs/legacy";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
+import { DEFAULT_RETURN, returnPathFrom } from "@/lib/auth/return-path";
 import { Loader2 } from "lucide-react";
 
 export default function SocialAuth() {
@@ -14,7 +15,7 @@ export default function SocialAuth() {
 
   useEffect(() => {
     if (isLoaded && isSignedIn) {
-      router.push("/dashboard");
+      router.push(returnPathFrom(window.location.search) ?? DEFAULT_RETURN);
     }
   }, [isLoaded, isSignedIn, router]);
 
@@ -25,12 +26,12 @@ export default function SocialAuth() {
     try {
       if (typeof window === "undefined") return;
 
-      const origin = window.location.origin;
+      const target = `${window.location.origin}${returnPathFrom(window.location.search) ?? DEFAULT_RETURN}`;
 
       await signIn?.authenticateWithRedirect({
         strategy: strategy as "oauth_google",
-        redirectUrl: `${origin}/dashboard`,
-        redirectUrlComplete: `${origin}/dashboard`,
+        redirectUrl: target,
+        redirectUrlComplete: target,
       });
     } catch {
       setLoadingProvider(null);

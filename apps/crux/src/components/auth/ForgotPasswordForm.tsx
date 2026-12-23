@@ -9,6 +9,8 @@ import { Loader2, ArrowLeft } from "lucide-react";
 import FormInput from "@/components/auth/FormInput";
 import AuthErrorBanner from "@/components/auth/AuthErrorBanner";
 import Link from "next/link";
+import { DEFAULT_RETURN, returnPathFrom, withReturn } from "@/lib/auth/return-path";
+import { useAuthReturn } from "@/components/auth/useAuthReturn";
 
 type Screen = "request" | "reset";
 
@@ -17,6 +19,7 @@ export default function ForgotPasswordForm() {
   const { isSignedIn } = useAuth();
   const reduceMotion = useReducedMotion();
 
+  const { returnTo } = useAuthReturn();
   const [screen, setScreen] = useState<Screen>("request");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -29,7 +32,7 @@ export default function ForgotPasswordForm() {
 
   useEffect(() => {
     if (isLoaded && isSignedIn) {
-      window.location.href = "/dashboard";
+      window.location.href = returnPathFrom(window.location.search) ?? DEFAULT_RETURN;
     }
   }, [isLoaded, isSignedIn]);
 
@@ -108,7 +111,7 @@ export default function ForgotPasswordForm() {
           await setActive({ session: sessionId });
         }
         // Full page navigation ensures the session cookie is set before middleware runs.
-        window.location.href = "/dashboard";
+        window.location.href = returnPathFrom(window.location.search) ?? DEFAULT_RETURN;
         return;
       }
 
@@ -247,7 +250,7 @@ export default function ForgotPasswordForm() {
       <p className="text-center text-[14px] text-[var(--color-crux-text-secondary)] mt-6">
         Remembered it?{" "}
         <Link
-          href="/signin"
+          href={withReturn("/signin", returnTo)}
           className="text-[var(--color-crux-green-dark)] font-medium underline-offset-4 hover:underline"
         >
           Back to sign in
