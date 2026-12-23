@@ -26,3 +26,11 @@ class ObserverMock {
 Object.defineProperty(window, "ResizeObserver", { writable: true, value: ObserverMock });
 Object.defineProperty(window, "IntersectionObserver", { writable: true, value: ObserverMock });
 Object.defineProperty(Element.prototype, "scrollIntoView", { writable: true, value: vi.fn() });
+
+// jsdom has <dialog> but not its methods. This is the part the app relies on: open, close, and the close event.
+HTMLDialogElement.prototype.showModal ??= function showModal(this: HTMLDialogElement) { this.setAttribute("open", ""); };
+HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
+  if (!this.hasAttribute("open")) return;
+  this.removeAttribute("open");
+  this.dispatchEvent(new Event("close"));
+};

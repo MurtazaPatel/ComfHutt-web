@@ -8,6 +8,7 @@ import { trackEvent } from "@/lib/fg1/analytics";
 import type { GradePayload, PublicIndexRow } from "@/lib/fg1/types";
 import { NO_ADVICE } from "@/lib/ask/answers";
 import { MAX_CHOICES } from "@/lib/ask/intent";
+import { refFrom, type ProjectRef } from "@/lib/ask/project-ref";
 import { AnswerView } from "./AnswerView";
 import { ProjectPicker } from "./ProjectPicker";
 import type { ProjectReply, Reply, Turn } from "./useAskThread";
@@ -18,6 +19,8 @@ export interface ReplyActions {
   onReopen: (id: number) => void;
   onGradingDone: (id: number, payload: GradePayload) => void;
   onPlayingChange: (playing: boolean) => void;
+  /** Save, Compare and Checklist for one project. Always below the result, never in place of any of it. */
+  tools: (project: ProjectRef, only?: "checklist") => ReactNode;
 }
 
 const notified = (projectId?: string) => trackEvent("notify_signup", { project_id: projectId });
@@ -91,22 +94,26 @@ function ProjectView({ turn, reply, open, actions }: { turn: Turn; reply: Projec
           />
         )}
         {stage === "graded" && (
-          <div className={reply.showSteps ? "ask-in" : undefined}>
+          <div className={reply.showSteps ? "ask-in ask-landed" : undefined}>
             <GradeView
               className="bg-transparent!"
               payload={payload}
               actions={
+                <div className="space-y-3">
+                {actions.tools(refFrom(payload))}
                 <ShareButtons
                   projectId={projectId}
                   projectName={payload.project.name}
                   shareText="CRUX Preview — stored public records, not a valuation."
                   onShare={(_channel, id) => trackEvent("share", { project_id: id })}
                 />
+                </div>
               }
               onSubmitNotify={submitNotify}
               onNotify={notified}
               onCheckExpanded={(checkId) => trackEvent("check_expanded", { project_id: projectId, tag: checkId })}
             />
+            <p className="break-all font-mono text-[11px] leading-5 text-crux-text-muted">Method {payload.methodology.version}, {payload.methodology.hash}</p>
           </div>
         )}
       </>
@@ -118,6 +125,7 @@ function ProjectView({ turn, reply, open, actions }: { turn: Turn; reply: Projec
       <>
         {reply.source === "fixture" && <p className="mb-3 text-[13px] text-crux-text-secondary">Development fixture data.</p>}
         <NotGradedView className="ask-in bg-transparent! p-0! [&>div]:max-w-none" payload={payload} onSubmitNotify={submitNotify} onNotify={notified} />
+        <div className="mt-6">{actions.tools(refFrom(payload))}</div>
       </>
     );
   }
@@ -162,7 +170,14 @@ export function ReplyView({ turn, open, hasSubject, actions }: { turn: Turn; ope
     case "project":
       return <ProjectView turn={turn} reply={reply} open={open} actions={actions} />;
     case "answer":
-      return <AnswerView answer={reply.answer} />;
+      return (
+        <>
+          <AnswerView answer={reply.answer} />
+          {reply.answer.question === "ask_builder" && reply.answer.points.length > 0 && (
+            <div className="mt-5">{actions.tools({ id: reply.answer.projectId, name: reply.answer.projectName, builder: null, area: null }, "checklist")}</div>
+          )}
+        </>
+      );
     case "searching":
       return <Waiting>Looking for {reply.query}…</Waiting>;
     case "choose":

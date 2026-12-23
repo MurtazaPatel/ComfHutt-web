@@ -1,0 +1,383 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { Check, Columns3, ListChecks, RotateCw, Trash2 } from "lucide-react";
+import { formatDate } from "@/components/fg1/format";
+import { buildChecklist, mergeChecklist, progress, type ChecklistItem } from "@/lib/ask/checklist";
+import { buildComparison, MAX_COMPARE, type CompareCell, type CompareRow } from "@/lib/ask/compare";
+import { MAX_NOTE, type KeptData, type KeptStore } from "@/lib/ask/kept";
+import type { ProjectRef } from "@/lib/ask/project-ref";
+import { withReturn } from "@/lib/auth/return-path";
+import { getFg1DataProvider } from "@/lib/fg1/provider";
+import { cn } from "@/lib/utils";
+import { useGrades } from "./useGrades";
+import type { Viewer } from "./useKept";
+import type { KeptView } from "./views";
+
+const CHOICE =
+  "inline-flex min-h-11 max-w-full touch-manipulation items-center gap-2 rounded-[22px] border px-4 text-left text-[14px] leading-5 transition-colors duration-150 motion-reduce:transition-none";
+const CHOSEN = "border-crux-green-mid bg-crux-green-tint text-crux-green-deep";
+const NOT_CHOSEN = "border-crux-border bg-white text-crux-text-primary hover:border-crux-green-mid hover:bg-crux-green-tint";
+const DEVICE = "Kept on this device. It isn’t in your account yet, so it won’t show on another phone or computer.";
+
+const VIEWS: Record<KeptView, { title: string; out: string }> = {
+  saved: { title: "Saved projects", out: "Sign in to keep a shortlist of the projects you are considering." },
+  compare: { title: "Compare", out: "Sign in to put up to 3 projects side by side across the seven checks." },
+  checklist: { title: "My checklist", out: "Sign in to tick off the questions and papers for each project, with your own notes." },
+};
+
+function Frame({ view, wide = false, children }: { view: KeptView; wide?: boolean; children: ReactNode }) {
+  return (
+    <div className="h-full overflow-y-auto overscroll-contain">
+      <div className={cn("ask-in mx-auto w-full px-4 pb-16 pt-6 sm:px-6", wide ? "max-w-[960px]" : "max-w-[768px]")}>
+        <h1 tabIndex={-1} data-view-title className="text-[28px] font-bold leading-tight tracking-[-0.03em] text-crux-text-primary outline-none">{VIEWS[view].title}</h1>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+const Lead = ({ children }: { children: ReactNode }) => <p className="mt-2 max-w-[62ch] text-[14px] leading-6 text-crux-text-secondary">{children}</p>;
+
+function Empty({ children, onCheck }: { children: ReactNode; onCheck: () => void }) {
+  return (
+    <div className="mt-8">
+      <p className="max-w-[52ch] text-[16px] leading-7 text-crux-text-primary">{children}</p>
+      <button type="button" onClick={onCheck} className="btn-crux mt-5">Check a project</button>
+    </div>
+  );
+}
+
+const Retry = ({ onClick }: { onClick: () => void }) => (
+  <button type="button" onClick={onClick} className="btn-crux btn-crux--outline mt-3"><RotateCw aria-hidden size={16} />Try again</button>
+);
+
+/** For someone signed out who opens one of these addresses directly. */
+export function SignedOutView({ view, viewer, onSignIn }: { view: KeptView; viewer: Viewer; onSignIn: () => void }) {
+  const path = `/ask/${view}`;
+  return (
+    <Frame view={view}>
+      {viewer === "checking" ? <p className="mt-6 text-[15px] text-crux-text-secondary">Checking whether you’re signed in…</p> : (
+        <>
+          <p className="mt-4 max-w-[52ch] text-[16px] leading-7 text-crux-text-primary">{VIEWS[view].out}</p>
+          <Lead>For now it is kept on this device, not in your account. Checking a project, its risks and its sources never needs an account.</Lead>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href={withReturn("/signin", path)} onClick={onSignIn} className="btn-crux">Sign in</Link>
+            <Link href={withReturn("/signup", path)} onClick={onSignIn} className="btn-crux btn-crux--outline">Create an account</Link>
+          </div>
+        </>
+      )}
+    </Frame>
+  );
+}
+
+/** Each project's result as the public index has it now, never as it was on the day it was saved. */
+function useOutcomes(): Map<string, string> | null {
+  const [outcomes, setOutcomes] = useState<Map<string, string> | null>(null);
+  useEffect(() => {
+    let gone = false;
+    getFg1DataProvider().getIndex().then(({ data, offline }) => {
+      if (gone || offline) return;
+      setOutcomes(new Map(data.rows.map((row) => [row.id, row.m === "lettered" && row.g ? `Grade ${row.g}` : row.m === "scorecard" ? "Scorecard" : "Not graded yet"])));
+    }).catch(() => {});
+    return () => { gone = true; };
+  }, []);
+  return outcomes;
+}
+
+export function SavedView({ kept, onOpen, onRemove, onCompare, onChecklist, onCheck }: {
+  kept: KeptData;
+  onOpen: (project: ProjectRef) => void;
+  onRemove: (project: ProjectRef) => void;
+  onCompare: () => void;
+  onChecklist: (project: ProjectRef) => void;
+  onCheck: () => void;
+}) {
+  const outcomes = useOutcomes();
+  return (
+    <Frame view="saved">
+      <Lead>{DEVICE}</Lead>
+      {kept.projects.length === 0 ? <Empty onCheck={onCheck}>Nothing saved yet. Check a project, then tap Save under its grade.</Empty> : (
+        <>
+          <ul className="mt-6 divide-y divide-crux-line border-y border-crux-line">
+            {kept.projects.map((project) => {
+              const list = kept.checklists[project.id];
+              return (
+                <li key={project.id} className="flex flex-wrap items-center justify-between gap-x-2 py-3">
+                  <button type="button" onClick={() => onOpen(project)} className="-mx-3 min-h-14 min-w-0 grow basis-64 rounded-[var(--radius-control)] px-3 py-1.5 text-left transition-colors duration-150 hover:bg-crux-green-tint motion-reduce:transition-none">
+                    <span className="block break-words text-[16px] font-medium text-crux-text-primary">{project.name}</span>
+                    <span className="mt-0.5 block break-words text-[13px] leading-5 text-crux-text-secondary">{[outcomes?.get(project.id), project.builder, project.area].filter(Boolean).join(", ")}</span>
+                  </button>
+                  <div className="-ml-3 flex items-center gap-1 sm:ml-0">
+                    <button type="button" onClick={() => onChecklist(project)} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-[13px] font-medium text-crux-green-dark hover:bg-crux-green-tint focus-visible:rounded-full">
+                      <ListChecks aria-hidden size={16} />{list ? `Checklist, ${progress(list.items).label}` : "Checklist"}<span className="sr-only"> for {project.name}</span>
+                    </button>
+                    <button type="button" onClick={() => onRemove(project)} aria-label={`Remove ${project.name}`} title="Remove" className="inline-flex h-11 w-11 items-center justify-center rounded-full text-crux-text-secondary hover:bg-crux-bg-secondary hover:text-crux-text-primary focus-visible:rounded-full"><Trash2 aria-hidden size={17} /></button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+          <button type="button" onClick={onCompare} className="btn-crux btn-crux--outline mt-6"><Columns3 aria-hidden size={18} />Compare projects</button>
+        </>
+      )}
+    </Frame>
+  );
+}
+
+function Cell({ cell }: { cell: CompareCell }) {
+  return (
+    <>
+      <span className={cn("block text-[15px] leading-6", cell.scored ? "font-semibold text-crux-text-primary" : "text-crux-text-secondary")}>{cell.text}</span>
+      {cell.detail && <span className="mt-0.5 block break-words text-[13px] leading-5 text-crux-text-secondary">{cell.detail}</span>}
+    </>
+  );
+}
+
+function CompareTable({ projects, rows }: { projects: ProjectRef[]; rows: CompareRow[] }) {
+  return (
+    <>
+      <table className="hidden w-full table-fixed border-collapse text-left md:table">
+        <caption className="sr-only">The seven checks for {projects.map((project) => project.name).join(", ")}</caption>
+        <thead>
+          <tr className="border-b border-crux-border">
+            <th scope="col" className="w-[24%] py-3 pr-4 align-bottom text-[13px] font-medium text-crux-text-secondary">Check</th>
+            {projects.map((project) => <th key={project.id} scope="col" className="break-words px-3 py-3 align-bottom text-[15px] font-semibold leading-5 text-crux-text-primary">{project.name}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.key} className="border-b border-crux-line align-top">
+              <th scope="row" className="py-3.5 pr-4 text-[14px] font-medium leading-6 text-crux-text-primary">{row.label}</th>
+              {row.cells.map((cell, index) => <td key={projects[index]?.id ?? index} className="px-3 py-3.5"><Cell cell={cell} /></td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {/* Three columns do not fit a phone. There, each check lists the projects one under another. */}
+      <dl className="border-t border-crux-line md:hidden">
+        {rows.map((row) => (
+          <div key={row.key} className="border-b border-crux-line py-4">
+            <dt className="text-[15px] font-semibold text-crux-text-primary">{row.label}</dt>
+            {row.cells.map((cell, index) => (
+              <dd key={projects[index]?.id ?? index} className="mt-3">
+                <span className="block break-words text-[13px] leading-5 text-crux-green-dark">{projects[index]?.name}</span>
+                <Cell cell={cell} />
+              </dd>
+            ))}
+          </div>
+        ))}
+      </dl>
+    </>
+  );
+}
+
+export function CompareView({ kept, picked, onPick, onCheck }: {
+  kept: KeptData;
+  picked: string[];
+  onPick: (ids: string[]) => void;
+  onCheck: () => void;
+}) {
+  const chosen = picked.flatMap((id) => kept.projects.find((project) => project.id === id) ?? []);
+  const { grade, retry } = useGrades(chosen.map((project) => project.id));
+  const full = chosen.length >= MAX_COMPARE;
+  const hint = useId();
+  const ready = chosen.flatMap((project) => {
+    const state = grade(project.id);
+    return state.status === "ready" ? [{ project, payload: state.payload }] : [];
+  });
+  const rows = buildComparison(ready.map(({ payload }) => payload));
+
+  return (
+    <Frame view="compare" wide>
+      <Lead>“Not scored” means CRUX has not seen enough to judge, not that something is wrong. CRUX doesn’t pick a winner.</Lead>
+      <Lead>{DEVICE}</Lead>
+      {kept.projects.length === 0 ? <Empty onCheck={onCheck}>Nothing to compare yet. Check a project, then tap Compare under its grade.</Empty> : (
+        <>
+          <div role="group" aria-label="Projects to compare" aria-describedby={hint} className="mt-6 flex flex-wrap gap-2">
+            {kept.projects.map((project) => {
+              const on = chosen.includes(project);
+              const ids = chosen.map((item) => item.id);
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  aria-pressed={on}
+                  disabled={!on && full}
+                  onClick={() => onPick(on ? ids.filter((id) => id !== project.id) : [...ids, project.id])}
+                  className={cn(CHOICE, on ? CHOSEN : NOT_CHOSEN, "disabled:cursor-not-allowed disabled:border-crux-border disabled:bg-white disabled:text-crux-text-muted")}
+                >
+                  {on && <Check aria-hidden size={16} className="shrink-0" />}<span className="min-w-0 break-words py-1">{project.name}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p id={hint} className="mt-3 text-[13px] leading-5 text-crux-text-secondary">
+            {full ? `${MAX_COMPARE} chosen. Tap one to take it out.`
+              : kept.projects.length === 1 ? "Save one more project to see them side by side."
+                : `${chosen.length} of ${MAX_COMPARE} chosen.`}
+          </p>
+          <div aria-live="polite">
+            {chosen.map((project) => {
+              const state = grade(project.id);
+              if (state.status === "ready") return null;
+              return (
+                <div key={project.id} className="mt-4 text-[14px] leading-6 text-crux-text-primary">
+                  {state.status === "loading" && <p>Finding the stored checks for {project.name}…</p>}
+                  {state.status === "absent" && <p>{project.name}: {state.reason}</p>}
+                  {state.status === "failed" && <><p>{project.name} could not be loaded. Nothing has been guessed.</p><Retry onClick={() => retry(project.id)} /></>}
+                </div>
+              );
+            })}
+          </div>
+          {ready.length > 0 && (
+            <div className="mt-6">
+              <CompareTable projects={ready.map(({ project }) => project)} rows={[...rows.result, ...rows.checks, ...rows.dates]} />
+              <p className="mt-5 max-w-[68ch] text-[13px] leading-5 text-crux-text-secondary">Source: GujRERA public records and the other sources named in each grade. Open a project to read them. Preview, not a valuation.</p>
+            </div>
+          )}
+        </>
+      )}
+    </Frame>
+  );
+}
+
+const GROUPS = [
+  { id: "ask", title: "Ask the builder" },
+  { id: "paper", title: "Papers and details to get" },
+] as const;
+
+function ChecklistRow({ item, onChange }: { item: ChecklistItem; onChange: (change: Partial<ChecklistItem>) => void }) {
+  const id = useId();
+  const [noting, setNoting] = useState(false);
+  return (
+    <li className="py-3">
+      <label htmlFor={id} className="flex min-h-11 cursor-pointer items-start gap-3">
+        <input id={id} type="checkbox" checked={item.done} onChange={(event) => onChange({ done: event.target.checked })} className="mt-1 h-5 w-5 shrink-0 accent-crux-green-dark" />
+        <span className="min-w-0 break-words text-[15px] leading-6 text-crux-text-primary"><strong className="font-semibold">{item.label}: </strong>{item.text}</span>
+      </label>
+      <div className="pl-8">
+        {noting || item.note ? (
+          <textarea
+            aria-label={`Note for ${item.label}`}
+            value={item.note}
+            maxLength={MAX_NOTE}
+            rows={2}
+            autoFocus={noting}
+            onFocus={() => setNoting(true)}
+            onBlur={() => setNoting(false)}
+            onChange={(event) => onChange({ note: event.target.value })}
+            placeholder="What did they say?"
+            className="mt-1 w-full resize-y rounded-[var(--radius-control)] border border-crux-border bg-white px-3 py-2 text-[16px] leading-6 text-crux-text-primary outline-none placeholder:text-crux-text-muted focus:border-crux-green-mid focus:ring-4 focus:ring-crux-green/15"
+          />
+        ) : (
+          <button type="button" onClick={() => setNoting(true)} className="min-h-11 text-[13px] font-medium text-crux-green-dark underline-offset-4 hover:underline">Add a note<span className="sr-only"> for {item.label}</span></button>
+        )}
+      </div>
+    </li>
+  );
+}
+
+function ProjectChecklist({ project, kept, store, onOpen, onRemove, onFailed }: {
+  project: ProjectRef;
+  kept: KeptData;
+  store: KeptStore;
+  onOpen: (project: ProjectRef) => void;
+  onRemove: (project: ProjectRef) => void;
+  onFailed: () => void;
+}) {
+  const { grade, retry } = useGrades([project.id]);
+  const state = grade(project.id);
+  const payload = state.status === "ready" ? state.payload : null;
+  const list = kept.checklists[project.id];
+
+  // Built from the present record, and brought up to date once each time it is opened.
+  useEffect(() => {
+    if (!payload) return;
+    const before = store.get().checklists[project.id]?.items;
+    const items = mergeChecklist(before ?? [], buildChecklist(payload));
+    if (before && JSON.stringify(before) === JSON.stringify(items)) return;
+    void store.putChecklist(project, items).then((ok) => { if (!ok) onFailed(); });
+    // Deleting the list changes `kept`, not these, so a deleted list is not built again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [payload, store]);
+
+  const change = (key: string, update: Partial<ChecklistItem>) => {
+    const now = store.get().checklists[project.id];
+    if (!now) return;
+    const items = now.items.map((item) => (item.key === key ? { ...item, ...update } : item));
+    void store.putChecklist(project, items).then((ok) => { if (!ok) onFailed(); });
+  };
+
+  const trouble = state.status === "failed" ? "The latest record could not be loaded." : state.status === "absent" ? state.reason : null;
+  if (!list) {
+    return trouble
+      ? <div className="mt-6 text-[15px] leading-6 text-crux-text-primary"><p>{trouble}</p>{state.status === "failed" && <Retry onClick={() => retry(project.id)} />}</div>
+      : <p className="mt-6 text-[15px] text-crux-text-secondary">Reading the stored record for {project.name}…</p>;
+  }
+
+  const all = progress(list.items);
+  return (
+    <section aria-label={project.name} className="mt-6">
+      <h2 className="t-h3 break-words text-crux-text-primary">{project.name}</h2>
+      <p role="status" className="mt-2 text-[15px] text-crux-text-primary">{all.label}</p>
+      <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-crux-bg-secondary">
+        <div className="h-full origin-left rounded-full bg-crux-green transition-transform duration-300 ease-[var(--ease-crux)] motion-reduce:transition-none" style={{ transform: `scaleX(${all.total ? all.done / all.total : 0})` }} />
+      </div>
+      {trouble && <p className="mt-3 text-[13px] leading-5 text-crux-text-secondary">{trouble} This is the list as it was on {formatDate(list.updatedAt)}.</p>}
+      {all.total === 0 && <p className="mt-6 text-[15px] leading-6 text-crux-text-primary">The stored record raises no specific question for the builder.</p>}
+      {GROUPS.map((group) => {
+        const items = list.items.filter((item) => item.group === group.id);
+        return items.length > 0 && (
+          <div key={group.id} className="mt-7">
+            <h3 className="flex flex-wrap items-baseline gap-x-3 text-[16px] font-semibold text-crux-text-primary">{group.title}<span className="text-[13px] font-normal text-crux-text-secondary">{progress(items, group.id).label}</span></h3>
+            <ul className="mt-2 divide-y divide-crux-line border-y border-crux-line">
+              {items.map((item) => <ChecklistRow key={item.key} item={item} onChange={(update) => change(item.key, update)} />)}
+            </ul>
+          </div>
+        );
+      })}
+      <p className="mt-5 text-[13px] leading-5 text-crux-text-secondary">Built from what the stored record shows and leaves out. The sources are in the grade. What a builder tells you here does not change the grade.</p>
+      <div className="mt-5 flex flex-wrap gap-3">
+        <button type="button" onClick={() => onOpen(project)} className="btn-crux btn-crux--outline">Open the grade</button>
+        <button type="button" onClick={() => onRemove(project)} className="min-h-11 rounded-full px-3 text-[14px] font-medium text-crux-text-secondary hover:text-crux-text-primary focus-visible:rounded-full">Delete this checklist</button>
+      </div>
+    </section>
+  );
+}
+
+export function ChecklistView({ kept, store, project, onSelect, onOpen, onRemove, onFailed, onCheck }: {
+  kept: KeptData;
+  store: KeptStore;
+  /** The one being read. It may not be kept yet: opening it is what builds it. */
+  project: ProjectRef | null;
+  onSelect: (project: ProjectRef) => void;
+  onOpen: (project: ProjectRef) => void;
+  onRemove: (project: ProjectRef) => void;
+  onFailed: () => void;
+  onCheck: () => void;
+}) {
+  // In name order, so ticking a box never moves these buttons.
+  const lists = Object.values(kept.checklists).map((list) => list.project).sort((a, b) => a.name.localeCompare(b.name));
+  const current = project ?? lists[0] ?? null;
+  return (
+    <Frame view="checklist">
+      <Lead>{DEVICE}</Lead>
+      {!current ? <Empty onCheck={onCheck}>No checklist yet. Check a project, then tap Checklist under its grade.</Empty> : (
+        <>
+          {lists.length > 1 && (
+            <div role="group" aria-label="Choose a checklist" className="mt-6 flex flex-wrap gap-2">
+              {lists.map((item) => (
+                <button key={item.id} type="button" aria-pressed={item.id === current.id} onClick={() => onSelect(item)} className={cn(CHOICE, item.id === current.id ? CHOSEN : NOT_CHOSEN)}>
+                  <span className="min-w-0 break-words py-1">{item.name}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          <ProjectChecklist key={current.id} project={current} kept={kept} store={store} onOpen={onOpen} onRemove={onRemove} onFailed={onFailed} />
+        </>
+      )}
+    </Frame>
+  );
+}

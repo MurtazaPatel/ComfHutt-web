@@ -31,6 +31,7 @@ export function useThreadScroll({ active, lastId, openId, lastStage }: {
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const lastTurn = useRef<HTMLLIElement>(null);
+  const wasActive = useRef(active);
   const following = useRef(true);
   const previousTop = useRef(0);
   const seenId = useRef<number | null>(lastId);
@@ -77,6 +78,17 @@ export function useThreadScroll({ active, lastId, openId, lastStage }: {
     previousTop.current = box.scrollTop;
     measureAway();
   }, [measureAway]);
+
+  // Coming back from another screen: return to the project that is open, not to the top of the chat.
+  useIsoLayoutEffect(() => {
+    const returning = active && !wasActive.current;
+    wasActive.current = active;
+    const box = scroller.current;
+    if (!returning || !box || lastId !== seenId.current) return;
+    box.style.setProperty("--ask-turn", `${box.clientHeight - TOP_GAP}px`);
+    const turn = box.querySelector<HTMLElement>(`[data-turn="${openId ?? lastId}"]`);
+    if (turn) goTo(Math.max(0, turn.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - TOP_GAP), false);
+  }, [active, goTo, lastId, openId]);
 
   useIsoLayoutEffect(() => {
     if (lastId === null || lastId === seenId.current) return;

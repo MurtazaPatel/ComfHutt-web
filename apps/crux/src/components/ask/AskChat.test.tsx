@@ -5,9 +5,16 @@ import { createMockGradePayload, createMockGradeResponse, createMockIndexRow, cr
 import { PublicApiError } from "@/lib/fg1/api";
 import { createFg1DataProvider, type Fg1ReadApi } from "@/lib/fg1/provider";
 import type { GradePayload } from "@/lib/fg1/types";
-import AskChat from "./AskChat";
+import { handOff } from "@/lib/ask/handoff";
+import { createBrowserStore } from "@/lib/ask/kept";
+import { peekPending } from "@/lib/ask/pending";
+import { resetVisit } from "@/lib/ask/visit";
+import AskChat, { homeChips } from "./AskChat";
 
-vi.mock("@clerk/nextjs", () => ({ useAuth: () => ({ isSignedIn: false }) }));
+const SIGNED_OUT = { isLoaded: true, isSignedIn: false, userId: null as string | null };
+const SIGNED_IN = { isLoaded: true, isSignedIn: true, userId: "user_demo" as string | null };
+const auth = vi.hoisted(() => ({ current: { isLoaded: true, isSignedIn: false, userId: null as string | null } }));
+vi.mock("@clerk/nextjs", () => ({ useAuth: () => auth.current }));
 vi.mock("@/lib/fg1/analytics", () => ({ trackEvent: vi.fn(), trackPageView: vi.fn() }));
 
 let provider = createFg1DataProvider();
@@ -28,7 +35,7 @@ const GRADES: Record<string, ReturnType<typeof demo>> = {
   "1": demo("1", "DEMO Heights Phase 1"),
   "2": demo("2", "DEMO Heights Phase 2"),
   "3": demo("3", "DEMO Garden", { grade_letter: "A", overall: { band: "A", score: 80, output_level: "full", summary: "DEMO ONLY", confidence: 0.8 } }),
-  "4": demo("4", "DEMO Lake", none),
+  "4": demo("4", "DEMO Lake", { ...none, checks: createMockGradePayload().checks.map((check) => ({ ...check, state: "not_assessed", score: null })) }),
 };
 const rows = [
   ...Object.values(GRADES).map(({ payload }) => createMockIndexRow({ id: payload.project.project_id, n: payload.project.name, g: payload.grade_letter, m: payload.display_mode, t: [] })),
@@ -57,16 +64,18 @@ async function say(text: string) {
 beforeEach(() => {
   down = false;
   provider = createFg1DataProvider({ api, fixtureMode: false });
-  window.history.replaceState({}, "", "/");
+  window.sessionStorage.clear();
+  window.localStorage.clear();
+  resetVisit();
+  auth.current = SIGNED_OUT;
+  window.history.replaceState({}, "", "/ask");
 });
 
 describe("the chat", () => {
   it("asks which phase, grades the pick without sign-in and keeps the address in step", async () => {
-    render(<AskChat><p>Below the fold</p></AskChat>);
-    expect(screen.getByText("Below the fold")).toBeVisible();
+    render(<AskChat />);
     await say("demo heights");
     expect(await screen.findByText("2 projects match “demo heights”. Which one?")).toBeInTheDocument();
-    expect(screen.getByText("Below the fold")).not.toBeVisible();
     await userEvent.click(screen.getByRole("button", { name: /Phase 1/ }));
     expect(await screen.findByTestId("grade-letter", {}, { timeout: 3000 })).toHaveTextContent(/^B\+$/);
     expect(window.location.pathname).toBe("/p/1");
@@ -77,11 +86,11 @@ describe("the chat", () => {
     expect(screen.getByTestId("grade-letter")).toHaveTextContent("B+");
     await say("demo garden");
     await waitFor(() => expect(screen.getByTestId("grade-letter")).toHaveTextContent(/^A$/), { timeout: 3000 });
-    const first = screen.getByRole("button", { name: /DEMO Heights Phase 1.*Grade B\+/ });
+    const first = within(screen.getByRole("main")).getByRole("button", { name: /DEMO Heights Phase 1.*Grade B\+/ });
     await userEvent.click(first);
     expect(screen.getByTestId("grade-letter")).toHaveTextContent("B+");
     // Questions follow the open project.
-    await userEvent.click(within(screen.getByRole("group", { name: /DEMO Heights Phase 1/ })).getByRole("button", { name: "Why this grade?" }));
+    await userEvent.click(within(screen.getByRole("group", { name: /about DEMO Heights Phase 1/i })).getByRole("button", { name: "Why this grade?" }));
     expect(screen.getAllByText(/DEMO Heights Phase 1 has a stored grade of B\+/).length).toBeGreaterThan(0);
   });
 
@@ -145,7 +154,7 @@ describe("the chat", () => {
     await userEvent.click(screen.getByRole("button", { name: "Stop" }));
     await act(async () => release());
     expect(screen.getByText("Stopped. Nothing was graded.")).toBeInTheDocument();
-    expect(window.location.pathname).toBe("/");
+    expect(window.location.pathname).toBe("/ask");
   });
 
   it("keeps the chat out of browser storage", async () => {
@@ -162,5 +171,122 @@ describe("the chat", () => {
     await userEvent.clear(box());
     await say("demo heights");
     expect(await screen.findByText("2 projects found. Choose one.")).toHaveAttribute("aria-live", "polite");
+  });
+});
+
+describe("the journey around the chat", () => {
+  const initial = { projectId: "1", result: { kind: "graded" as const, payload: GRADES["1"]!.payload } };
+  const openSecond = async () => {
+    await say("demo garden");
+    await waitFor(() => expect(screen.getByTestId("grade-letter")).toHaveTextContent(/^A$/), { timeout: 3000 });
+  };
+  const ref = (id: string) => ({ id, name: GRADES[id]!.payload.project.name, builder: null, area: null });
+
+  it("suggests the launch projects first, by name only, and only those in the live index", () => {
+    const launch = [
+      createMockIndexRow({ id: "19180", n: "DEMO full registered name", g: null, m: "not_graded" }),
+      createMockIndexRow({ id: "13413", n: "DEMO other name", g: "B", m: "lettered" }),
+    ];
+    expect(homeChips([...rows, ...launch]).slice(0, 2).map((chip) => chip.label)).toEqual(["Gharana", "The Grand Serenity"]);
+    expect(homeChips(rows).map((chip) => chip.label)).not.toContain("Gharana");
+  });
+
+  it("takes what was typed on the landing page and answers it", async () => {
+    handOff({ text: "demo garden", top: 100 });
+    render(<AskChat />);
+    expect(await screen.findByTestId("grade-letter", {}, { timeout: 3000 })).toHaveTextContent(/^A$/);
+    expect(window.location.pathname).toBe("/p/3");
+  });
+
+  it("shows the whole result signed out, and asks for sign-in only when Save is tapped", async () => {
+    render(<AskChat initial={initial} />);
+    expect(screen.getByTestId("grade-letter")).toHaveTextContent("B+");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: /^Save/ }));
+    const prompt = screen.getByRole("dialog");
+    expect(prompt).toHaveTextContent("Sign in to save DEMO Heights Phase 1");
+    expect(within(prompt).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/signin?return_to=%2Fp%2F1");
+    expect(peekPending()?.action).toBe("save");
+    await userEvent.click(within(prompt).getByRole("button", { name: "Not now" }));
+    expect(peekPending()).toBeNull();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByTestId("grade-letter")).toHaveTextContent("B+");
+  });
+
+  it("finishes the tapped save after signing in, once", async () => {
+    const view = render(<AskChat initial={initial} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Save/ }));
+    view.unmount();
+    auth.current = SIGNED_IN;
+    const back = render(<AskChat initial={initial} />);
+    expect(await screen.findByText("Saved DEMO Heights Phase 1 on this device.")).toBeInTheDocument();
+    expect(createBrowserStore("user_demo").get().projects.map((project) => project.id)).toEqual(["1"]);
+    expect(createBrowserStore("someone_else").get().projects).toEqual([]);
+    back.unmount();
+    render(<AskChat initial={initial} />);
+    expect(screen.queryByText("Saved DEMO Heights Phase 1 on this device.")).toBeNull();
+  });
+
+  it("suggests signing in once, after the second project, and never again once dismissed", async () => {
+    render(<AskChat initial={initial} />);
+    expect(screen.queryByText(/You’ve checked/)).toBeNull();
+    await openSecond();
+    const note = await screen.findByRole("note");
+    expect(note).toHaveTextContent("You’ve checked 2 projects. Sign in to compare them");
+    await userEvent.click(within(note).getByRole("button", { name: "Dismiss" }));
+    await say("demo lake");
+    expect(await screen.findByText("DEMO ONLY: complaint search not complete.")).toBeInTheDocument();
+    expect(screen.queryByRole("note")).toBeNull();
+  });
+
+  it("does not suggest signing in to someone already signed in", async () => {
+    auth.current = SIGNED_IN;
+    render(<AskChat initial={initial} />);
+    await openSecond();
+    expect(screen.queryByRole("note")).toBeNull();
+    expect(screen.getByRole("button", { name: "Compare with DEMO Heights Phase 1" })).toBeInTheDocument();
+  });
+
+  it("compares saved projects, says which are not scored and names no winner", async () => {
+    auth.current = SIGNED_IN;
+    await createBrowserStore("user_demo").save([ref("1"), ref("4")]);
+    render(<AskChat initialView="compare" />);
+    const table = await screen.findByRole("table");
+    await waitFor(() => expect(within(table).getAllByRole("columnheader")).toHaveLength(3));
+    expect(within(table).getAllByText("Not scored").length).toBeGreaterThan(0);
+    expect(within(table).getByText("Not graded yet")).toBeInTheDocument();
+    expect(screen.queryByText(/\bbest\b|recommended/i)).toBeNull();
+  });
+
+  it("keeps ticks and notes on a checklist, and shows the progress", async () => {
+    auth.current = SIGNED_IN;
+    render(<AskChat initial={initial} />);
+    await userEvent.click(screen.getByRole("button", { name: /^Checklist/ }));
+    expect(await screen.findByRole("heading", { name: "My checklist" })).toBeInTheDocument();
+    const [box1] = await screen.findAllByRole("checkbox");
+    await userEvent.click(box1!);
+    expect(await screen.findByText(/^1 of \d+ done$/)).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole("button", { name: /^Add a note/ })[0]!);
+    await userEvent.type(screen.getByRole("textbox", { name: /^Note for/ }), "Will email it");
+    const [kept] = createBrowserStore("user_demo").get().checklists["1"]!.items;
+    expect(kept).toMatchObject({ done: true, note: "Will email it" });
+  });
+
+  it("explains a kept screen to someone signed out and leads back to it", () => {
+    render(<AskChat initialView="saved" />);
+    const main = within(screen.getByRole("main"));
+    expect(main.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/signin?return_to=%2Fask%2Fsaved");
+    expect(main.getByText(/never needs an account/)).toBeInTheDocument();
+  });
+
+  it("goes back from a kept screen to the same grade", async () => {
+    auth.current = SIGNED_IN;
+    window.history.replaceState({}, "", "/p/1");
+    render(<AskChat initial={initial} />);
+    await userEvent.click(within(screen.getByRole("complementary")).getByRole("button", { name: /^Saved/ }));
+    expect(window.location.pathname).toBe("/ask/saved");
+    act(() => window.history.back());
+    expect(await screen.findByTestId("grade-letter")).toHaveTextContent("B+");
+    expect(window.location.pathname).toBe("/p/1");
   });
 });
