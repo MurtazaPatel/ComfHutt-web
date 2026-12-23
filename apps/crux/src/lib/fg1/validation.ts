@@ -250,11 +250,21 @@ export function parseGradePayload(value: unknown): GradePayload {
   })) as unknown as GradePayload["checks"];
   const payload = { ...(value as unknown as GradePayload), checks };
   const storedMode = value.display_mode as DisplayMode | undefined;
-  const band = (value.grade_letter ?? (value.overall as GradePayload["overall"]).band ?? null) as GradeBand | null;
+  const legacy = payload.contracts_version === "2.1.3" && storedMode === undefined && value.grade_letter === undefined;
+  if (!legacy && (storedMode === undefined || value.grade_letter === undefined)) {
+    throw new TypeError("Missing public grade display fields");
+  }
+  const band = legacy ? payload.overall.band : payload.grade_letter;
   const displayMode: DisplayMode =
     storedMode ??
     (value.public_status === "not_graded_yet" ? "not_graded" : band === null ? "scorecard" : "lettered");
-  if (displayMode === "lettered" && band === null) throw new TypeError("Lettered grade has no grade band");
+  if (
+    (displayMode === "lettered" &&
+      (band === null || band !== payload.overall.band || payload.overall.output_level === "partial")) ||
+    (!legacy && displayMode !== "lettered" && (band !== null || payload.overall.band !== null))
+  ) {
+    throw new TypeError("Inconsistent public grade letter");
+  }
   if (
     (displayMode === "not_graded" && value.public_status !== "not_graded_yet") ||
     (displayMode !== "not_graded" && value.public_status !== "graded")
@@ -272,7 +282,11 @@ export function parseGradePayload(value: unknown): GradePayload {
 export function parseGradeResponse(value: unknown, notGraded = false): GradeResponse {
   if (!isRecord(value)) throw new TypeError("Invalid grade response");
   const payload = parseGradePayload(value.payload);
-  if (notGraded || value.status === "not_graded_yet" || payload.display_mode === "not_graded") {
+  if (value.display_mode !== undefined && value.display_mode !== payload.display_mode) {
+    throw new TypeError("Mismatched public grade display mode");
+  }
+  if (payload.display_mode === "not_graded") {
+    if (!notGraded && value.status !== "not_graded_yet") throw new TypeError("Invalid not-graded response");
     return {
       status: "not_graded",
       display_mode: "not_graded",
@@ -280,7 +294,7 @@ export function parseGradeResponse(value: unknown, notGraded = false): GradeResp
       payload,
     };
   }
-  if (value.status !== "graded") {
+  if (notGraded || value.status !== "graded") {
     throw new TypeError("Invalid graded response");
   }
   return { status: "graded", display_mode: payload.display_mode, payload };

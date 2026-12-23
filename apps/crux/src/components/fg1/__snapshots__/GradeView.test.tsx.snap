@@ -41,6 +41,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
           <div>
             <p
               class="text-6xl font-bold leading-none tracking-tight"
+              data-testid="grade-letter"
               style="color: rgb(4, 120, 87);"
             >
               A

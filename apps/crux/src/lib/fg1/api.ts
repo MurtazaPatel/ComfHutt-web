@@ -302,6 +302,7 @@ export class Cgm21PublicApi {
     if (status === 404 && code !== "not_graded") throw httpError(status, body);
     try {
       const grade = parseGradeResponse(body, status === 404);
+      if (grade.payload.project.project_id !== projectId) throw new TypeError("Mismatched project grade");
       return applyScorecardRulesToGrade(grade, options.scorecardLive ?? true, options.nowMs);
     } catch {
       throw new PublicApiError("http", "CRUX returned invalid grade data. Please try again.", {

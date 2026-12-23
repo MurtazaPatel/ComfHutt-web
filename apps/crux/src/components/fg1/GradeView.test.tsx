@@ -9,7 +9,7 @@ describe("GradeView", () => {
     const { container } = render(
       <GradeView payload={makeGradePayload("lettered")} onSubmitNotify={vi.fn()} />,
     );
-    expect(screen.getByText("A", { selector: "p" })).toBeInTheDocument();
+    expect(screen.getByTestId("grade-letter")).toHaveTextContent(/^A$/);
     expect(screen.queryByText(/Scorecard, \d+ of 7 checks/)).not.toBeInTheDocument();
     expect(container).toMatchSnapshot();
   });
@@ -19,6 +19,7 @@ describe("GradeView", () => {
     const { container } = render(<GradeView payload={payload} onSubmitNotify={vi.fn()} />);
 
     expect(screen.getByText("Scorecard, 4 of 7 checks")).toBeInTheDocument();
+    expect(screen.queryByTestId("grade-letter")).not.toBeInTheDocument();
     expect(screen.queryByText("A", { selector: "p" })).not.toBeInTheDocument();
     expect(screen.queryByText("Grade unavailable")).not.toBeInTheDocument();
     expect(container).toMatchSnapshot();

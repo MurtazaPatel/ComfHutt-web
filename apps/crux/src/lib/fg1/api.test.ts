@@ -50,6 +50,15 @@ describe("CGM-2.1 public API client", () => {
     expect(error).toMatchObject({ kind: "not_found", options: { reasonCode: "not_in_records" } });
   });
 
+  it("rejects a valid letter returned for a different catalog project", async () => {
+    const payload = createMockGradePayload();
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(JSON.stringify({ status: "graded", display_mode: "lettered", payload }), { status: 200 }),
+    );
+    const api = createPublicApiClient({ baseUrl: "https://api.example.test/api", fetchFn: fetchMock });
+    await expect(api.getGrade("10039")).rejects.toMatchObject({ options: { code: "CGM21_INVALID_RESPONSE" } });
+  });
+
   it("does not make a request for invalid private-form input", async () => {
     const fetchMock = vi.fn<typeof fetch>();
     const api = createPublicApiClient({ baseUrl: "https://api.example.test/api", fetchFn: fetchMock });

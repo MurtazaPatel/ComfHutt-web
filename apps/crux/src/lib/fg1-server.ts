@@ -1,4 +1,5 @@
 import type { GradePayload } from "@/lib/fg1/types";
+import { parseGradeResponse } from "@/lib/fg1/validation";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api";
 
@@ -9,7 +10,7 @@ export type ServerGradeResult =
   | { kind: "unavailable" };
 
 interface GradeEnvelope {
-  payload?: GradePayload;
+  payload?: unknown;
   error?: { code?: string; message?: string };
   reason_code?: string;
 }
@@ -26,15 +27,24 @@ export async function fetchPublicGrade(projectId: string): Promise<ServerGradeRe
       signal: AbortSignal.timeout(8000),
     });
     const body = await response.json().catch(() => null) as GradeEnvelope | null;
-    if (response.ok && body?.payload) return { kind: "graded", payload: body.payload };
     if (response.status === 404 && body?.reason_code === "temporarily_unavailable") {
       return { kind: "suppressed", reason: "This project is temporarily unavailable while we review its records." };
+    }
+    if ((response.ok || response.status === 404) && body?.payload) {
+      const parsed = parseGradeResponse(body, response.status === 404);
+      if (parsed.payload.project.project_id !== projectId) return { kind: "unavailable" };
+      if (parsed.status === "graded") return { kind: "graded", payload: parsed.payload };
+      return {
+        kind: "not_graded",
+        payload: parsed.payload,
+        reason: parsed.payload.not_graded_reason || "Not enough checked records yet for a public grade.",
+      };
     }
     if (response.status === 404) {
       return {
         kind: "not_graded",
-        payload: body?.payload ?? null,
-        reason: body?.payload?.not_graded_reason || body?.error?.message || "Not enough checked records yet for a public grade.",
+        payload: null,
+        reason: body?.error?.message || "Not enough checked records yet for a public grade.",
       };
     }
     return { kind: "unavailable" };

@@ -279,7 +279,7 @@ export default function HomeExperience() {
                   <ul className="divide-y divide-crux-line">
                     {results.map((row) => (
                       <li key={row.id}>
-                        <button type="button" onClick={() => void startGrading(row)} className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left hover:bg-crux-bg-secondary focus-visible:bg-crux-bg-secondary">
+                        <button type="button" data-project-id={row.id} onClick={() => void startGrading(row)} className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left hover:bg-crux-bg-secondary focus-visible:bg-crux-bg-secondary">
                           <Building2 aria-hidden className="shrink-0 text-crux-green-dark" size={20} />
                           <span className="min-w-0 flex-1">
                             <span className="block break-words text-[15px] font-semibold text-crux-text-primary">{row.n}</span>

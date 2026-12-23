@@ -227,7 +227,7 @@ export function GradeView({
                   Scorecard, {scoredCount} of 7 checks
                 </p>
               ) : (
-                <p className="text-6xl font-bold leading-none tracking-tight" style={{ color: gradeBand(payload.grade_letter).fg }}>
+                <p data-testid="grade-letter" className="text-6xl font-bold leading-none tracking-tight" style={{ color: gradeBand(payload.grade_letter).fg }}>
                   {payload.grade_letter ?? "Grade unavailable"}
                 </p>
               )}
