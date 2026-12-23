@@ -1,5 +1,6 @@
 "use client";
 
+import { markTrial } from "@/lib/ask/trial";
 import { useCallback, useRef, useState } from "react";
 import { trackEvent, trackPageView } from "@/lib/fg1/analytics";
 import { PublicApiError } from "@/lib/fg1/api";
@@ -48,7 +49,7 @@ type OpenEvent = { name: "search" | "chip_used" | "surprise_me"; tag?: string; q
 const NOT_GRADED = "Not enough checked records yet for a public grade.";
 
 function fromServer(projectId: string, result: ServerGradeResult): ProjectReply {
-  const payload = "payload" in result ? result.payload : null;
+  const payload = "payload" in result ? result.payload && markTrial(result.payload) : null;
   const base = { type: "project" as const, projectId, name: payload?.project.name || `Project ${projectId}`, payload, showSteps: false };
   if (result.kind === "graded") return { ...base, stage: "graded" };
   if (result.kind === "suppressed") return { ...base, stage: "suppressed", reason: result.reason };
@@ -105,7 +106,8 @@ export function useAskThread(options: {
       const response = await provider.getGrade(projectId);
       if (cancelled.current.has(id)) return;
       if (response.offline) trackEvent("offline_mode", { project_id: projectId });
-      const { payload, status } = response.data;
+      const { status } = response.data;
+      const payload = markTrial(response.data.payload);
       const loaded = { ...base, name: payload.project.name || name, payload, source: response.source };
       if (status === "graded") setReply(id, { ...loaded, stage: "grading" });
       else {

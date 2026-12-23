@@ -1,4 +1,5 @@
 import { CHECK_ORDER, formatDate } from "@/components/fg1/format";
+import { gradeText } from "./trial";
 import type { CheckCode, GradePayload } from "@/lib/fg1/types";
 
 export const MAX_COMPARE = 3;
@@ -24,7 +25,7 @@ const CHECK_NAMES: Record<CheckCode, string> = {
 };
 
 export function resultText(payload: GradePayload): string {
-  if (payload.display_mode === "lettered" && payload.grade_letter) return `Grade ${payload.grade_letter}`;
+  if (payload.display_mode === "lettered" && payload.grade_letter) return gradeText(payload.project.project_id, payload.grade_letter);
   return payload.display_mode === "scorecard" ? "Scorecard" : "Not graded yet";
 }
 

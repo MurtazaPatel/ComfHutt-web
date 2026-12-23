@@ -1,10 +1,11 @@
 "use client";
 
 import type { KeyboardEvent, Ref } from "react";
+import { gradeText } from "@/lib/ask/trial";
 import type { PublicIndexRow } from "@/lib/fg1/types";
 
 function resultMode(row: PublicIndexRow) {
-  if (row.m === "lettered") return row.g ? `Grade ${row.g}` : "Letter grade";
+  if (row.m === "lettered") return row.g ? gradeText(row.id, row.g) : "Letter grade";
   if (row.m === "scorecard") return "Scorecard";
   return "Not graded yet";
 }

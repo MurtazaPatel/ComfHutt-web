@@ -1,3 +1,4 @@
+import { isTrial, TRIAL_NOTE } from "./trial";
 import { CHECK_ORDER, formatDate, formatNumber, safeHttpUrl } from "@/components/fg1/format";
 import type { CheckCode, GradePayload, GradingStep, PayloadCheck } from "@/lib/fg1/types";
 
@@ -116,7 +117,7 @@ function why(payload: GradePayload): Pick<Answer, "lead" | "points"> {
   const checks = orderedChecks(payload);
   const scored = checks.filter((check) => check.state === "scored");
   const opening = payload.display_mode === "lettered" && payload.grade_letter
-    ? `${payload.project.name} has a stored grade of ${payload.grade_letter}.`
+    ? `${payload.project.name} has a stored grade of ${payload.grade_letter}.${isTrial(payload.project.project_id) ? ` ${TRIAL_NOTE}` : ""}`
     : payload.display_mode === "scorecard"
       ? `${payload.project.name} has a Scorecard, not a letter: ${scored.length} of 7 checks are scored.`
       : `${payload.project.name} has no grade yet. ${sentence(payload.not_graded_reason ?? "The stored record gives no reason")}`;

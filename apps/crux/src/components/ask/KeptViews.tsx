@@ -8,6 +8,7 @@ import { buildChecklist, mergeChecklist, progress, type ChecklistItem } from "@/
 import { buildComparison, MAX_COMPARE, type CompareCell, type CompareRow } from "@/lib/ask/compare";
 import { MAX_NOTE, type KeptData, type KeptStore } from "@/lib/ask/kept";
 import type { ProjectRef } from "@/lib/ask/project-ref";
+import { gradeText } from "@/lib/ask/trial";
 import { withReturn } from "@/lib/auth/return-path";
 import { getFg1DataProvider } from "@/lib/fg1/provider";
 import { cn } from "@/lib/utils";
@@ -79,7 +80,7 @@ function useOutcomes(): Map<string, string> | null {
     let gone = false;
     getFg1DataProvider().getIndex().then(({ data, offline }) => {
       if (gone || offline) return;
-      setOutcomes(new Map(data.rows.map((row) => [row.id, row.m === "lettered" && row.g ? `Grade ${row.g}` : row.m === "scorecard" ? "Scorecard" : "Not graded yet"])));
+      setOutcomes(new Map(data.rows.map((row) => [row.id, row.m === "lettered" && row.g ? gradeText(row.id, row.g) : row.m === "scorecard" ? "Scorecard" : "Not graded yet"])));
     }).catch(() => {});
     return () => { gone = true; };
   }, []);

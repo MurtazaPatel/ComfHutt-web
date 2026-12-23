@@ -1,4 +1,6 @@
 import { ImageResponse } from "next/og";
+import { ASK_CHAT_ENABLED } from "@/config/ask";
+import { isTrial, TRIAL_NOTE } from "@/lib/ask/trial";
 import { fetchPublicGrade } from "@/lib/fg1-server";
 
 export const runtime = "edge";
@@ -28,9 +30,11 @@ export default async function ProjectOpengraphImage({ params }: { params: Promis
   const name = payload?.project.name || "Project Preview";
   const place = [payload?.project.area, payload?.project.district].filter(Boolean).join(", ") || "Ahmedabad";
   const scored = payload?.checks.filter((check) => check.state === "scored").length ?? 0;
-  const letter = result.kind === "graded" && payload?.display_mode === "lettered" ? payload.grade_letter : null;
-  const scorecard = result.kind === "graded" && payload?.display_mode === "scorecard";
-  const summary = payload?.overall.summary || (result.kind === "suppressed"
+  // A picture travels without the page around it, so a trial letter is left out of it.
+  const trial = ASK_CHAT_ENABLED && isTrial(id) && result.kind === "graded";
+  const letter = !trial && result.kind === "graded" && payload?.display_mode === "lettered" ? payload.grade_letter : null;
+  const scorecard = !trial && result.kind === "graded" && payload?.display_mode === "scorecard";
+  const summary = trial ? `${TRIAL_NOTE} Open CRUX to read the records behind it.` : payload?.overall.summary || (result.kind === "suppressed"
     ? "Temporarily unavailable while the records are reviewed."
     : result.kind === "unavailable" ? "Open CRUX to try this grade again." : "Not enough checked records for a public grade yet.");
   const checked = payload?.records_checked_at
@@ -66,7 +70,7 @@ export default async function ProjectOpengraphImage({ params }: { params: Promis
             </>
           ) : (
             <div style={{ display: "flex", width: 170, textAlign: "center", fontSize: 28, lineHeight: 1.3, fontWeight: 650, color: MUTED }}>
-              {result.kind === "not_graded" ? "Not graded yet" : "View project Preview"}
+              {trial ? "Test data" : result.kind === "not_graded" ? "Not graded yet" : "View project Preview"}
             </div>
           )}
         </div>

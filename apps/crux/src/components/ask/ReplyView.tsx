@@ -9,6 +9,7 @@ import type { GradePayload, PublicIndexRow } from "@/lib/fg1/types";
 import { NO_ADVICE } from "@/lib/ask/answers";
 import { MAX_CHOICES } from "@/lib/ask/intent";
 import { refFrom, type ProjectRef } from "@/lib/ask/project-ref";
+import { gradeText, isTrial } from "@/lib/ask/trial";
 import { AnswerView } from "./AnswerView";
 import { ProjectPicker } from "./ProjectPicker";
 import type { ProjectReply, Reply, Turn } from "./useAskThread";
@@ -28,7 +29,7 @@ const notified = (projectId?: string) => trackEvent("notify_signup", { project_i
 export function outcome(reply: ProjectReply): string {
   if (reply.stage === "graded" || reply.stage === "grading") {
     return reply.payload?.display_mode === "lettered" && reply.payload.grade_letter
-      ? `Grade ${reply.payload.grade_letter}`
+      ? gradeText(reply.projectId, reply.payload.grade_letter)
       : "Scorecard";
   }
   if (reply.stage === "not_graded") return "Not graded yet";
@@ -83,6 +84,11 @@ function ProjectView({ turn, reply, open, actions }: { turn: Turn; reply: Projec
       <>
         {reply.source === "fixture" && <p className="mb-3 text-[13px] text-crux-text-secondary">Development fixture data.</p>}
         {reply.source === "booth" && <p className="mb-3 text-[13px] text-crux-warning">Offline mode: showing the bundled booth copy.</p>}
+        {isTrial(projectId) && (
+          <p role="note" className="mb-5 rounded-[var(--radius-card)] border border-crux-border bg-white px-5 py-3.5 text-[14px] leading-6 text-crux-text-primary">
+            <strong className="font-semibold">Test data. </strong>This result, including any letter and any Land score, is a trial and not final. It can change.
+          </p>
+        )}
         {reply.showSteps && (
           <GradingPanel
             className="mb-5"
