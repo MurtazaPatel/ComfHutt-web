@@ -40,7 +40,8 @@ export default async function FactSheetPage({ params, searchParams }: Props) {
 
   const { paragraphs, source } = splitSheet(sheet.text);
   const title = sheet.project_name ?? `Project ${sheet.entity_id}`;
-  const gradeHref = sheet.grade && sheet.property_id ? `/score/${sheet.property_id}` : null;
+  // The public grade page. "/score/<id>" always redirects to the search box, which is not what the link says.
+  const gradeHref = sheet.grade ? `/p/${sheet.entity_id}` : null;
 
   return (
     <div className="min-h-dvh bg-crux-bg-primary">

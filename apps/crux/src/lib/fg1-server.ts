@@ -1,4 +1,5 @@
 import type { GradePayload } from "@/lib/fg1/types";
+import { applyScorecardRulesToGrade } from "@/lib/fg1/sunset";
 import { parseGradeResponse } from "@/lib/fg1/validation";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api";
@@ -31,7 +32,8 @@ export async function fetchPublicGrade(projectId: string): Promise<ServerGradeRe
       return { kind: "suppressed", reason: "This project is temporarily unavailable while we review its records." };
     }
     if ((response.ok || response.status === 404) && body?.payload) {
-      const parsed = parseGradeResponse(body, response.status === 404);
+      // The same Scorecard rule the browser applies, so a shared link and the chat never disagree.
+      const parsed = applyScorecardRulesToGrade(parseGradeResponse(body, response.status === 404));
       if (parsed.payload.project.project_id !== projectId) return { kind: "unavailable" };
       if (parsed.status === "graded") return { kind: "graded", payload: parsed.payload };
       return {
