@@ -3,6 +3,7 @@
 import { useId, useSyncExternalStore, type KeyboardEvent } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { EFFORTS, effortChoice, type Effort } from "@/lib/ask/effort";
+import { useWords } from "@/lib/ask/words";
 import { cn } from "@/lib/utils";
 import { usePopover } from "./usePopover";
 
@@ -15,7 +16,8 @@ export function EffortMenu({ className }: { className?: string }) {
   const chosen = useEffort();
   const { open, setOpen, root, button } = usePopover();
   const id = useId();
-  const label = EFFORTS.find((item) => item.effort === chosen)?.label;
+  const t = useWords();
+  const { label } = t.effort[chosen];
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
@@ -27,23 +29,23 @@ export function EffortMenu({ className }: { className?: string }) {
 
   return (
     <div ref={root} className={cn("relative shrink-0", className)}>
-      <button ref={button} type="button" aria-haspopup="menu" aria-expanded={open} aria-controls={id} aria-label={`Effort: ${label}`} onClick={() => setOpen((now) => !now)} className="flex min-h-11 touch-manipulation items-center gap-1 rounded-full px-2.5 text-[13px] font-medium text-crux-text-secondary hover:bg-crux-bg-secondary hover:text-crux-text-primary focus-visible:rounded-full">
+      <button ref={button} type="button" aria-haspopup="menu" aria-expanded={open} aria-controls={id} aria-label={t.effort.current({ level: label })} onClick={() => setOpen((now) => !now)} className="flex min-h-11 touch-manipulation items-center gap-1 rounded-full px-2.5 text-[13px] font-medium text-crux-text-secondary hover:bg-crux-bg-secondary hover:text-crux-text-primary focus-visible:rounded-full">
         {label}<ChevronDown aria-hidden size={14} className={cn("transition-transform duration-200 motion-reduce:transition-none", !open && "rotate-180")} />
       </button>
       {open && (
-        <div id={id} role="menu" aria-label="Effort" onKeyDown={onKeyDown} className="ask-in absolute bottom-[calc(100%+12px)] right-0 z-30 w-[min(264px,calc(100vw-3rem))] rounded-[var(--radius-panel)] border border-crux-border bg-white p-2 text-left shadow-[var(--shadow-premium-lg)]">
-          {EFFORTS.map((item) => (
+        <div id={id} role="menu" aria-label={t.effort.title} onKeyDown={onKeyDown} className="ask-in absolute bottom-[calc(100%+12px)] right-0 z-30 w-[min(264px,calc(100vw-3rem))] rounded-[var(--radius-panel)] border border-crux-border bg-white p-2 text-left shadow-[var(--shadow-premium-lg)]">
+          {EFFORTS.map((effort) => (
             <button
-              key={item.effort}
+              key={effort}
               type="button"
               role="menuitemradio"
-              aria-checked={item.effort === chosen}
-              data-first={item.effort === chosen ? "" : undefined}
-              onClick={() => { effortChoice.set(item.effort); setOpen(false); button.current?.focus(); }}
+              aria-checked={effort === chosen}
+              data-first={effort === chosen ? "" : undefined}
+              onClick={() => { effortChoice.set(effort); setOpen(false); button.current?.focus(); }}
               className="flex min-h-14 w-full touch-manipulation items-center justify-between gap-3 rounded-[var(--radius-control)] px-3 py-2 text-left hover:bg-crux-green-tint"
             >
-              <span><span className="block text-[15px] font-medium leading-5 text-crux-text-primary">{item.label}</span><span className="block text-[13px] leading-5 text-crux-text-secondary">{item.about}</span></span>
-              {item.effort === chosen && <Check aria-hidden size={18} className="shrink-0 text-crux-green-dark" />}
+              <span><span className="block text-[15px] font-medium leading-5 text-crux-text-primary">{t.effort[effort].label}</span><span className="block text-[13px] leading-5 text-crux-text-secondary">{t.effort[effort].about}</span></span>
+              {effort === chosen && <Check aria-hidden size={18} className="shrink-0 text-crux-green-dark" />}
             </button>
           ))}
         </div>

@@ -1,0 +1,671 @@
+/**
+ * EVERY word the chat and its project card say, in English.
+ *
+ * A second language is one more file: `export const gu: Words = { ... }`. The type makes it fail to compile while
+ * anything is missing. How to write one:
+ *  - A sentence with a figure or a name in it is a function with named values. Put them wherever the language needs them.
+ *  - Figures, dates and money arrive already written out (0-9, ₹, commas). Never change them, and never add one.
+ *  - Text that comes from a record or from the answering service is not here. It is passed in and shown as it is.
+ *  - "CRUX", "GujRERA" and "RERA" keep their Latin letters.
+ */
+
+/** "in 5 minutes": how long until a question can be asked again. Null when the service did not say. */
+export type Wait = { unit: "minute" | "hour"; count: number } | null;
+
+const wait = (time: Wait): string => {
+  if (!time) return "Try again shortly.";
+  if (time.unit === "hour") return `Try again in about ${time.count} ${time.count === 1 ? "hour" : "hours"}.`;
+  return time.count === 1 ? "Try again in a minute." : `Try again in ${time.count} minutes.`;
+};
+const and = (names: string[]) => names.join(" and ");
+
+export const en = {
+  /** The language itself, and the tag browsers and screen readers use for it. */
+  language: { tag: "en", name: "English" },
+
+  // ---------------------------------------------------------------- Written the same way everywhere
+  common: {
+    askCrux: "Ask CRUX",
+    /** What a screen reader hears for that button. `subject` is what it is about. */
+    askCruxAbout: ({ subject }: { subject: string }) => `Ask CRUX about ${subject}`,
+    tryAgain: "Try again",
+    signIn: "Sign in",
+    createAccount: "Create an account",
+    dismiss: "Dismiss",
+    undo: "Undo",
+    remove: "Remove",
+    notAvailable: "Not available",
+    opensNewTab: "(opens in a new tab)",
+    source: "Source",
+    sources: "Sources",
+    method: "How CRUX grades",
+    preview: "CRUX Preview, not a valuation.",
+    noAdvice: "CRUX doesn’t tell you whether to buy. That decision is yours.",
+    /** `items` in one line, as in "price, builder, area". */
+    list: (items: string[]) => items.join(", "),
+    /** A label and what it introduces, as in "Delivery: on its filed pace". */
+    labelled: ({ label, text }: { label: string; text: string }) => `${label}: ${text}`,
+  },
+
+  // ---------------------------------------------------------------- Dates, figures and results
+  format: {
+    /** Short month names, January first. */
+    months: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sept", "Oct", "Nov", "Dec"],
+    date: ({ day, month, year }: { day: number; month: string; year: number }) => `${day} ${month} ${year}`,
+    /** A carpet area. `to` is null when every home is the same size. */
+    carpet: ({ from, to }: { from: string; to: string | null }) => `${to === null ? from : `${from}–${to}`} sq ft`,
+    ofHundred: ({ score }: { score: number }) => `${score} of 100`,
+  },
+  result: {
+    grade: ({ letter }: { letter: string }) => `Grade ${letter}`,
+    gradeTrial: ({ letter }: { letter: string }) => `Grade ${letter}, test data`,
+    /** The same in a narrow column: only the letter. */
+    shortTrial: ({ letter }: { letter: string }) => `${letter}, test data`,
+    letterGrade: "Letter grade",
+    scorecard: "Scorecard",
+    notGraded: "Not graded yet",
+    notCovered: "Not in our records yet",
+    hidden: "Temporarily unavailable",
+    notLoaded: "Not loaded",
+    gradedOn: ({ date }: { date: string }) => `Graded on ${date}`,
+    recordsRead: ({ date }: { date: string }) => `Records read ${date}`,
+  },
+  trial: {
+    note: "Test data, not a final grade.",
+    canChange: "Test data, not a final grade. It can change.",
+    /** Put before the headline of a check. */
+    headline: ({ headline }: { headline: string }) => `Test figure, not final: ${headline}`,
+    title: "Test data.",
+    body: "This result, including any letter and any Land score, is a trial and not final. It can change.",
+  },
+
+  // ---------------------------------------------------------------- Browser tab titles
+  page: {
+    chatTitle: "Check a project",
+    chatDescription: "Type a RERA-registered project, builder or area in Ahmedabad and read what its public records say, with the sources. Free, no sign-in.",
+    keptTitle: "Your projects",
+  },
+
+  // ---------------------------------------------------------------- First screen of the chat
+  home: {
+    /** One of these greets each visit. Write ten: a place in this list is what is chosen. */
+    lines: [
+      "Which property are you checking?",
+      "Which home is on your mind?",
+      "Found a flat you like?",
+      "Check it before you book it.",
+      "Which project caught your eye?",
+      "What does the record say?",
+      "Planning a site visit?",
+      "Got a project name?",
+      "Who is building your home?",
+      "Let’s read the records first.",
+    ],
+    boxLabel: "Type a project, builder or area",
+    chips: {
+      topGrade: "A top-graded tower",
+      behindSchedule: "Past the RERA completion date",
+      goodPrice: "A great price for the area",
+      nearMetro: "Near a metro station",
+    },
+    noMatch: "No match in the Ahmedabad catalog so far. Keep typing, or send it as it is.",
+    /** Read out by a screen reader while someone types. */
+    matches: ({ count }: { count: number }) => `${count} matching projects.`,
+    claimTitle: "Check what they told you.",
+    claimBody: "Paste the builder’s or broker’s message.",
+    startsTitle: "Or start with something CRUX noticed",
+    free: "Free, no sign-in. CRUX reads stored GujRERA records for Ahmedabad.",
+    down: "The project service is unavailable right now. Try again shortly; no grade has been guessed.",
+    fixture: "Development fixture data.",
+  },
+
+  // ---------------------------------------------------------------- The question box
+  box: {
+    message: "Ask a question or type another project",
+    messageShort: "Ask a question",
+    /** The same two while typed questions are switched off. */
+    search: "Type another project, builder or area",
+    searchShort: "Type another project",
+    aboutQuote: "Ask about this",
+    askingAbout: "Asking about",
+    quoteShortened: ({ count }: { count: number }) => `Shortened to the first ${count} characters.`,
+    removeQuote: "Remove what you selected",
+    editing: "Changing your last question. Its answer will be replaced.",
+    stopEditing: "Stop changing it",
+    send: "Send",
+    stop: "Stop",
+    notSaved: "Preview, not a valuation. This chat isn’t saved.",
+    /** For words selected on a page. */
+    selected: "the selected words",
+    selectedHint: "Press Tab to ask CRUX about the selected words.",
+  },
+  effort: {
+    title: "Effort",
+    current: ({ level }: { level: string }) => `Effort: ${level}`,
+    instant: { label: "Instant", about: "Quick facts" },
+    medium: { label: "Medium", about: "Balanced" },
+    high: { label: "High", about: "Looks deeper, takes longer" },
+  },
+  focus: {
+    choose: "Choose a project",
+    askingAbout: ({ project }: { project: string }) => `Asking about ${project}`,
+    title: "Project in this chat",
+    empty: "Type another project’s name to open it here.",
+    switchTo: "Switch to",
+    askAbout: "Ask about",
+    compareWith: ({ project }: { project: string }) => `Compare ${project} with`,
+    /** Sent as the reader's own question. */
+    compareQuestion: ({ project, other }: { project: string; other: string }) => `Compare ${project} with ${other}`,
+  },
+
+  // ---------------------------------------------------------------- Around the conversation
+  chat: {
+    title: "CRUX chat",
+    conversation: "Conversation",
+    you: "You:",
+    crux: "CRUX:",
+    /** Heard before the words a question is about. */
+    about: "About:",
+    whatYouWereTold: "What you were told",
+    jump: "Jump to latest",
+    suggested: "Suggested questions",
+    questionsAbout: ({ project }: { project: string }) => `Questions about ${project}`,
+    whereToStart: "Where to start",
+    compareWith: ({ project }: { project: string }) => `Compare with ${project}`,
+    nudge: ({ count }: { count: number }) => `You’ve checked ${count} projects.`,
+    nudgeSignIn: "Sign in to compare them",
+    openProject: ({ project }: { project: string }) => `Open ${project}`,
+    /** Stands in for a name that is not known yet. */
+    projectNumber: ({ id }: { id: string }) => `Project ${id}`,
+  },
+  /** One line a screen reader hears when a reply arrives. */
+  announce: {
+    finding: ({ project }: { project: string }) => `Finding the stored checks for ${project}.`,
+    reading: ({ project }: { project: string }) => `Reading the stored checks for ${project}.`,
+    result: ({ project, result }: { project: string; result: string }) => `${project}: ${result}.`,
+    searching: "Searching.",
+    choose: ({ count }: { count: number }) => `${count} projects found. Choose one.`,
+    noMatch: ({ query }: { query: string }) => `${query} is not in the catalog yet.`,
+    unreachable: "The project service is unavailable right now.",
+    stopped: "Stopped.",
+    pointer: "Typed questions can’t be answered yet.",
+    finished: "Answer finished.",
+    points: ({ lead, count }: { lead: string; count: number }) => `${lead} ${count} points follow.`,
+  },
+
+  // ---------------------------------------------------------------- An answer
+  answer: {
+    asking: "Asking CRUX",
+    takingLonger: ({ step }: { step: string }) => `${step}. This is taking longer than usual`,
+    stillWriting: "Still writing",
+    lookedAt: ({ count }: { count: number }) => `Looked at ${count} ${count === 1 ? "record" : "records"}`,
+    whatItDid: "What CRUX did",
+    recordsUsed: "Records used in this answer",
+    general: "General information, not from CRUX records",
+    sourceMissing: "(source not given)",
+    stopped: "Stopped here.",
+    stoppedEarly: "Stopped before an answer arrived.",
+    unavailable: "CRUX could not give a checked answer to this just now.",
+    nothing: "CRUX has nothing on record that answers this.",
+    partMissing: "Part of this answer could not be shown. Try again to get all of it.",
+    copy: "Copy",
+    copied: "Copied",
+    copyFailed: "Could not copy. Select the text instead",
+    edit: "Edit question",
+    askNext: "Ask next",
+    lastFree: "That was your last free question today. They return at midnight, India time.",
+    freeLeft: ({ count }: { count: number }) => `${count} free ${count === 1 ? "question" : "questions"} left today. They return at midnight, India time.`,
+    meanwhile: "Meanwhile, from the stored record",
+    readyNow: "These answers are ready now:",
+    lookUp: ({ query }: { query: string }) => `Look up “${query}” as a project`,
+    outdated: "This answer is from before the grade was updated. Ask again for the present one.",
+  },
+  /** The text of an answer when it is copied. */
+  copied: {
+    general: ({ text }: { text: string }) => `${text} (general information)`,
+    told: ({ said }: { said: string }) => `You were told: ${said}`,
+    filed: ({ filed, source }: { filed: string | null; source: string | null }) => `The filing says: ${filed ?? "not in our records"}${source ? ` (${source})` : ""}`,
+    sources: ({ sources }: { sources: string }) => `Sources: ${sources}`,
+  },
+  /** Said when an answer could not be given or finished. `wait` is when to try again. */
+  failure: {
+    off: "Typed questions are not available right now.",
+    limited: (time: Wait) => `That was a lot of questions in a short time. ${wait(time)}`,
+    daily: "You have used today’s free questions.",
+    busy: (time: Wait) => `CRUX is answering as many people as it can right now. ${wait(time)}`,
+    offline: "You are offline. Your question is still here; try again when you are connected.",
+    network: "CRUX could not be reached. Check your connection and try again.",
+    dropped: "The connection was cut before an answer arrived.",
+    droppedPart: "The answer was cut off here. What had arrived is kept above.",
+    slow: "This took too long, so CRUX stopped waiting.",
+    slowPart: "The rest took too long, so CRUX stopped waiting. What had arrived is kept above.",
+    refused: "CRUX could not read that question. Try shorter or simpler words.",
+  },
+  limit: {
+    label: "Free questions for today",
+    title: "You have used today’s free questions",
+    stillFree: "Every grade, all seven checks and the places to start are still free, with no limit and no sign-in.",
+    ready: "Ready answers, also free",
+    readyFor: ({ project }: { project: string }) => `Ready answers for ${project}, also free`,
+    returns: "Your free questions return at midnight, India time.",
+    pack: ({ questions, price }: { questions: string; price: string }) => `If you need more before then: ${questions} questions for ${price}. One payment. It never renews by itself.`,
+    buy: ({ questions }: { questions: string }) => `Buy ${questions} questions`,
+    sample: "Sample price, invented for this preview.",
+  },
+
+  // ---------------------------------------------------------------- Finding a project
+  find: {
+    listLabel: "Matching projects",
+    /** Tells apart two projects with one name. */
+    recordNumber: ({ id }: { id: string }) => `record ${id}`,
+    looking: ({ query }: { query: string }) => `Looking for ${query}…`,
+    finding: ({ project }: { project: string }) => `Finding the stored checks for ${project}…`,
+    notExact: ({ query }: { query: string }) => `Nothing matches “${query}” exactly. Did you mean one of these?`,
+    tooMany: ({ count, query }: { count: number; query: string }) => `More than ${count} projects match “${query}”. These are the closest. Add the builder or area to narrow it down.`,
+    which: ({ count, query }: { count: number; query: string }) => `${count} projects match “${query}”. Which one?`,
+    noMatch: ({ query }: { query: string }) => `“${query}” is not in the Ahmedabad catalog yet, so there is no grade to show. Check the spelling, or try the builder or area.`,
+    noMatchNotify: "Leave your email if you want to hear when more projects are added. This does not start a new grading request.",
+    unreachable: ({ query }: { query: string }) => `The project service is unavailable right now, so CRUX can’t look up “${query}”. No grade has been guessed.`,
+    stopped: "Stopped. Nothing was graded.",
+    pointerWithProject: "Typed questions can’t be answered yet. Tap one of the questions below, or type another project name.",
+    pointer: "Typed questions can’t be answered yet. Type a project, builder or area to see what its records say.",
+    uncoveredTitle: "Not in our records yet",
+    uncovered: "This project is not in our records yet. Leave your email if you want a notification when this project is available.",
+    hiddenTitle: "Temporarily unavailable",
+    hidden: "This project is temporarily unavailable while we review its records. You can type another project below.",
+    failedTitle: ({ project }: { project: string }) => `We couldn’t open ${project}`,
+    failed: "The project service is unavailable right now. Nothing has been graded or guessed.",
+    updated: "This grade was updated.",
+    reload: "Reload",
+    offlineCopy: "Offline mode: showing the bundled booth copy.",
+  },
+
+  // ---------------------------------------------------------------- Where to start on a project
+  starts: {
+    title: "Where to start",
+    lead: "What stands out in this record, and what to ask about it.",
+    needLabel: "What is this home for?",
+    needs: { living: "Living there", renting: "Renting it out", investing: "Investing", booking_soon: "About to book" },
+    /** Stands before the name of the check or project it is about, after a comma. */
+    tones: { look_closer: "Worth a closer look", reassuring: "Reassuring" },
+    forBuilder: "Question for the builder",
+  },
+
+  // ---------------------------------------------------------------- Check what they told you
+  claims: {
+    title: "Check what they told you",
+    lead: "Paste a message from the builder or broker. CRUX puts each claim beside what the official filing says.",
+    whichProject: "Which project is it about?",
+    textLabel: "What you were told",
+    example: "e.g. “Possession by December 2026, all permissions in place, 80% booked.”",
+    submit: "Check against the filing",
+    privacy: "CRUX does not store this text. Leave out names and phone numbers.",
+    full: ({ count }: { count: number }) => `This box holds ${count} characters; check the rest separately.`,
+    /** What each comparison found. Never a word about whether someone was honest. */
+    results: {
+      matches: "Same as the filing",
+      differs: "Different from the filing",
+      partly_checked: "Only partly checked",
+      not_on_record: "Not in our records",
+      cannot_check: "Cannot be checked",
+    },
+    told: "You were told",
+    filed: "The filing says",
+    opinion: "This is an opinion or a promise, not something a filing holds.",
+    noRecord: "We hold no record of this.",
+    asOf: ({ date }: { date: string }) => `as of ${date}`,
+    visitLabel: "Questions for the site visit",
+    visitTitle: "Take these to the site visit",
+    copyQuestions: "Copy these questions",
+    caution: "A filing can be out of date or wrong as well, so its date is shown. A difference is a reason to ask, nothing more.",
+  },
+
+  // ---------------------------------------------------------------- The four ready questions and their answers
+  questions: {
+    why: "Why this grade?",
+    on_time: "Is it on time?",
+    missing: "What is missing?",
+    ask_builder: "What should I ask the builder?",
+  },
+  ready: {
+    records: "GujRERA public records",
+    recordsRead: ({ date }: { date: string }) => `records read ${date}`,
+    storedGrade: "CRUX stored grade",
+    gradedOn: ({ date }: { date: string }) => `graded on ${date}`,
+    asOf: ({ date }: { date: string }) => `as of ${date}`,
+    priceAsOf: ({ date }: { date: string }) => `price as of ${date}`,
+    noDate: "date not given",
+    checkScore: ({ check, score }: { check: string; score: number }) => `${check}, ${score} of 100`,
+    checkPartly: ({ check }: { check: string }) => `${check}, partly checked`,
+    notScored: "Not scored",
+    notScoredBecause: ({ reason }: { reason: string }) => `Not scored. ${reason}`,
+    checkComing: "This check is not available yet.",
+    checkTooLittle: "The available records were not enough to assess it.",
+    hasGrade: ({ project, letter }: { project: string; letter: string }) => `${project} has a stored grade of ${letter}.`,
+    hasScorecard: ({ project, scored }: { project: string; scored: number }) => `${project} has a Scorecard, not a letter: ${scored} of 7 checks are scored.`,
+    /** `reason` is a full sentence. */
+    hasNoGrade: ({ project, reason }: { project: string; reason: string }) => `${project} has no grade yet. ${reason}`,
+    noReason: "The stored record gives no reason.",
+    completionUnknown: ({ project }: { project: string }) => `The RERA completion date for ${project} isn’t in the records CRUX reads, so CRUX can’t say.`,
+    completionMonthsAway: ({ project, date, graded, months }: { project: string; date: string; graded: string; months: number }) => `The RERA completion date on record for ${project} is ${date}. When CRUX graded it on ${graded}, that date was ${months} ${months === 1 ? "month" : "months"} away.`,
+    completionMonthsPast: ({ project, date, graded, months }: { project: string; date: string; graded: string; months: number }) => `The RERA completion date on record for ${project} is ${date}. When CRUX graded it on ${graded}, that date was ${months} ${months === 1 ? "month" : "months"} past.`,
+    completionNow: ({ project, date, graded }: { project: string; date: string; graded: string }) => `The RERA completion date on record for ${project} is ${date}. When CRUX graded it on ${graded}, that date was about due.`,
+    completionPassed: ({ project, date, graded }: { project: string; date: string; graded: string }) => `The RERA completion date on record for ${project} is ${date}. When CRUX graded it on ${graded}, that date had already passed.`,
+    completionAhead: ({ project, date, graded }: { project: string; date: string; graded: string }) => `The RERA completion date on record for ${project} is ${date}. When CRUX graded it on ${graded}, that date had not passed yet.`,
+    status: "GujRERA status",
+    statusUnknown: "This isn’t in the records CRUX reads.",
+    notOnRecord: "Not on the stored record",
+    /** Details a buyer would expect that the record does not hold, as they stand inside a list. */
+    absent: {
+      registration: "GujRERA registration number",
+      builder: "builder name",
+      completion: "RERA completion date",
+      units: "total units",
+      booked: "booked units",
+      carpet: "carpet-area range",
+      price: "recent price",
+    },
+    gaps: ({ project }: { project: string }) => `These are the gaps in the stored record for ${project}. A gap means CRUX has not seen it, not that something is wrong.`,
+    noGaps: ({ project }: { project: string }) => `No evidence gaps were listed in the stored record for ${project}.`,
+    possession: "Possession date",
+    possessionAsk: ({ date }: { date: string }) => `GujRERA shows ${date}. Ask what date the agreement will carry, and the reason for any difference.`,
+    /** `finding` is a full sentence from the record. */
+    warningAsk: ({ finding }: { finding: string }) => `The record says: ${finding} Ask the builder to explain this and show the paper behind it.`,
+    price: "Price",
+    priceAsk: ({ price }: { price: string }) => `The recorded price is ${price} per sq ft. Ask for the full cost sheet and what explains any difference.`,
+    /** For each check that could not be scored: the paper that would help. */
+    couldNotScore: {
+      L: "CRUX could not score this. Ask for the title report and a written list of any pending cases.",
+      D: "CRUX could not score this. Ask for the current construction stage and possession date in writing.",
+      B: "CRUX could not score this. Ask for a list of the builder’s finished projects with their RERA numbers and completion dates.",
+      C: "CRUX could not score this. Ask for the latest quarterly filing and the approval papers.",
+      P: "CRUX could not score this. Ask for the full cost sheet, with every charge listed.",
+      Z: "CRUX could not score this. Ask for the approved plan and the zoning certificate.",
+    },
+    builderLead: ({ project }: { project: string }) => `These questions come from what the stored record for ${project} shows and what it leaves out.`,
+    builderNothing: ({ project }: { project: string }) => `The stored record for ${project} raises no specific question.`,
+  },
+
+  // ---------------------------------------------------------------- Sidebar and header
+  menu: {
+    sidebar: "Sidebar",
+    menu: "Menu",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+    openSidebar: "Open sidebar",
+    closeSidebar: "Close sidebar",
+    yourChecks: "Your checks",
+    newCheck: "New check",
+    thisVisit: "This visit",
+    visitEmpty: "Projects you check appear here until you close this tab.",
+    saved: "Saved",
+    compare: "Compare",
+    checklist: "My checklist",
+    dashboard: "Dashboard",
+    signOut: "Sign out",
+    signingOut: "Signing out…",
+    signOutFailed: "Could not sign out. Try again",
+    signInWhy: "Sign in to save projects, compare them and keep a checklist. Grades stay free without it.",
+    about: "About CRUX",
+    links: {
+      home: "CRUX home page",
+      limits: "Clear Limits",
+      dispute: "Dispute a grade",
+      terms: "Terms of Use",
+      privacy: "Privacy Policy",
+      contact: "Contact",
+    },
+  },
+
+  // ---------------------------------------------------------------- Save, compare, checklist
+  tools: {
+    group: ({ project }: { project: string }) => `Keep ${project}`,
+    save: "Save",
+    saved: "Saved",
+    compare: "Compare",
+    checklist: "Checklist",
+    /** `progress` is one of `progress` below, such as "2 of 6 done". */
+    checklistWith: ({ progress }: { progress: string }) => `Checklist, ${progress}`,
+    keepChecklist: "Keep as a checklist",
+  },
+  progress: {
+    done: ({ done, total }: { done: number; total: number }) => `${done} of ${total} done`,
+    asked: ({ done, total }: { done: number; total: number }) => `${done} of ${total} asked`,
+    received: ({ done, total }: { done: number; total: number }) => `${done} of ${total} received`,
+  },
+  signIn: {
+    toSave: ({ projects }: { projects: string[] }) => `Sign in to save ${and(projects)}`,
+    toChecklist: ({ projects }: { projects: string[] }) => `Sign in to keep a checklist for ${and(projects)}`,
+    toCompare: ({ projects }: { projects: string[] }) => (projects.length > 1 ? `Sign in to compare ${and(projects)}` : `Sign in to compare ${and(projects)} with other projects`),
+    comeBack: "You’ll come straight back here with it done.",
+    device: "For now it is kept on this device, not in your account. Grades, risks and sources stay free without signing in.",
+    notNow: "Not now",
+  },
+  notice: {
+    saved: ({ project }: { project: string }) => `Saved ${project} on this device.`,
+    seeSaved: "See saved",
+    removed: ({ project }: { project: string }) => `Removed ${project}.`,
+    checklistDeleted: ({ project }: { project: string }) => `Deleted the checklist for ${project}.`,
+    notKept: "This could not be kept. This browser may be blocking storage, or its space is full.",
+  },
+  kept: {
+    device: "Kept on this device. It isn’t in your account yet, so it won’t show on another phone or computer.",
+    checking: "Checking whether you’re signed in…",
+    signedOut: "For now it is kept on this device, not in your account. Checking a project, its risks and its sources never needs an account.",
+    checkProject: "Check a project",
+    absent: "Not in our records at the moment.",
+    absentForNow: "Temporarily unavailable while we review its records.",
+    loadFailed: ({ project }: { project: string }) => `${project} could not be loaded. Nothing has been guessed.`,
+
+    savedTitle: "Saved projects",
+    savedSignIn: "Sign in to keep a shortlist of the projects you are considering.",
+    savedEmpty: "Nothing saved yet. Check a project, then tap Save under its grade.",
+    removeProject: ({ project }: { project: string }) => `Remove ${project}`,
+    /** What a screen reader hears for the checklist button. `button` is the text on it. */
+    checklistFor: ({ button, project }: { button: string; project: string }) => `${button} for ${project}`,
+    compareProjects: "Compare projects",
+
+    compareTitle: "Compare",
+    compareSignIn: "Sign in to put up to 3 projects side by side across the seven checks.",
+    compareLead: "“Not scored” means CRUX has not seen enough to judge, not that something is wrong. CRUX doesn’t pick a winner.",
+    compareEmpty: "Nothing to compare yet. Check a project, then tap Compare under its grade.",
+    compareChoose: "Projects to compare",
+    compareFull: ({ count }: { count: number }) => `${count} chosen. Tap one to take it out.`,
+    compareOneMore: "Save one more project to see them side by side.",
+    compareChosen: ({ count, max }: { count: number; max: number }) => `${count} of ${max} chosen.`,
+    compareCaption: ({ projects }: { projects: string }) => `The seven checks for ${projects}`,
+    compareCheck: "Check",
+    compareSource: "Source: GujRERA public records and the other sources named in each grade. Open a project to read them. Preview, not a valuation.",
+    /** One cell of the table, put beside a question. */
+    compareCell: ({ row, project, value }: { row: string; project: string; value: string }) => `${row} for ${project}: ${value}`,
+    rows: {
+      result: "Result",
+      count: "Checks scored",
+      countValue: ({ scored }: { scored: number }) => `${scored} of 7`,
+      completion: "RERA completion date",
+      completionMissing: "Not in the record",
+      graded: "Graded on",
+      checked: "Records read",
+    },
+
+    checklistTitle: "My checklist",
+    checklistSignIn: "Sign in to tick off the questions and papers for each project, with your own notes.",
+    checklistEmpty: "No checklist yet. Check a project, then tap Checklist under its grade.",
+    checklistChoose: "Choose a checklist",
+    checklistAsk: "Ask the builder",
+    checklistPapers: "Papers and details to get",
+    checklistReading: ({ project }: { project: string }) => `Reading the stored record for ${project}…`,
+    checklistNothing: "The stored record raises no specific question for the builder.",
+    checklistStale: "The latest record could not be loaded.",
+    checklistAsOf: ({ date }: { date: string }) => `This is the list as it was on ${date}.`,
+    checklistFoot: "Built from what the stored record shows and leaves out. The sources are in the grade. What a builder tells you here does not change the grade.",
+    openGrade: "Open the grade",
+    deleteChecklist: "Delete this checklist",
+    addNote: "Add a note",
+    addNoteFor: ({ item }: { item: string }) => `Add a note for ${item}`,
+    noteFor: ({ item }: { item: string }) => `Note for ${item}`,
+    notePlaceholder: "What did they say?",
+    question: "Question",
+    /** `finding` is a full sentence from the record. */
+    paperAsk: ({ finding }: { finding: string }) => `The record says: ${finding} Ask for the paper that shows it.`,
+    detailAsk: "This isn’t in the records CRUX reads. Ask the builder for it in writing.",
+  },
+
+  // ---------------------------------------------------------------- The project card
+  checks: {
+    L: "Legal record", D: "Construction and delivery", B: "Builder track record", C: "Paperwork and filings",
+    X: "Neighbourhood", P: "Price", Z: "Land potential",
+  },
+  card: {
+    chip: "CRUX Preview",
+    notValuation: "Preview, not a valuation",
+    noIdentity: "Project identity in the public record",
+    scorecard: ({ scored }: { scored: number }) => `Scorecard, ${scored} of 7 checks`,
+    gradeUnavailable: "Grade unavailable",
+    /** How complete the result is. */
+    level: { full: "full result", provisional: "provisional result", partial: "partial result" },
+    askGrade: ({ letter, project }: { letter: string; project: string }) => `CRUX Grade ${letter} for ${project}`,
+    askScorecard: ({ scored, project }: { scored: number; project: string }) => `Scorecard, ${scored} of 7 checks, for ${project}`,
+    safety: "Safety",
+    worth: "Worth",
+    notAssessed: "Not assessed",
+    askPillar: ({ pillar, score }: { pillar: string; score: number }) => `${pillar}, ${score} of 100`,
+    askPillarNone: ({ pillar }: { pillar: string }) => `${pillar}, not assessed`,
+    checksScored: ({ count }: { count: number }) => `${count} ${count === 1 ? "check" : "checks"} scored`,
+    confidence: {
+      none: "Confidence not available",
+      low: "Lower evidence confidence",
+      medium: "Medium evidence confidence",
+      high: "Higher evidence confidence",
+      about: "Confidence describes how much supporting evidence was available. It is not a probability that this result is correct.",
+    },
+
+    factsTitle: "Property facts",
+    factsSource: "Source: GujRERA public records",
+    projectName: "Project name",
+    builder: "Builder",
+    area: "Area and district",
+    location: "Location",
+    registration: "GujRERA registration",
+    openRecord: "Open GujRERA record",
+    projectType: "Project type",
+    status: "GujRERA status",
+    completion: "RERA completion date",
+    monthsLeft: ({ months }: { months: number }) => `${months} months left`,
+    monthsPast: ({ months }: { months: number }) => `${months} months past the RERA completion date`,
+    dueNow: "Around the RERA completion date",
+    units: "Units and booked share",
+    /** `booked` and `total` are figures, or "Not available". `percent` is null when it is not known. */
+    unitsBooked: ({ booked, total, percent }: { booked: string; total: string; percent: number | null }) => `${booked} booked of ${total} units${percent === null ? "" : ` (${percent}% booked)`}`,
+    carpet: "Carpet area",
+    price: "Recorded price",
+    pricePerSqft: ({ price }: { price: string }) => `${price}/sq ft`,
+    priceUnbooked: ({ date }: { date: string }) => `Price as of ${date} · Unbooked units`,
+    priceBooked: ({ date }: { date: string }) => `Price as of ${date} · Booked units`,
+
+    nearbyTitle: "Nearby essentials",
+    shops: "Shops",
+    schools: "Schools",
+    hospitals: "Hospitals",
+    metro: "Nearest metro",
+    minutes: ({ minutes }: { minutes: number }) => `${minutes} min`,
+    mapDate: ({ date }: { date: string }) => `Map data as of ${date}`,
+
+    checksTitle: "The seven checks",
+    checksLead: "Tap a check to read its reason, evidence confidence and sources.",
+    state: { scored: "Scored", coming_soon: "Coming soon", not_assessed: "Not assessed" },
+    checkLabel: ({ code, check, state }: { code: string; check: string; state: string }) => `${code} ${check}: ${state}`,
+    why: "Why this result",
+    dataAsOf: ({ date }: { date: string }) => `Data as of ${date}`,
+    noSources: "No source links were included for this check.",
+
+    gapsTitle: "What we couldn’t check yet and why",
+    noGaps: "No additional evidence gaps were listed in this record.",
+    partly: ({ check }: { check: string }) => `${check}, scored but not fully checked:`,
+    readDisclaimer: "Read the disclaimer",
+    methodVersion: ({ version, hash }: { version: string; hash: string }) => `Method ${version}, ${hash}`,
+
+    notesTitle: "Printed on the approved plans",
+    papersTitle: "Papers that could improve this grade",
+    papersLead: "CRUX does not have these yet. Ask the builder for a copy.",
+    couldHelp: ({ checks }: { checks: string }) => `Could help: ${checks}`,
+
+    notGradedLabel: "Project not graded yet",
+    notGradedTitle: "Not graded yet",
+    notGradedReason: "We don’t have enough verified records to publish a useful grade for this project yet.",
+    /** The checks a letter still waits for are listed under this line. */
+    waitsFor: ({ scored, waiting }: { scored: number; waiting: number }) => `${scored} of 7 checks are scored. A letter waits for ${waiting === 1 ? "this one" : "these"}:`,
+    identityUnavailable: "Project identity unavailable",
+    scoredSoFar: "Checks scored so far",
+    scoredSoFarLead: "Single checks, not a grade. Tap one to read its reason, evidence confidence and sources.",
+    keepTitle: "Keep this project on your list",
+    keepLead: "Save a notify request and we’ll keep your email private.",
+  },
+  /** The checks being read out one by one, the first time a project is opened. */
+  steps: {
+    summaryLabel: "Grading summary",
+    progressLabel: "Grading progress",
+    grading: "Grading…",
+    scored: ({ scored, total }: { scored: number; total: number }) => `${scored} of ${total} checks scored`,
+    progress: ({ shown, total }: { shown: number; total: number }) => `${shown} of ${total} steps`,
+    none: "No recorded steps",
+    noneToReview: "This record does not contain any grading steps to review.",
+    hide: "Hide checks",
+    review: "Review checks",
+    hideFinding: "Hide finding",
+    viewFinding: "View finding",
+    status: { ok: "OK", warn: "Warning", missing: "Missing" },
+    skip: "Skip animation",
+  },
+  share: {
+    label: "Share this CRUX Preview",
+    /** Sent with the link. */
+    text: "CRUX Preview — stored public records, not a valuation.",
+    textFor: ({ project }: { project: string }) => `See the CRUX Preview for ${project}`,
+    thisProject: "this project",
+    title: "CRUX Preview",
+    whatsapp: "WhatsApp",
+    share: "Share",
+    copy: "Copy link",
+    copied: "Link copied.",
+    copyFailed: ({ url }: { url: string }) => `Couldn’t copy automatically. Copy this link: ${url}`,
+    shared: "Shared.",
+    cancelled: "Share cancelled.",
+  },
+  notify: {
+    email: "Email address",
+    consent: "I consent to CRUX storing my email privately for this notify request. It won’t be shared or exported.",
+    submit: "Save notify request",
+    submitting: "Saving request…",
+    saved: "Thanks — your notify request is saved.",
+    badEmail: "Enter a valid email address.",
+    needConsent: "Please consent to private email storage so we can save your request.",
+    failed: "We couldn’t save your request. Please try again.",
+  },
+  feedback: {
+    open: "Feedback",
+    private: "Private feedback",
+    title: "How was this CRUX Preview?",
+    thanks: "Thank you",
+    close: "Close feedback",
+    saved: "Your feedback is saved. It helps the founders review this preview.",
+    done: "Done",
+    choose: "Choose one reaction",
+    useful: "Useful",
+    confusing: "Confusing",
+    wrong: "Looks wrong",
+    detail: "Add detail (optional)",
+    detailPlaceholder: "What should we look at?",
+    email: "Email (optional)",
+    consent: "I consent to CRUX storing this email privately with my feedback. It won’t be shared or exported.",
+    submit: "Send feedback",
+    submitting: "Sending feedback…",
+    chooseFirst: "Choose a reaction first.",
+    badEmail: "Enter a valid email address or leave the email field empty.",
+    needConsent: "Please consent to private email storage, or remove your email.",
+    failed: "We couldn’t send your feedback. Please try again.",
+  },
+};
+
+/** What a language file must hold: the same entries, with sentences of its own. */
+export type Words = typeof en;

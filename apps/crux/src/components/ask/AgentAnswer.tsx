@@ -4,9 +4,11 @@ import { useId, useState } from "react";
 import { ArrowRight, ExternalLink, Pencil, RotateCw } from "lucide-react";
 import { packOffer } from "@/config/ask";
 import type { AgentStatement, FailureKind } from "@/lib/ask/agent";
-import { closestQuestion, buildAnswer, explainCheck, NO_ADVICE, QUESTIONS, questionsFor, sourceText, type AnswerSource, type QuestionId } from "@/lib/ask/answers";
+import { closestQuestion, buildAnswer, explainCheck, questionsFor, sourceText, type AnswerSource, type QuestionId } from "@/lib/ask/answers";
 import { readIntent } from "@/lib/ask/intent";
-import { isTrial, TRIAL_NOTE } from "@/lib/ask/trial";
+import { isTrial } from "@/lib/ask/trial";
+import { useWords } from "@/lib/ask/words";
+import type { Wait, Words as Language } from "@/lib/ask/words/en";
 import type { GradePayload } from "@/lib/fg1/types";
 import { cn } from "@/lib/utils";
 import { AnswerView } from "./AnswerView";
@@ -49,6 +51,7 @@ function uniqueSources(statements: AgentStatement[]): AnswerSource[] {
 
 /** One statement, with small numbered marks that open its sources in place. */
 function Statement({ statement, all, moving }: { statement: AgentStatement; all: AnswerSource[]; moving: ((text: string) => number) | null }) {
+  const t = useWords();
   // Set once, when the line arrives: it starts as the line before it finishes, never long after.
   const [from] = useState(() => moving?.(statement.text) ?? 0);
   const [open, setOpen] = useState(false);
@@ -67,7 +70,7 @@ function Statement({ statement, all, moving }: { statement: AgentStatement; all:
             type="button"
             aria-expanded={open}
             aria-controls={id}
-            aria-label={`${sources.length === 1 ? "Source" : "Sources"}: ${sources.map(sourceText).join("; ")}`}
+            aria-label={`${sources.length === 1 ? t.common.source : t.common.sources}: ${sources.map(sourceText).join("; ")}`}
             onClick={() => setOpen((now) => !now)}
             style={moving ? { animationDelay: `${from + wordsMs(text)}ms` } : undefined}
             className={cn(moving && "ask-word", "relative ml-1.5 inline-flex h-5 min-w-5 touch-manipulation select-none items-center justify-center rounded-md px-1.5 align-[2px] text-[11px] font-semibold tabular-nums before:absolute before:-inset-3 before:content-['']", open ? "bg-crux-green-dark text-white" : "bg-crux-green-tint text-crux-green-deep hover:bg-crux-green-dark hover:text-white")}
@@ -75,14 +78,14 @@ function Statement({ statement, all, moving }: { statement: AgentStatement; all:
             {numbers.join(", ")}
           </button>
         )}
-        {statement.kind === "record" && sources.length === 0 && <span className="ml-1.5 text-[13px] text-crux-text-secondary">(source not given)</span>}
+        {statement.kind === "record" && sources.length === 0 && <span className="ml-1.5 text-[13px] text-crux-text-secondary">{t.answer.sourceMissing}</span>}
       </p>
       {open && (
         <ul id={id} className="ask-in mt-2 space-y-1 border-l-2 border-crux-green pl-4 text-[14px] leading-6 text-crux-text-secondary">
           {sources.map((source) => (
             <li key={sourceText(source)}>
               {source.url
-                ? <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-crux-green-dark underline underline-offset-4">{sourceText(source)}<ExternalLink aria-hidden size={14} className="shrink-0" /><span className="sr-only"> (opens in a new tab)</span></a>
+                ? <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-1.5 text-crux-green-dark underline underline-offset-4">{sourceText(source)}<ExternalLink aria-hidden size={14} className="shrink-0" /><span className="sr-only"> {t.common.opensNewTab}</span></a>
                 : sourceText(source)}
             </li>
           ))}
@@ -92,66 +95,65 @@ function Statement({ statement, all, moving }: { statement: AgentStatement; all:
   );
 }
 
-const minutes = (seconds: number) => {
-  const count = Math.ceil(seconds / 60);
-  return count <= 1 ? "a minute" : count < 60 ? `${count} minutes` : `about ${Math.ceil(count / 60)} ${count <= 60 ? "hour" : "hours"}`;
-};
+function waitFor(seconds: number | null): Wait {
+  if (!seconds) return null;
+  const count = Math.max(1, Math.ceil(seconds / 60));
+  return count < 60 ? { unit: "minute", count } : { unit: "hour", count: Math.ceil(count / 60) };
+}
 
-export function failureText(kind: FailureKind, retryAfterS: number | null, kept: boolean): string {
-  const wait = retryAfterS ? ` Try again in ${minutes(retryAfterS)}.` : " Try again shortly.";
+export function failureText({ failure: say }: Language, kind: FailureKind, retryAfterS: number | null, kept: boolean): string {
   switch (kind) {
-    case "off": return "Typed questions are not available right now.";
-    case "limited": return `That was a lot of questions in a short time.${wait}`;
-    case "daily": return "You have used today’s free questions.";
-    case "busy": return `CRUX is answering as many people as it can right now.${wait}`;
-    case "network": return typeof navigator !== "undefined" && navigator.onLine === false
-      ? "You are offline. Your question is still here; try again when you are connected."
-      : "CRUX could not be reached. Check your connection and try again.";
-    case "dropped": return kept ? "The answer was cut off here. What had arrived is kept above." : "The connection was cut before an answer arrived.";
-    case "slow": return kept ? "The rest took too long, so CRUX stopped waiting. What had arrived is kept above." : "This took too long, so CRUX stopped waiting.";
-    case "refused": return "CRUX could not read that question. Try shorter or simpler words.";
+    case "off": return say.off;
+    case "limited": return say.limited(waitFor(retryAfterS));
+    case "daily": return say.daily;
+    case "busy": return say.busy(waitFor(retryAfterS));
+    case "network": return typeof navigator !== "undefined" && navigator.onLine === false ? say.offline : say.network;
+    case "dropped": return kept ? say.droppedPart : say.dropped;
+    case "slow": return kept ? say.slowPart : say.slow;
+    case "refused": return say.refused;
   }
 }
 
 /** Never a dead end: what the stored record can still say, and what to press next. */
 function Fallback({ reply, payload, actions }: { reply: AgentReply; payload: GradePayload | null; actions: AgentActions }) {
+  const t = useWords();
   const { ask } = reply;
   const sameProject = payload && (!ask.project || payload.project.project_id === ask.project.id) ? payload : null;
   const about = ask.quote?.about;
   const quoteMatches = !ask.quote?.projectId || ask.quote.projectId === sameProject?.project.project_id;
-  const explained = sameProject && quoteMatches && about?.type === "check" ? explainCheck(about.check_id, sameProject) : null;
+  const explained = sameProject && quoteMatches && about?.type === "check" ? explainCheck(about.check_id, sameProject, t) : null;
   const closest = !explained && sameProject && ask.mode === "ask" && !ask.quote ? closestQuestion(ask.message) : null;
   const offered = sameProject ? questionsFor(sameProject).filter((question) => question !== closest) : [];
-  const stood = explained ?? (closest && sameProject && questionsFor(sameProject).includes(closest) ? buildAnswer(closest, sameProject) : null);
-  const intent = ask.mode === "ask" && !ask.quote ? readIntent(ask.message) : null;
+  const stood = explained ?? (closest && sameProject && questionsFor(sameProject).includes(closest) ? buildAnswer(closest, sameProject, t) : null);
+  const intent = ask.mode === "ask" && !ask.quote ? readIntent(ask.message, t) : null;
   return (
     <div className="mt-5">
-      {intent?.kind === "question" && intent.advice && <p className="mb-4">{NO_ADVICE}</p>}
+      {intent?.kind === "question" && intent.advice && <p className="mb-4">{t.common.noAdvice}</p>}
       {stood && (
         <div className="mb-5 border-l-2 border-crux-border pl-4">
-          <p className="mb-2 text-[13px] font-medium leading-5 text-crux-text-secondary">Meanwhile, from the stored record</p>
+          <p className="mb-2 text-[13px] font-medium leading-5 text-crux-text-secondary">{t.answer.meanwhile}</p>
           <AnswerView answer={stood} />
         </div>
       )}
       {offered.length > 0 && (
         <>
-          <p className="text-[14px] leading-5 text-crux-text-secondary">These answers are ready now:</p>
+          <p className="text-[14px] leading-5 text-crux-text-secondary">{t.answer.readyNow}</p>
           <div className="mt-2 flex flex-wrap gap-2">
-            {offered.map((question) => <button key={question} type="button" onClick={() => actions.onQuestion(question)} className="min-h-11 rounded-full border border-crux-border bg-white px-4 text-left text-[14px] text-crux-text-primary hover:border-crux-green-mid hover:bg-crux-green-tint focus-visible:rounded-full">{QUESTIONS[question]}</button>)}
+            {offered.map((question) => <button key={question} type="button" onClick={() => actions.onQuestion(question)} className="min-h-11 rounded-full border border-crux-border bg-white px-4 text-left text-[14px] text-crux-text-primary hover:border-crux-green-mid hover:bg-crux-green-tint focus-visible:rounded-full">{t.questions[question]}</button>)}
           </div>
         </>
       )}
       {!sameProject && intent?.kind === "search" && (
-        <button type="button" onClick={() => actions.onSearch(intent.query)} className="btn-crux btn-crux--outline">Look up “{intent.query.slice(0, 60)}” as a project</button>
+        <button type="button" onClick={() => actions.onSearch(intent.query)} className="btn-crux btn-crux--outline">{t.answer.lookUp({ query: intent.query.slice(0, 60) })}</button>
       )}
     </div>
   );
 }
 
-function plainText(reply: AgentReply, sources: AnswerSource[], nameOf: (id: string) => string | null): string {
-  const lines = reply.statements.map(({ kind, label, text, projectId }) => `${projectId && nameOf(projectId) ? `[${nameOf(projectId)}] ` : ""}${label ? `${label}: ` : ""}${text}${kind === "general" ? " (general information)" : ""}`);
-  const claims = reply.claims.map((claim) => `You were told: ${claim.said}\nThe filing says: ${claim.filed ?? "not in our records"}${claim.source ? ` (${claim.source}${claim.asOf ? `, ${claim.asOf}` : ""})` : ""}`);
-  return [...claims, ...lines, ...(sources.length ? [`Sources: ${sources.map(sourceText).join("; ")}`] : []), "CRUX Preview, not a valuation."].join("\n\n");
+function plainText(reply: AgentReply, sources: AnswerSource[], nameOf: (id: string) => string | null, t: Language): string {
+  const lines = reply.statements.map(({ kind, label, text, projectId }) => `${projectId && nameOf(projectId) ? `[${nameOf(projectId)}] ` : ""}${label ? `${label}: ` : ""}${kind === "general" ? t.copied.general({ text }) : text}`);
+  const claims = reply.claims.map(({ said, filed, source, asOf }) => `${t.copied.told({ said })}\n${t.copied.filed({ filed, source: source && [source, asOf].filter(Boolean).join(", ") })}`);
+  return [...claims, ...lines, ...(sources.length ? [t.copied.sources({ sources: sources.map(sourceText).join("; ") })] : []), t.common.preview].join("\n\n");
 }
 
 export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameOf, actions }: {
@@ -164,6 +166,7 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
   nameOf: (id: string) => string | null;
   actions: AgentActions;
 }) {
+  const t = useWords();
   const { statements, claims, phase } = reply;
   // An answer already finished when this mounts (coming back to the chat) is simply there.
   const [live] = useState(() => phase === "working");
@@ -203,7 +206,7 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
           return (
             <div key={index} className={cn(general && "border-l-2 border-dashed border-crux-text-muted pl-4", heading && index > 0 && "pt-3")}>
               {heading && <h3 className="mb-1 text-[17px] font-semibold">{heading}</h3>}
-              {general && previous?.kind !== "general" && <p className="text-[13px] font-medium leading-6 text-crux-text-secondary">General information, not from CRUX records</p>}
+              {general && previous?.kind !== "general" && <p className="text-[13px] font-medium leading-6 text-crux-text-secondary">{t.answer.general}</p>}
               {/* The heading has just named the project, so the line need not begin with the name again. */}
               <Statement statement={heading && statement.text.startsWith(`${heading}: `) ? { ...statement, text: statement.text.slice(heading.length + 2) } : statement} all={all} moving={live && latest ? pace : null} />
             </div>
@@ -213,42 +216,42 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
 
       {working && began && <StillWorking step={reply.stepIsNews ? reply.steps.at(-1) ?? null : null} arrived={statements.length + claims.length} />}
 
-      {phase === "stopped" && <p className="mt-3 text-[14px] leading-6 text-crux-text-secondary">{began ? "Stopped here." : "Stopped before an answer arrived."}</p>}
+      {phase === "stopped" && <p className="mt-3 text-[14px] leading-6 text-crux-text-secondary">{began ? t.answer.stopped : t.answer.stoppedEarly}</p>}
       {phase === "done" && reply.notice && settled && <p className={cn("ask-in", began && "mt-4")}>{reply.notice}</p>}
-      {phase === "done" && !reply.notice && !began && settled && <p className="ask-in">{unavailable ? "CRUX could not give a checked answer to this just now." : "CRUX has nothing on record that answers this."}</p>}
+      {phase === "done" && !reply.notice && !began && settled && <p className="ask-in">{unavailable ? t.answer.unavailable : t.answer.nothing}</p>}
 
       {failure?.kind === "daily" ? (
         <LimitPanel questions={payload ? questionsFor(payload) : []} projectName={payload?.project.name ?? null} onQuestion={actions.onQuestion} pack={packOffer()} />
       ) : (
         <>
-          {failure && <p className={cn("ask-in", began && "mt-4 text-[15px]")}>{failureText(failure.kind, failure.retryAfterS, began)}</p>}
+          {failure && <p className={cn("ask-in", began && "mt-4 text-[15px]")}>{failureText(t, failure.kind, failure.retryAfterS, began)}</p>}
           {needsFallback && <Fallback reply={reply} payload={payload} actions={actions} />}
         </>
       )}
 
-      {settled && reply.unread && <p className="mt-3 text-[14px] leading-6 text-crux-text-secondary">Part of this answer could not be shown. Try again to get all of it.</p>}
-      {settled && trial && <p className="mt-4 text-[13px] leading-5 text-crux-text-secondary">{TRIAL_NOTE} It can change.</p>}
+      {settled && reply.unread && <p className="mt-3 text-[14px] leading-6 text-crux-text-secondary">{t.answer.partMissing}</p>}
+      {settled && trial && <p className="mt-4 text-[13px] leading-5 text-crux-text-secondary">{t.trial.canChange}</p>}
 
       {settled && elsewhere.length > 0 && (
         <div className="mt-4 flex flex-wrap gap-2">
-          {elsewhere.slice(0, 3).map((id) => <button key={id} type="button" onClick={() => actions.onSeeGrade(id)} className="btn-crux btn-crux--outline">Open {nameOf(id)}</button>)}
+          {elsewhere.slice(0, 3).map((id) => <button key={id} type="button" onClick={() => actions.onSeeGrade(id)} className="btn-crux btn-crux--outline">{t.chat.openProject({ project: nameOf(id) ?? t.chat.projectNumber({ id }) })}</button>)}
         </div>
       )}
 
       {settled && failure?.kind !== "daily" && (
         <div className="-ml-3 mt-3 flex flex-wrap items-center">
-          {began && <CopyButton text={plainText(reply, all, nameOf)} label="Copy" />}
-          {latest && failure?.kind !== "refused" && <button type="button" onClick={() => actions.onRetry(turn)} className={QUIET_ACTION}><RotateCw aria-hidden size={15} />Try again</button>}
-          {latest && reply.ask.mode === "ask" && <button type="button" onClick={() => actions.onEdit(turn)} className={QUIET_ACTION}><Pencil aria-hidden size={15} />Edit question</button>}
+          {began && <CopyButton text={plainText(reply, all, nameOf, t)} label={t.answer.copy} />}
+          {latest && failure?.kind !== "refused" && <button type="button" onClick={() => actions.onRetry(turn)} className={QUIET_ACTION}><RotateCw aria-hidden size={15} />{t.common.tryAgain}</button>}
+          {latest && reply.ask.mode === "ask" && <button type="button" onClick={() => actions.onEdit(turn)} className={QUIET_ACTION}><Pencil aria-hidden size={15} />{t.answer.edit}</button>}
         </div>
       )}
 
       {settled && latest && reply.left !== null && reply.left <= 3 && phase === "done" && (
-        <p className="mt-2 text-[13px] leading-5 text-crux-text-secondary">{reply.left === 0 ? "That was your last free question today." : `${reply.left} free ${reply.left === 1 ? "question" : "questions"} left today.`} They return at midnight, India time.</p>
+        <p className="mt-2 text-[13px] leading-5 text-crux-text-secondary">{reply.left === 0 ? t.answer.lastFree : t.answer.freeLeft({ count: reply.left })}</p>
       )}
 
       {settled && latest && reply.followUps.length > 0 && (
-        <ul aria-label="Ask next" className="ask-in mt-4 divide-y divide-crux-line border-y border-crux-line">
+        <ul aria-label={t.answer.askNext} className="ask-in mt-4 divide-y divide-crux-line border-y border-crux-line">
           {reply.followUps.map((item) => (
             <li key={item}><button type="button" onClick={() => actions.onSay(item)} className="flex min-h-12 w-full touch-manipulation items-center justify-between gap-4 py-2.5 text-left text-[15px] leading-6 text-crux-text-primary transition-colors duration-150 hover:text-crux-green-dark motion-reduce:transition-none">{item}<ArrowRight aria-hidden size={16} className="shrink-0 text-crux-green-dark" /></button></li>
           ))}

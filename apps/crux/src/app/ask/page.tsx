@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AskChat from "@/components/ask/AskChat";
 import { readHome } from "@/lib/ask/home";
+import { en } from "@/lib/ask/words/en";
 import { ASK_CHAT_ENABLED, ASK_TYPED_ENABLED } from "@/config/ask";
 
-const title = "Check a project";
-const description =
-  "Type a RERA-registered project, builder or area in Ahmedabad and read what its public records say, with the sources. Free, no sign-in.";
+const { chatTitle: title, chatDescription: description } = en.page;
 
 export const metadata: Metadata = {
   title,

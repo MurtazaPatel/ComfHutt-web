@@ -3,6 +3,7 @@ import type { BuyerNeed, CheckCode } from "@/lib/fg1/types";
 import { formatDate, safeHttpUrl } from "@/components/fg1/format";
 import type { AnswerSource } from "./answers";
 import type { Effort } from "./effort";
+import { en, type Words } from "./words/en";
 
 /**
  * The answering service, as the browser sees it: one question goes out, checked statements come back one by one.
@@ -97,14 +98,14 @@ const words = (value: unknown, max: number): string | null => {
 };
 const projectId = (value: unknown): string | null => (typeof value === "string" && /^\d{1,10}$/.test(value) ? value : null);
 /** A bare date is written the way every other date on the page is. */
-const dated = (value: string): string => value.replace(/\b\d{4}-\d{2}-\d{2}(?:T[\d:.]+Z)?\b/g, formatDate);
+const dated = (value: string, language: Words): string => value.replace(/\b\d{4}-\d{2}-\d{2}(?:T[\d:.]+Z)?\b/g, (date) => formatDate(date, language));
 
-function readStatement(data: Fields): AgentStatement | null {
+function readStatement(data: Fields, language: Words): AgentStatement | null {
   const text = words(data.text, 2000);
   if (!text || (data.kind !== "record" && data.kind !== "general" && data.kind !== "talk")) return null;
   const sources = (Array.isArray(data.sources) ? data.sources : []).slice(0, 6).flatMap((item: unknown): AnswerSource[] => {
     const name = isFields(item) ? words(item.name, 200) : null;
-    return name && isFields(item) ? [{ name, dated: dated(words(item.dated, 80) ?? ""), url: safeHttpUrl(words(item.url, 600)) }] : [];
+    return name && isFields(item) ? [{ name, dated: dated(words(item.dated, 80) ?? "", language), url: safeHttpUrl(words(item.url, 600)) }] : [];
   });
   return { kind: data.kind, label: words(data.label, 120), text, projectId: projectId(data.project_id), sources };
 }
@@ -113,20 +114,21 @@ const RESULTS: Record<string, ClaimResult> = {
   matches: "matches", differs: "differs", partly_checked: "partly_checked", not_on_record: "not_on_record", cannot_check: "cannot_check",
 };
 
-function readClaim(data: Fields): AgentClaim | null {
+function readClaim(data: Fields, language: Words): AgentClaim | null {
   const said = words(data.said, 400);
   const result = typeof data.result === "string" && Object.hasOwn(RESULTS, data.result) ? RESULTS[data.result]! : null;
   if (!said || !result) return null;
   const source = isFields(data.source) ? words(data.source.name, 200) : words(data.source, 200);
   const asOf = words(data.as_of, 80);
   const rawFiled = words(data.filed, 400);
-  const filed = rawFiled && dated(rawFiled);
+  const filed = rawFiled && dated(rawFiled, language);
   // "Matches" and "differs" compare two things. Without the filed one there is nothing to compare.
   if ((result === "matches" || result === "differs") && !filed) return null;
-  return { id: words(data.id, 80) ?? said, said, result, filed, source, asOf: asOf && dated(asOf), note: words(data.note, 600), askBuilder: words(data.ask_builder, 400) };
+  return { id: words(data.id, 80) ?? said, said, result, filed, source, asOf: asOf && dated(asOf, language), note: words(data.note, 600), askBuilder: words(data.ask_builder, 400) };
 }
 
-export function readEvent(name: string, raw: string): AgentEvent | { type: "done"; done: AgentDone } | null {
+/** `language` is the one the answer is in: only its dates are written here. */
+export function readEvent(name: string, raw: string, language: Words = en): AgentEvent | { type: "done"; done: AgentDone } | null {
   let data: unknown;
   try { data = JSON.parse(raw); } catch { return null; }
   if (!isFields(data)) return null;
@@ -136,11 +138,11 @@ export function readEvent(name: string, raw: string): AgentEvent | { type: "done
       return text ? { type: "status", text: text.replace(/[.…]+$/, "") } : null;
     }
     case "statement": {
-      const statement = readStatement(data);
+      const statement = readStatement(data, language);
       return statement && { type: "statement", statement };
     }
     case "claim": {
-      const claim = readClaim(data);
+      const claim = readClaim(data, language);
       return claim && { type: "claim", claim };
     }
     case "follow_ups": {
@@ -201,7 +203,7 @@ async function refusal(response: Response): Promise<AgentError> {
 }
 
 /** Ask once. It resolves with the closing event, or throws an AgentError. Aborting `signal` ends the work on both sides. */
-export async function askAgent(request: AgentRequest, options: { signal: AbortSignal; onEvent: (event: AgentEvent) => void }): Promise<AgentResult> {
+export async function askAgent(request: AgentRequest, options: { signal: AbortSignal; onEvent: (event: AgentEvent) => void; words?: Words }): Promise<AgentResult> {
   const { signal, onEvent } = options;
   const line = new AbortController();
   let slow = false;
@@ -244,7 +246,7 @@ export async function askAgent(request: AgentRequest, options: { signal: AbortSi
     let unread = false;
     const read = eventReader((name, data) => {
       if (done) return;
-      const event = readEvent(name, data);
+      const event = readEvent(name, data, options.words);
       // The end is always heard, whatever came before it.
       if (event?.type === "done") done = event.done;
       else if (event && (items += 1) <= MAX_ITEMS) onEvent(event);

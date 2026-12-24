@@ -8,7 +8,10 @@ import { buildChecklist, mergeChecklist, progress, type ChecklistItem } from "@/
 import { buildComparison, MAX_COMPARE, type CompareCell, type CompareRow } from "@/lib/ask/compare";
 import { MAX_NOTE, type KeptData, type KeptStore } from "@/lib/ask/kept";
 import type { ProjectRef } from "@/lib/ask/project-ref";
+import { storedPayload } from "@/lib/ask/shown";
 import { withReturn } from "@/lib/auth/return-path";
+import { useWords } from "@/lib/ask/words";
+import { en, type Words } from "@/lib/ask/words/en";
 import { cn } from "@/lib/utils";
 import { AskAbout } from "./AskAbout";
 import { useGrades } from "./useGrades";
@@ -20,19 +23,18 @@ const CHOICE =
   "inline-flex min-h-11 max-w-full touch-manipulation items-center gap-2 rounded-[22px] border px-4 text-left text-[14px] leading-5 transition-colors duration-150 motion-reduce:transition-none";
 const CHOSEN = "border-crux-green-mid bg-crux-green-tint text-crux-green-deep";
 const NOT_CHOSEN = "border-crux-border bg-white text-crux-text-primary hover:border-crux-green-mid hover:bg-crux-green-tint";
-const DEVICE = "Kept on this device. It isn’t in your account yet, so it won’t show on another phone or computer.";
-
-const VIEWS: Record<KeptView, { title: string; out: string }> = {
-  saved: { title: "Saved projects", out: "Sign in to keep a shortlist of the projects you are considering." },
-  compare: { title: "Compare", out: "Sign in to put up to 3 projects side by side across the seven checks." },
-  checklist: { title: "My checklist", out: "Sign in to tick off the questions and papers for each project, with your own notes." },
-};
+const views = ({ kept }: Words): Record<KeptView, { title: string; out: string }> => ({
+  saved: { title: kept.savedTitle, out: kept.savedSignIn },
+  compare: { title: kept.compareTitle, out: kept.compareSignIn },
+  checklist: { title: kept.checklistTitle, out: kept.checklistSignIn },
+});
 
 function Frame({ view, wide = false, children }: { view: KeptView; wide?: boolean; children: ReactNode }) {
+  const t = useWords();
   return (
     <div className="h-full overflow-y-auto overscroll-contain">
       <div className={cn("ask-in mx-auto w-full px-4 pb-16 pt-6 sm:px-6", wide ? "max-w-[960px]" : "max-w-[768px]")}>
-        <h1 tabIndex={-1} data-view-title className="text-[28px] font-bold leading-tight tracking-[-0.03em] text-crux-text-primary outline-none">{VIEWS[view].title}</h1>
+        <h1 tabIndex={-1} data-view-title className="text-[28px] font-bold leading-tight tracking-[-0.03em] text-crux-text-primary outline-none">{views(t)[view].title}</h1>
         {children}
       </div>
     </div>
@@ -42,30 +44,33 @@ function Frame({ view, wide = false, children }: { view: KeptView; wide?: boolea
 const Lead = ({ children }: { children: ReactNode }) => <p className="mt-2 max-w-[62ch] text-[14px] leading-6 text-crux-text-secondary">{children}</p>;
 
 function Empty({ children, onCheck }: { children: ReactNode; onCheck: () => void }) {
+  const t = useWords();
   return (
     <div className="mt-8">
       <p className="max-w-[52ch] text-[16px] leading-7 text-crux-text-primary">{children}</p>
-      <button type="button" onClick={onCheck} className="btn-crux mt-5">Check a project</button>
+      <button type="button" onClick={onCheck} className="btn-crux mt-5">{t.kept.checkProject}</button>
     </div>
   );
 }
 
-const Retry = ({ onClick }: { onClick: () => void }) => (
-  <button type="button" onClick={onClick} className="btn-crux btn-crux--outline mt-3"><RotateCw aria-hidden size={16} />Try again</button>
-);
+function Retry({ onClick }: { onClick: () => void }) {
+  const t = useWords();
+  return <button type="button" onClick={onClick} className="btn-crux btn-crux--outline mt-3"><RotateCw aria-hidden size={16} />{t.common.tryAgain}</button>;
+}
 
 /** For someone signed out who opens one of these addresses directly. */
 export function SignedOutView({ view, viewer, onSignIn }: { view: KeptView; viewer: Viewer; onSignIn: () => void }) {
+  const t = useWords();
   const path = `/ask/${view}`;
   return (
     <Frame view={view}>
-      {viewer === "checking" ? <p className="mt-6 text-[15px] text-crux-text-secondary">Checking whether you’re signed in…</p> : (
+      {viewer === "checking" ? <p className="mt-6 text-[15px] text-crux-text-secondary">{t.kept.checking}</p> : (
         <>
-          <p className="mt-4 max-w-[52ch] text-[16px] leading-7 text-crux-text-primary">{VIEWS[view].out}</p>
-          <Lead>For now it is kept on this device, not in your account. Checking a project, its risks and its sources never needs an account.</Lead>
+          <p className="mt-4 max-w-[52ch] text-[16px] leading-7 text-crux-text-primary">{views(t)[view].out}</p>
+          <Lead>{t.kept.signedOut}</Lead>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={withReturn("/signin", path)} onClick={onSignIn} className="btn-crux">Sign in</Link>
-            <Link href={withReturn("/signup", path)} onClick={onSignIn} className="btn-crux btn-crux--outline">Create an account</Link>
+            <Link href={withReturn("/signin", path)} onClick={onSignIn} className="btn-crux">{t.common.signIn}</Link>
+            <Link href={withReturn("/signup", path)} onClick={onSignIn} className="btn-crux btn-crux--outline">{t.common.createAccount}</Link>
           </div>
         </>
       )}
@@ -81,32 +86,34 @@ export function SavedView({ kept, onOpen, onRemove, onCompare, onChecklist, onCh
   onChecklist: (project: ProjectRef) => void;
   onCheck: () => void;
 }) {
+  const t = useWords();
   const outcomes = useOutcomes();
   return (
     <Frame view="saved">
-      <Lead>{DEVICE}</Lead>
-      {kept.projects.length === 0 ? <Empty onCheck={onCheck}>Nothing saved yet. Check a project, then tap Save under its grade.</Empty> : (
+      <Lead>{t.kept.device}</Lead>
+      {kept.projects.length === 0 ? <Empty onCheck={onCheck}>{t.kept.savedEmpty}</Empty> : (
         <>
           <ul className="mt-6 divide-y divide-crux-line border-y border-crux-line">
             {kept.projects.map((project) => {
               const list = kept.checklists[project.id];
+              const checklist = list ? t.tools.checklistWith({ progress: progress(list.items, t).label }) : t.tools.checklist;
               return (
                 <li key={project.id} className="flex flex-wrap items-center justify-between gap-x-2 py-3">
                   <button type="button" onClick={() => onOpen(project)} className="-mx-3 min-h-14 min-w-0 grow basis-64 rounded-[var(--radius-control)] px-3 py-1.5 text-left transition-colors duration-150 hover:bg-crux-green-tint motion-reduce:transition-none">
                     <span className="block break-words text-[16px] font-medium text-crux-text-primary">{project.name}</span>
-                    <span className="mt-0.5 block break-words text-[13px] leading-5 text-crux-text-secondary">{[outcomes?.get(project.id), project.builder, project.area].filter(Boolean).join(", ")}</span>
+                    <span className="mt-0.5 block break-words text-[13px] leading-5 text-crux-text-secondary">{[outcomes?.get(project.id)?.label, project.builder, project.area].filter(Boolean).join(", ")}</span>
                   </button>
                   <div className="-ml-3 flex items-center gap-1 sm:ml-0">
                     <button type="button" onClick={() => onChecklist(project)} className="inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-[13px] font-medium text-crux-green-dark hover:bg-crux-green-tint focus-visible:rounded-full">
-                      <ListChecks aria-hidden size={16} />{list ? `Checklist, ${progress(list.items).label}` : "Checklist"}<span className="sr-only"> for {project.name}</span>
+                      <ListChecks aria-hidden size={16} /><span aria-hidden>{checklist}</span><span className="sr-only">{t.kept.checklistFor({ button: checklist, project: project.name })}</span>
                     </button>
-                    <button type="button" onClick={() => onRemove(project)} aria-label={`Remove ${project.name}`} title="Remove" className="inline-flex h-11 w-11 items-center justify-center rounded-full text-crux-text-secondary hover:bg-crux-bg-secondary hover:text-crux-text-primary focus-visible:rounded-full"><Trash2 aria-hidden size={17} /></button>
+                    <button type="button" onClick={() => onRemove(project)} aria-label={t.kept.removeProject({ project: project.name })} title={t.common.remove} className="inline-flex h-11 w-11 items-center justify-center rounded-full text-crux-text-secondary hover:bg-crux-bg-secondary hover:text-crux-text-primary focus-visible:rounded-full"><Trash2 aria-hidden size={17} /></button>
                   </div>
                 </li>
               );
             })}
           </ul>
-          <button type="button" onClick={onCompare} className="btn-crux btn-crux--outline mt-6"><Columns3 aria-hidden size={18} />Compare projects</button>
+          <button type="button" onClick={onCompare} className="btn-crux btn-crux--outline mt-6"><Columns3 aria-hidden size={18} />{t.kept.compareProjects}</button>
         </>
       )}
     </Frame>
@@ -114,24 +121,28 @@ export function SavedView({ kept, onOpen, onRemove, onCompare, onChecklist, onCh
 }
 
 function Cell({ cell, row, project }: { cell: CompareCell; row: CompareRow; project: ProjectRef | undefined }) {
+  const t = useWords();
   const check = CHECK_ORDER.find((id) => id === row.key);
+  // The answering service knows these rows by their English names.
+  const item = { result: en.kept.rows.result, count: en.kept.rows.count, completion: en.kept.rows.completion, graded: en.kept.rows.graded, checked: en.kept.rows.checked }[row.key] ?? row.label;
   return (
     <>
       <span className={cn("block text-[15px] leading-6", cell.scored ? "font-semibold text-crux-text-primary" : "text-crux-text-secondary")}>{cell.text}</span>
       {cell.detail && <span className="mt-0.5 block break-words text-[13px] leading-5 text-crux-text-secondary">{cell.detail}</span>}
-      {project && <AskAbout label={`${row.label} for ${project.name}: ${cell.text}`} about={check ? { type: "check", check_id: check } : { type: "item", name: row.label.slice(0, 60) }} projectId={project.id} className="-ml-3 hover:bg-crux-green-tint" />}
+      {project && <AskAbout label={t.kept.compareCell({ row: row.label, project: project.name, value: cell.text })} about={check ? { type: "check", check_id: check } : { type: "item", name: item.slice(0, 60) }} projectId={project.id} className="-ml-3 hover:bg-crux-green-tint" />}
     </>
   );
 }
 
 function CompareTable({ projects, rows }: { projects: ProjectRef[]; rows: CompareRow[] }) {
+  const t = useWords();
   return (
     <>
       <table className="hidden w-full table-fixed border-collapse text-left md:table">
-        <caption className="sr-only">The seven checks for {projects.map((project) => project.name).join(", ")}</caption>
+        <caption className="sr-only">{t.kept.compareCaption({ projects: t.common.list(projects.map((project) => project.name)) })}</caption>
         <thead>
           <tr className="border-b border-crux-border">
-            <th scope="col" className="w-[24%] py-3 pr-4 align-bottom text-[13px] font-medium text-crux-text-secondary">Check</th>
+            <th scope="col" className="w-[24%] py-3 pr-4 align-bottom text-[13px] font-medium text-crux-text-secondary">{t.kept.compareCheck}</th>
             {projects.map((project) => <th key={project.id} scope="col" className="break-words px-3 py-3 align-bottom text-[15px] font-semibold leading-5 text-crux-text-primary">{project.name}</th>)}
           </tr>
         </thead>
@@ -168,6 +179,7 @@ export function CompareView({ kept, picked, onPick, onCheck }: {
   onPick: (ids: string[]) => void;
   onCheck: () => void;
 }) {
+  const t = useWords();
   // In the order of the buttons above the table, so the two read the same way.
   const chosen = kept.projects.filter((project) => picked.includes(project.id));
   const { grade, retry } = useGrades(chosen.map((project) => project.id));
@@ -177,15 +189,15 @@ export function CompareView({ kept, picked, onPick, onCheck }: {
     const state = grade(project.id);
     return state.status === "ready" ? [{ project, payload: state.payload }] : [];
   });
-  const rows = buildComparison(ready.map(({ payload }) => payload));
+  const rows = buildComparison(ready.map(({ payload }) => payload), t);
 
   return (
     <Frame view="compare" wide>
-      <Lead>“Not scored” means CRUX has not seen enough to judge, not that something is wrong. CRUX doesn’t pick a winner.</Lead>
-      <Lead>{DEVICE}</Lead>
-      {kept.projects.length === 0 ? <Empty onCheck={onCheck}>Nothing to compare yet. Check a project, then tap Compare under its grade.</Empty> : (
+      <Lead>{t.kept.compareLead}</Lead>
+      <Lead>{t.kept.device}</Lead>
+      {kept.projects.length === 0 ? <Empty onCheck={onCheck}>{t.kept.compareEmpty}</Empty> : (
         <>
-          <div role="group" aria-label="Projects to compare" aria-describedby={hint} className="mt-6 flex flex-wrap gap-2">
+          <div role="group" aria-label={t.kept.compareChoose} aria-describedby={hint} className="mt-6 flex flex-wrap gap-2">
             {kept.projects.map((project) => {
               const on = chosen.includes(project);
               const ids = chosen.map((item) => item.id);
@@ -204,9 +216,9 @@ export function CompareView({ kept, picked, onPick, onCheck }: {
             })}
           </div>
           <p id={hint} className="mt-3 text-[13px] leading-5 text-crux-text-secondary">
-            {full ? `${MAX_COMPARE} chosen. Tap one to take it out.`
-              : kept.projects.length === 1 ? "Save one more project to see them side by side."
-                : `${chosen.length} of ${MAX_COMPARE} chosen.`}
+            {full ? t.kept.compareFull({ count: MAX_COMPARE })
+              : kept.projects.length === 1 ? t.kept.compareOneMore
+                : t.kept.compareChosen({ count: chosen.length, max: MAX_COMPARE })}
           </p>
           <div aria-live="polite">
             {chosen.map((project) => {
@@ -214,9 +226,9 @@ export function CompareView({ kept, picked, onPick, onCheck }: {
               if (state.status === "ready") return null;
               return (
                 <div key={project.id} className="mt-4 text-[14px] leading-6 text-crux-text-primary">
-                  {state.status === "loading" && <p>Finding the stored checks for {project.name}…</p>}
-                  {state.status === "absent" && <p>{project.name}: {state.reason}</p>}
-                  {state.status === "failed" && <><p>{project.name} could not be loaded. Nothing has been guessed.</p><Retry onClick={() => retry(project.id)} /></>}
+                  {state.status === "loading" && <p>{t.find.finding({ project: project.name })}</p>}
+                  {state.status === "absent" && <p>{t.common.labelled({ label: project.name, text: state.reason })}</p>}
+                  {state.status === "failed" && <><p>{t.kept.loadFailed({ project: project.name })}</p><Retry onClick={() => retry(project.id)} /></>}
                 </div>
               );
             })}
@@ -224,7 +236,7 @@ export function CompareView({ kept, picked, onPick, onCheck }: {
           {ready.length > 0 && (
             <div data-ask="" className="mt-6">
               <CompareTable projects={ready.map(({ project }) => project)} rows={[...rows.result, ...rows.checks, ...rows.dates]} />
-              <p className="mt-5 max-w-[68ch] text-[13px] leading-5 text-crux-text-secondary">Source: GujRERA public records and the other sources named in each grade. Open a project to read them. Preview, not a valuation.</p>
+              <p className="mt-5 max-w-[68ch] text-[13px] leading-5 text-crux-text-secondary">{t.kept.compareSource}</p>
             </div>
           )}
         </>
@@ -233,12 +245,8 @@ export function CompareView({ kept, picked, onPick, onCheck }: {
   );
 }
 
-const GROUPS = [
-  { id: "ask", title: "Ask the builder" },
-  { id: "paper", title: "Papers and details to get" },
-] as const;
-
 function ChecklistRow({ item, onChange }: { item: ChecklistItem; onChange: (change: Partial<ChecklistItem>) => void }) {
+  const t = useWords();
   const id = useId();
   const [noting, setNoting] = useState(false);
   return (
@@ -250,7 +258,7 @@ function ChecklistRow({ item, onChange }: { item: ChecklistItem; onChange: (chan
       <div className="pl-8">
         {noting || item.note ? (
           <textarea
-            aria-label={`Note for ${item.label}`}
+            aria-label={t.kept.noteFor({ item: item.label })}
             value={item.note}
             maxLength={MAX_NOTE}
             rows={2}
@@ -258,11 +266,11 @@ function ChecklistRow({ item, onChange }: { item: ChecklistItem; onChange: (chan
             onFocus={() => setNoting(true)}
             onBlur={() => setNoting(false)}
             onChange={(event) => onChange({ note: event.target.value })}
-            placeholder="What did they say?"
+            placeholder={t.kept.notePlaceholder}
             className="mt-1 w-full resize-y rounded-[var(--radius-control)] border border-crux-border bg-white px-3 py-2 text-[16px] leading-6 text-crux-text-primary outline-none placeholder:text-crux-text-muted focus:border-crux-green-mid focus:ring-4 focus:ring-crux-green/15"
           />
         ) : (
-          <button type="button" onClick={() => setNoting(true)} className="min-h-11 text-[13px] font-medium text-crux-green-dark underline-offset-4 hover:underline">Add a note<span className="sr-only"> for {item.label}</span></button>
+          <button type="button" onClick={() => setNoting(true)} className="min-h-11 text-[13px] font-medium text-crux-green-dark underline-offset-4 hover:underline"><span aria-hidden>{t.kept.addNote}</span><span className="sr-only">{t.kept.addNoteFor({ item: item.label })}</span></button>
         )}
       </div>
     </li>
@@ -277,6 +285,7 @@ function ProjectChecklist({ project, kept, store, onOpen, onRemove, onFailed }: 
   onRemove: (project: ProjectRef) => void;
   onFailed: () => void;
 }) {
+  const t = useWords();
   const { grade, retry } = useGrades([project.id]);
   const state = grade(project.id);
   const payload = state.status === "ready" ? state.payload : null;
@@ -286,12 +295,12 @@ function ProjectChecklist({ project, kept, store, onOpen, onRemove, onFailed }: 
   useEffect(() => {
     if (!payload) return;
     const before = store.get().checklists[project.id]?.items;
-    const items = mergeChecklist(before ?? [], buildChecklist(payload));
+    const items = mergeChecklist(before ?? [], buildChecklist(payload, t, storedPayload(payload)));
     if (before && JSON.stringify(before) === JSON.stringify(items)) return;
     void store.putChecklist(project, items).then((ok) => { if (!ok) onFailed(); });
     // Deleting the list changes `kept`, not these, so a deleted list is not built again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [payload, store]);
+  }, [payload, store, t]);
 
   const change = (key: string, update: Partial<ChecklistItem>) => {
     const now = store.get().checklists[project.id];
@@ -300,14 +309,14 @@ function ProjectChecklist({ project, kept, store, onOpen, onRemove, onFailed }: 
     void store.putChecklist(project, items).then((ok) => { if (!ok) onFailed(); });
   };
 
-  const trouble = state.status === "failed" ? "The latest record could not be loaded." : state.status === "absent" ? state.reason : null;
+  const trouble = state.status === "failed" ? t.kept.checklistStale : state.status === "absent" ? state.reason : null;
   if (!list) {
     return trouble
       ? <div className="mt-6 text-[15px] leading-6 text-crux-text-primary"><p>{trouble}</p>{state.status === "failed" && <Retry onClick={() => retry(project.id)} />}</div>
-      : <p className="mt-6 text-[15px] text-crux-text-secondary">Reading the stored record for {project.name}…</p>;
+      : <p className="mt-6 text-[15px] text-crux-text-secondary">{t.kept.checklistReading({ project: project.name })}</p>;
   }
 
-  const all = progress(list.items);
+  const all = progress(list.items, t);
   return (
     <section aria-label={project.name} className="mt-6">
       <h2 className="t-h3 break-words text-crux-text-primary">{project.name}</h2>
@@ -315,23 +324,23 @@ function ProjectChecklist({ project, kept, store, onOpen, onRemove, onFailed }: 
       <div aria-hidden className="mt-2 h-1.5 overflow-hidden rounded-full bg-crux-bg-secondary">
         <div className="h-full origin-left rounded-full bg-crux-green transition-transform duration-300 ease-[var(--ease-crux)] motion-reduce:transition-none" style={{ transform: `scaleX(${all.total ? all.done / all.total : 0})` }} />
       </div>
-      {trouble && <p className="mt-3 text-[13px] leading-5 text-crux-text-secondary">{trouble} This is the list as it was on {formatDate(list.updatedAt)}.</p>}
-      {all.total === 0 && <p className="mt-6 text-[15px] leading-6 text-crux-text-primary">The stored record raises no specific question for the builder.</p>}
-      {GROUPS.map((group) => {
-        const items = list.items.filter((item) => item.group === group.id);
+      {trouble && <p className="mt-3 text-[13px] leading-5 text-crux-text-secondary">{trouble} {t.kept.checklistAsOf({ date: formatDate(list.updatedAt, t) })}</p>}
+      {all.total === 0 && <p className="mt-6 text-[15px] leading-6 text-crux-text-primary">{t.kept.checklistNothing}</p>}
+      {(["ask", "paper"] as const).map((group) => {
+        const items = list.items.filter((item) => item.group === group);
         return items.length > 0 && (
-          <div key={group.id} className="mt-7">
-            <h3 className="flex flex-wrap items-baseline gap-x-3 text-[16px] font-semibold text-crux-text-primary">{group.title}<span className="text-[13px] font-normal text-crux-text-secondary">{progress(items, group.id).label}</span></h3>
+          <div key={group} className="mt-7">
+            <h3 className="flex flex-wrap items-baseline gap-x-3 text-[16px] font-semibold text-crux-text-primary">{group === "ask" ? t.kept.checklistAsk : t.kept.checklistPapers}<span className="text-[13px] font-normal text-crux-text-secondary">{progress(items, t, group).label}</span></h3>
             <ul className="mt-2 divide-y divide-crux-line border-y border-crux-line">
               {items.map((item) => <ChecklistRow key={item.key} item={item} onChange={(update) => change(item.key, update)} />)}
             </ul>
           </div>
         );
       })}
-      <p className="mt-5 text-[13px] leading-5 text-crux-text-secondary">Built from what the stored record shows and leaves out. The sources are in the grade. What a builder tells you here does not change the grade.</p>
+      <p className="mt-5 text-[13px] leading-5 text-crux-text-secondary">{t.kept.checklistFoot}</p>
       <div className="mt-5 flex flex-wrap gap-3">
-        <button type="button" onClick={() => onOpen(project)} className="btn-crux btn-crux--outline">Open the grade</button>
-        <button type="button" onClick={() => onRemove(project)} className="min-h-11 rounded-full px-3 text-[14px] font-medium text-crux-text-secondary hover:text-crux-text-primary focus-visible:rounded-full">Delete this checklist</button>
+        <button type="button" onClick={() => onOpen(project)} className="btn-crux btn-crux--outline">{t.kept.openGrade}</button>
+        <button type="button" onClick={() => onRemove(project)} className="min-h-11 rounded-full px-3 text-[14px] font-medium text-crux-text-secondary hover:text-crux-text-primary focus-visible:rounded-full">{t.kept.deleteChecklist}</button>
       </div>
     </section>
   );
@@ -348,16 +357,17 @@ export function ChecklistView({ kept, store, project, onSelect, onOpen, onRemove
   onFailed: () => void;
   onCheck: () => void;
 }) {
+  const t = useWords();
   // In name order, so ticking a box never moves these buttons.
   const lists = Object.values(kept.checklists).map((list) => list.project).sort((a, b) => a.name.localeCompare(b.name));
   const current = project ?? lists[0] ?? null;
   return (
     <Frame view="checklist">
-      <Lead>{DEVICE}</Lead>
-      {!current ? <Empty onCheck={onCheck}>No checklist yet. Check a project, then tap Checklist under its grade.</Empty> : (
+      <Lead>{t.kept.device}</Lead>
+      {!current ? <Empty onCheck={onCheck}>{t.kept.checklistEmpty}</Empty> : (
         <>
           {lists.length > 1 && (
-            <div role="group" aria-label="Choose a checklist" className="mt-6 flex flex-wrap gap-2">
+            <div role="group" aria-label={t.kept.checklistChoose} className="mt-6 flex flex-wrap gap-2">
               {lists.map((item) => (
                 <button key={item.id} type="button" aria-pressed={item.id === current.id} onClick={() => onSelect(item)} className={cn(CHOICE, item.id === current.id ? CHOSEN : NOT_CHOSEN)}>
                   <span className="min-w-0 break-words py-1">{item.name}</span>

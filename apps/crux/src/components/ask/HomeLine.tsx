@@ -1,42 +1,30 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-
-/** The line above the box. A different one greets each page load, as in other chat apps. */
-export const HOME_LINES = [
-  "Which property are you checking?",
-  "Which home is on your mind?",
-  "Found a flat you like?",
-  "Check it before you book it.",
-  "Which project caught your eye?",
-  "What does the record say?",
-  "Planning a site visit?",
-  "Got a project name?",
-  "Who is building your home?",
-  "Let’s read the records first.",
-] as const;
+import { useWords } from "@/lib/ask/words";
+import { en } from "@/lib/ask/words/en";
 
 const LAST = "crux-home-line";
 
-/** Any line but the ones to avoid. */
-export function nextHomeLine(avoid: readonly (string | null)[], random = Math.random()): string {
-  const lines = HOME_LINES.filter((line) => !avoid.includes(line));
-  return lines[Math.floor(random * lines.length)];
+/** A place in the list of lines: any but the ones to avoid. */
+export function nextHomeLine(avoid: readonly (number | null)[], count: number, random = Math.random()): number {
+  const places = Array.from({ length: count }, (_, place) => place).filter((place) => !avoid.includes(place));
+  return places[Math.floor(random * places.length)] ?? 0;
 }
 
-let shown: string | null = null;
+let shown: number | null = null;
 /** The line of the page load before this one; undefined until it has been read. */
-let before: string | null | undefined;
+let before: number | null | undefined;
 
 function subscribe(changed: () => void) {
   try {
-    if (before === undefined) before = sessionStorage.getItem(LAST);
+    if (before === undefined) before = Number.parseInt(sessionStorage.getItem(LAST) ?? "", 10);
   } catch {
     before = null; // Storage can be blocked; then a line may repeat after a refresh.
   }
-  shown = nextHomeLine([before, shown]);
+  shown = nextHomeLine([before ?? null, shown], en.home.lines.length);
   try {
-    sessionStorage.setItem(LAST, shown);
+    sessionStorage.setItem(LAST, String(shown));
   } catch {
     // As above.
   }
@@ -49,14 +37,15 @@ function subscribe(changed: () => void) {
  * the space, and the browser shows its own pick: no line is seen to change.
  */
 export function HomeLine() {
-  const line = useSyncExternalStore(subscribe, () => shown, () => null);
+  const { lines } = useWords().home;
+  const place = useSyncExternalStore(subscribe, () => shown, () => null);
   return (
     <h1
-      key={line}
-      className={`t-voice text-center text-crux-ink ${line ? "anim-rise" : "opacity-0"}`}
+      key={place}
+      className={`t-voice text-center text-crux-ink ${place !== null ? "anim-rise" : "opacity-0"}`}
       style={{ fontSize: "clamp(34px, 6vw, 52px)", lineHeight: 1.08 }}
     >
-      {line ?? HOME_LINES[0]}
+      {lines[(place ?? 0) % lines.length]}
     </h1>
   );
 }

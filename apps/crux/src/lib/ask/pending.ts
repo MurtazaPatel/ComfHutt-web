@@ -1,4 +1,5 @@
 import { parseRef, type ProjectRef } from "./project-ref";
+import { en, type Words } from "./words/en";
 
 /**
  * What someone tapped just before they were asked to sign in, so it can be finished when they return.
@@ -50,11 +51,9 @@ export function takePending(): Pending | null {
   return pending;
 }
 
-const names = (projects: ProjectRef[]) => projects.map((project) => project.name).join(" and ");
-
 /** "Sign in to save X." The same words are used on the prompt and on the sign-in page. */
-export function pendingReason({ action, projects }: Pending): string {
-  if (action === "save") return `Sign in to save ${names(projects)}`;
-  if (action === "checklist") return `Sign in to keep a checklist for ${names(projects)}`;
-  return projects.length > 1 ? `Sign in to compare ${names(projects)}` : `Sign in to compare ${names(projects)} with other projects`;
+export function pendingReason({ action, projects }: Pending, words: Words = en): string {
+  const names = { projects: projects.map((project) => project.name) };
+  if (action === "save") return words.signIn.toSave(names);
+  return action === "checklist" ? words.signIn.toChecklist(names) : words.signIn.toCompare(names);
 }

@@ -4,6 +4,7 @@ import { useEffect, type KeyboardEvent, type ReactNode, type RefObject } from "r
 import { ArrowUp, Square, X } from "lucide-react";
 import { MAX_MESSAGE } from "@/lib/ask/intent";
 import { MAX_QUOTE, type Quote } from "@/lib/ask/quote";
+import { useWords } from "@/lib/ask/words";
 
 /** Tallest the box grows before it scrolls inside itself. */
 const MAX_HEIGHT_PX = 168;
@@ -31,6 +32,7 @@ const SMALL_BUTTON = "flex h-11 w-11 shrink-0 touch-manipulation items-center ju
 
 /** The one box. Enter sends, Shift+Enter adds a line, and it grows with the text. */
 export function Composer({ inputRef, value, onChange, onSend, onStop, onArrowDown, label, placeholder, quote, onRemoveQuote, onCancelEdit, extra }: ComposerProps) {
+  const t = useWords();
   useEffect(() => {
     const input = inputRef.current;
     if (!input) return;
@@ -65,17 +67,17 @@ export function Composer({ inputRef, value, onChange, onSend, onStop, onArrowDow
     >
       {onCancelEdit && (
         <div className="flex items-center justify-between gap-2 pl-3.5 text-[13px] leading-5 text-crux-text-secondary">
-          <p className="min-w-0">Changing your last question. Its answer will be replaced.</p>
-          <button type="button" onClick={onCancelEdit} aria-label="Stop changing it" className={SMALL_BUTTON}><X aria-hidden size={16} /></button>
+          <p className="min-w-0">{t.box.editing}</p>
+          <button type="button" onClick={onCancelEdit} aria-label={t.box.stopEditing} className={SMALL_BUTTON}><X aria-hidden size={16} /></button>
         </div>
       )}
       {quote && (
-        <div role="group" aria-label="Asking about" className="ask-in mb-1 flex items-start gap-1 rounded-[22px] bg-crux-bg-secondary py-1 pl-3.5 pr-1">
+        <div role="group" aria-label={t.box.askingAbout} className="ask-in mb-1 flex items-start gap-1 rounded-[22px] bg-crux-bg-secondary py-1 pl-3.5 pr-1">
           <div className="min-w-0 flex-1 py-2">
             <p className="line-clamp-3 break-words border-l-2 border-crux-green pl-3 text-[14px] leading-5 text-crux-text-primary">{quote.text}</p>
-            {quote.shortened && <p className="mt-1 pl-3.5 text-[12px] leading-4 text-crux-text-secondary">Shortened to the first {MAX_QUOTE} characters.</p>}
+            {quote.shortened && <p className="mt-1 pl-3.5 text-[12px] leading-4 text-crux-text-secondary">{t.box.quoteShortened({ count: MAX_QUOTE })}</p>}
           </div>
-          <button type="button" onClick={onRemoveQuote} aria-label="Remove what you selected" title="Remove" className={SMALL_BUTTON}><X aria-hidden size={16} /></button>
+          <button type="button" onClick={onRemoveQuote} aria-label={t.box.removeQuote} title={t.common.remove} className={SMALL_BUTTON}><X aria-hidden size={16} /></button>
         </div>
       )}
       <div className="flex items-end gap-1 pl-3.5">
@@ -98,7 +100,7 @@ export function Composer({ inputRef, value, onChange, onSend, onStop, onArrowDow
         type={stopping ? "button" : "submit"}
         onClick={stopping ? onStop : undefined}
         disabled={!canSend && !stopping}
-        aria-label={stopping ? "Stop" : "Send"}
+        aria-label={stopping ? t.box.stop : t.box.send}
         className="flex h-11 w-11 shrink-0 touch-manipulation items-center justify-center rounded-full bg-crux-green text-crux-ink transition-[background-color,transform] duration-150 hover:bg-crux-green-bright focus-visible:rounded-full active:scale-95 disabled:bg-crux-bg-secondary disabled:text-crux-text-muted motion-reduce:transition-none"
       >
         {stopping

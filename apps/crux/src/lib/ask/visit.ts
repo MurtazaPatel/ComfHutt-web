@@ -6,7 +6,7 @@ import { parseRef, type ProjectRef } from "./project-ref";
  * stored result would go on showing an old grade after a new one.
  */
 export interface VisitProject extends ProjectRef {
-  /** The result as last read on this page. Empty after a reload, until the list has been read again. */
+  /** The result as last read on this page, in its short form. Empty after a reload, until the list has been read again. */
   outcome: string;
 }
 

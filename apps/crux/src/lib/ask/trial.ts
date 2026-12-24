@@ -1,5 +1,6 @@
 import { LAUNCH_PROJECTS } from "@/config/launch-projects";
 import type { GradePayload } from "@/lib/fg1/types";
+import { en, type Words } from "./words/en";
 
 /**
  * Projects whose stored letter and Land score are still trial figures.
@@ -10,26 +11,23 @@ import type { GradePayload } from "@/lib/fg1/types";
  */
 const TRIAL: ReadonlySet<string> = new Set<string>(LAUNCH_PROJECTS.map((project) => project.id));
 
-export const TRIAL_NOTE = "Test data, not a final grade.";
-const TRIAL_SCORE = "Test figure, not final: ";
-
 export const isTrial = (projectId: string): boolean => TRIAL.has(projectId);
 
 /** "Grade B+", or "Grade B+, test data" while it is a trial. */
-export function gradeText(projectId: string, letter: string): string {
-  return `Grade ${letter}${isTrial(projectId) ? ", test data" : ""}`;
+export function gradeText(projectId: string, letter: string, words: Words = en): string {
+  return isTrial(projectId) ? words.result.gradeTrial({ letter }) : words.result.grade({ letter });
 }
 
 /** The same record with its trial figures marked in the words around them. Safe to apply twice. */
-export function markTrial(payload: GradePayload): GradePayload {
-  if (!isTrial(payload.project.project_id) || payload.overall.summary.startsWith(TRIAL_NOTE)) return payload;
+export function markTrial(payload: GradePayload, words: Words = en): GradePayload {
+  if (!isTrial(payload.project.project_id) || payload.overall.summary.startsWith(words.trial.note)) return payload;
   return {
     ...payload,
     overall: {
       ...payload.overall,
-      summary: `${TRIAL_NOTE} ${payload.overall.summary}`,
+      summary: `${words.trial.note} ${payload.overall.summary}`,
       output_level: payload.overall.output_level === "full" ? "provisional" : payload.overall.output_level,
     },
-    checks: payload.checks.map((check) => (check.state === "scored" ? { ...check, headline: `${TRIAL_SCORE}${check.headline}` } : check)),
+    checks: payload.checks.map((check) => (check.state === "scored" ? { ...check, headline: words.trial.headline({ headline: check.headline }) } : check)),
   };
 }

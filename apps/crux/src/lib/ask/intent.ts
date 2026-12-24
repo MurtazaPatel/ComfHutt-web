@@ -1,7 +1,8 @@
 import { normalizeSearchText } from "@/lib/fg1/search";
 import type { Fg1DataProvider } from "@/lib/fg1/provider";
 import type { PublicIndexRow } from "@/lib/fg1/types";
-import { QUESTIONS, type QuestionId } from "./answers";
+import type { QuestionId } from "./answers";
+import { en, type Words } from "./words/en";
 
 /** Longest message the box accepts: the same limit the answering service has. */
 export const MAX_MESSAGE = 600;
@@ -21,11 +22,14 @@ const ADVICE = /\b(?:should (?:i|we)|safe to|worth (?:it|buying|booking)|good (?
  * Sort one typed message. Plain rules, no model: a wrong guess here costs the
  * buyer one extra tap, never a wrong grade.
  */
-export function readIntent(text: string): Intent {
+export function readIntent(text: string, words: Words = en): Intent {
   const trimmed = text.trim().slice(0, MAX_MESSAGE);
   const normalized = normalizeSearchText(trimmed);
-  for (const [question, label] of Object.entries(QUESTIONS) as [QuestionId, string][]) {
-    if (normalizeSearchText(label) === normalized) return { kind: "suggested", question };
+  // The four ready questions, as they read on screen or in English.
+  for (const { questions } of [words, en]) {
+    for (const [question, label] of Object.entries(questions) as [QuestionId, string][]) {
+      if (normalizeSearchText(label) === normalized) return { kind: "suggested", question };
+    }
   }
   const query = trimmed.replace(LEAD_IN, "").replace(/\?+$/, "").trim();
   if (query && query !== trimmed.replace(/\?+$/, "").trim() && !QUESTION_WORD.test(normalizeSearchText(query))) {

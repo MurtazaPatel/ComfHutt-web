@@ -7,19 +7,22 @@ import { Bookmark, ChevronDown, Columns3, LayoutDashboard, ListChecks, LogOut, P
 import type { VisitProject } from "@/lib/ask/visit";
 import type { KeptData } from "@/lib/ask/kept";
 import { CHAT_HOME } from "@/config/ask";
+import { useWords } from "@/lib/ask/words";
+import type { Words } from "@/lib/ask/words/en";
 import { cn } from "@/lib/utils";
 import type { AskView, KeptView } from "./views";
 import { useDialog } from "./useDialog";
+import type { useOutcomes } from "./useOutcomes";
 import type { Viewer } from "./useKept";
 
-const ABOUT = [
-  { href: "/", label: "CRUX home page" },
-  { href: "/methodology", label: "How CRUX grades" },
-  { href: "/disclaimer", label: "Clear Limits" },
-  { href: "/dispute", label: "Dispute a grade" },
-  { href: "/terms", label: "Terms of Use" },
-  { href: "/privacy", label: "Privacy Policy" },
-  { href: "/contact", label: "Contact" },
+const about = (t: Words) => [
+  { href: "/", label: t.menu.links.home },
+  { href: "/methodology", label: t.common.method },
+  { href: "/disclaimer", label: t.menu.links.limits },
+  { href: "/dispute", label: t.menu.links.dispute },
+  { href: "/terms", label: t.menu.links.terms },
+  { href: "/privacy", label: t.menu.links.privacy },
+  { href: "/contact", label: t.menu.links.contact },
 ];
 
 const ROW =
@@ -33,7 +36,7 @@ export interface SidebarProps {
   visit: VisitProject[];
   kept: KeptData;
   /** Each project's result in the public list now. */
-  outcomes: Map<string, string> | null;
+  outcomes: ReturnType<typeof useOutcomes>;
   /** The project on screen, marked in the list. */
   openId?: string;
   signInHref: string;
@@ -63,6 +66,7 @@ export function Wordmark() {
 
 /** Its own component, so the sign-in service is only asked when someone is signed in. */
 function SignOut() {
+  const t = useWords();
   const { signOut } = useClerk();
   const [state, setState] = useState<"ready" | "leaving" | "failed">("ready");
   return (
@@ -75,7 +79,7 @@ function SignOut() {
       }}
       className={ROW}
     >
-      <LogOut aria-hidden size={18} className="shrink-0" /><span role="status">{state === "leaving" ? "Signing out…" : state === "failed" ? "Could not sign out. Try again" : "Sign out"}</span>
+      <LogOut aria-hidden size={18} className="shrink-0" /><span role="status">{state === "leaving" ? t.menu.signingOut : state === "failed" ? t.menu.signOutFailed : t.menu.signOut}</span>
     </button>
   );
 }
@@ -85,16 +89,17 @@ function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHre
   hideLabel: string;
   HideIcon: typeof X;
 }) {
-  const [about, setAbout] = useState(false);
+  const t = useWords();
+  const [links, setLinks] = useState(false);
   const newCheck = (event: MouseEvent) => {
     if (!plainClick(event)) return;
     event.preventDefault();
     onNewCheck();
   };
   const lists = [
-    { view: "saved" as const, label: "Saved", Icon: Bookmark, count: kept.projects.length },
-    { view: "compare" as const, label: "Compare", Icon: Columns3, count: 0 },
-    { view: "checklist" as const, label: "My checklist", Icon: ListChecks, count: Object.keys(kept.checklists).length },
+    { view: "saved" as const, label: t.menu.saved, Icon: Bookmark, count: kept.projects.length },
+    { view: "compare" as const, label: t.menu.compare, Icon: Columns3, count: 0 },
+    { view: "checklist" as const, label: t.menu.checklist, Icon: ListChecks, count: Object.keys(kept.checklists).length },
   ];
 
   return (
@@ -104,19 +109,19 @@ function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHre
         <button type="button" onClick={onHide} aria-label={hideLabel} title={hideLabel} className={ICON_BUTTON}><HideIcon aria-hidden size={19} /></button>
       </div>
 
-      <nav aria-label="Your checks" className="flex min-h-0 flex-1 flex-col px-2 pt-2">
-        <Link href={CHAT_HOME} onClick={newCheck} className={cn(ROW, "font-medium")}><SquarePen aria-hidden size={18} />New check</Link>
+      <nav aria-label={t.menu.yourChecks} className="flex min-h-0 flex-1 flex-col px-2 pt-2">
+        <Link href={CHAT_HOME} onClick={newCheck} className={cn(ROW, "font-medium")}><SquarePen aria-hidden size={18} />{t.menu.newCheck}</Link>
         <div className="mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3">
-          <h2 className="px-3 text-[12px] font-medium leading-5 text-crux-text-secondary">This visit</h2>
+          <h2 className="px-3 text-[12px] font-medium leading-5 text-crux-text-secondary">{t.menu.thisVisit}</h2>
           {visit.length === 0
-            ? <p className="mt-1 px-3 text-[13px] leading-5 text-crux-text-secondary">Projects you check appear here until you close this tab.</p>
+            ? <p className="mt-1 px-3 text-[13px] leading-5 text-crux-text-secondary">{t.menu.visitEmpty}</p>
             : (
               <ul className="mt-1">
                 {visit.map((project) => (
                   <li key={project.id}>
                     <button type="button" onClick={() => onProject(project)} aria-current={view === "chat" && project.id === openId ? "page" : undefined} className={ROW}>
                       <span className="min-w-0 flex-1 truncate" title={project.name}>{project.name}</span>
-                      <span className="shrink-0 text-[12px] text-crux-text-secondary">{(outcomes?.get(project.id) ?? project.outcome).replace(/^Grade /, "")}</span>
+                      <span className="shrink-0 text-[12px] text-crux-text-secondary">{outcomes?.get(project.id)?.short ?? project.outcome}</span>
                     </button>
                   </li>
                 ))}
@@ -133,24 +138,24 @@ function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHre
               {count > 0 && <span className="text-[12px] text-crux-text-secondary">{count}</span>}
             </button>
           ))}
-          {viewer === "in" && <Link href="/dashboard" className={ROW}><LayoutDashboard aria-hidden size={18} className="shrink-0" />Dashboard</Link>}
+          {viewer === "in" && <Link href="/dashboard" className={ROW}><LayoutDashboard aria-hidden size={18} className="shrink-0" />{t.menu.dashboard}</Link>}
           {viewer === "in" && <SignOut />}
           {viewer === "out" && (
             <div className="ask-in px-3 pb-2 pt-1">
-              <p className="text-[13px] leading-5 text-crux-text-secondary">Sign in to save projects, compare them and keep a checklist. Grades stay free without it.</p>
-              <Link href={signInHref} onClick={onSignIn} className="btn-crux btn-crux--outline mt-3 w-full">Sign in</Link>
+              <p className="text-[13px] leading-5 text-crux-text-secondary">{t.menu.signInWhy}</p>
+              <Link href={signInHref} onClick={onSignIn} className="btn-crux btn-crux--outline mt-3 w-full">{t.common.signIn}</Link>
             </div>
           )}
         </div>
 
         <div className="shrink-0 border-t border-crux-line py-2">
-          <button type="button" aria-expanded={about} onClick={() => setAbout((open) => !open)} className={cn(ROW, "text-crux-text-secondary")}>
-            <span className="flex-1">About CRUX</span>
-            <ChevronDown aria-hidden size={16} className={cn("transition-transform duration-200 motion-reduce:transition-none", !about && "rotate-180")} />
+          <button type="button" aria-expanded={links} onClick={() => setLinks((open) => !open)} className={cn(ROW, "text-crux-text-secondary")}>
+            <span className="flex-1">{t.menu.about}</span>
+            <ChevronDown aria-hidden size={16} className={cn("transition-transform duration-200 motion-reduce:transition-none", !links && "rotate-180")} />
           </button>
-          {about && (
+          {links && (
             <ul className="ask-in max-h-[40svh] overflow-y-auto">
-              {ABOUT.map((link) => <li key={link.href}><Link href={link.href} className={cn(ROW, "text-crux-text-secondary")}>{link.label}</Link></li>)}
+              {about(t).map((link) => <li key={link.href}><Link href={link.href} className={cn(ROW, "text-crux-text-secondary")}>{link.label}</Link></li>)}
             </ul>
           )}
         </div>
@@ -161,9 +166,10 @@ function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHre
 
 /** Beside the chat on a computer. It opens by default and folds away completely. */
 export function DockedSidebar({ open, onHide, ...props }: SidebarProps & { open: boolean; onHide: () => void }) {
+  const t = useWords();
   return (
     <aside
-      aria-label="Sidebar"
+      aria-label={t.menu.sidebar}
       inert={!open}
       className={cn(
         "hidden shrink-0 overflow-hidden transition-[width] duration-200 ease-[var(--ease-crux)] motion-reduce:transition-none lg:block",
@@ -171,7 +177,7 @@ export function DockedSidebar({ open, onHide, ...props }: SidebarProps & { open:
       )}
     >
       <div className="h-full w-[264px] border-r border-crux-line">
-        <SidebarContent {...props} onHide={onHide} hideLabel="Close sidebar" HideIcon={PanelLeftClose} />
+        <SidebarContent {...props} onHide={onHide} hideLabel={t.menu.closeSidebar} HideIcon={PanelLeftClose} />
       </div>
     </aside>
   );
@@ -179,6 +185,7 @@ export function DockedSidebar({ open, onHide, ...props }: SidebarProps & { open:
 
 /** Over the chat on a phone or tablet, closed until asked for. */
 export function SidebarDrawer({ open, onClose, ...props }: SidebarProps & { open: boolean; onClose: () => void }) {
+  const t = useWords();
   const dialog = useDialog(open, onClose);
 
   // Widening the window past the drawer's size must not leave the page behind it inert.
@@ -196,7 +203,7 @@ export function SidebarDrawer({ open, onClose, ...props }: SidebarProps & { open
   };
 
   return (
-    <dialog {...dialog} aria-label="Menu" className="ask-drawer">
+    <dialog {...dialog} aria-label={t.menu.menu} className="ask-drawer">
       {open && (
         <SidebarContent
           {...props}
@@ -204,7 +211,7 @@ export function SidebarDrawer({ open, onClose, ...props }: SidebarProps & { open
           onProject={after(props.onProject)}
           onView={after(props.onView)}
           onHide={() => dialog.ref.current?.close()}
-          hideLabel="Close menu"
+          hideLabel={t.menu.closeMenu}
           HideIcon={X}
         />
       )}

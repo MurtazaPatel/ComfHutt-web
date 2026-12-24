@@ -1,3 +1,5 @@
+"use client";
+
 import { ExternalLink, FileCheck2 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -14,6 +16,8 @@ import { CheckList } from "./CheckList";
 import NotGradedView from "./NotGradedView";
 import { AskAbout } from "@/components/ask/AskAbout";
 import { gradedOn, recordsRead } from "@/lib/fg1/result";
+import { useWords } from "@/lib/ask/words";
+import { en } from "@/lib/ask/words/en";
 import { gradeBand } from "@/lib/grade";
 import type { NotifySubmit } from "./NotifyForm";
 
@@ -41,24 +45,26 @@ function FactRow({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function Pillar({
-  name,
+  pillar,
   score,
   checksScored,
   projectId,
 }: {
   projectId: string;
-  name: string;
+  pillar: "safety" | "worth";
   score: number | null;
   checksScored: number;
 }) {
+  const t = useWords();
+  const name = t.card[pillar];
   return (
     <div className="group/ask relative border-t border-crux-border pt-4">
-      <AskAbout label={score === null ? `${name}, not assessed` : `${name}, ${Math.round(score)} of 100`} about={{ type: "item", name }} projectId={projectId} className="absolute right-0 top-1 -mr-3 hover:bg-crux-green-tint max-sm:static max-sm:-ml-3 max-sm:mr-0 max-sm:justify-start" />
+      <AskAbout label={score === null ? t.card.askPillarNone({ pillar: name }) : t.card.askPillar({ pillar: name, score: Math.round(score) })} about={{ type: "item", name: en.card[pillar] }} projectId={projectId} className="absolute right-0 top-1 -mr-3 hover:bg-crux-green-tint max-sm:static max-sm:-ml-3 max-sm:mr-0 max-sm:justify-start" />
       <p className="t-eyebrow text-crux-text-secondary">{name}</p>
       <p className="mt-2 text-lg font-semibold text-crux-text-primary">
-        {score === null ? "Not assessed" : <span className="t-num">{Math.round(score)}/100</span>}
+        {score === null ? t.card.notAssessed : <span className="t-num">{Math.round(score)}/100</span>}
       </p>
-      <p className="mt-1 text-xs text-crux-text-secondary">{checksScored} {checksScored === 1 ? "check" : "checks"} scored</p>
+      <p className="mt-1 text-xs text-crux-text-secondary">{t.card.checksScored({ count: checksScored })}</p>
     </div>
   );
 }
@@ -74,6 +80,7 @@ export function GradeView({
   afterSummary,
   className = "",
 }: GradeViewProps) {
+  const t = useWords();
   if (payload.display_mode === "not_graded") {
     return (
       <NotGradedView
@@ -102,9 +109,8 @@ export function GradeView({
       return null;
     }
     const months = facts.months_to_rera_date;
-    if (months > 0) return `${Math.round(months)} months left`;
-    if (months < 0) return `${Math.abs(Math.round(months))} months past the RERA completion date`;
-    return "Around the RERA completion date";
+    if (months > 0) return t.card.monthsLeft({ months: Math.round(months) });
+    return months < 0 ? t.card.monthsPast({ months: Math.abs(Math.round(months)) }) : t.card.dueNow;
   })();
 
   return (
@@ -112,12 +118,12 @@ export function GradeView({
       <header className="surface-panel overflow-hidden">
         <div className="bg-crux-green-tint p-5 sm:p-7">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="crux-chip">CRUX Preview</span>
-            <span className="text-xs font-medium text-crux-green-deep">Preview, not a valuation</span>
+            <span className="crux-chip">{t.card.chip}</span>
+            <span className="text-xs font-medium text-crux-green-deep">{t.card.notValuation}</span>
           </div>
           <h1 className="t-h3 mt-5">{project.name}</h1>
           <p className="mt-2 text-sm leading-6 text-crux-green-deep">
-            {[project.promoter_name, location].filter(Boolean).join(" · ") || "Project identity in the public record"}
+            {[project.promoter_name, location].filter(Boolean).join(" · ") || t.card.noIdentity}
           </p>
 
           <div className="mt-6 flex flex-wrap items-end justify-between gap-5">
@@ -125,38 +131,38 @@ export function GradeView({
               <div className="flex flex-wrap items-center gap-x-3">
               {payload.display_mode === "scorecard" ? (
                 <p className="text-2xl font-semibold tracking-tight text-crux-green-deep">
-                  Scorecard, {scoredCount} of 7 checks
+                  {t.card.scorecard({ scored: scoredCount })}
                 </p>
               ) : (
                 <p data-testid="grade-letter" className="text-6xl font-bold leading-none tracking-tight" style={{ color: gradeBand(payload.grade_letter).fg }}>
-                  {payload.grade_letter ?? "Grade unavailable"}
+                  {payload.grade_letter ?? t.card.gradeUnavailable}
                 </p>
               )}
-              <AskAbout label={payload.display_mode === "lettered" && payload.grade_letter ? `CRUX Grade ${payload.grade_letter} for ${project.name}` : `Scorecard, ${scoredCount} of 7 checks, for ${project.name}`} about={{ type: "item", name: "CRUX Grade" }} projectId={project.project_id} />
+              <AskAbout label={payload.display_mode === "lettered" && payload.grade_letter ? t.card.askGrade({ letter: payload.grade_letter, project: project.name }) : t.card.askScorecard({ scored: scoredCount, project: project.name })} about={{ type: "item", name: "CRUX Grade" }} projectId={project.project_id} />
               </div>
               <p className="t-eyebrow mt-3 text-crux-green-deep">
-                {payload.overall.output_level} result
+                {t.card.level[payload.overall.output_level]}
               </p>
             </div>
             <FileCheck2 className="h-10 w-10 text-crux-green-dark" aria-hidden="true" />
           </div>
           <p className="mt-5 max-w-[62ch] text-base leading-7 text-crux-green-deep">{payload.overall.summary}</p>
-          <p className="mt-3 text-sm text-crux-green-deep">{confidenceLabel(payload.overall.confidence)}</p>
+          <p className="mt-3 text-sm text-crux-green-deep">{confidenceLabel(payload.overall.confidence, t)}</p>
           <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-crux-green-deep">
-            <span>{gradedOn(payload)}</span>
-            <span>{recordsRead(payload)}</span>
+            <span>{gradedOn(payload, t)}</span>
+            <span>{recordsRead(payload, t)}</span>
           </p>
         </div>
         <div className="grid grid-cols-2 gap-5 p-5 sm:p-7">
           <Pillar
             projectId={project.project_id}
-            name="Safety"
+            pillar="safety"
             score={payload.pillars.safety.score}
             checksScored={payload.pillars.safety.checks_scored}
           />
           <Pillar
             projectId={project.project_id}
-            name="Worth"
+            pillar="worth"
             score={payload.pillars.worth.score}
             checksScored={payload.pillars.worth.checks_scored}
           />
@@ -168,14 +174,14 @@ export function GradeView({
 
       <section className="surface-card mt-5 p-5 sm:p-7" aria-labelledby="property-facts">
         <h2 id="property-facts" className="text-xl font-semibold">
-          Property facts
+          {t.card.factsTitle}
         </h2>
-        <p className="mt-2 text-sm text-crux-text-secondary">Source: GujRERA public records</p>
+        <p className="mt-2 text-sm text-crux-text-secondary">{t.card.factsSource}</p>
         <dl className="mt-3 divide-y divide-crux-border">
-          <FactRow label="Project name">{project.name || "Not available"}</FactRow>
-          <FactRow label="Builder">{project.promoter_name ?? "Not available"}</FactRow>
-          <FactRow label="Area and district">{location || "Not available"}</FactRow>
-          <FactRow label="GujRERA registration">
+          <FactRow label={t.card.projectName}>{project.name || t.common.notAvailable}</FactRow>
+          <FactRow label={t.card.builder}>{project.promoter_name ?? t.common.notAvailable}</FactRow>
+          <FactRow label={t.card.area}>{location || t.common.notAvailable}</FactRow>
+          <FactRow label={t.card.registration}>
             {project.rera_registration ? (
               <>
                 <span className="t-num">{project.rera_registration}</span>
@@ -186,43 +192,45 @@ export function GradeView({
                     rel="noreferrer"
                     className="mt-1 flex min-h-11 w-fit items-center gap-2 font-medium text-crux-green-dark underline underline-offset-4"
                   >
-                    Open GujRERA record <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                    <span className="sr-only"> (opens in a new tab)</span>
+                    {t.card.openRecord} <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only"> {t.common.opensNewTab}</span>
                   </a>
                 )}
               </>
             ) : (
-              "Not available"
+              t.common.notAvailable
             )}
           </FactRow>
-          <FactRow label="Project type">{project.project_type ?? "Not available"}</FactRow>
-          <FactRow label="GujRERA status">{project.gujrera_status ?? "Not available"}</FactRow>
-          <FactRow label="RERA completion date">
-            {formatDate(project.rera_completion_date)}
+          <FactRow label={t.card.projectType}>{project.project_type ?? t.common.notAvailable}</FactRow>
+          <FactRow label={t.card.status}>{project.gujrera_status ?? t.common.notAvailable}</FactRow>
+          <FactRow label={t.card.completion}>
+            {formatDate(project.rera_completion_date, t)}
             {reraTiming && <span className="mt-1 block text-crux-text-secondary">{reraTiming}</span>}
           </FactRow>
-          <FactRow label="Units and booked share">
+          <FactRow label={t.card.units}>
             {project.total_units === null && facts?.booked_units == null && facts?.booked_share == null
-              ? "Not available"
-              : `${facts?.booked_units ?? "Not available"} booked of ${project.total_units ?? "Not available"} units${
-                  facts?.booked_share != null ? ` (${Math.round(facts.booked_share * 100)}% booked)` : ""
-                }`}
+              ? t.common.notAvailable
+              : t.card.unitsBooked({
+                  booked: String(facts?.booked_units ?? t.common.notAvailable),
+                  total: String(project.total_units ?? t.common.notAvailable),
+                  percent: facts?.booked_share == null ? null : Math.round(facts.booked_share * 100),
+                })}
           </FactRow>
-          <FactRow label="Carpet area">
+          <FactRow label={t.card.carpet}>
             {facts?.unit_carpet_sqft
-              ? formatCarpet(facts.unit_carpet_sqft)
-              : "Not available"}
+              ? formatCarpet(facts.unit_carpet_sqft, t)
+              : t.common.notAvailable}
           </FactRow>
-          <FactRow label="Recorded price">
+          <FactRow label={t.card.price}>
             {facts?.price ? (
               <>
-                <span className="t-num">₹{formatNumber(facts.price.per_sqft)}/sq ft</span>
+                <span className="t-num">{t.card.pricePerSqft({ price: `₹${formatNumber(facts.price.per_sqft)}` })}</span>
                 <span className="mt-1 block text-crux-text-secondary">
-                  Price as of {formatDate(facts.price.as_of)} · {facts.price.basis === "unbooked" ? "Unbooked units" : "Booked units"}
+                  {(facts.price.basis === "unbooked" ? t.card.priceUnbooked : t.card.priceBooked)({ date: formatDate(facts.price.as_of, t) })}
                 </span>
               </>
             ) : (
-              "Not available"
+              t.common.notAvailable
             )}
           </FactRow>
         </dl>
@@ -231,28 +239,28 @@ export function GradeView({
       {neighbourhood && (
         <section className="surface-card mt-5 p-5 sm:p-7" aria-labelledby="neighbourhood-facts">
           <h2 id="neighbourhood-facts" className="text-xl font-semibold">
-            Nearby essentials
+            {t.card.nearbyTitle}
           </h2>
           <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
             {[
-              { label: "Shops", value: neighbourhood.shops },
-              { label: "Schools", value: neighbourhood.schools },
-              { label: "Hospitals", value: neighbourhood.hospitals },
+              { label: t.card.shops, value: neighbourhood.shops },
+              { label: t.card.schools, value: neighbourhood.schools },
+              { label: t.card.hospitals, value: neighbourhood.hospitals },
             ].map(({ label, value }) => (
               <div key={label} className="border-t border-crux-border pt-3">
                 <dt className="text-sm text-crux-text-muted">{label}</dt>
-                <dd className="t-num mt-2 text-xl font-semibold">{value === null ? "Not available" : formatNumber(value)}</dd>
+                <dd className="t-num mt-2 text-xl font-semibold">{value === null ? t.common.notAvailable : formatNumber(value)}</dd>
               </div>
             ))}
             <div className="border-t border-crux-border pt-3">
-              <dt className="text-sm text-crux-text-muted">Nearest metro</dt>
+              <dt className="text-sm text-crux-text-muted">{t.card.metro}</dt>
               <dd className="t-num mt-2 text-xl font-semibold">
-                {neighbourhood.transit_metro_minutes === null ? "Not available" : `${neighbourhood.transit_metro_minutes} min`}
+                {neighbourhood.transit_metro_minutes === null ? t.common.notAvailable : t.card.minutes({ minutes: neighbourhood.transit_metro_minutes })}
               </dd>
             </div>
           </dl>
           {neighbourhood.as_of && (
-            <p className="mt-4 text-xs text-crux-text-secondary">Map data as of {formatDate(neighbourhood.as_of)}</p>
+            <p className="mt-4 text-xs text-crux-text-secondary">{t.card.mapDate({ date: formatDate(neighbourhood.as_of, t) })}</p>
           )}
         </section>
       )}
@@ -260,30 +268,30 @@ export function GradeView({
       <section className="mt-7" aria-labelledby="seven-checks">
         <div className="mb-4">
           <h2 id="seven-checks" className="text-xl font-semibold">
-            The seven checks
+            {t.card.checksTitle}
           </h2>
-          <p className="mt-2 text-sm leading-6 text-crux-text-secondary">Tap a check to read its reason, evidence confidence and sources.</p>
+          <p className="mt-2 text-sm leading-6 text-crux-text-secondary">{t.card.checksLead}</p>
         </div>
         <CheckList checks={orderedChecks} projectId={project.project_id} onCheckExpanded={onCheckExpanded} />
       </section>
 
       <section className="surface-card mt-5 p-5 sm:p-7" aria-labelledby="could-not-check">
         <h2 id="could-not-check" className="text-xl font-semibold">
-          What we couldn’t check yet and why
+          {t.card.gapsTitle}
         </h2>
         {unavailableChecks.length === 0 && partlyChecked.length === 0 && missingFindings.length === 0 ? (
-          <p className="mt-3 text-sm leading-6 text-crux-text-secondary">No additional evidence gaps were listed in this record.</p>
+          <p className="mt-3 text-sm leading-6 text-crux-text-secondary">{t.card.noGaps}</p>
         ) : (
           <ul className="mt-3 list-disc space-y-3 pl-5 text-sm leading-6 text-crux-text-secondary">
             {unavailableChecks.map((check) => (
               <li key={check.check_id}>
                 <strong className="font-medium text-crux-text-primary">{check.name}:</strong>{" "}
-                {check.reason ?? (check.state === "coming_soon" ? "This check is not available yet." : "The available records were not enough to assess it.")}
+                {check.reason ?? (check.state === "coming_soon" ? t.ready.checkComing : t.ready.checkTooLittle)}
               </li>
             ))}
             {partlyChecked.map((check) => (
               <li key={check.check_id}>
-                <strong className="font-medium text-crux-text-primary">{check.name}, scored but not fully checked:</strong>{" "}
+                <strong className="font-medium text-crux-text-primary">{t.card.partly({ check: check.name })}</strong>{" "}
                 {check.reason}
               </li>
             ))}
@@ -298,13 +306,13 @@ export function GradeView({
 
       <footer className="mt-6 border-t border-crux-border py-5">
         <p className="text-sm leading-6 text-crux-text-secondary">{Array.isArray(payload.attribution) ? payload.attribution.join(" · ") : payload.attribution}</p>
-        <p className="mt-2 text-sm text-crux-text-secondary">CRUX Preview, not a valuation.</p>
+        <p className="mt-2 text-sm text-crux-text-secondary">{t.common.preview}</p>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
           <Link className="inline-flex min-h-11 items-center font-medium text-crux-green-dark underline underline-offset-4" href={methodologyHref}>
-            How CRUX grades
+            {t.common.method}
           </Link>
           <Link className="inline-flex min-h-11 items-center font-medium text-crux-green-dark underline underline-offset-4" href={disclaimerHref}>
-            Read the disclaimer
+            {t.card.readDisclaimer}
           </Link>
         </div>
       </footer>

@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import AskChat from "@/components/ask/AskChat";
 import { isKeptView, KEPT_VIEWS } from "@/components/ask/views";
+import { en } from "@/lib/ask/words/en";
 import { ASK_CHAT_ENABLED, ASK_TYPED_ENABLED } from "@/config/ask";
 
 export const dynamicParams = false;
-export const metadata: Metadata = { title: "Your projects", robots: { index: false, follow: true } };
+export const metadata: Metadata = { title: en.page.keptTitle, robots: { index: false, follow: true } };
 
 export function generateStaticParams() {
   return ASK_CHAT_ENABLED ? KEPT_VIEWS.map((view) => ({ view })) : [];

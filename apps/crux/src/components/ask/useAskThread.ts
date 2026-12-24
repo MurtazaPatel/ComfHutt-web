@@ -1,19 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { trackEvent, trackPageView } from "@/lib/fg1/analytics";
 import { PublicApiError } from "@/lib/fg1/api";
 import { getFg1DataProvider, type DataSource } from "@/lib/fg1/provider";
 import type { BuyerNeed, GradePayload, PublicIndexRow } from "@/lib/fg1/types";
 import type { ServerGradeResult } from "@/lib/fg1-server";
-import { buildAnswer, QUESTIONS, type Answer, type QuestionId } from "@/lib/ask/answers";
+import { buildAnswer, type Answer, type QuestionId } from "@/lib/ask/answers";
 import { AgentError, askAgent, type AgentClaim, type AgentEvent, type AgentStatement, type FailureKind } from "@/lib/ask/agent";
 import type { Effort } from "@/lib/ask/effort";
 import { readGrade } from "@/lib/ask/grades";
 import { MAX_CHOICES, namesProject, readIntent, resolveMatches } from "@/lib/ask/intent";
 import { refFrom, type ProjectRef } from "@/lib/ask/project-ref";
 import type { Quote } from "@/lib/ask/quote";
-import { markTrial } from "@/lib/ask/trial";
+import { shownPayload, storedPayload } from "@/lib/ask/shown";
+import { useWords } from "@/lib/ask/words";
+import type { Words } from "@/lib/ask/words/en";
 
 export type ProjectStage =
   | "loading" | "grading" | "graded" | "not_graded" | "uncovered" | "suppressed" | "failed";
@@ -24,7 +26,6 @@ export interface ProjectReply {
   name: string;
   stage: ProjectStage;
   payload: GradePayload | null;
-  reason?: string;
   source?: DataSource;
   /** The grading steps play once, when the project is first opened in this tab. */
   showSteps: boolean;
@@ -80,17 +81,33 @@ export interface Turn {
   reply: Reply;
 }
 
+/** As kept: records as they were stored, and an answer as its question. Its words are built when it is shown. */
+type StoredTurn = Omit<Turn, "reply"> & {
+  reply: Exclude<Reply, { type: "answer" }> | { type: "answer"; question: QuestionId; payload: GradePayload };
+};
+
+/** One turn in the reader's language. An unchanged turn stays the same object. */
+const shownTurns = new WeakMap<StoredTurn, { words: Words; turn: Turn }>();
+function shownTurn(kept: StoredTurn, words: Words): Turn {
+  const known = shownTurns.get(kept);
+  if (known?.words === words) return known.turn;
+  const { reply } = kept;
+  const turn: Turn = reply.type === "answer" ? { ...kept, reply: { type: "answer", answer: buildAnswer(reply.question, shownPayload(reply.payload, words), words) } }
+    : reply.type === "project" ? { ...kept, reply: { ...reply, name: reply.name || words.chat.projectNumber({ id: reply.projectId }), payload: reply.payload && shownPayload(reply.payload, words) } }
+      : { ...kept, reply };
+  shownTurns.set(kept, { words, turn });
+  return turn;
+}
+
 type OpenEvent = { name: "search" | "chip_used" | "surprise_me"; tag?: string; queryLength?: number };
 
-const NOT_GRADED = "Not enough checked records yet for a public grade.";
-
 function fromServer(projectId: string, result: ServerGradeResult): ProjectReply {
-  const payload = "payload" in result ? result.payload && markTrial(result.payload) : null;
-  const base = { type: "project" as const, projectId, name: payload?.project.name || `Project ${projectId}`, payload, showSteps: false };
+  const payload = "payload" in result ? result.payload : null;
+  const base = { type: "project" as const, projectId, name: payload?.project.name ?? "", payload, showSteps: false };
   if (result.kind === "graded") return { ...base, stage: "graded" };
-  if (result.kind === "suppressed") return { ...base, stage: "suppressed", reason: result.reason };
+  if (result.kind === "suppressed") return { ...base, stage: "suppressed" };
   if (result.kind === "unavailable") return { ...base, stage: "loading" };
-  return { ...base, stage: payload ? "not_graded" : "uncovered", reason: result.reason };
+  return { ...base, stage: payload ? "not_graded" : "uncovered" };
 }
 
 const starting = (ask: AgentAsk): AgentReply => ({
@@ -132,9 +149,11 @@ export function useAskThread(options: {
   live?: boolean;
 }) {
   const { initial, onProject, live = false } = options;
-  const [turns, setTurns] = useState<Turn[]>(() =>
+  const words = useWords();
+  const [kept, setTurns] = useState<StoredTurn[]>(() =>
     initial ? [{ id: 1, said: null, reply: fromServer(initial.projectId, initial.result) }] : [],
   );
+  const turns = useMemo(() => kept.map((turn) => shownTurn(turn, words)), [kept, words]);
   /** One project card is open at a time; suggested questions are about that one. */
   const [openId, setOpenId] = useState<number | null>(initial ? 1 : null);
   /** The project the conversation is about now. It can move on without that project's card being open. */
@@ -152,12 +171,12 @@ export function useAskThread(options: {
   const cancelled = useRef(new Set<number>());
   const latest = useRef(1);
 
-  const setReply = useCallback((id: number, reply: Reply) => {
+  const setReply = useCallback((id: number, reply: StoredTurn["reply"]) => {
     if (cancelled.current.has(id)) return;
     setTurns((current) => current.map((turn) => (turn.id === id ? { ...turn, reply } : turn)));
   }, []);
 
-  const addTurn = useCallback((said: string | null, reply: Reply) => {
+  const addTurn = useCallback((said: string | null, reply: StoredTurn["reply"]) => {
     const id = nextId.current++;
     latest.current = id;
     setTurns((current) => [...current, { id, said, reply }]);
@@ -178,16 +197,14 @@ export function useAskThread(options: {
       const loaded = { ...base, name: payload.project.name || name, payload, source: response.source };
       if (status === "graded") setReply(id, { ...loaded, stage: "grading" });
       else {
-        setReply(id, { ...loaded, stage: "not_graded", reason: payload.not_graded_reason ?? NOT_GRADED });
+        setReply(id, { ...loaded, stage: "not_graded" });
         trackEvent("grade_viewed", { project_id: projectId });
       }
       if (latest.current === id) onProject(projectId);
       trackPageView({ project_id: projectId });
     } catch (error) {
       if (error instanceof PublicApiError && error.kind === "not_found") {
-        setReply(id, error.options.retryable
-          ? { ...base, stage: "suppressed", reason: "This project is temporarily unavailable while we review its records." }
-          : { ...base, stage: "uncovered", reason: "This project is not in our records yet." });
+        setReply(id, { ...base, stage: error.options.retryable ? "suppressed" : "uncovered" });
       } else setReply(id, { ...base, stage: "failed" });
     }
   }, [onProject, setReply]);
@@ -225,18 +242,18 @@ export function useAskThread(options: {
   const subject = openReply && (openReply.stage === "graded" || openReply.stage === "not_graded") ? openReply.payload : null;
 
   const ask = useCallback((question: QuestionId, payload: GradePayload) => {
-    addTurn(QUESTIONS[question], { type: "answer", answer: buildAnswer(question, payload) });
-  }, [addTurn]);
+    addTurn(words.questions[question], { type: "answer", question, payload: storedPayload(payload) });
+  }, [addTurn, words]);
 
   /** The rules used when no answering service is there: a suggested question, a name to look up, or a pointer. */
   const sendPlain = (id: number, text: string, ask?: AgentAsk) => {
-    const intent = readIntent(text);
+    const intent = readIntent(text, words);
     if (ask && intent.kind === "question") {
       // The service is off. The question stays an open one, with the nearest stored answer under it.
       setReply(id, { ...starting(ask), phase: "failed", failure: { kind: "off", retryAfterS: null } });
       return;
     }
-    if (intent.kind === "suggested" && subject) setReply(id, { type: "answer", answer: buildAnswer(intent.question, subject) });
+    if (intent.kind === "suggested" && subject) setReply(id, { type: "answer", question: intent.question, payload: storedPayload(subject) });
     else if (intent.kind === "search") void search(id, intent.query);
     else setReply(id, { type: "pointer", advice: intent.kind === "question" && intent.advice });
   };
@@ -288,7 +305,7 @@ export function useAskThread(options: {
       const done = await askAgent({
         message: ask.message, projectId: ask.project?.id ?? null, thread, need: ask.need, mode: ask.mode, effort: ask.effort,
         quote: ask.quote && { text: ask.quote.text, about: ask.quote.about, projectId: ask.quote.projectId },
-      }, { signal: line.signal, onEvent: (event) => patchAgent(id, line, (reply) => withEvent(reply, event)) });
+      }, { signal: line.signal, words, onEvent: (event) => patchAgent(id, line, (reply) => withEvent(reply, event)) });
       if (running.current?.line !== line) return;
       if (done.thread) token.current = done.thread;
       patchAgent(id, line, (reply) => ({ ...reply, phase: "done", outcome: done.outcome, notice: done.notice, left: done.left, unread: done.unread }));
@@ -399,7 +416,7 @@ export function useAskThread(options: {
   /** A newer grade was found for the open card. It takes the old one's place, and nothing else moves. */
   const refresh = (id: number, payload: GradePayload) => {
     setTurns((current) => current.map((turn) => (turn.id === id && turn.reply.type === "project"
-      ? { ...turn, reply: { ...turn.reply, payload, showSteps: false, stage: payload.display_mode === "not_graded" ? "not_graded" : "graded", reason: payload.not_graded_reason ?? NOT_GRADED } }
+      ? { ...turn, reply: { ...turn.reply, payload: storedPayload(payload), showSteps: false, stage: payload.display_mode === "not_graded" ? "not_graded" : "graded" } }
       : turn)));
   };
 

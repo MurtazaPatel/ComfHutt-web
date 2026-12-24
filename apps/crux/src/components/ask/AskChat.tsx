@@ -12,7 +12,7 @@ import type { GradePayload, PublicIndexRow } from "@/lib/fg1/types";
 import type { ServerGradeResult } from "@/lib/fg1-server";
 import { CHAT_HOME } from "@/config/ask";
 import { LAUNCH_PROJECTS } from "@/config/launch-projects";
-import { nextQuestions, QUESTIONS } from "@/lib/ask/answers";
+import { nextQuestions } from "@/lib/ask/answers";
 import { MAX_COMPARE } from "@/lib/ask/compare";
 import { readGrade } from "@/lib/ask/grades";
 import type { HomeData } from "@/lib/ask/home";
@@ -24,6 +24,9 @@ import { refFrom, type ProjectRef } from "@/lib/ask/project-ref";
 import { receiveQuotes, type Quote } from "@/lib/ask/quote";
 import { homeStarts, leadAndRest, type HomeStart } from "@/lib/ask/starts";
 import { dismissNudge, getServerVisit, getVisit, recordProject, subscribeVisit } from "@/lib/ask/visit";
+import { useWords } from "@/lib/ask/words";
+import type { Words } from "@/lib/ask/words/en";
+import { payloadResultShort } from "@/lib/fg1/result";
 import { withReturn } from "@/lib/auth/return-path";
 import { cn } from "@/lib/utils";
 import { AskAboutContext } from "./AskAbout";
@@ -49,23 +52,23 @@ import { prefersReducedMotion, useThreadScroll } from "./useThreadScroll";
 import { useVisibleViewport } from "./useVisibleViewport";
 import { viewFromPath, type AskView, type KeptView } from "./views";
 
-const CHIP_LABELS: Record<ShowcaseChipId, string> = {
-  top_grade: "A top-graded tower",
-  behind_schedule: "Past the RERA completion date",
-  good_price: "A great price for the area",
-  near_metro: "Near a metro station",
+const CHIP_WORDS: Record<ShowcaseChipId, keyof Words["home"]["chips"]> = {
+  top_grade: "topGrade",
+  behind_schedule: "behindSchedule",
+  good_price: "goodPrice",
+  near_metro: "nearMetro",
 };
-const HOME_LABEL = "Type a project, builder or area";
 const CHIP =
   "inline-flex min-h-11 shrink-0 touch-manipulation items-center rounded-full border border-crux-border bg-white px-4 text-[14px] text-crux-text-primary transition-[background-color,border-color,transform] duration-150 hover:border-crux-green-mid hover:bg-crux-green-tint focus-visible:rounded-full active:scale-[0.98] active:bg-crux-green-tint motion-reduce:transition-none";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-type Chip = { label: string; row?: Pick<PublicIndexRow, "id" | "n">; showcase?: ShowcaseChipId; area?: string };
+/** One of three: a project under its short name, a kind of project, or an area. */
+type Chip = { label: string; row: Pick<PublicIndexRow, "id" | "n"> } | { showcase: ShowcaseChipId } | { area: string };
+const chipText = (chip: Chip, t: Words) => ("row" in chip ? chip.label : "area" in chip ? chip.area : t.home.chips[CHIP_WORDS[chip.showcase]]);
 type Notice = { text: string; action?: { label: string; run: () => void } };
 
 const NOTICE_MS = 9000;
-const NOT_KEPT: Notice = { text: "This could not be kept. This browser may be blocking storage, or its space is full." };
 
 /** Folded or not, for as long as the tab is open. Not stored, so a page never opens and then shifts. */
 let sidebarOpen = true;
@@ -76,8 +79,8 @@ export function homeChips(rows: PublicIndexRow[]): Chip[] {
     const row = rows.find((item) => item.id === id);
     return row ? [{ label, row }] : [];
   });
-  const showcase = getVisibleChips(rows).map(({ id }) => ({ label: CHIP_LABELS[id], showcase: id }));
-  const areas = topAreas(rows, 4).map((area) => ({ label: area, area }));
+  const showcase = getVisibleChips(rows).map(({ id }) => ({ showcase: id }));
+  const areas = topAreas(rows, 4).map((area) => ({ area }));
   return [...launch, ...showcase.slice(0, 2), ...areas].slice(0, 4);
 }
 
@@ -92,25 +95,25 @@ function glide(element: HTMLElement | null, from: number | null) {
 }
 
 /** What a screen reader hears when a reply lands. One line, not the whole card. */
-function announcement(turn: Turn | undefined): string {
+function announcement(turn: Turn | undefined, t: Words): string {
   if (!turn) return "";
   const { reply } = turn;
   switch (reply.type) {
     case "project":
-      if (reply.stage === "loading") return `Finding the stored checks for ${reply.name}.`;
-      if (reply.stage === "grading") return `Reading the stored checks for ${reply.name}.`;
-      return `${reply.name}: ${outcome(reply)}.`;
-    case "searching": return "Searching.";
-    case "choose": return `${reply.rows.length} projects found. Choose one.`;
-    case "no_match": return `${reply.query} is not in the catalog yet.`;
-    case "unreachable": return "The project service is unavailable right now.";
-    case "stopped": return "Stopped.";
-    case "pointer": return "Typed questions can’t be answered yet.";
+      if (reply.stage === "loading") return t.announce.finding({ project: reply.name });
+      if (reply.stage === "grading") return t.announce.reading({ project: reply.name });
+      return t.announce.result({ project: reply.name, result: outcome(reply, t) });
+    case "searching": return t.announce.searching;
+    case "choose": return t.announce.choose({ count: reply.rows.length });
+    case "no_match": return t.announce.noMatch({ query: reply.query });
+    case "unreachable": return t.announce.unreachable;
+    case "stopped": return t.announce.stopped;
+    case "pointer": return t.announce.pointer;
     case "agent":
-      if (reply.phase === "working") return reply.statements.length + reply.claims.length > 0 && !reply.stepIsNews ? "" : reply.steps.at(-1) ?? "Asking CRUX";
-      if (reply.phase === "stopped") return "Stopped.";
-      return reply.failure ? failureText(reply.failure.kind, reply.failure.retryAfterS, reply.statements.length > 0) : reply.notice ?? "Answer finished.";
-    case "answer": return [reply.answer.lead.text, `${reply.answer.points.length} points follow.`].join(" ");
+      if (reply.phase === "working") return reply.statements.length + reply.claims.length > 0 && !reply.stepIsNews ? "" : reply.steps.at(-1) ?? t.answer.asking;
+      if (reply.phase === "stopped") return t.announce.stopped;
+      return reply.failure ? failureText(t, reply.failure.kind, reply.failure.retryAfterS, reply.statements.length > 0) : reply.notice ?? t.announce.finished;
+    case "answer": return t.announce.points({ lead: reply.answer.lead.text, count: reply.answer.points.length });
   }
 }
 
@@ -129,6 +132,7 @@ export interface AskChatProps {
 }
 
 export default function AskChat({ initial, initialView, typedQuestions = false, home = null }: AskChatProps) {
+  const t = useWords();
   const provider = getFg1DataProvider();
   const [view, setView] = useState<AskView>(initialView ?? "chat");
   const [inChat, setInChat] = useState(Boolean(initial));
@@ -197,7 +201,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
   useEffect(() => {
     if (initial?.result.kind !== "unavailable" || recovering.current) return;
     recovering.current = true;
-    void loadProject(1, initial.projectId, `Project ${initial.projectId}`);
+    void loadProject(1, initial.projectId, "");
   }, [initial, loadProject]);
 
   useEffect(() => {
@@ -252,10 +256,10 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
   useEffect(() => {
     for (const { reply } of turns) {
       if (reply.type === "project" && reply.payload && (reply.stage === "graded" || reply.stage === "not_graded")) {
-        recordProject({ ...refFrom(reply.payload), outcome: outcome(reply) });
+        recordProject({ ...refFrom(reply.payload), outcome: payloadResultShort(reply.payload, t) });
       }
     }
-  }, [turns]);
+  }, [turns, t]);
 
   // Back and forward move between the first screen, the chat and the kept screens. All stay in memory.
   useEffect(() => {
@@ -387,20 +391,18 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
   };
 
   async function onChip(chip: Chip) {
-    const { row: launch } = chip;
-    if (launch) {
-      enter(() => thread.openProject(launch));
+    if ("row" in chip) {
+      enter(() => thread.openProject(chip.row));
       return;
     }
-    if (chip.area) {
-      const area = chip.area;
-      enter(() => thread.send(area));
+    if ("area" in chip) {
+      enter(() => thread.send(chip.area));
       return;
     }
     const tag = chip.showcase;
     const response = await provider.surprise({ tag }).catch(() => null);
     const row = response?.data;
-    if (row) enter(() => thread.openProject(row, { name: "chip_used", tag }, chip.label));
+    if (row) enter(() => thread.openProject(row, { name: "chip_used", tag }, chipText(chip, t)));
     else setIndexDown(true);
   }
 
@@ -442,7 +444,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
     setDocked(open);
   };
 
-  const onNotKept = useCallback(() => setNotice(NOT_KEPT), []);
+  const onNotKept = useCallback(() => setNotice({ text: t.notice.notKept }), [t]);
 
   async function finish(keeper: KeptStore, { action, projects }: Pending) {
     const [first] = projects;
@@ -453,11 +455,11 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
       return;
     }
     if (!await keeper.save(projects)) {
-      setNotice(NOT_KEPT);
+      onNotKept();
       return;
     }
     if (action === "save") {
-      setNotice({ text: `Saved ${first.name} on this device.`, action: { label: "See saved", run: () => openView("saved") } });
+      setNotice({ text: t.notice.saved({ project: first.name }), action: { label: t.notice.seeSaved, run: () => openView("saved") } });
       return;
     }
     const chosen = [...(picked ?? []), ...projects.map((project) => project.id)];
@@ -479,8 +481,8 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
   function removeSaved(project: ProjectRef) {
     if (!store) return;
     void store.remove(project.id).then((ok) => setNotice(ok
-      ? { text: `Removed ${project.name}.`, action: { label: "Undo", run: () => void store.save([project]) } }
-      : NOT_KEPT));
+      ? { text: t.notice.removed({ project: project.name }), action: { label: t.common.undo, run: () => void store.save([project]) } }
+      : { text: t.notice.notKept }));
   }
 
   function removeChecklist(project: ProjectRef) {
@@ -488,8 +490,8 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
     const items = store.get().checklists[project.id]?.items ?? [];
     setChecklistFor(null);
     void store.removeChecklist(project.id).then((ok) => setNotice(ok
-      ? { text: `Deleted the checklist for ${project.name}.`, action: { label: "Undo", run: () => void store.putChecklist(project, items) } }
-      : NOT_KEPT));
+      ? { text: t.notice.checklistDeleted({ project: project.name }), action: { label: t.common.undo, run: () => void store.putChecklist(project, items) } }
+      : { text: t.notice.notKept }));
   }
 
   /** Save, Compare or Checklist was tapped. Signed out, the tap is remembered and signing in is offered. */
@@ -526,7 +528,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
     onSay: (message) => enter(() => thread.send(message, { need, effort }), false, undefined, true),
     onQuestion: (question) => { if (about) enter(() => thread.ask(question, about), false, undefined, true); },
     onSearch: (query) => enter(() => thread.look(query), false, undefined, true),
-    onSeeGrade: (id) => enter(() => thread.openProject({ id, n: nameOf(id) ?? `Project ${id}` }), false, undefined, true),
+    onSeeGrade: (id) => enter(() => thread.openProject({ id, n: nameOf(id) ?? t.chat.projectNumber({ id }) }), false, undefined, true),
   };
 
   const nameOf = (id: string): string | null => (id === subject?.project.project_id ? subject.project.name : listed.find((row) => row.id === id)?.n) ?? null;
@@ -562,9 +564,9 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
   const [newest, before] = visit.projects;
   const nudge = visit.nudge === "showing" && viewer === "out" && subject && newest && before ? [before, newest] : null;
   const other = subject && !nudge ? visit.projects.find((project) => project.id !== projectId) : undefined;
-  const chatLabel = typedQuestions ? "Ask a question or type another project" : "Type another project, builder or area";
+  const chatLabel = typedQuestions ? t.box.message : t.box.search;
   // The full label wraps on a small phone, so the box shows a shorter one.
-  const chatPlaceholder = typedQuestions ? "Ask a question" : "Type another project";
+  const chatPlaceholder = typedQuestions ? t.box.messageShort : t.box.searchShort;
 
   const sidebar: SidebarProps = {
     view, viewer, kept, outcomes, signInHref, visit: visit.projects,
@@ -616,7 +618,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
             <div className="ask-in pointer-events-auto flex max-w-full items-center gap-1 rounded-[22px] border border-crux-border bg-white py-0.5 pl-5 pr-1 text-[14px] leading-5 text-crux-text-primary shadow-[var(--shadow-premium-md)]">
               <span className="min-w-0 break-words py-2">{notice.text}</span>
               {notice.action && <button type="button" onClick={() => { notice.action?.run(); setNotice(null); }} className="min-h-11 shrink-0 rounded-full px-3 font-medium text-crux-green-dark hover:bg-crux-green-tint focus-visible:rounded-full">{notice.action.label}</button>}
-              <button type="button" onClick={() => setNotice(null)} aria-label="Dismiss" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-crux-text-secondary hover:bg-crux-bg-secondary focus-visible:rounded-full"><X aria-hidden size={16} /></button>
+              <button type="button" onClick={() => setNotice(null)} aria-label={t.common.dismiss} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-crux-text-secondary hover:bg-crux-bg-secondary focus-visible:rounded-full"><X aria-hidden size={16} /></button>
             </div>
           )}
         </div>
@@ -629,8 +631,8 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
                   : <ChecklistView kept={kept} store={store} project={checklistFor} onSelect={setChecklistFor} onOpen={openRef} onRemove={removeChecklist} onFailed={onNotKept} onCheck={newCheck} />
           ) : chatting ? (
             <div className="relative min-h-0 flex-1">
-              {!showsHeading && <h1 className="sr-only">CRUX chat</h1>}
-              <div ref={scroller} onScroll={onScroll} role="region" aria-label="Conversation" tabIndex={0} className="ask-thread h-full overflow-y-auto overscroll-contain outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-crux-green-mid">
+              {!showsHeading && <h1 className="sr-only">{t.chat.title}</h1>}
+              <div ref={scroller} onScroll={onScroll} role="region" aria-label={t.chat.conversation} tabIndex={0} className="ask-thread h-full overflow-y-auto overscroll-contain outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-crux-green-mid">
                 <ol data-ask="" className="mx-auto w-full max-w-[768px] px-4 pt-4 sm:px-6">
                   {turns.map((turn) => (
                     <li
@@ -643,17 +645,17 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
                     >
                       {turn.said !== null && (
                         <div className="mb-6 flex flex-col items-end">
-                          {turn.reply.type === "agent" && turn.reply.ask.mode === "check_claims" && <p className="mb-1.5 text-[13px] leading-5 text-crux-text-secondary">What you were told</p>}
+                          {turn.reply.type === "agent" && turn.reply.ask.mode === "check_claims" && <p className="mb-1.5 text-[13px] leading-5 text-crux-text-secondary">{t.chat.whatYouWereTold}</p>}
                           {turn.reply.type === "agent" && turn.reply.ask.quote && (
-                            <p className="ask-in mb-1.5 line-clamp-3 max-w-[85%] break-words border-l-2 border-crux-green pl-3 text-[14px] leading-5 text-crux-text-secondary sm:max-w-[70%]"><span className="sr-only">About: </span>{turn.reply.ask.quote.text}</p>
+                            <p className="ask-in mb-1.5 line-clamp-3 max-w-[85%] break-words border-l-2 border-crux-green pl-3 text-[14px] leading-5 text-crux-text-secondary sm:max-w-[70%]"><span className="sr-only">{t.chat.about} </span>{turn.reply.ask.quote.text}</p>
                           )}
                           <p className="ask-in max-w-[85%] whitespace-pre-wrap break-words rounded-3xl bg-crux-green-tint px-5 py-2.5 text-[16px] leading-6 text-crux-green-deep sm:max-w-[70%]">
-                            <span className="sr-only">You: </span>{turn.said}
+                            <span className="sr-only">{t.chat.you} </span>{turn.said}
                           </p>
                         </div>
                       )}
                       <div className="min-w-0 break-words">
-                        <span className="sr-only">CRUX: </span>
+                        <span className="sr-only">{t.chat.crux} </span>
                         <ReplyView turn={turn} open={turn.id === openId} hasSubject={subject !== null} context={{ ...context, latest: turn === lastReply }} actions={actions} />
                       </div>
                       {turn === lastReply && turn.reply.type !== "project" && <span data-end="" aria-hidden className="block h-px" />}
@@ -665,8 +667,8 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
                 <button
                   type="button"
                   onClick={jump}
-                  aria-label="Jump to latest"
-                  title="Jump to latest"
+                  aria-label={t.chat.jump}
+                  title={t.chat.jump}
                   className="ask-in absolute inset-x-0 bottom-4 mx-auto flex h-11 w-11 touch-manipulation items-center justify-center rounded-full border border-crux-border bg-white text-crux-text-primary shadow-[var(--shadow-premium-md)] hover:bg-crux-green-tint focus-visible:rounded-full"
                 >
                   <ArrowDown aria-hidden size={18} />
@@ -685,10 +687,10 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
                 {nudge && (
                   <div role="note" className="ask-in relative mb-2 flex items-center gap-1 rounded-[var(--radius-card)] bg-crux-green-tint py-0.5 pl-4 pr-1 text-[14px] leading-5 text-crux-green-deep">
                     <p className="min-w-0 flex-1 py-2.5">
-                      You’ve checked {visit.projects.length} projects.{" "}
-                      <Link href={signInHref} onClick={() => { setPending({ action: "compare", projects: nudge }); dismissNudge(); }} className="-my-2 inline-block py-2 font-medium text-crux-green-dark underline underline-offset-4">Sign in to compare them</Link>
+                      {t.chat.nudge({ count: visit.projects.length })}{" "}
+                      <Link href={signInHref} onClick={() => { setPending({ action: "compare", projects: nudge }); dismissNudge(); }} className="-my-2 inline-block py-2 font-medium text-crux-green-dark underline underline-offset-4">{t.chat.nudgeSignIn}</Link>
                     </p>
-                    <button type="button" onClick={dismissNudge} aria-label="Dismiss" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-white/60 focus-visible:rounded-full"><X aria-hidden size={16} /></button>
+                    <button type="button" onClick={dismissNudge} aria-label={t.common.dismiss} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-white/60 focus-visible:rounded-full"><X aria-hidden size={16} /></button>
                   </div>
                 )}
                 <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-gradient-to-t from-white to-transparent" />
@@ -698,20 +700,20 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
                       current={focus && { id: focus.id, name: focus.name }}
                       others={choices}
                       onSwitch={(item) => { thread.setFocus({ builder: null, area: null, ...item }); input.current?.focus(); }}
-                      onCompare={(item) => { if (focus) actions.onSay(`Compare ${focus.name} with ${item.name}`); }}
+                      onCompare={(item) => { if (focus) actions.onSay(t.focus.compareQuestion({ project: focus.name, other: item.name })); }}
                     />
                   )}
-                  <div role="group" aria-label={about ? `Questions about ${about.project.name}` : "Suggested questions"} className="ask-scroll-x ask-fade-end flex min-h-11 min-w-0 flex-1 gap-2 overflow-x-auto pr-4 sm:pr-6">
+                  <div role="group" aria-label={about ? t.chat.questionsAbout({ project: about.project.name }) : t.chat.suggested} className="ask-scroll-x ask-fade-end flex min-h-11 min-w-0 flex-1 gap-2 overflow-x-auto pr-4 sm:pr-6">
                     {typedQuestions && subject && about === subject && (subject.starting_points?.length ?? 0) > 0 && (
-                      <button type="button" onClick={showStarts} className={cn(CHIP, "ask-in")}>Where to start</button>
+                      <button type="button" onClick={showStarts} className={cn(CHIP, "ask-in")}>{t.chat.whereToStart}</button>
                     )}
                     {about && questions.map((question) => (
                       <button key={question} type="button" onClick={() => enter(() => thread.ask(question, about), false, undefined, true)} className={cn(CHIP, "ask-in")}>
-                        {QUESTIONS[question]}
+                        {t.questions[question]}
                       </button>
                     ))}
                     {other && subject && (
-                      <button type="button" onClick={() => onKeep("compare", other, refFrom(subject))} className={cn(CHIP, "ask-in")}>Compare with {other.name}</button>
+                      <button type="button" onClick={() => onKeep("compare", other, refFrom(subject))} className={cn(CHIP, "ask-in")}>{t.chat.compareWith({ project: other.name })}</button>
                     )}
                   </div>
                 </div>
@@ -729,11 +731,11 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
                 extra={typedQuestions ? <EffortMenu className={chatting ? undefined : "max-sm:hidden"} /> : undefined}
                 onRemoveQuote={() => { setQuote(null); input.current?.focus(); }}
                 onCancelEdit={editing !== null ? cancelEdit : undefined}
-                label={quote ? "Ask about this" : chatting ? chatLabel : HOME_LABEL}
-                placeholder={quote ? "Ask about this" : chatting ? chatPlaceholder : HOME_LABEL}
+                label={quote ? t.box.aboutQuote : chatting ? chatLabel : t.home.boxLabel}
+                placeholder={quote ? t.box.aboutQuote : chatting ? chatPlaceholder : t.home.boxLabel}
               />
             </div>
-            {chatting && <p className="mt-2 text-center text-[12px] leading-4 text-crux-text-secondary [@media(max-height:500px)]:hidden">Preview, not a valuation. This chat isn’t saved.</p>}
+            {chatting && <p className="mt-2 text-center text-[12px] leading-4 text-crux-text-secondary [@media(max-height:500px)]:hidden">{t.box.notSaved}</p>}
           </div>}
 
           {atHome && (
@@ -741,26 +743,26 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
               {matches === null ? (
                 <div className="flex min-h-11 flex-wrap justify-center gap-2">
                   {chips.map((chip) => (
-                    <button key={chip.label} type="button" onClick={() => void onChip(chip)} className={cn(CHIP, "ask-in")}>{chip.label}</button>
+                    <button key={"row" in chip ? chip.row.id : "area" in chip ? chip.area : chip.showcase} type="button" onClick={() => void onChip(chip)} className={cn(CHIP, "ask-in")}>{chipText(chip, t)}</button>
                   ))}
                 </div>
               ) : matches.length > 0 ? (
                 <ProjectPicker rows={matches} listRef={picker} onPick={actions.onPick} onLeave={() => input.current?.focus()} />
               ) : !indexDown && (
-                <p className="text-center text-[14px] leading-6 text-crux-text-secondary">No match in the Ahmedabad catalog so far. Keep typing, or send it as it is.</p>
+                <p className="text-center text-[14px] leading-6 text-crux-text-secondary">{t.home.noMatch}</p>
               )}
               {typedQuestions && matches === null && !indexDown && claimable.length > 0 && (
                 <div className="mx-auto mt-6 max-w-[640px]">
                   {claiming ? <ClaimBox projects={claimable} onCheck={actions.onCheckClaims} className="ask-in" /> : (
                     <button type="button" onClick={() => setClaiming(true)} className="ask-in flex min-h-14 w-full touch-manipulation items-center gap-3.5 rounded-[var(--radius-panel)] border border-crux-border bg-white px-5 py-3 text-left transition-colors duration-150 hover:border-crux-green-mid hover:bg-crux-green-tint motion-reduce:transition-none">
                       <ClipboardCheck aria-hidden size={20} className="shrink-0 text-crux-green-dark" />
-                      <span className="min-w-0 flex-1 text-[15px] leading-6 text-crux-text-primary"><strong className="font-semibold">Check what they told you.</strong> Paste the builder’s or broker’s message.</span>
+                      <span className="min-w-0 flex-1 text-[15px] leading-6 text-crux-text-primary"><strong className="font-semibold">{t.home.claimTitle}</strong> {t.home.claimBody}</span>
                       <ArrowRight aria-hidden size={18} className="shrink-0 text-crux-green-dark" />
                     </button>
                   )}
                   {starts.length > 0 && (
                     <section aria-labelledby="home-starts" className="ask-in mt-7">
-                      <h2 id="home-starts" className="text-[15px] font-semibold text-crux-text-primary">Or start with something CRUX noticed</h2>
+                      <h2 id="home-starts" className="text-[15px] font-semibold text-crux-text-primary">{t.home.startsTitle}</h2>
                       <ul className="mt-3 space-y-3">
                         {starts.map(({ projectId, projectName, point }) => (
                           <li key={projectId}>
@@ -779,15 +781,15 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
               {/* Last in, so nothing above can push it down after it has been seen. */}
               {(chips.length > 0 || matches !== null || indexDown) && <div className="mt-6 space-y-2 text-center text-[13px] leading-5 text-crux-text-secondary">
                 {indexDown
-                  ? <p>The project service is unavailable right now. Try again shortly; no grade has been guessed.</p>
-                  : <p>Free, no sign-in. CRUX reads stored GujRERA records for Ahmedabad.</p>}
-                {source === "fixture" && <p>Development fixture data.</p>}
+                  ? <p>{t.home.down}</p>
+                  : <p>{t.home.free}</p>}
+                {source === "fixture" && <p>{t.home.fixture}</p>}
               </div>}
             </div>
           )}
         </main>
         <p className="sr-only" role="status" aria-live="polite">
-          {chatting ? announcement(lastReply) : matches === null ? "" : `${matches.length} matching projects.`}
+          {chatting ? announcement(lastReply, t) : matches === null ? "" : t.home.matches({ count: matches.length })}
         </p>
       </div>
     </div>

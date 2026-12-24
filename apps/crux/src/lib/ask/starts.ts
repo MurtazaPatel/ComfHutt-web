@@ -2,15 +2,7 @@ import type { BuyerNeed, GradePayload, StartingPoint } from "@/lib/fg1/types";
 import { visitChoice } from "./choice";
 
 /** Where to start on a project. The points come from the stored payload; this only puts them in an order. */
-export const NEEDS: { need: BuyerNeed; label: string }[] = [
-  { need: "living", label: "Living there" },
-  { need: "renting", label: "Renting it out" },
-  { need: "investing", label: "Investing" },
-  { need: "booking_soon", label: "About to book" },
-];
-
-/** Said in words, so nobody has to read a colour. */
-export const TONE_WORDS: Record<StartingPoint["tone"], string> = { look_closer: "Worth a closer look", reassuring: "Reassuring" };
+export const NEEDS: readonly BuyerNeed[] = ["living", "renting", "investing", "booking_soon"];
 
 export const SHOWN = 3;
 
@@ -38,7 +30,7 @@ export function homeStarts(payloads: readonly GradePayload[], limit = SHOWN): Ho
 }
 
 /** Who the reader said they are. */
-export const needChoice = visitChoice<BuyerNeed>("crux-need", NEEDS.map((item) => item.need));
+export const needChoice = visitChoice<BuyerNeed>("crux-need", NEEDS);
 
 /** What was seen, as one leading sentence and the rest. A stop inside a figure ("3.00 m") is not the end of a sentence. */
 export function leadAndRest(saw: string): [string, string] {

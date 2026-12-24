@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { ASK_CHAT_ENABLED } from "@/config/ask";
-import { isTrial, TRIAL_NOTE } from "@/lib/ask/trial";
+import { isTrial } from "@/lib/ask/trial";
+import { en } from "@/lib/ask/words/en";
 import { fetchPublicGrade } from "@/lib/fg1-server";
 import { gradedOn, recordsRead, scoredCount } from "@/lib/fg1/result";
 
@@ -35,7 +36,7 @@ export default async function ProjectOpengraphImage({ params }: { params: Promis
   const trial = ASK_CHAT_ENABLED && isTrial(id) && result.kind === "graded";
   const letter = !trial && result.kind === "graded" && payload?.display_mode === "lettered" ? payload.grade_letter : null;
   const scorecard = !trial && result.kind === "graded" && payload?.display_mode === "scorecard";
-  const summary = trial ? `${TRIAL_NOTE} Open CRUX to read the records behind it.` : payload?.overall.summary || (result.kind === "suppressed"
+  const summary = trial ? `${en.trial.note} Open CRUX to read the records behind it.` : payload?.overall.summary || (result.kind === "suppressed"
     ? "Temporarily unavailable while the records are reviewed."
     : result.kind === "unavailable" ? "Open CRUX to try this grade again." : "Not enough checked records for a public grade yet.");
   // Both dates, named apart. A project with no grade was read but not graded.

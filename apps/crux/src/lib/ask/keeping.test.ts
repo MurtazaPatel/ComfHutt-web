@@ -8,6 +8,7 @@ import { createBrowserStore, MAX_SAVED } from "./kept";
 import { clearPending, peekPending, setPending, takePending } from "./pending";
 import { refFrom } from "./project-ref";
 import { dismissNudge, getVisit, recordProject, resetVisit } from "./visit";
+import { en } from "./words/en";
 
 const project = (id: string) => ({ id, name: `DEMO ${id}`, builder: null, area: null });
 const payload = createMockGradePayload();
@@ -89,7 +90,7 @@ describe("the hand-off from the landing page", () => {
 
 describe("the checklist", () => {
   it("keeps ticks and notes when the record changes, and drops only untouched old questions", () => {
-    const fresh = buildChecklist(payload);
+    const fresh = buildChecklist(payload, en);
     expect(fresh.length).toBeGreaterThan(0);
     expect(new Set(fresh.map((item) => item.key)).size).toBe(fresh.length);
     const old = { group: "ask" as const, label: "Old", text: "Old", done: false, note: "" };
@@ -97,18 +98,18 @@ describe("the checklist", () => {
     expect(merged[0]).toMatchObject({ done: true, note: "yes" });
     expect(merged.map((item) => item.key)).not.toContain("a");
     expect(merged.at(-1)?.key).toBe("b");
-    expect(progress(merged).done).toBe(1);
+    expect(progress(merged, en).done).toBe(1);
   });
 });
 
 describe("comparing", () => {
   it("shows a missing score as not scored with its reason, never as zero", () => {
     const missing = createMockGradePayload({ checks: payload.checks.map((check) => ({ ...check, state: "not_assessed" as const, score: null, reason: "DEMO reason" })) });
-    const { checks, result } = buildComparison([payload, missing]);
+    const { checks, result } = buildComparison([payload, missing], en);
     expect(checks).toHaveLength(7);
     for (const row of checks) expect(row.cells[1]).toEqual({ text: "Not scored", detail: "DEMO reason", scored: false });
     expect(result[1]!.cells[1]!.text).toBe("0 of 7");
-    expect(buildComparison([createMockGradePayload({ checks: [] })]).checks.every((row) => row.cells[0]!.text === "Not scored")).toBe(true);
+    expect(buildComparison([createMockGradePayload({ checks: [] })], en).checks.every((row) => row.cells[0]!.text === "Not scored")).toBe(true);
   });
 });
 

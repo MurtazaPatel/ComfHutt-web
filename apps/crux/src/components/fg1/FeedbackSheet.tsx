@@ -3,6 +3,7 @@
 import { Check, CircleHelp, MessageSquareText, Send, ThumbsDown, ThumbsUp, X } from "lucide-react";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import { useWords } from "@/lib/ask/words";
 import { fieldClassName } from "./format";
 
 export type FeedbackReaction = "useful" | "confusing" | "wrong";
@@ -29,10 +30,10 @@ export interface FeedbackSheetProps {
   triggerWrapperClassName?: string;
 }
 
-const reactions: { value: FeedbackReaction; label: string; icon: typeof ThumbsUp }[] = [
-  { value: "useful", label: "Useful", icon: ThumbsUp },
-  { value: "confusing", label: "Confusing", icon: CircleHelp },
-  { value: "wrong", label: "Looks wrong", icon: ThumbsDown },
+const reactions: { value: FeedbackReaction; icon: typeof ThumbsUp }[] = [
+  { value: "useful", icon: ThumbsUp },
+  { value: "confusing", icon: CircleHelp },
+  { value: "wrong", icon: ThumbsDown },
 ];
 
 export function FeedbackSheet({
@@ -46,6 +47,7 @@ export function FeedbackSheet({
   className = "",
   triggerWrapperClassName = "pointer-events-none fixed bottom-4 right-4 z-40",
 }: FeedbackSheetProps) {
+  const t = useWords().feedback;
   const id = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -118,16 +120,16 @@ export function FeedbackSheet({
     event.preventDefault();
     setError("");
     if (!reaction) {
-      setError("Choose a reaction first.");
+      setError(t.chooseFirst);
       return;
     }
     const trimmedEmail = email.trim();
     if (trimmedEmail && !/^\S+@\S+\.\S+$/.test(trimmedEmail)) {
-      setError("Enter a valid email address or leave the email field empty.");
+      setError(t.badEmail);
       return;
     }
     if (trimmedEmail && !consent) {
-      setError("Please consent to private email storage, or remove your email.");
+      setError(t.needConsent);
       return;
     }
 
@@ -143,7 +145,7 @@ export function FeedbackSheet({
       setSubmitted(true);
       onSent?.(reaction);
     } catch {
-      setError("We couldn’t send your feedback. Please try again.");
+      setError(t.failed);
     } finally {
       setPending(false);
     }
@@ -161,7 +163,7 @@ export function FeedbackSheet({
           aria-controls={`${id}-sheet`}
           onClick={openSheet}
         >
-          <MessageSquareText className="h-5 w-5" aria-hidden="true" /><span className="sr-only sm:not-sr-only">Feedback</span>
+          <MessageSquareText className="h-5 w-5" aria-hidden="true" /><span className="sr-only sm:not-sr-only">{t.open}</span>
         </button>
       </div>
 
@@ -182,15 +184,15 @@ export function FeedbackSheet({
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="t-eyebrow text-crux-text-secondary">Private feedback</p>
+                <p className="t-eyebrow text-crux-text-secondary">{t.private}</p>
                 <h2 id={`${id}-title`} className="mt-2 text-xl font-semibold text-crux-text-primary">
-                  {submitted ? "Thank you" : "How was this CRUX Preview?"}
+                  {submitted ? t.thanks : t.title}
                 </h2>
               </div>
               <button
                 type="button"
                 className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-control)] text-crux-text-secondary"
-                aria-label="Close feedback"
+                aria-label={t.close}
                 onClick={close}
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -201,16 +203,16 @@ export function FeedbackSheet({
               <div className="mt-6" role="status">
                 <p className="flex items-start gap-3 text-sm leading-6 text-crux-green-deep">
                   <Check className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-                  Your feedback is saved. It helps the founders review this preview.
+                  {t.saved}
                 </p>
                 <button type="button" className="btn-crux btn-crux--block mt-6" onClick={close}>
-                  Done
+                  {t.done}
                 </button>
               </div>
             ) : (
               <form className="mt-5" onSubmit={submit} noValidate>
                 <fieldset>
-                  <legend className="text-sm font-medium text-crux-text-primary">Choose one reaction</legend>
+                  <legend className="text-sm font-medium text-crux-text-primary">{t.choose}</legend>
                   <div className="mt-3 grid grid-cols-3 gap-2">
                     {reactions.map((item, index) => {
                       const Icon = item.icon;
@@ -228,7 +230,7 @@ export function FeedbackSheet({
                           onClick={() => setReaction(item.value)}
                         >
                           <Icon className="h-5 w-5" aria-hidden="true" />
-                          {item.label}
+                          {t[item.value]}
                         </button>
                       );
                     })}
@@ -237,7 +239,7 @@ export function FeedbackSheet({
 
                 <div className="mt-5 flex items-end justify-between gap-3">
                   <label className="t-eyebrow text-crux-text-secondary" htmlFor={`${id}-text`}>
-                    Add detail (optional)
+                    {t.detail}
                   </label>
                   <span id={`${id}-count`} className="t-num text-xs text-crux-text-secondary">
                     {text.length}/500
@@ -249,13 +251,13 @@ export function FeedbackSheet({
                   value={text}
                   maxLength={500}
                   onChange={(event) => setText(event.target.value)}
-                  placeholder="What should we look at?"
+                  placeholder={t.detailPlaceholder}
                   aria-describedby={`${id}-count`}
                   disabled={pending}
                 />
 
                 <label className="t-eyebrow mt-4 block text-crux-text-secondary" htmlFor={`${id}-email`}>
-                  Email (optional)
+                  {t.email}
                 </label>
                 <input
                   id={`${id}-email`}
@@ -282,7 +284,7 @@ export function FeedbackSheet({
                       disabled={pending}
                       required
                     />
-                    <span>I consent to CRUX storing this email privately with my feedback. It won’t be shared or exported.</span>
+                    <span>{t.consent}</span>
                   </label>
                 )}
 
@@ -293,7 +295,7 @@ export function FeedbackSheet({
                 )}
                 <button type="submit" className="btn-crux btn-crux--block mt-5" disabled={pending || !reaction}>
                   <Send className="h-4 w-4" aria-hidden="true" />
-                  {pending ? "Sending feedback…" : "Send feedback"}
+                  {pending ? t.submitting : t.submit}
                 </button>
               </form>
             )}

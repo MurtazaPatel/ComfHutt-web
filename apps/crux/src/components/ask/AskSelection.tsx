@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { CHAT_HOME } from "@/config/ask";
 import { handOff } from "@/lib/ask/handoff";
 import { makeQuote, offerQuote, type Quote } from "@/lib/ask/quote";
+import { useWords } from "@/lib/ask/words";
 
 const WIDTH = 108;
 const HEIGHT = 44;
@@ -57,6 +58,7 @@ function placeFor(range: Range, touch: boolean): Place | null {
  * and sends nothing. One of these per page: it does no work while a selection is still being dragged.
  */
 export function AskSelection() {
+  const t = useWords();
   const router = useRouter();
   const [shown, setShown] = useState<Place | null>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -149,10 +151,10 @@ export function AskSelection() {
           style={{ left: shown.left, top: shown.top, width: WIDTH, height: HEIGHT }}
           className="ask-in fixed z-50 flex touch-manipulation select-none items-center justify-center rounded-full border border-crux-border bg-white text-[14px] font-semibold text-crux-green-dark shadow-[var(--shadow-premium-lg)] hover:bg-crux-green-tint focus-visible:rounded-full"
         >
-          Ask CRUX<span className="sr-only"> about the selected words</span>
+          <span aria-hidden>{t.common.askCrux}</span><span className="sr-only">{t.common.askCruxAbout({ subject: t.box.selected })}</span>
         </button>
       )}
-      <p role="status" className="sr-only">{shown ? "Press Tab to ask CRUX about the selected words." : ""}</p>
+      <p role="status" className="sr-only">{shown ? t.box.selectedHint : ""}</p>
     </>
   );
 }

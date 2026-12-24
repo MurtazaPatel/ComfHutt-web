@@ -3,7 +3,8 @@ import { createMockGradePayload } from "@/lib/fg1/factories";
 import { LAUNCH_PROJECTS } from "@/config/launch-projects";
 import { buildAnswer } from "./answers";
 import { buildComparison } from "./compare";
-import { gradeText, isTrial, markTrial, TRIAL_NOTE } from "./trial";
+import { gradeText, isTrial, markTrial } from "./trial";
+import { en } from "./words/en";
 
 const base = createMockGradePayload();
 const record = (id: string) => createMockGradePayload({ project: { ...base.project, project_id: id }, overall: { ...base.overall, output_level: "full" } });
@@ -13,11 +14,11 @@ describe("trial grades of the launch projects", () => {
     const shown = markTrial(record(id));
     expect(isTrial(id)).toBe(true);
     expect(gradeText(id, "B+")).toBe("Grade B+, test data");
-    expect(shown.overall.summary.startsWith(TRIAL_NOTE)).toBe(true);
+    expect(shown.overall.summary.startsWith(en.trial.note)).toBe(true);
     expect(shown.overall.output_level).toBe("provisional");
     expect(shown.checks.find((check) => check.check_id === "Z")?.headline).toMatch(/^Test figure, not final/);
-    expect(JSON.stringify(buildAnswer("why", shown).lead)).toContain(TRIAL_NOTE);
-    const { result, checks } = buildComparison([shown]);
+    expect(JSON.stringify(buildAnswer("why", shown, en).lead)).toContain(en.trial.note);
+    const { result, checks } = buildComparison([shown], en);
     expect(result[0]!.cells[0]!.text).toBe("Grade B+, test data");
     expect(checks.at(-1)!.cells[0]!.detail).toMatch(/^Test figure, not final/);
   });

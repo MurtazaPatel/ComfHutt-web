@@ -7,6 +7,7 @@ import { SavedView, CompareView } from "@/components/ask/KeptViews";
 import { ProjectPicker } from "@/components/ask/ProjectPicker";
 import { buildAnswer } from "@/lib/ask/answers";
 import { resetVisit } from "@/lib/ask/visit";
+import { en } from "@/lib/ask/words/en";
 import { createMockGradePayload, createMockGradeResponse, createMockIndexRow, createMockPublicIndex } from "./factories";
 import { createFg1DataProvider } from "./provider";
 import type { GradePayload, PublicIndexRow } from "./types";
@@ -77,7 +78,7 @@ describe("one stored record, every screen", () => {
       expect(seen[name], name).toContain("12 Nov 2026"); // records read, in India
     }
     for (const name of ["page", "compare"]) expect(seen[name], name).toContain("30 Apr 2029");
-    expect(buildAnswer("on_time", LETTERED).lead.text).toContain("30 Apr 2029");
+    expect(buildAnswer("on_time", LETTERED, en).lead.text).toContain("30 Apr 2029");
   });
 
   it("says a project has no grade on every screen, with its reason and no letter or score for the whole", async () => {

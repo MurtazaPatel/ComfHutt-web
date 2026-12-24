@@ -1,4 +1,5 @@
-import { isTrial, TRIAL_NOTE } from "./trial";
+import { isTrial } from "./trial";
+import type { Words } from "./words/en";
 import { CHECK_ORDER, formatDate, formatNumber, safeHttpUrl } from "@/components/fg1/format";
 import type { CheckCode, GradePayload, GradingStep, PayloadCheck } from "@/lib/fg1/types";
 
@@ -9,6 +10,8 @@ import type { CheckCode, GradePayload, GradingStep, PayloadCheck } from "@/lib/f
  * already in the payload or a fixed sentence about that value being absent, and
  * every point carries the source and date the payload gives for it. If the
  * payload lacks a fact, the answer says so; it never estimates one.
+ *
+ * The fixed sentences come from `words`, so an answer is built again, never translated, in another language.
  */
 export type QuestionId = "why" | "on_time" | "missing" | "ask_builder";
 
@@ -39,16 +42,6 @@ export interface Answer {
   close?: string;
 }
 
-export const QUESTIONS: Record<QuestionId, string> = {
-  why: "Why this grade?",
-  on_time: "Is it on time?",
-  missing: "What is missing?",
-  ask_builder: "What should I ask the builder?",
-};
-
-export const NOT_IN_RECORDS = "isn’t in the records CRUX reads";
-export const NO_ADVICE = "CRUX doesn’t tell you whether to buy. That decision is yours.";
-
 /** What helps next after each answer, so the row of questions moves on with the reader. */
 const FOLLOWS: Record<QuestionId, QuestionId[]> = {
   why: ["missing", "ask_builder", "on_time"],
@@ -73,105 +66,105 @@ export function questionsFor(payload: GradePayload): QuestionId[] {
     : ["why", "on_time", "missing", "ask_builder"];
 }
 
-function recordSource(payload: GradePayload): AnswerSource {
+function recordSource(payload: GradePayload, words: Words): AnswerSource {
   return {
-    name: "GujRERA public records",
-    dated: `records read ${formatDate(payload.records_checked_at)}`,
+    name: words.ready.records,
+    dated: words.ready.recordsRead({ date: formatDate(payload.records_checked_at, words) }),
     url: safeHttpUrl(payload.facts?.rera_source_url ?? null),
   };
 }
 
-function gradeSource(payload: GradePayload): AnswerSource {
-  return { name: "CRUX stored grade", dated: `graded on ${formatDate(payload.graded_at)}`, url: null };
+function gradeSource(payload: GradePayload, words: Words): AnswerSource {
+  return { name: words.ready.storedGrade, dated: words.ready.gradedOn({ date: formatDate(payload.graded_at, words) }), url: null };
 }
 
-function checkSources(check: PayloadCheck, payload: GradePayload): AnswerSource[] {
-  if (check.sources.length === 0) return [gradeSource(payload)];
+function checkSources(check: PayloadCheck, payload: GradePayload, words: Words): AnswerSource[] {
+  if (check.sources.length === 0) return [gradeSource(payload, words)];
   return check.sources.map((source) => ({
     name: source.name,
-    dated: source.as_of ? `as of ${formatDate(source.as_of)}` : "date not given",
+    dated: source.as_of ? words.ready.asOf({ date: formatDate(source.as_of, words) }) : words.ready.noDate,
     url: safeHttpUrl(source.url),
   }));
 }
 
 /** A step belongs to its check's sources; a records step belongs to GujRERA. */
-function stepSources(step: GradingStep, payload: GradePayload): AnswerSource[] {
+function stepSources(step: GradingStep, payload: GradePayload, words: Words): AnswerSource[] {
   const check = payload.checks.find((item) => item.check_id === step.check_id);
-  return check ? checkSources(check, payload) : [recordSource(payload)];
+  return check ? checkSources(check, payload, words) : [recordSource(payload, words)];
 }
 
 function orderedChecks(payload: GradePayload): PayloadCheck[] {
   return CHECK_ORDER.flatMap((id) => payload.checks.filter((check) => check.check_id === id));
 }
 
-function gapReason(check: PayloadCheck): string {
-  return check.reason
-    ?? (check.state === "coming_soon"
-      ? "This check is not available yet."
-      : "The available records were not enough to assess it.");
+function gapReason(check: PayloadCheck, words: Words): string {
+  return check.reason ?? (check.state === "coming_soon" ? words.ready.checkComing : words.ready.checkTooLittle);
 }
 
-function sentence(text: string): string {
+/** With the full stop it may lack, so sentences can follow one another. */
+export function sentence(text: string): string {
   const trimmed = text.trim();
-  return /[.!?…]$/.test(trimmed) ? trimmed : `${trimmed}.`;
+  return /[.!?…।]$/.test(trimmed) ? trimmed : `${trimmed}.`;
 }
 
-function why(payload: GradePayload): Pick<Answer, "lead" | "points"> {
+/** What a scored check found, with its caution. */
+const found = (check: PayloadCheck) => [sentence(check.headline), check.reason ? sentence(check.reason) : ""].filter(Boolean).join(" ");
+
+function why(payload: GradePayload, words: Words): Pick<Answer, "lead" | "points"> {
+  const project = payload.project.name;
   const checks = orderedChecks(payload);
   const scored = checks.filter((check) => check.state === "scored");
   const opening = payload.display_mode === "lettered" && payload.grade_letter
-    ? `${payload.project.name} has a stored grade of ${payload.grade_letter}.${isTrial(payload.project.project_id) ? ` ${TRIAL_NOTE}` : ""}`
+    ? [words.ready.hasGrade({ project, letter: payload.grade_letter }), isTrial(payload.project.project_id) ? words.trial.note : ""].filter(Boolean).join(" ")
     : payload.display_mode === "scorecard"
-      ? `${payload.project.name} has a Scorecard, not a letter: ${scored.length} of 7 checks are scored.`
-      : `${payload.project.name} has no grade yet. ${sentence(payload.not_graded_reason ?? "The stored record gives no reason")}`;
+      ? words.ready.hasScorecard({ project, scored: scored.length })
+      : words.ready.hasNoGrade({ project, reason: sentence(payload.not_graded_reason ?? words.ready.noReason) });
   const points = scored.map((check) => ({
-    label: check.score === null ? check.name : `${check.name}, ${Math.round(check.score)} of 100`,
+    label: check.score === null ? check.name : words.ready.checkScore({ check: check.name, score: Math.round(check.score) }),
     // The reason on a scored check is its caution ("not a clean record", "a neutral starting point"): never drop it.
-    text: [sentence(check.headline), check.reason ? sentence(check.reason) : ""].filter(Boolean).join(" "),
-    sources: checkSources(check, payload),
+    text: found(check),
+    sources: checkSources(check, payload, words),
   }));
   const unscored = checks.filter((check) => check.state !== "scored");
   if (unscored.length > 0) {
     points.push({
-      label: "Not scored",
-      text: sentence(unscored.map((check) => check.name).join(", ")),
-      sources: [gradeSource(payload)],
+      label: words.ready.notScored,
+      text: sentence(words.common.list(unscored.map((check) => check.name))),
+      sources: [gradeSource(payload, words)],
     });
   }
   return {
     lead: {
       text: payload.display_mode === "not_graded" ? opening : `${opening} ${sentence(payload.overall.summary)}`,
-      sources: [gradeSource(payload)],
+      sources: [gradeSource(payload, words)],
     },
     points,
   };
 }
 
-function onTime(payload: GradePayload): Pick<Answer, "lead" | "points"> {
+function onTime(payload: GradePayload, words: Words): Pick<Answer, "lead" | "points"> {
   const { project, facts } = payload;
-  const records = recordSource(payload);
+  const records = recordSource(payload, words);
   const due = project.rera_completion_date;
   const dueMs = due ? Date.parse(due) : Number.NaN;
   const points: AnswerPoint[] = [];
 
   let lead: string;
   if (!due || !Number.isFinite(dueMs)) {
-    lead = `The RERA completion date for ${project.name} ${NOT_IN_RECORDS}, so CRUX can’t say.`;
+    lead = words.ready.completionUnknown({ project: project.name });
   } else {
     // Compared with the day of grading, not today: that is what the payload knows.
     const months = facts?.months_to_rera_date;
     const rounded = typeof months === "number" ? Math.round(months) : null;
-    const unit = (count: number) => `${count} ${count === 1 ? "month" : "months"}`;
-    const timing = rounded === null
-      ? dueMs < Date.parse(payload.graded_at) ? "had already passed" : "had not passed yet"
-      : rounded > 0 ? `was ${unit(rounded)} away`
-        : rounded < 0 ? `was ${unit(Math.abs(rounded))} past` : "was about due";
-    lead = `The RERA completion date on record for ${project.name} is ${formatDate(due)}. When CRUX graded it on ${formatDate(payload.graded_at)}, that date ${timing}.`;
+    const known = { project: project.name, date: formatDate(due, words), graded: formatDate(payload.graded_at, words) };
+    if (rounded === null) lead = dueMs < Date.parse(payload.graded_at) ? words.ready.completionPassed(known) : words.ready.completionAhead(known);
+    else if (rounded === 0) lead = words.ready.completionNow(known);
+    else lead = rounded > 0 ? words.ready.completionMonthsAway({ ...known, months: rounded }) : words.ready.completionMonthsPast({ ...known, months: -rounded });
   }
 
   points.push({
-    label: "GujRERA status",
-    text: project.gujrera_status ? sentence(project.gujrera_status) : `This ${NOT_IN_RECORDS}.`,
+    label: words.ready.status,
+    text: project.gujrera_status ? sentence(project.gujrera_status) : words.ready.statusUnknown,
     sources: [records],
   });
   const delivery = payload.checks.find((check) => check.check_id === "D");
@@ -179,128 +172,119 @@ function onTime(payload: GradePayload): Pick<Answer, "lead" | "points"> {
     points.push({
       label: delivery.name,
       text: delivery.state === "scored"
-        ? [sentence(delivery.headline), delivery.reason ? sentence(delivery.reason) : ""].filter(Boolean).join(" ")
-        : `Not scored. ${sentence(gapReason(delivery))}`,
-      sources: checkSources(delivery, payload),
+        ? found(delivery)
+        : words.ready.notScoredBecause({ reason: sentence(gapReason(delivery, words)) }),
+      sources: checkSources(delivery, payload, words),
     });
   }
   for (const step of payload.grading_steps.filter((item) => item.check_id === "D" && item.status !== "missing")) {
-    points.push({ label: step.label, text: sentence(step.finding), sources: stepSources(step, payload) });
+    points.push({ label: step.label, text: sentence(step.finding), sources: stepSources(step, payload, words) });
   }
   return { lead: { text: lead, sources: [records] }, points };
 }
 
 /** Details a buyer would expect that the stored record does not hold. */
-export function absentFacts({ project, facts }: GradePayload): string[] {
-  return [
-    !project.rera_registration && "GujRERA registration number",
-    !project.promoter_name && "builder name",
-    !project.rera_completion_date && "RERA completion date",
-    project.total_units === null && "total units",
-    facts?.booked_units == null && "booked units",
-    !facts?.unit_carpet_sqft && "carpet-area range",
-    !facts?.price && "recent price",
-  ].filter((item): item is string => Boolean(item));
+export function absentFacts({ project, facts }: GradePayload): (keyof Words["ready"]["absent"])[] {
+  const absent = {
+    registration: !project.rera_registration,
+    builder: !project.promoter_name,
+    completion: !project.rera_completion_date,
+    units: project.total_units === null,
+    booked: facts?.booked_units == null,
+    carpet: !facts?.unit_carpet_sqft,
+    price: !facts?.price,
+  };
+  return (Object.keys(absent) as (keyof typeof absent)[]).filter((fact) => absent[fact]);
 }
 
-function missing(payload: GradePayload): Pick<Answer, "lead" | "points"> {
+function missing(payload: GradePayload, words: Words): Pick<Answer, "lead" | "points"> {
   const { project } = payload;
-  const records = recordSource(payload);
+  const records = recordSource(payload, words);
   const points: AnswerPoint[] = orderedChecks(payload)
     .filter((check) => check.state !== "scored" || check.reason)
     .map((check) => ({
-      label: check.state === "scored" ? `${check.name}, partly checked` : check.name,
-      text: sentence(gapReason(check)),
-      sources: checkSources(check, payload),
+      label: check.state === "scored" ? words.ready.checkPartly({ check: check.name }) : check.name,
+      text: sentence(gapReason(check, words)),
+      sources: checkSources(check, payload, words),
     }));
   for (const step of payload.grading_steps.filter((item) => item.status === "missing")) {
-    points.push({ label: step.label, text: sentence(step.finding), sources: stepSources(step, payload) });
+    points.push({ label: step.label, text: sentence(step.finding), sources: stepSources(step, payload, words) });
   }
   const absent = absentFacts(payload);
   if (absent.length > 0) {
-    points.push({ label: "Not on the stored record", text: sentence(absent.join(", ")), sources: [records] });
+    points.push({ label: words.ready.notOnRecord, text: sentence(words.common.list(absent.map((fact) => words.ready.absent[fact]))), sources: [records] });
   }
   return {
     lead: {
       text: points.length > 0
-        ? `These are the gaps in the stored record for ${project.name}. A gap means CRUX has not seen it, not that something is wrong.`
-        : `No evidence gaps were listed in the stored record for ${project.name}.`,
-      sources: [gradeSource(payload)],
+        ? words.ready.gaps({ project: project.name })
+        : words.ready.noGaps({ project: project.name }),
+      sources: [gradeSource(payload, words)],
     },
     points,
   };
 }
 
-/** The paper that would fill each gap. Location is left out: it is not the builder's to answer. */
-const ASK_FOR: Partial<Record<CheckCode, string>> = {
-  L: "Ask for the title report and a written list of any pending cases.",
-  D: "Ask for the current construction stage and possession date in writing.",
-  B: "Ask for a list of the builder’s finished projects with their RERA numbers and completion dates.",
-  C: "Ask for the latest quarterly filing and the approval papers.",
-  P: "Ask for the full cost sheet, with every charge listed.",
-  Z: "Ask for the approved plan and the zoning certificate.",
-};
-
-function askBuilder(payload: GradePayload): Pick<Answer, "lead" | "points" | "close"> {
+function askBuilder(payload: GradePayload, words: Words): Pick<Answer, "lead" | "points" | "close"> {
   const { project, facts } = payload;
-  const records = recordSource(payload);
+  const records = recordSource(payload, words);
   const points: AnswerPoint[] = [];
   const covered = new Set<CheckCode>();
 
   if (project.rera_completion_date) {
     covered.add("D");
     points.push({
-      label: "Possession date",
-      text: `GujRERA shows ${formatDate(project.rera_completion_date)}. Ask what date the agreement will carry, and the reason for any difference.`,
+      label: words.ready.possession,
+      text: words.ready.possessionAsk({ date: formatDate(project.rera_completion_date, words) }),
       sources: [records],
     });
   }
   for (const step of payload.grading_steps.filter((item) => item.status === "warn")) {
     points.push({
       label: step.label,
-      text: `The record says: ${sentence(step.finding)} Ask the builder to explain this and show the paper behind it.`,
-      sources: stepSources(step, payload),
+      text: words.ready.warningAsk({ finding: sentence(step.finding) }),
+      sources: stepSources(step, payload, words),
     });
   }
   if (facts?.price) {
     covered.add("P");
     points.push({
-      label: "Price",
-      text: `The recorded price is ₹${formatNumber(facts.price.per_sqft)} per sq ft. Ask for the full cost sheet and what explains any difference.`,
-      sources: [{ ...records, dated: `price as of ${formatDate(facts.price.as_of)}` }],
+      label: words.ready.price,
+      text: words.ready.priceAsk({ price: `₹${formatNumber(facts.price.per_sqft)}` }),
+      sources: [{ ...records, dated: words.ready.priceAsOf({ date: formatDate(facts.price.as_of, words) }) }],
     });
   }
   for (const check of orderedChecks(payload)) {
-    const request = ASK_FOR[check.check_id];
-    if (check.state === "scored" || !request || covered.has(check.check_id)) continue;
+    // The paper that would fill the gap. Location is left out: it is not the builder's to answer.
+    if (check.state === "scored" || check.check_id === "X" || covered.has(check.check_id)) continue;
     points.push({
       label: check.name,
-      text: `CRUX could not score this. ${request}`,
-      sources: checkSources(check, payload),
+      text: words.ready.couldNotScore[check.check_id],
+      sources: checkSources(check, payload, words),
     });
   }
   return {
     lead: {
       text: points.length > 0
-        ? `These questions come from what the stored record for ${project.name} shows and what it leaves out.`
-        : `The stored record for ${project.name} raises no specific question.`,
-      sources: [gradeSource(payload)],
+        ? words.ready.builderLead({ project: project.name })
+        : words.ready.builderNothing({ project: project.name }),
+      sources: [gradeSource(payload, words)],
     },
     points,
-    close: NO_ADVICE,
+    close: words.common.noAdvice,
   };
 }
 
 /** One check in the record's own words, with its caution and sources. */
-export function explainCheck(checkId: CheckCode, payload: GradePayload): Answer | null {
+export function explainCheck(checkId: CheckCode, payload: GradePayload, words: Words): Answer | null {
   const check = payload.checks.find((item) => item.check_id === checkId);
   if (!check) return null;
   const { project } = payload;
   const scored = payload.display_mode !== "not_graded" && check.state === "scored" && check.score !== null;
-  const text = scored ? [sentence(check.headline), check.reason ? sentence(check.reason) : ""].filter(Boolean).join(" ") : sentence(gapReason(check));
+  const text = scored ? found(check) : sentence(gapReason(check, words));
   return {
     question: "check", projectId: project.project_id, projectName: project.name, gradeId: payload.methodology.grade_id, points: [],
-    lead: { label: scored ? `${check.name}, ${Math.round(check.score!)} of 100` : check.name, text, sources: checkSources(check, payload) },
+    lead: { label: scored ? words.ready.checkScore({ check: check.name, score: Math.round(check.score!) }) : check.name, text, sources: checkSources(check, payload, words) },
   };
 }
 
@@ -316,13 +300,13 @@ export function closestQuestion(text: string): QuestionId | null {
 
 const BUILDERS = { why, on_time: onTime, missing, ask_builder: askBuilder };
 
-export function buildAnswer(question: QuestionId, payload: GradePayload): Answer {
+export function buildAnswer(question: QuestionId, payload: GradePayload, words: Words): Answer {
   return {
     question,
     projectId: payload.project.project_id,
     projectName: payload.project.name,
     gradeId: payload.methodology.grade_id,
-    ...BUILDERS[question](payload),
+    ...BUILDERS[question](payload, words),
   };
 }
 

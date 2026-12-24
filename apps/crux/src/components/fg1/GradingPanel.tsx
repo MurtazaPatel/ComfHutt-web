@@ -9,6 +9,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useWords } from "@/lib/ask/words";
 import type { GradePayload, GradingStep } from "../../lib/fg1/types";
 
 const REPLAY_KEY_PREFIX = "crux:fg1:grade-seen:";
@@ -42,23 +43,24 @@ function useReducedMotion(): boolean {
 }
 
 function StepStatus({ status }: Pick<GradingStep, "status">) {
+  const t = useWords();
   if (status === "ok") {
     return (
       <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-crux-green-dark">
-        <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> OK
+        <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {t.steps.status.ok}
       </span>
     );
   }
   if (status === "warn") {
     return (
       <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-crux-warning">
-        <TriangleAlert className="h-4 w-4" aria-hidden="true" /> Warning
+        <TriangleAlert className="h-4 w-4" aria-hidden="true" /> {t.steps.status.warn}
       </span>
     );
   }
   return (
     <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-crux-text-secondary">
-      <CircleMinus className="h-4 w-4" aria-hidden="true" /> Missing
+      <CircleMinus className="h-4 w-4" aria-hidden="true" /> {t.steps.status.missing}
     </span>
   );
 }
@@ -71,6 +73,7 @@ export function GradingPanel({
   onAnimationSkipped,
   className = "",
 }: GradingPanelProps) {
+  const t = useWords();
   const reducedMotion = useReducedMotion();
   const [visibleCount, setVisibleCount] = useState(0);
   const [complete, setComplete] = useState(false);
@@ -186,7 +189,7 @@ export function GradingPanel({
 
   const steps = payload.grading_steps;
   const scoredCount = payload.checks.filter((check) => check.state === "scored").length;
-  const summary = `${scoredCount} of ${payload.checks.length} checks scored`;
+  const summary = t.steps.scored({ scored: scoredCount, total: payload.checks.length });
 
   const toggleStep = (index: number) => {
     setExpandedSteps((current) => {
@@ -199,7 +202,7 @@ export function GradingPanel({
 
   return (
     <section
-      aria-label={complete ? "Grading summary" : "Grading progress"}
+      aria-label={complete ? t.steps.summaryLabel : t.steps.progressLabel}
       className={`surface-panel overflow-hidden ${className}`}
     >
       <div className="relative overflow-hidden border-b border-crux-border p-5 sm:p-6">
@@ -211,9 +214,9 @@ export function GradingPanel({
         )}
         <div className="relative flex min-h-11 flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="t-eyebrow text-crux-text-secondary">CRUX Preview</p>
+            <p className="t-eyebrow text-crux-text-secondary">{t.card.chip}</p>
             <h2 className="mt-2 text-lg font-semibold text-crux-text-primary">
-              {complete ? summary : "Grading…"}
+              {complete ? summary : t.steps.grading}
             </h2>
           </div>
           {complete ? (
@@ -225,7 +228,7 @@ export function GradingPanel({
               onClick={() => setDetailsOpen((open) => !open)}
             >
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              {detailsOpen ? "Hide checks" : "Review checks"}
+              {detailsOpen ? t.steps.hide : t.steps.review}
               <ChevronDown
                 className={`h-4 w-4 transition-transform duration-200 ${detailsOpen ? "rotate-180" : ""}`}
                 aria-hidden="true"
@@ -233,7 +236,7 @@ export function GradingPanel({
             </button>
           ) : (
             <span className="text-sm text-crux-text-secondary" role="status" aria-live="polite">
-              {steps.length === 0 ? "No recorded steps" : `${visibleCount} of ${steps.length} steps`}
+              {steps.length === 0 ? t.steps.none : t.steps.progress({ shown: visibleCount, total: steps.length })}
             </span>
           )}
         </div>
@@ -241,7 +244,7 @@ export function GradingPanel({
 
       {steps.length === 0 && complete && detailsOpen && (
         <p className="p-5 text-sm text-crux-text-secondary">
-          This record does not contain any grading steps to review.
+          {t.steps.noneToReview}
         </p>
       )}
 
@@ -262,7 +265,7 @@ export function GradingPanel({
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium text-crux-text-primary">{step.label}</span>
                     <span className="mt-1 block text-xs text-crux-text-secondary">
-                      {expanded ? "Hide finding" : "View finding"}
+                      {expanded ? t.steps.hideFinding : t.steps.viewFinding}
                     </span>
                   </span>
                   <StepStatus status={step.status} />
@@ -289,7 +292,7 @@ export function GradingPanel({
             className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 text-sm font-medium text-crux-green-dark"
             onClick={() => finishRef.current?.("skipped")}
           >
-            <SkipForward className="h-4 w-4" aria-hidden="true" /> Skip animation
+            <SkipForward className="h-4 w-4" aria-hidden="true" /> {t.steps.skip}
           </button>
         </div>
       )}

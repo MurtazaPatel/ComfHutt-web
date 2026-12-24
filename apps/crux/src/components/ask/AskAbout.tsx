@@ -3,6 +3,7 @@
 import { createContext, useContext } from "react";
 import type { QuoteAbout } from "@/lib/ask/agent";
 import { makeQuote, type Quote } from "@/lib/ask/quote";
+import { useWords } from "@/lib/ask/words";
 import { cn } from "@/lib/utils";
 
 /** Set by the chat while typed questions are on. Without it none of the buttons below exist. */
@@ -15,6 +16,7 @@ export const AskAboutContext = createContext<((quote: Quote) => void) | null>(nu
  */
 export function AskAbout({ label, about, projectId, className }: { label: string; about: QuoteAbout; projectId: string | null; className?: string }) {
   const attach = useContext(AskAboutContext);
+  const t = useWords();
   if (!attach) return null;
   return (
     <button
@@ -30,7 +32,7 @@ export function AskAbout({ label, about, projectId, className }: { label: string
         className,
       )}
     >
-      Ask CRUX<span className="sr-only"> about {label}</span>
+      <span aria-hidden>{t.common.askCrux}</span><span className="sr-only">{t.common.askCruxAbout({ subject: label })}</span>
     </button>
   );
 }

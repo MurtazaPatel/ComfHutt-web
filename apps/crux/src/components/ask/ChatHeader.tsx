@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { MouseEvent, ReactNode } from "react";
 import { PanelLeft, SquarePen } from "lucide-react";
 import { CHAT_HOME } from "@/config/ask";
+import { useWords } from "@/lib/ask/words";
 import { cn } from "@/lib/utils";
 import { plainClick, Wordmark } from "./Sidebar";
 
@@ -26,6 +27,7 @@ export interface ChatHeaderProps {
 }
 
 export function ChatHeader({ sidebarOpen, onOpenSidebar, onOpenDrawer, onHome, onNewCheck, showNewCheck, signInHref, onSignIn, children }: ChatHeaderProps) {
+  const t = useWords();
   const intercept = (action: () => void) => (event: MouseEvent) => {
     if (!plainClick(event)) return;
     event.preventDefault();
@@ -35,20 +37,20 @@ export function ChatHeader({ sidebarOpen, onOpenSidebar, onOpenDrawer, onHome, o
   return (
     <header className="relative z-20 flex h-14 shrink-0 items-center justify-between gap-2 pl-2 pr-2 sm:px-4">
       <div className="flex min-w-0 items-center gap-1">
-        <button type="button" onClick={onOpenDrawer} aria-label="Open menu" aria-haspopup="dialog" className={cn(ICON_BUTTON, "lg:hidden")}><PanelLeft aria-hidden size={20} /></button>
-        {!sidebarOpen && <button type="button" onClick={onOpenSidebar} aria-label="Open sidebar" title="Open sidebar" className={cn(ICON_BUTTON, "hidden lg:inline-flex")}><PanelLeft aria-hidden size={20} /></button>}
+        <button type="button" onClick={onOpenDrawer} aria-label={t.menu.openMenu} aria-haspopup="dialog" className={cn(ICON_BUTTON, "lg:hidden")}><PanelLeft aria-hidden size={20} /></button>
+        {!sidebarOpen && <button type="button" onClick={onOpenSidebar} aria-label={t.menu.openSidebar} title={t.menu.openSidebar} className={cn(ICON_BUTTON, "hidden lg:inline-flex")}><PanelLeft aria-hidden size={20} /></button>}
         <Link href={CHAT_HOME} onClick={intercept(onHome)} className={cn("flex min-h-11 items-center gap-2.5 text-crux-text-primary", sidebarOpen && "lg:hidden")}><Wordmark /></Link>
       </div>
       <div className="flex shrink-0 items-center gap-1">
         {children}
         {showNewCheck && (
-          <Link href={CHAT_HOME} onClick={intercept(onNewCheck)} aria-label="New check" title="New check" className={cn(ICON_BUTTON, sidebarOpen && "lg:hidden")}>
+          <Link href={CHAT_HOME} onClick={intercept(onNewCheck)} aria-label={t.menu.newCheck} title={t.menu.newCheck} className={cn(ICON_BUTTON, sidebarOpen && "lg:hidden")}>
             <SquarePen aria-hidden size={19} />
           </Link>
         )}
         {signInHref && (
           <Link href={signInHref} onClick={onSignIn} className={cn("min-h-11 items-center px-3 text-[14px] font-medium text-crux-green-dark", showNewCheck ? "hidden sm:inline-flex" : "inline-flex", sidebarOpen && "lg:hidden")}>
-            Sign in
+            {t.common.signIn}
           </Link>
         )}
       </div>

@@ -57,8 +57,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
             <p
               class="t-eyebrow mt-3 text-crux-green-deep"
             >
-              full
-               result
+              full result
             </p>
           </div>
           <svg
@@ -130,10 +129,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
           <p
             class="mt-1 text-xs text-crux-text-secondary"
           >
-            4
-             
-            checks
-             scored
+            4 checks scored
           </p>
         </div>
         <div
@@ -157,10 +153,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
           <p
             class="mt-1 text-xs text-crux-text-secondary"
           >
-            3
-             
-            checks
-             scored
+            3 checks scored
           </p>
         </div>
       </div>
@@ -247,7 +240,8 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
               rel="noreferrer"
               target="_blank"
             >
-              Open GujRERA record 
+              Open GujRERA record
+               
               <svg
                 aria-hidden="true"
                 class="lucide lucide-external-link h-4 w-4"
@@ -274,7 +268,8 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
               <span
                 class="sr-only"
               >
-                 (opens in a new tab)
+                 
+                (opens in a new tab)
               </span>
             </a>
           </dd>
@@ -368,17 +363,12 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
             <span
               class="t-num"
             >
-              ₹
-              4,250
-              /sq ft
+              ₹4,250/sq ft
             </span>
             <span
               class="mt-1 block text-crux-text-secondary"
             >
-              Price as of 
-              15 Oct 2026
-               · 
-              Unbooked units
+              Price as of 15 Oct 2026 · Unbooked units
             </span>
           </dd>
         </div>
@@ -457,8 +447,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
       <p
         class="mt-4 text-xs text-crux-text-secondary"
       >
-        Map data as of 
-        4 Dec 2026
+        Map data as of 4 Dec 2026
       </p>
     </section>
     <section
@@ -1041,16 +1030,13 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
               <p
                 class="text-2xl font-semibold tracking-tight text-crux-green-deep"
               >
-                Scorecard, 
-                4
-                 of 7 checks
+                Scorecard, 4 of 7 checks
               </p>
             </div>
             <p
               class="t-eyebrow mt-3 text-crux-green-deep"
             >
-              partial
-               result
+              partial result
             </p>
           </div>
           <svg
@@ -1122,10 +1108,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
           <p
             class="mt-1 text-xs text-crux-text-secondary"
           >
-            4
-             
-            checks
-             scored
+            4 checks scored
           </p>
         </div>
         <div
@@ -1144,10 +1127,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
           <p
             class="mt-1 text-xs text-crux-text-secondary"
           >
-            0
-             
-            checks
-             scored
+            0 checks scored
           </p>
         </div>
       </div>
@@ -1234,7 +1214,8 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
               rel="noreferrer"
               target="_blank"
             >
-              Open GujRERA record 
+              Open GujRERA record
+               
               <svg
                 aria-hidden="true"
                 class="lucide lucide-external-link h-4 w-4"
@@ -1261,7 +1242,8 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
               <span
                 class="sr-only"
               >
-                 (opens in a new tab)
+                 
+                (opens in a new tab)
               </span>
             </a>
           </dd>
@@ -1355,17 +1337,12 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
             <span
               class="t-num"
             >
-              ₹
-              4,250
-              /sq ft
+              ₹4,250/sq ft
             </span>
             <span
               class="mt-1 block text-crux-text-secondary"
             >
-              Price as of 
-              15 Oct 2026
-               · 
-              Unbooked units
+              Price as of 15 Oct 2026 · Unbooked units
             </span>
           </dd>
         </div>
@@ -1444,8 +1421,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
       <p
         class="mt-4 text-xs text-crux-text-secondary"
       >
-        Map data as of 
-        4 Dec 2026
+        Map data as of 4 Dec 2026
       </p>
     </section>
     <section

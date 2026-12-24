@@ -3,14 +3,12 @@
 import { ChevronDown, ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { AskAbout } from "@/components/ask/AskAbout";
+import { useWords } from "@/lib/ask/words";
+import type { Words } from "@/lib/ask/words/en";
 import type { CheckCode, PayloadCheck } from "../../lib/fg1/types";
-import { confidenceExplanation, confidenceLabel, formatDate, safeHttpUrl } from "./format";
+import { confidenceLabel, formatDate, safeHttpUrl } from "./format";
 
-function stateLabel(check: PayloadCheck): string {
-  if (check.state === "scored") return "Scored";
-  if (check.state === "coming_soon") return "Coming soon";
-  return "Not assessed";
-}
+const stateLabel = (check: PayloadCheck, t: Words): string => t.card.state[check.state];
 
 function CheckCard({
   check,
@@ -23,6 +21,7 @@ function CheckCard({
   expanded: boolean;
   onToggle: () => void;
 }) {
+  const t = useWords();
   const contentId = `check-${check.check_id}-details`;
   return (
     <li>
@@ -32,7 +31,7 @@ function CheckCard({
         className="flex min-h-11 w-full min-w-0 items-start gap-3 px-5 py-4 text-left sm:flex-1 sm:pl-6 sm:pr-4"
         aria-expanded={expanded}
         aria-controls={contentId}
-        aria-label={`${check.check_id} ${check.name}: ${stateLabel(check)}`}
+        aria-label={t.card.checkLabel({ code: check.check_id, check: check.name, state: stateLabel(check, t) })}
         onClick={onToggle}
       >
         <span className="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary">
@@ -41,7 +40,7 @@ function CheckCard({
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span className="font-semibold text-crux-text-primary">{check.name}</span>
-            <span className="text-xs text-crux-text-secondary">{stateLabel(check)}</span>
+            <span className="text-xs text-crux-text-secondary">{stateLabel(check, t)}</span>
           </span>
           <span className="mt-1 block text-sm leading-6 text-crux-text-secondary">{check.headline}</span>
         </span>
@@ -53,20 +52,20 @@ function CheckCard({
           aria-hidden="true"
         />
       </button>
-      <AskAbout label={`${check.name}: ${check.headline}`} about={{ type: "check", check_id: check.check_id }} projectId={projectId} className="mr-3 mt-2.5 hover:bg-crux-green-tint max-sm:-mt-3 max-sm:mb-1 max-sm:ml-[52px]" />
+      <AskAbout label={t.common.labelled({ label: check.name, text: check.headline })} about={{ type: "check", check_id: check.check_id }} projectId={projectId} className="mr-3 mt-2.5 hover:bg-crux-green-tint max-sm:-mt-3 max-sm:mb-1 max-sm:ml-[52px]" />
       </div>
       {expanded && (
         <div id={contentId} className="bg-crux-bg-secondary px-5 py-5 sm:px-6">
-          <h3 className="text-sm font-semibold text-crux-text-primary">Why this result</h3>
+          <h3 className="text-sm font-semibold text-crux-text-primary">{t.card.why}</h3>
           <p className="mt-2 max-w-[68ch] text-sm leading-6 text-crux-text-secondary">
             {check.reason ?? check.headline}
           </p>
           <div className="mt-4 border-t border-crux-border pt-4">
-            <p className="text-sm font-medium text-crux-text-primary">{confidenceLabel(check.confidence)}</p>
-            <p className="mt-1 max-w-[65ch] text-xs leading-5 text-crux-text-secondary">{confidenceExplanation}</p>
+            <p className="text-sm font-medium text-crux-text-primary">{confidenceLabel(check.confidence, t)}</p>
+            <p className="mt-1 max-w-[65ch] text-xs leading-5 text-crux-text-secondary">{t.card.confidence.about}</p>
           </div>
           <div className="mt-4">
-            <h4 className="text-sm font-semibold text-crux-text-primary">Sources</h4>
+            <h4 className="text-sm font-semibold text-crux-text-primary">{t.common.sources}</h4>
             {check.sources.length > 0 ? (
               <ul className="mt-2 space-y-4">
                 {check.sources.map((source) => {
@@ -82,20 +81,20 @@ function CheckCard({
                           className="mt-1 inline-flex min-h-11 items-center gap-2 font-medium text-crux-green-dark underline underline-offset-4"
                         >
                           {source.name} <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                          <span className="sr-only"> (opens in a new tab)</span>
+                          <span className="sr-only"> {t.common.opensNewTab}</span>
                         </a>
                       ) : (
                         <p className="mt-1 text-crux-text-primary">{source.name}</p>
                       )}
                       {source.as_of && (
-                        <p className="text-xs text-crux-text-secondary">Data as of {formatDate(source.as_of)}</p>
+                        <p className="text-xs text-crux-text-secondary">{t.card.dataAsOf({ date: formatDate(source.as_of, t) })}</p>
                       )}
                     </li>
                   );
                 })}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-crux-text-secondary">No source links were included for this check.</p>
+              <p className="mt-2 text-sm text-crux-text-secondary">{t.card.noSources}</p>
             )}
           </div>
         </div>

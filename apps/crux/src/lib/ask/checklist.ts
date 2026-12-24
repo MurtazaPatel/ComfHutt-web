@@ -1,11 +1,13 @@
 import type { GradePayload } from "@/lib/fg1/types";
-import { absentFacts, buildAnswer } from "./answers";
+import { absentFacts, buildAnswer, sentence } from "./answers";
+import { en, type Words } from "./words/en";
 
 /**
  * A checklist for one project, built by plain code from the same stored record as the suggested answers:
  * the questions for the builder, then the papers and details the record does not have.
  */
 export interface ChecklistItem {
+  /** The same in every language, so a tick stays on its item when the language changes. */
   key: string;
   group: "ask" | "paper";
   label: string;
@@ -16,7 +18,7 @@ export interface ChecklistItem {
 
 const slug = (value: string) => value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "").slice(0, 80);
 
-export function buildChecklist(payload: GradePayload): ChecklistItem[] {
+function inOneLanguage(payload: GradePayload, words: Words): ChecklistItem[] {
   const items: ChecklistItem[] = [];
   const used = new Set<string>();
   const add = (group: ChecklistItem["group"], label: string, text: string) => {
@@ -27,17 +29,26 @@ export function buildChecklist(payload: GradePayload): ChecklistItem[] {
     items.push({ key, group, label, text, done: false, note: "" });
   };
 
-  for (const point of buildAnswer("ask_builder", payload).points) add("ask", point.label ?? "Question", point.text);
+  for (const point of buildAnswer("ask_builder", payload, words).points) add("ask", point.label ?? words.kept.question, point.text);
   for (const step of payload.grading_steps) {
     // Nearby places are CRUX's to look up, not the builder's to prove.
     if (step.status !== "missing" || step.check_id === "X") continue;
-    add("paper", step.label, `The record says: ${step.finding.trim().replace(/[.]?$/, ".")} Ask for the paper that shows it.`);
+    add("paper", step.label, words.kept.paperAsk({ finding: sentence(step.finding) }));
   }
   for (const fact of absentFacts(payload)) {
-    if (fact === "recent price") continue; // The cost sheet already covers it.
-    add("paper", fact.charAt(0).toUpperCase() + fact.slice(1), "This isn’t in the records CRUX reads. Ask the builder for it in writing.");
+    if (fact === "price") continue; // The cost sheet already covers it.
+    const name = words.ready.absent[fact];
+    add("paper", name.charAt(0).toUpperCase() + name.slice(1), words.kept.detailAsk);
   }
   return items;
+}
+
+/** `stored` is the record before any translation. The keys are made from it, and the texts from `payload`. */
+export function buildChecklist(payload: GradePayload, words: Words, stored: GradePayload = payload): ChecklistItem[] {
+  const items = inOneLanguage(payload, words);
+  if (words === en) return items;
+  const keys = inOneLanguage(stored, en).map((item) => item.key);
+  return items.map((item, index) => ({ ...item, key: keys[index] ?? item.key }));
 }
 
 /**
@@ -54,11 +65,11 @@ export function mergeChecklist(kept: ChecklistItem[], fresh: ChecklistItem[]): C
   return [...merged, ...[...before.values()].filter((item) => item.done || item.note.trim())];
 }
 
-const DONE_WORD = { ask: "asked", paper: "received", all: "done" } as const;
-
 /** "2 of 6 asked": progress someone can see, for one part of the list or all of it. */
-export function progress(items: ChecklistItem[], part: keyof typeof DONE_WORD = "all"): { done: number; total: number; label: string } {
+export function progress(items: ChecklistItem[], words: Words, part: "ask" | "paper" | "all" = "all"): { done: number; total: number; label: string } {
   const counted = part === "all" ? items : items.filter((item) => item.group === part);
   const done = counted.filter((item) => item.done).length;
-  return { done, total: counted.length, label: `${done} of ${counted.length} ${DONE_WORD[part]}` };
+  const total = counted.length;
+  const say = { ask: words.progress.asked, paper: words.progress.received, all: words.progress.done }[part];
+  return { done, total, label: say({ done, total }) };
 }

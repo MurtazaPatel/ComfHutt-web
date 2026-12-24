@@ -1,3 +1,6 @@
+"use client";
+
+import { useWords } from "@/lib/ask/words";
 import { sourceText, type Answer, type AnswerPoint } from "@/lib/ask/answers";
 
 /** The source and its date sit beside the sentence they support, not on a line of their own. */
@@ -5,13 +8,14 @@ const CITE =
   "inline-block max-w-full rounded-md bg-crux-bg-secondary px-1.5 text-[12px] leading-5 text-crux-text-secondary";
 
 function Sources({ sources }: Pick<AnswerPoint, "sources">) {
+  const t = useWords();
   return sources.map((source, index) => (
     <span key={`${sourceText(source)}-${index}`}>
       {" "}
-      <span className="sr-only">Source: </span>
+      <span className="sr-only">{t.common.source}: </span>
       {source.url ? (
         <a href={source.url} target="_blank" rel="noreferrer" className={`${CITE} underline decoration-crux-text-muted/60 underline-offset-2 hover:bg-crux-green-tint hover:text-crux-green-deep`}>
-          {sourceText(source)}<span className="sr-only"> (opens in a new tab)</span>
+          {sourceText(source)}<span className="sr-only"> {t.common.opensNewTab}</span>
         </a>
       ) : <span className={CITE}>{sourceText(source)}</span>}
     </span>

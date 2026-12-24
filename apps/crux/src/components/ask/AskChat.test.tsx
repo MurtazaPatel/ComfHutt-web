@@ -187,8 +187,9 @@ describe("the journey around the chat", () => {
       createMockIndexRow({ id: "19180", n: "DEMO full registered name", g: null, m: "not_graded" }),
       createMockIndexRow({ id: "13413", n: "DEMO other name", g: "B", m: "lettered" }),
     ];
-    expect(homeChips([...rows, ...launch]).slice(0, 2).map((chip) => chip.label)).toEqual(["Gharana", "The Grand Serenity"]);
-    expect(homeChips(rows).map((chip) => chip.label)).not.toContain("Gharana");
+    const names = (list: typeof rows) => homeChips(list).map((chip) => ("row" in chip ? chip.label : null));
+    expect(names([...rows, ...launch]).slice(0, 2)).toEqual(["Gharana", "The Grand Serenity"]);
+    expect(names(rows)).not.toContain("Gharana");
   });
 
   it("takes what was typed on the landing page and answers it", async () => {

@@ -2,16 +2,19 @@ import { StrictMode } from "react";
 import { render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { HOME_LINES, HomeLine, nextHomeLine } from "./HomeLine";
+import { en } from "@/lib/ask/words/en";
+import { HomeLine, nextHomeLine } from "./HomeLine";
+
+const { lines } = en.home;
 
 describe("HomeLine", () => {
   beforeEach(() => sessionStorage.clear());
 
   it("never repeats the last line and can reach every other one", () => {
-    for (const last of HOME_LINES) {
-      const seen = new Set(Array.from({ length: 100 }, (_, i) => nextHomeLine([last], i / 100)));
+    for (const last of lines.keys()) {
+      const seen = new Set(Array.from({ length: 100 }, (_, i) => nextHomeLine([last], lines.length, i / 100)));
       expect(seen.has(last)).toBe(false);
-      expect(seen.size).toBe(HOME_LINES.length - 1);
+      expect(seen.size).toBe(lines.length - 1);
     }
   });
 
@@ -22,7 +25,7 @@ describe("HomeLine", () => {
       const fresh = await import("./HomeLine");
       const page = render(<StrictMode><fresh.HomeLine /></StrictMode>);
       const line = screen.getByRole("heading", { level: 1 }).textContent ?? "";
-      expect(HOME_LINES).toContain(line);
+      expect(lines).toContain(line);
       expect(line).not.toBe(last);
       last = line;
       page.unmount();

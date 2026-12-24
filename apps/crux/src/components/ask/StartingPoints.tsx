@@ -3,7 +3,8 @@
 import { useLayoutEffect, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, Check, ChevronDown, Search } from "lucide-react";
 import { CHECK_ORDER } from "@/components/fg1/format";
-import { leadAndRest, needChoice, NEEDS, orderPoints, TONE_WORDS } from "@/lib/ask/starts";
+import { leadAndRest, needChoice, NEEDS, orderPoints } from "@/lib/ask/starts";
+import { useWords } from "@/lib/ask/words";
 import type { GradePayload, StartingPoint } from "@/lib/fg1/types";
 import { cn } from "@/lib/utils";
 import { AskAbout } from "./AskAbout";
@@ -16,16 +17,18 @@ export function useNeed() {
 }
 
 export function Tone({ tone, about }: { tone: StartingPoint["tone"]; about: string }) {
+  const t = useWords();
   const Icon = tone === "reassuring" ? Check : Search;
   return (
     <p className="flex items-center gap-2 text-[13px] leading-5 text-crux-text-secondary">
       <span aria-hidden className={cn("flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-crux-green-dark", tone === "reassuring" ? "bg-crux-green-tint" : "border border-crux-green-dark")}><Icon size={13} strokeWidth={2.5} /></span>
-      <span><strong className="font-semibold text-crux-text-primary">{TONE_WORDS[tone]}</strong>, {about}</span>
+      <span><strong className="font-semibold text-crux-text-primary">{t.starts.tones[tone]}</strong>, {about}</span>
     </p>
   );
 }
 
 function PointCard({ point, checkName, projectId, onAsk }: { point: StartingPoint; checkName: string; projectId: string; onAsk: (question: string) => void }) {
+  const t = useWords();
   const [open, setOpen] = useState(false);
   const [lead, rest] = leadAndRest(point.saw);
   return (
@@ -43,7 +46,7 @@ function PointCard({ point, checkName, projectId, onAsk }: { point: StartingPoin
         </button>
         {point.ask_builder && (
           <button type="button" aria-expanded={open} onClick={() => setOpen((now) => !now)} className="inline-flex min-h-11 touch-manipulation items-center gap-1.5 text-left text-[14px] text-crux-text-secondary hover:text-crux-text-primary">
-            Question for the builder<ChevronDown aria-hidden size={15} className={cn("transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")} />
+            {t.starts.forBuilder}<ChevronDown aria-hidden size={15} className={cn("transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")} />
           </button>
         )}
       </div>
@@ -54,6 +57,7 @@ function PointCard({ point, checkName, projectId, onAsk }: { point: StartingPoin
 
 /** The top three places to begin, in reading order. They come from the stored record and are questions, not verdicts. */
 export function StartingPoints({ payload, onAsk, className }: { payload: GradePayload; onAsk: (question: string) => void; className?: string }) {
+  const t = useWords();
   const need = useNeed();
   const list = useRef<HTMLOListElement>(null);
   const before = useRef<Map<string, number> | null>(null);
@@ -81,18 +85,18 @@ export function StartingPoints({ payload, onAsk, className }: { payload: GradePa
   const checkName = (id: StartingPoint["check_id"]) => payload.checks.find((check) => check.check_id === id)?.name ?? CHECK_ORDER.find((code) => code === id) ?? "";
   return (
     <section id="where-to-start" aria-labelledby="where-to-start-title" className={cn("scroll-mt-4", className)}>
-      <h2 id="where-to-start-title" tabIndex={-1} className="text-xl font-semibold text-crux-text-primary outline-none">Where to start</h2>
-      <p className="mt-1.5 max-w-[62ch] text-[15px] leading-6 text-crux-text-secondary">What stands out in this record, and what to ask about it.</p>
-      <div role="group" aria-label="What is this home for?" className="mt-3 flex flex-wrap gap-2">
+      <h2 id="where-to-start-title" tabIndex={-1} className="text-xl font-semibold text-crux-text-primary outline-none">{t.starts.title}</h2>
+      <p className="mt-1.5 max-w-[62ch] text-[15px] leading-6 text-crux-text-secondary">{t.starts.lead}</p>
+      <div role="group" aria-label={t.starts.needLabel} className="mt-3 flex flex-wrap gap-2">
         {NEEDS.map((item) => (
           <button
-            key={item.need}
+            key={item}
             type="button"
-            aria-pressed={need === item.need}
-            onClick={() => { before.current = places(); needChoice.set(need === item.need ? null : item.need); }}
-            className={cn("min-h-11 touch-manipulation rounded-full border px-4 text-[14px] transition-colors duration-150 focus-visible:rounded-full motion-reduce:transition-none", need === item.need ? "border-crux-green-dark bg-crux-green-tint font-medium text-crux-green-deep" : "border-crux-border bg-white text-crux-text-primary hover:border-crux-green-mid hover:bg-crux-green-tint")}
+            aria-pressed={need === item}
+            onClick={() => { before.current = places(); needChoice.set(need === item ? null : item); }}
+            className={cn("min-h-11 touch-manipulation rounded-full border px-4 text-[14px] transition-colors duration-150 focus-visible:rounded-full motion-reduce:transition-none", need === item ? "border-crux-green-dark bg-crux-green-tint font-medium text-crux-green-deep" : "border-crux-border bg-white text-crux-text-primary hover:border-crux-green-mid hover:bg-crux-green-tint")}
           >
-            {item.label}
+            {t.starts.needs[item]}
           </button>
         ))}
       </div>
