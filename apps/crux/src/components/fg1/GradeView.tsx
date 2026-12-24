@@ -17,7 +17,7 @@ import NotGradedView from "./NotGradedView";
 import { AskAbout } from "@/components/ask/AskAbout";
 import { gradedOn, recordsRead } from "@/lib/fg1/result";
 import { useWords } from "@/lib/ask/words";
-import { en } from "@/lib/ask/words/en";
+import { ITEM_NAMES } from "@/lib/ask/item-names";
 import { gradeBand } from "@/lib/grade";
 import type { NotifySubmit } from "./NotifyForm";
 
@@ -59,7 +59,7 @@ function Pillar({
   const name = t.card[pillar];
   return (
     <div className="group/ask relative border-t border-crux-border pt-4">
-      <AskAbout label={score === null ? t.card.askPillarNone({ pillar: name }) : t.card.askPillar({ pillar: name, score: Math.round(score) })} about={{ type: "item", name: en.card[pillar] }} projectId={projectId} className="absolute right-0 top-1 -mr-3 hover:bg-crux-green-tint max-sm:static max-sm:-ml-3 max-sm:mr-0 max-sm:justify-start" />
+      <AskAbout label={score === null ? t.card.askPillarNone({ pillar: name }) : t.card.askPillar({ pillar: name, score: Math.round(score) })} about={{ type: "item", name: ITEM_NAMES[pillar] }} projectId={projectId} className="absolute right-0 top-1 -mr-3 hover:bg-crux-green-tint max-sm:static max-sm:-ml-3 max-sm:mr-0 max-sm:justify-start" />
       <p className="t-eyebrow text-crux-text-secondary">{name}</p>
       <p className="mt-2 text-lg font-semibold text-crux-text-primary">
         {score === null ? t.card.notAssessed : <span className="t-num">{Math.round(score)}/100</span>}
@@ -309,10 +309,10 @@ export function GradeView({
         <p className="mt-2 text-sm text-crux-text-secondary">{t.common.preview}</p>
         <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2">
           <Link className="inline-flex min-h-11 items-center font-medium text-crux-green-dark underline underline-offset-4" href={methodologyHref}>
-            {t.common.method}
+            {t.common.method}{t.language.onlyEnglish && <span className="ml-1.5 text-[13px] font-normal">{t.language.onlyEnglish}</span>}
           </Link>
           <Link className="inline-flex min-h-11 items-center font-medium text-crux-green-dark underline underline-offset-4" href={disclaimerHref}>
-            {t.card.readDisclaimer}
+            {t.card.readDisclaimer}{t.language.onlyEnglish && <span className="ml-1.5 text-[13px] font-normal">{t.language.onlyEnglish}</span>}
           </Link>
         </div>
       </footer>

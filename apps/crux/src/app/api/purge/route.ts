@@ -35,6 +35,7 @@ export async function POST(request: Request): Promise<Response> {
   for (const id of ids as string[]) {
     revalidateTag(gradeTag(id), NOW);            // the stored answer, shared by the page and its link picture
     revalidatePath(`/p/${id}`);
+    revalidatePath(`/gu/p/${id}`);               // the same page in Gujarati
   }
   return Response.json({ ok: true, purged: ids.length });
 }

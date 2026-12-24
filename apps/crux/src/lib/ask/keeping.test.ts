@@ -90,7 +90,7 @@ describe("the hand-off from the landing page", () => {
 
 describe("the checklist", () => {
   it("keeps ticks and notes when the record changes, and drops only untouched old questions", () => {
-    const fresh = buildChecklist(payload, en);
+    const fresh = buildChecklist(payload, en, en);
     expect(fresh.length).toBeGreaterThan(0);
     expect(new Set(fresh.map((item) => item.key)).size).toBe(fresh.length);
     const old = { group: "ask" as const, label: "Old", text: "Old", done: false, note: "" };

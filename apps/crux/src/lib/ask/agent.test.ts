@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { en } from "@/lib/ask/words/en";
 import { askAgent, eventReader, readEvent, type AgentEvent } from "./agent";
 
-const ASK = { message: "DEMO question", projectId: "1", thread: "sealed-token" };
+const ASK = { message: "DEMO question", projectId: "1", thread: "sealed-token", lang: "en" as const };
 const line = (name: string, data: unknown) => `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`;
 const DONE = line("done", { outcome: "answered", thread: "next-token", project_id: "1", notice: null, allowance: { left: 2 } });
 const bytes = (text: string) => new TextEncoder().encode(text);
@@ -19,7 +20,7 @@ function stream(parts: (string | Uint8Array)[], end = true): Response {
 const fetchMock = vi.fn<typeof fetch>();
 const ask = async (over: Partial<Parameters<typeof askAgent>[0]> = {}, signal = new AbortController().signal) => {
   const events: AgentEvent[] = [];
-  const done = await askAgent({ ...ASK, ...over }, { signal, onEvent: (event) => events.push(event) });
+  const done = await askAgent({ ...ASK, ...over }, { signal, onEvent: (event) => events.push(event), words: en });
   return { events, done };
 };
 
@@ -41,7 +42,7 @@ describe("asking the answering service", () => {
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(url).toBe("/api/cgm21/public/ask");
     expect(init).toMatchObject({ method: "POST", credentials: "omit", cache: "no-store" });
-    expect(JSON.parse(String(init?.body))).toEqual({ message: "DEMO question", project_id: "1", thread: "sealed-token" });
+    expect(JSON.parse(String(init?.body))).toEqual({ message: "DEMO question", project_id: "1", thread: "sealed-token", lang: "en" });
     fetchMock.mockResolvedValue(stream([DONE]));
     await ask({ effort: "high", need: "living", mode: "check_claims", quote: { text: "DEMO words", about: { type: "check", check_id: "L" }, projectId: null } });
     expect(JSON.parse(String(fetchMock.mock.calls[1]![1]?.body))).toMatchObject({ effort: "high", need: "living", mode: "check_claims", quote: { text: "DEMO words", about: { type: "check", check_id: "L" }, project_id: null } });
@@ -61,12 +62,12 @@ describe("asking the answering service", () => {
 
   it("keeps nothing unsafe: no script links, no reversed text, no unknown event", () => {
     const good = { kind: "record", label: null, text: "a\u202Eb\u0000c", project_id: "../x", sources: [{ name: "DEMO", dated: null, url: "javascript:alert(1)" }] };
-    expect(readEvent("statement", JSON.stringify(good))).toEqual({ type: "statement", statement: { kind: "record", label: null, text: "abc", projectId: null, sources: [{ name: "DEMO", dated: "", url: null }] } });
-    expect(readEvent("statement", JSON.stringify({ ...good, kind: "html" }))).toBeNull();
-    expect(readEvent("claim", JSON.stringify({ said: "DEMO", result: "constructor" }))).toBeNull();
-    expect(readEvent("claim", JSON.stringify({ said: "DEMO", result: "matches", filed: null }))).toBeNull();
-    expect(readEvent("surprise", "{}")).toBeNull();
-    expect(readEvent("status", "not json")).toBeNull();
+    expect(readEvent("statement", JSON.stringify(good), en)).toEqual({ type: "statement", statement: { kind: "record", label: null, text: "abc", projectId: null, sources: [{ name: "DEMO", dated: "", url: null }] } });
+    expect(readEvent("statement", JSON.stringify({ ...good, kind: "html" }), en)).toBeNull();
+    expect(readEvent("claim", JSON.stringify({ said: "DEMO", result: "constructor" }), en)).toBeNull();
+    expect(readEvent("claim", JSON.stringify({ said: "DEMO", result: "matches", filed: null }), en)).toBeNull();
+    expect(readEvent("surprise", "{}", en)).toBeNull();
+    expect(readEvent("status", "not json", en)).toBeNull();
   });
 
   it.each([
@@ -80,7 +81,7 @@ describe("asking the answering service", () => {
   it("reports a cut-off answer as cut off and hands over what had arrived", async () => {
     const events: AgentEvent[] = [];
     fetchMock.mockResolvedValue(stream([line("status", { text: "DEMO step" })]));
-    await expect(askAgent(ASK, { signal: new AbortController().signal, onEvent: (event) => events.push(event) })).rejects.toMatchObject({ kind: "dropped" });
+    await expect(askAgent(ASK, { signal: new AbortController().signal, onEvent: (event) => events.push(event), words: en })).rejects.toMatchObject({ kind: "dropped" });
     expect(events).toHaveLength(1);
     fetchMock.mockRejectedValue(new TypeError("offline"));
     await expect(ask()).rejects.toMatchObject({ kind: "network" });

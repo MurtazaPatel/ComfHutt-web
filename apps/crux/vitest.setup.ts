@@ -1,8 +1,13 @@
 import "@testing-library/jest-dom/vitest";
-import { afterEach, vi } from "vitest";
+import { afterEach, beforeEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
+import { forgetLanguage } from "./src/lib/ask/language";
+import { forgetTexts } from "./src/lib/ask/texts";
+import { en } from "./src/lib/ask/words/en";
 
 afterEach(() => cleanup());
+// As on a page made in English. Tests of the other language say so themselves.
+beforeEach(() => { forgetTexts(); forgetLanguage(en); });
 
 Object.defineProperty(window, "matchMedia", {
   writable: true,

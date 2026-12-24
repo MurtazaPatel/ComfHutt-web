@@ -14,7 +14,12 @@ const and = (names: string[]) => names.join(" અને ");
 const months = (count: number) => `${count} ${count === 1 ? "મહિનો" : "મહિના"}`;
 
 export const gu: Words = {
-  language: { tag: "gu", name: "ગુજરાતી" },
+  language: {
+    tag: "gu", name: "ગુજરાતી",
+    choose: "ભાષા",
+    failed: "ભાષા બદલી શકાઈ નથી. ઇન્ટરનેટ તપાસો અને ફરી પ્રયત્ન કરો.",
+    onlyEnglish: "(અંગ્રેજીમાં)",
+  },
 
   common: {
     askCrux: "CRUXને પૂછો",

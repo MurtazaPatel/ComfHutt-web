@@ -10,6 +10,7 @@ import { useWords } from "@/lib/ask/words";
 import type { Words } from "@/lib/ask/words/en";
 import { cn } from "@/lib/utils";
 import type { AskView, KeptView } from "./views";
+import { LanguageSwitch, type LanguageSwitchProps } from "./LanguageSwitch";
 import { useDialog } from "./useDialog";
 import type { useOutcomes } from "./useOutcomes";
 import type { Kept, Viewer } from "./useKept";
@@ -46,17 +47,18 @@ export interface SidebarProps {
   onSignIn: () => void;
   /** Set only when someone is signed in. */
   signOut: Kept["signOut"];
+  onLanguage: LanguageSwitchProps["onLanguage"];
 }
 
 export function plainClick(event: MouseEvent) {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
-export function Wordmark() {
+export function Wordmark({ byline }: { byline?: string }) {
   return (
     <>
       <span className="text-[20px] font-bold tracking-[-0.03em]">CRUX</span>
-      <span className="flex items-end gap-1.5 pb-0.5">
+      <span className={cn("items-end gap-1.5 pb-0.5", byline ?? "flex")}>
         <span className="text-[11px] text-crux-text-secondary">by</span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/comfhutt-logo.svg" alt="ComfHutt" width={64} height={13} className="h-[13px] w-auto opacity-60" />
@@ -83,7 +85,7 @@ function SignOut({ signOut }: { signOut: NonNullable<Kept["signOut"]> }) {
   );
 }
 
-function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHref, onNewCheck, onProject, onView, onSignIn, signOut, onHide, hideLabel, HideIcon }: SidebarProps & {
+function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHref, onNewCheck, onProject, onView, onSignIn, signOut, onLanguage, onHide, hideLabel, HideIcon }: SidebarProps & {
   onHide: () => void;
   hideLabel: string;
   HideIcon: typeof X;
@@ -149,6 +151,8 @@ function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHre
           )}
         </div>
 
+        <div className="shrink-0 border-t border-crux-line px-1 py-2"><LanguageSwitch onLanguage={onLanguage} /></div>
+
         <div className="shrink-0 border-t border-crux-line py-2">
           <button type="button" aria-expanded={links} onClick={() => setLinks((open) => !open)} className={cn(ROW, "text-crux-text-secondary")}>
             <span className="flex-1">{t.menu.about}</span>
@@ -156,7 +160,7 @@ function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHre
           </button>
           {links && (
             <ul className="ask-in max-h-[40svh] overflow-y-auto">
-              {about(t).map((link) => <li key={link.href}><Link href={link.href} className={cn(ROW, "text-crux-text-secondary")}>{link.label}</Link></li>)}
+              {about(t).map((link) => <li key={link.href}><Link href={link.href} className={cn(ROW, "text-crux-text-secondary")}><span>{link.label}{t.language.onlyEnglish && <span className="ml-1.5 text-[12px]">{t.language.onlyEnglish}</span>}</span></Link></li>)}
             </ul>
           )}
         </div>

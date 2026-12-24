@@ -26,7 +26,7 @@ export function normalizeSearchText(value: string): string {
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
     .toLocaleLowerCase("en-IN")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
     .trim()
     .replace(/\s+/g, " ");
 }

@@ -1,4 +1,5 @@
 import { getFg1DataProvider, type DataSource, type Fg1DataProvider } from "@/lib/fg1/provider";
+import { loadTexts } from "@/lib/ask/texts";
 import type { GradePayload } from "@/lib/fg1/types";
 
 export interface StoredGrade {
@@ -25,6 +26,7 @@ export function readGrade(id: string, options: { maxAgeMs?: number } = {}): Prom
   if (known && Date.now() - known.at < (options.maxAgeMs ?? FRESH_MS)) return known.grade;
   const grade = (async (): Promise<StoredGrade> => {
     const { data, source, offline } = await provider.getGrade(id);
+    await loadTexts(id, data.payload.graded_at);
     return { status: data.status, payload: data.payload, source, offline };
   })();
   const entry = { at: Date.now(), grade };

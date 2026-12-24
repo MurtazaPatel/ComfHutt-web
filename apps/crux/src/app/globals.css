@@ -480,6 +480,28 @@
   box-shadow: none;
 }
 
+/* Gujarati: the device's own letters after Inter, which keeps the Latin names and figures. Vowel signs sit above and
+   below the line, so lines get more height, and nothing is spaced out, slanted or set in a face that lacks the script. */
+[lang="gu"] {
+  --font-gujarati: var(--font-inter), "Noto Sans Gujarati", "Gujarati Sangam MN", "Kohinoor Gujarati", "Nirmala UI", "Shruti", "CRUX Gujarati", sans-serif;
+  font-family: var(--font-gujarati);
+}
+.ask-shell[lang="gu"],
+.ask-shell[lang="gu"] :is([class*="leading-4"], [class*="leading-5"], [class*="leading-6"], [class*="text-xs"], [class*="text-sm"], [class*="text-base"], [class*="text-lg"]) {
+  line-height: 1.6;
+}
+.ask-shell[lang="gu"] :is(.t-h1, .t-h2, .t-h3) {
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.ask-shell[lang="gu"] :is(.t-eyebrow, .t-voice) {
+  font-family: var(--font-gujarati);
+  font-style: normal;
+  letter-spacing: 0;
+}
+.ask-shell[lang="gu"] .t-eyebrow { font-size: 13px; }
+.ask-shell[lang="gu"] .t-voice { font-weight: 600; line-height: 1.35 !important; }
+
 /* A reply arrives; it does not type itself out. */
 @keyframes askIn {
   from { opacity: 0; transform: translateY(6px); }
@@ -589,9 +611,11 @@
   display: none;
 }
 
-/* More questions wait past the edge: they fade out there instead of being cut. */
-.ask-fade-end {
-  mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+/* More questions wait past the edge: they fade out there instead of being cut. With more room they wrap instead. */
+@media (width < 48rem) {
+  .ask-fade-end {
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
 }
 
 /* ── Section spacing ── */

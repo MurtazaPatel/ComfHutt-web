@@ -47,7 +47,7 @@ const WITHOUT = { ...PAYLOAD, project: { ...PAYLOAD.project, project_id: "13413"
 const ROWS = [PAYLOAD, WITHOUT].map((payload) => createMockIndexRow({ id: payload.project.project_id, n: payload.project.name, g: payload.grade_letter, m: payload.display_mode, t: ["near_metro"], ga: payload.graded_at, ra: payload.records_checked_at }));
 
 const strings = (value: unknown): string[] => (typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(strings) : []);
-const FROM_RECORDS = [...strings([PAYLOAD, WITHOUT, ROWS]), "CRUX", "by", "ComfHutt", "Gharana", "The Grand Serenity", "you@example.com"];
+const FROM_RECORDS = [...strings([PAYLOAD, WITHOUT, ROWS]), "English", "ગુજરાતી", "CRUX", "by", "ComfHutt", "Gharana", "The Grand Serenity", "you@example.com"];
 const HEARD = ["aria-label", "title", "placeholder", "alt"];
 
 /** What is left of a text once everything between the marks is taken away. */
@@ -164,7 +164,7 @@ describe("the chat in another language", () => {
     service.signedIn("user_demo");
     const store = createBrowserStore("user_demo");
     await store.save([refFrom(PAYLOAD), refFrom(WITHOUT)]);
-    await store.putChecklist(refFrom(PAYLOAD), buildChecklist(shownPayload(PAYLOAD, other), other, PAYLOAD));
+    await store.putChecklist(refFrom(PAYLOAD), buildChecklist(shownPayload(PAYLOAD, other), other, en, PAYLOAD));
     for (const [view, ready] of [["saved", en.kept.compareProjects], ["compare", en.kept.compareSource], ["checklist", en.kept.checklistFoot]] as const) {
       const screenShown = show({ initialView: view });
       await screen.findByText(text(ready));
@@ -179,8 +179,8 @@ describe("the chat in another language", () => {
   });
 
   it("keeps a tick on its item when the language changes", () => {
-    const english = buildChecklist(shownPayload(PAYLOAD, en), en, PAYLOAD);
-    const changed = buildChecklist(shownPayload(PAYLOAD, other), other, PAYLOAD);
+    const english = buildChecklist(shownPayload(PAYLOAD, en), en, en, PAYLOAD);
+    const changed = buildChecklist(shownPayload(PAYLOAD, other), other, en, PAYLOAD);
     expect(changed.map((item) => item.key)).toEqual(english.map((item) => item.key));
     expect(new Set(english.map((item) => item.key)).size).toBe(english.length);
     expect(changed[0]!.label).not.toBe(english[0]!.label);

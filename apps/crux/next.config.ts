@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
+import { LANGUAGE_COOKIE } from "./src/lib/ask/language";
 
 /**
  * The name the sign-in service gives its "signed in since" cookie on this site: a fixed ending made from the public key.
@@ -10,13 +11,32 @@ function accountCookie(key = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY): str
   return key ? `__client_uat_${createHash("sha1").update(key).digest("base64").replaceAll("+", "-").replaceAll("/", "_").slice(0, 8)}` : "";
 }
 
+/**
+ * The chat pages exist in two languages at one address, and this chooses which one is sent, so the page is in the right
+ * language from the first moment. What someone chose comes first. Without a choice, Gujarati for browsers that list it.
+ */
+type Has = { type: "cookie" | "header"; key: string; value?: string }[];
+function gujaratiPages() {
+  if (process.env.NEXT_PUBLIC_CRUX_CHAT !== "1") return [];
+  const readers: { has: Has; missing?: Has }[] = [
+    { has: [{ type: "cookie", key: LANGUAGE_COOKIE, value: "gu" }] },
+    { has: [{ type: "header", key: "accept-language", value: "(?:.*[,\\s])?[gG][uU](?:[-;,].*)?" }], missing: [{ type: "cookie", key: LANGUAGE_COOKIE, value: "(?:en|gu)" }] },
+  ];
+  return ["/ask", "/ask/:view(saved|compare|checklist)", "/p/:id(\\d{1,10})"].flatMap((source) => readers.map((reader) => ({ source, destination: `/gu${source.replace(/\(.*\)/, "")}`, ...reader })));
+}
+
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_ACCOUNT_COOKIE: accountCookie() },
   /* config options here */
   reactCompiler: true,
   transpilePackages: ['ogl'],
+  async rewrites() {
+    return { beforeFiles: gujaratiPages(), afterFiles: [], fallback: [] };
+  },
   async redirects() {
     return [
+      // The Gujarati pages have no address of their own.
+      { source: '/gu/:path*', destination: '/:path*', permanent: false },
       // Catalog-only launch: legacy anonymous on-demand scoring is not a public entry point.
       // With the chat switch on, "/score" is the chat. Older /score/<id> links still go to the search box.
       { source: '/score', destination: process.env.NEXT_PUBLIC_CRUX_CHAT === '1' ? '/ask' : '/#search', permanent: false },

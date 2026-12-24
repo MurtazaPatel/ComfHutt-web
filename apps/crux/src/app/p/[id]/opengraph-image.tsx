@@ -40,7 +40,7 @@ export default async function ProjectOpengraphImage({ params }: { params: Promis
     ? "Temporarily unavailable while the records are reviewed."
     : result.kind === "unavailable" ? "Open CRUX to try this grade again." : "Not enough checked records for a public grade yet.");
   // Both dates, named apart. A project with no grade was read but not graded.
-  const checked = payload ? [result.kind === "graded" ? gradedOn(payload) : null, recordsRead(payload)].filter(Boolean).join(" · ") : null;
+  const checked = payload ? [result.kind === "graded" ? gradedOn(payload, en) : null, recordsRead(payload, en)].filter(Boolean).join(" · ") : null;
 
   return new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#FAFAFA", padding: "54px 64px" }}>

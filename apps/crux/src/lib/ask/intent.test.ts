@@ -1,25 +1,26 @@
 import { describe, expect, it } from "vitest";
 import { createMockIndexRow } from "@/lib/fg1/factories";
 import { readIntent, resolveMatches, topAreas } from "./intent";
+import { en } from "@/lib/ask/words/en";
 
 const row = (id: string, n: string, a = "Demo Area") => createMockIndexRow({ id, n, a });
 
 describe("readIntent", () => {
   it.each(["DEMO Heights", "Shela", "demo builder llp", "10038"])("treats %s as a search", (text) => {
-    expect(readIntent(text)).toEqual({ kind: "search", query: text });
+    expect(readIntent(text, en)).toEqual({ kind: "search", query: text });
   });
   it.each([["What about DEMO Heights?", "DEMO Heights"], ["grade DEMO Heights", "DEMO Heights"]])(
     "strips the lead-in from %s", (text, query) => {
-      expect(readIntent(text)).toEqual({ kind: "search", query });
+      expect(readIntent(text, en)).toEqual({ kind: "search", query });
     });
   it.each(["Is there parking?", "how many lifts", "DEMO Heights amenities?"])("treats %s as a question", (text) => {
-    expect(readIntent(text)).toEqual({ kind: "question", advice: false });
+    expect(readIntent(text, en)).toEqual({ kind: "question", advice: false });
   });
   it.each(["Should I buy this?", "is it safe to book"])("spots a request for advice in %s", (text) => {
-    expect(readIntent(text)).toEqual({ kind: "question", advice: true });
+    expect(readIntent(text, en)).toEqual({ kind: "question", advice: true });
   });
   it("answers a typed copy of a suggested question", () => {
-    expect(readIntent("is it on time")).toEqual({ kind: "suggested", question: "on_time" });
+    expect(readIntent("is it on time", en)).toEqual({ kind: "suggested", question: "on_time" });
   });
 });
 

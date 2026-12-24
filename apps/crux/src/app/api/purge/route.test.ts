@@ -29,7 +29,7 @@ describe("page refresh for the backend", () => {
   it("drops one project's page and its stored answer at once", async () => {
     expect((await send({ paths: ["/p/17012"] })).status).toBe(200);
     expect(tag).toHaveBeenCalledWith("grade-17012", { expire: 0 });
-    expect(path).toHaveBeenCalledWith("/p/17012");
+    expect(path.mock.calls).toEqual([["/p/17012"], ["/gu/p/17012"]]);
   });
 
   it("drops everything after a regrade", async () => {

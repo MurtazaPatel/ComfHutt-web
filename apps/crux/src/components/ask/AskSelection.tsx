@@ -1,11 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CHAT_HOME } from "@/config/ask";
 import { handOff } from "@/lib/ask/handoff";
 import { makeQuote, offerQuote, type Quote } from "@/lib/ask/quote";
-import { useWords } from "@/lib/ask/words";
+import { activeWords, loadWords, subscribeLanguage } from "@/lib/ask/language";
+import type { Words } from "@/lib/ask/words";
 
 const WIDTH = 108;
 const HEIGHT = 44;
@@ -58,7 +59,10 @@ function placeFor(range: Range, touch: boolean): Place | null {
  * and sends nothing. One of these per page: it does no work while a selection is still being dragged.
  */
 export function AskSelection() {
-  const t = useWords();
+  // On every page, so it carries no words of its own: the chat's, or English fetched when something is first selected.
+  const active = useSyncExternalStore(subscribeLanguage, activeWords, () => null);
+  const [english, setEnglish] = useState<Words | null>(null);
+  const t = active ?? english;
   const router = useRouter();
   const [shown, setShown] = useState<Place | null>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -76,6 +80,7 @@ export function AskSelection() {
       const place = found && placeFor(found.range, touch.current);
       range.current = place ? found.range : null;
       setShown(place);
+      if (place && !activeWords()) void loadWords("en").then(setEnglish, () => {});
     };
     const later = (ms: number) => { clearTimeout(timer); timer = setTimeout(settle, ms); };
     const onDown = (event: PointerEvent) => {
@@ -140,10 +145,11 @@ export function AskSelection() {
 
   return (
     <>
-      {shown && (
+      {shown && t && (
         <button
           ref={button}
           type="button"
+          lang={t.language.tag}
           // Pressing it must not clear the words it is about.
           onPointerDown={(event) => event.preventDefault()}
           onMouseDown={(event) => event.preventDefault()}
@@ -154,7 +160,7 @@ export function AskSelection() {
           <span aria-hidden>{t.common.askCrux}</span><span className="sr-only">{t.common.askCruxAbout({ subject: t.box.selected })}</span>
         </button>
       )}
-      <p role="status" className="sr-only">{shown ? t.box.selectedHint : ""}</p>
+      <p role="status" className="sr-only">{shown && t ? t.box.selectedHint : ""}</p>
     </>
   );
 }

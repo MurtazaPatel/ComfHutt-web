@@ -1,6 +1,6 @@
 import type { GradePayload } from "@/lib/fg1/types";
 import { absentFacts, buildAnswer, sentence } from "./answers";
-import { en, type Words } from "./words/en";
+import type { Words } from "./words/en";
 
 /**
  * A checklist for one project, built by plain code from the same stored record as the suggested answers:
@@ -43,11 +43,14 @@ function inOneLanguage(payload: GradePayload, words: Words): ChecklistItem[] {
   return items;
 }
 
-/** `stored` is the record before any translation. The keys are made from it, and the texts from `payload`. */
-export function buildChecklist(payload: GradePayload, words: Words, stored: GradePayload = payload): ChecklistItem[] {
+/**
+ * `stored` is the record before any translation. The keys are made from it in English, and the texts from `payload`, so a
+ * tick stays on its question in any language.
+ */
+export function buildChecklist(payload: GradePayload, words: Words, english: Words, stored: GradePayload = payload): ChecklistItem[] {
   const items = inOneLanguage(payload, words);
-  if (words === en) return items;
-  const keys = inOneLanguage(stored, en).map((item) => item.key);
+  if (words === english) return items;
+  const keys = inOneLanguage(stored, english).map((item) => item.key);
   return items.map((item, index) => ({ ...item, key: keys[index] ?? item.key }));
 }
 

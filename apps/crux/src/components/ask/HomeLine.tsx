@@ -2,9 +2,10 @@
 
 import { useSyncExternalStore } from "react";
 import { useWords } from "@/lib/ask/words";
-import { en } from "@/lib/ask/words/en";
 
 const LAST = "crux-home-line";
+/** Every language has this many, so a line keeps its place when the language changes. */
+export const HOME_LINES = 10;
 
 /** A place in the list of lines: any but the ones to avoid. */
 export function nextHomeLine(avoid: readonly (number | null)[], count: number, random = Math.random()): number {
@@ -22,7 +23,7 @@ function subscribe(changed: () => void) {
   } catch {
     before = null; // Storage can be blocked; then a line may repeat after a refresh.
   }
-  shown = nextHomeLine([before ?? null, shown], en.home.lines.length);
+  shown = nextHomeLine([before ?? null, shown], HOME_LINES);
   try {
     sessionStorage.setItem(LAST, String(shown));
   } catch {

@@ -12,6 +12,7 @@ const PORT = Number(process.env.GATEWAY_PORT || 4602);
 const SITE = process.env.PREVIEW_SITE || "http://crux.localhost:4601";
 const AGENT_URL = new URL(process.env.AGENT_URL || "http://127.0.0.1:4597");
 const DATA = process.env.PREVIEW_DATA;
+const WORDS = process.env.PREVIEW_WORDS;
 const PUBLIC = "/api/cgm21/public";
 const ORIGIN = /^http:\/\/(?:crux\.localhost|localhost|127\.0\.0\.1)(?::\d+)?$/;
 
@@ -35,6 +36,17 @@ function readPayloads() {
       return []; // Being replaced at this moment.
     }
   });
+}
+
+/** The record's sentences in Gujarati, until the chat server has that address itself. Same rules as the grade: hidden is hidden. */
+function storedWords(id, lang) {
+  if (lang !== "gu") return [400, { error: { code: "bad_request", message: "Unknown language." } }];
+  try {
+    if (WORDS && !isHidden(id)) return [200, JSON.parse(readFileSync(join(WORDS, `${id}.gu.json`), "utf8"))];
+  } catch {
+    // None made for this project.
+  }
+  return [404, { error: { code: "not_found", message: "This project is not in our records yet." } }];
 }
 
 function stored(path) {
@@ -97,12 +109,15 @@ http.createServer(async (request, response) => {
   // Emails, feedback and page events typed into a preview are accepted and thrown away.
   if (request.method === "POST" && path !== "/ask") return json(200, path === "/events" ? { ok: true, accepted: 0, dropped: 0 } : { ok: true });
 
-  if (process.env.AGENT === "stub") return json(...stored(path));
+  const words = /^\/ask\/words\/(\d+)$/.exec(path)?.[1];
+  const own = () => (words ? storedWords(words, url.searchParams.get("lang")) : stored(path));
+  if (process.env.AGENT === "stub") return json(...own());
 
   const upstream = http.request(new URL(url.pathname + url.search, AGENT_URL), {
     method: request.method,
     headers: { accept: request.headers.accept ?? "*/*", "content-type": "application/json", "content-length": raw.length },
   }, (answer) => {
+    if (words && answer.statusCode === 404) { answer.resume(); return void json(...own()); }
     const keep = Object.fromEntries(["content-type", "retry-after", "cache-control"].flatMap((name) => (answer.headers[name] ? [[name, answer.headers[name]]] : [])));
     response.writeHead(answer.statusCode, { ...headers, ...keep });
     answer.on("error", () => response.destroy());
@@ -111,7 +126,7 @@ http.createServer(async (request, response) => {
   upstream.on("error", () => {
     if (response.headersSent) return void response.destroy();
     if (path === "/ask") return json(503, { error: { code: "unavailable", message: "The chat server is not running." } });
-    json(...stored(path));
+    json(...own());
   });
   response.on("close", () => upstream.destroy()); // Stop in the browser also stops the answer.
   upstream.end(raw);

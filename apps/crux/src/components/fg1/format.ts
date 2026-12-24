@@ -1,4 +1,4 @@
-import { en, type Words } from "../../lib/ask/words/en";
+import type { Words } from "../../lib/ask/words/en";
 import type { CheckCode } from "../../lib/fg1/types";
 
 export const CHECK_ORDER: readonly CheckCode[] = ["L", "D", "B", "C", "X", "P", "Z"];
@@ -13,7 +13,7 @@ const numberFormatter = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 0,
 });
 
-export function formatDate(value: string | null, words: Words = en): string {
+export function formatDate(value: string | null, words: Words): string {
   if (!value) return words.common.notAvailable;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
@@ -27,7 +27,7 @@ export function formatNumber(value: number): string {
 }
 
 /** "1,124 sq ft", or "1,124–1,380 sq ft" when the homes differ. */
-export function formatCarpet({ min, max }: { min: number; max: number }, words: Words = en): string {
+export function formatCarpet({ min, max }: { min: number; max: number }, words: Words): string {
   const [from, to] = [formatNumber(min), formatNumber(max)];
   return words.format.carpet({ from, to: from === to ? null : to });
 }
@@ -42,7 +42,7 @@ export function safeHttpUrl(value: string | null): string | null {
   }
 }
 
-export function confidenceLabel(confidence: number, words: Words = en): string {
+export function confidenceLabel(confidence: number, words: Words): string {
   if (confidence <= 0) return words.card.confidence.none;
   if (confidence < 0.45) return words.card.confidence.low;
   if (confidence < 0.75) return words.card.confidence.medium;

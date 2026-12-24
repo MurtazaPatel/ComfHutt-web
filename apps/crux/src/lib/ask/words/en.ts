@@ -21,7 +21,13 @@ const and = (names: string[]) => names.join(" and ");
 
 export const en = {
   /** The language itself, and the tag browsers and screen readers use for it. */
-  language: { tag: "en", name: "English" },
+  language: {
+    tag: "en", name: "English",
+    choose: "Language",
+    failed: "Could not change the language. Check your connection and try again.",
+    /** After a link to a page that is in English only. Empty here. */
+    onlyEnglish: "",
+  },
 
   // ---------------------------------------------------------------- Written the same way everywhere
   common: {

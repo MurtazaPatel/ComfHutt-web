@@ -35,7 +35,8 @@ const PRIVATE_PAGES = [
   "/dashboard/reports", "/dashboard/reports/1", "/dashboard/settings", "/onboarding",
 ];
 /** In neither list on purpose: it answers "not found" by itself unless this is the local preview. */
-const HIDES_ITSELF = ["/preview-map"];
+// The Gujarati pages are only ever shown at the address of their English twin, which is the one checked here.
+const HIDES_ITSELF = ["/preview-map", "/gu/ask", "/gu/ask/1", "/gu/p/1"];
 
 describe("which pages ask for sign-in", () => {
   beforeEach(() => {

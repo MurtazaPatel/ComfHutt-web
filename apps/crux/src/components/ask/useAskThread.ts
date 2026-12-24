@@ -12,6 +12,7 @@ import type { Effort } from "@/lib/ask/effort";
 import { readGrade } from "@/lib/ask/grades";
 import { MAX_CHOICES, namesProject, readIntent, resolveMatches } from "@/lib/ask/intent";
 import { refFrom, type ProjectRef } from "@/lib/ask/project-ref";
+import { isGujarati, tagOf } from "@/lib/ask/language";
 import type { Quote } from "@/lib/ask/quote";
 import { shownPayload, storedPayload } from "@/lib/ask/shown";
 import { useWords } from "@/lib/ask/words";
@@ -303,6 +304,8 @@ export function useAskThread(options: {
     }
     try {
       const done = await askAgent({
+        // Someone who writes in Gujarati is answered in it, whatever language the screen is in. A pasted message is not theirs.
+        lang: ask.mode === "ask" && isGujarati(ask.message) ? "gu" : tagOf(words),
         message: ask.message, projectId: ask.project?.id ?? null, thread, need: ask.need, mode: ask.mode, effort: ask.effort,
         quote: ask.quote && { text: ask.quote.text, about: ask.quote.about, projectId: ask.quote.projectId },
       }, { signal: line.signal, words, onEvent: (event) => patchAgent(id, line, (reply) => withEvent(reply, event)) });

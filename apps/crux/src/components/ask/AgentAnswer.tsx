@@ -7,6 +7,7 @@ import type { AgentStatement, FailureKind } from "@/lib/ask/agent";
 import { closestQuestion, buildAnswer, explainCheck, questionsFor, sourceText, type AnswerSource, type QuestionId } from "@/lib/ask/answers";
 import { readIntent } from "@/lib/ask/intent";
 import { isTrial } from "@/lib/ask/trial";
+import { GUJARATI_OFFER, isGujarati } from "@/lib/ask/language";
 import { useWords } from "@/lib/ask/words";
 import type { Wait, Words as Language } from "@/lib/ask/words/en";
 import type { GradePayload } from "@/lib/fg1/types";
@@ -26,6 +27,8 @@ export interface AgentActions {
   onQuestion: (question: QuestionId) => void;
   onSearch: (query: string) => void;
   onSeeGrade: (projectId: string) => void;
+  /** Set while the screen is in English. */
+  onGujarati: (() => void) | null;
 }
 
 /** Words appear at a quick reading pace. */
@@ -244,6 +247,10 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
           {latest && failure?.kind !== "refused" && <button type="button" onClick={() => actions.onRetry(turn)} className={QUIET_ACTION}><RotateCw aria-hidden size={15} />{t.common.tryAgain}</button>}
           {latest && reply.ask.mode === "ask" && <button type="button" onClick={() => actions.onEdit(turn)} className={QUIET_ACTION}><Pencil aria-hidden size={15} />{t.answer.edit}</button>}
         </div>
+      )}
+
+      {settled && latest && phase === "done" && actions.onGujarati && reply.ask.mode === "ask" && isGujarati(reply.ask.message) && (
+        <p lang="gu" className="mt-3 text-[14px] leading-6 text-crux-text-secondary">{GUJARATI_OFFER.text} <button type="button" onClick={actions.onGujarati} className="-my-2.5 min-h-11 font-medium text-crux-green-dark underline underline-offset-4">{GUJARATI_OFFER.action}</button></p>
       )}
 
       {settled && latest && reply.left !== null && reply.left <= 3 && phase === "done" && (

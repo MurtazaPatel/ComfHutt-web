@@ -14,6 +14,8 @@ import type { ServerGradeResult } from "@/lib/fg1-server";
 import { CHAT_HOME } from "@/config/ask";
 import { LAUNCH_PROJECTS } from "@/config/launch-projects";
 import { nextQuestions } from "@/lib/ask/answers";
+import { switchLanguage, tagOf, type LanguageTag } from "@/lib/ask/language";
+import { loadSeenTexts } from "@/lib/ask/texts";
 import { MAX_COMPARE } from "@/lib/ask/compare";
 import { readGrade } from "@/lib/ask/grades";
 import type { HomeData } from "@/lib/ask/home";
@@ -23,7 +25,7 @@ import type { KeptStore } from "@/lib/ask/kept";
 import { clearPending, setPending, takePending, type KeepAction, type Pending } from "@/lib/ask/pending";
 import { refFrom, type ProjectRef } from "@/lib/ask/project-ref";
 import { receiveQuotes, type Quote } from "@/lib/ask/quote";
-import { homeStarts, leadAndRest, type HomeStart } from "@/lib/ask/starts";
+import { homeStarts, leadAndRest, shownPoint, type HomeStart } from "@/lib/ask/starts";
 import { dismissNudge, getServerVisit, getVisit, recordProject, subscribeVisit } from "@/lib/ask/visit";
 import { useWords } from "@/lib/ask/words";
 import type { Words } from "@/lib/ask/words/en";
@@ -524,6 +526,9 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
     else void finish(store, wanted);
   };
 
+  // The records on screen come over together with the words, so nothing is left half in one language.
+  const onLanguage = (tag: LanguageTag) => switchLanguage(tag, loadSeenTexts).catch(() => setNotice({ text: t.language.failed }));
+
   const actions: ReplyActions = {
     onPick: (row) => enter(() => thread.openProject(row), true),
     onRetry: (turn) => {
@@ -546,6 +551,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
       input.current?.focus();
     },
     onSay: (message) => enter(() => thread.send(message, { need, effort }), false, undefined, true),
+    onGujarati: tagOf(t) === "en" ? () => void onLanguage("gu") : null,
     onQuestion: (question) => { if (about) enter(() => thread.ask(question, about), false, undefined, true); },
     onSearch: (query) => enter(() => thread.look(query), false, undefined, true),
     onSeeGrade: (id) => enter(() => thread.openProject({ id, n: nameOf(id) ?? t.chat.projectNumber({ id }) }), false, undefined, true),
@@ -596,11 +602,12 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
     onView: openView,
     onSignIn: clearPending,
     signOut,
+    onLanguage,
   };
 
   return (
     <AskAboutContext value={typedQuestions ? attach : null}>
-    <div ref={shell} className="fixed inset-x-0 top-[var(--ask-top,0px)] z-40 flex h-[var(--ask-height,100dvh)] bg-white">
+    <div ref={shell} lang={t.language.tag} className="ask-shell fixed inset-x-0 top-[var(--ask-top,0px)] z-40 flex h-[var(--ask-height,100dvh)] bg-white">
       {/* Beside the chat, never around it: it can arrive or leave while an answer is being written. */}
       {service && <AccountService {...service} />}
       <DockedSidebar {...sidebar} open={docked} onHide={() => setDockedOpen(false)} />
@@ -624,6 +631,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
           showNewCheck={!atHome}
           signInHref={viewer === "out" ? signInHref : null}
           onSignIn={clearPending}
+          onLanguage={onLanguage}
         >
           <FeedbackSheet
             page={here}
@@ -726,7 +734,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
                       onCompare={(item) => { if (focus) actions.onSay(t.focus.compareQuestion({ project: focus.name, other: item.name })); }}
                     />
                   )}
-                  <div role="group" aria-label={about ? t.chat.questionsAbout({ project: about.project.name }) : t.chat.suggested} className="ask-scroll-x ask-fade-end flex min-h-11 min-w-0 flex-1 gap-2 overflow-x-auto pr-4 sm:pr-6">
+                  <div role="group" aria-label={about ? t.chat.questionsAbout({ project: about.project.name }) : t.chat.suggested} className="ask-scroll-x ask-fade-end flex min-h-11 min-w-0 flex-1 gap-2 overflow-x-auto pr-4 sm:pr-6 md:flex-wrap md:overflow-visible">
                     {typedQuestions && subject && about === subject && (subject.starting_points?.length ?? 0) > 0 && (
                       <button type="button" onClick={showStarts} className={cn(CHIP, "ask-in")}>{t.chat.whereToStart}</button>
                     )}
@@ -788,7 +796,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
                     <section aria-labelledby="home-starts" className="mt-7">
                       <h2 id="home-starts" className="text-[15px] font-semibold text-crux-text-primary">{t.home.startsTitle}</h2>
                       <ul className="mt-3 space-y-3">
-                        {starts.map(({ projectId, projectName, point }) => (
+                        {starts.map((start) => ({ ...start, point: shownPoint(start, t) })).map(({ projectId, projectName, point }) => (
                           <li key={projectId}>
                             <button type="button" onClick={() => enter(() => thread.send(point.ask_crux, { need, effort, about: { id: projectId, name: projectName } }))} className="w-full touch-manipulation rounded-[var(--radius-card)] border border-crux-border bg-white p-4 text-left transition-colors duration-150 hover:border-crux-green-mid hover:bg-crux-green-tint motion-reduce:transition-none sm:p-5">
                               <Tone tone={point.tone} about={projectName} />

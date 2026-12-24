@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/lib/ask/words/en";
+import { InEnglish } from "./InEnglish";
 import { HomeLine, nextHomeLine } from "./HomeLine";
 
 const { lines } = en.home;
@@ -23,7 +24,8 @@ describe("HomeLine", () => {
     for (let i = 0; i < 25; i += 1) {
       vi.resetModules(); // a refresh loads the module again; the tab's storage stays
       const fresh = await import("./HomeLine");
-      const page = render(<StrictMode><fresh.HomeLine /></StrictMode>);
+      const { InEnglish: English } = await import("./InEnglish");
+      const page = render(<StrictMode><English><fresh.HomeLine /></English></StrictMode>);
       const line = screen.getByRole("heading", { level: 1 }).textContent ?? "";
       expect(lines).toContain(line);
       expect(line).not.toBe(last);
@@ -33,6 +35,6 @@ describe("HomeLine", () => {
   });
 
   it("sends an unseen line from the server, so none is seen to change", () => {
-    expect(renderToString(<HomeLine />)).toContain("opacity-0");
+    expect(renderToString(<InEnglish><HomeLine /></InEnglish>)).toContain("opacity-0");
   });
 });

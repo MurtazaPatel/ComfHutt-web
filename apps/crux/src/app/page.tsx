@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { InEnglish } from "@/components/ask/InEnglish";
 import HomeExperience from "@/components/free-grade/HomeExperience";
 import HeroSection from "@/components/landing/HeroSection";
 import HowItWorks from "@/components/landing/HowItWorks";
@@ -26,7 +27,7 @@ export default function Home() {
   return (
     <>
       <main className="flex-1">
-        {ASK_CHAT_ENABLED ? <HeroSection /> : <HomeExperience />}
+        <InEnglish>{ASK_CHAT_ENABLED ? <HeroSection /> : <HomeExperience />}</InEnglish>
         <HowItWorks />
         <SevenChecks />
         <FeedbackSection />

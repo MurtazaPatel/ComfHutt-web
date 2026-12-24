@@ -1,3 +1,4 @@
+import { parseTexts, type Texts } from "@/lib/ask/texts";
 import type { GradePayload } from "@/lib/fg1/types";
 import { applyScorecardRulesToGrade } from "@/lib/fg1/sunset";
 import { parseGradeResponse } from "@/lib/fg1/validation";
@@ -58,4 +59,26 @@ export async function fetchPublicGrade(projectId: string): Promise<ServerGradeRe
   } catch {
     return { kind: "unavailable" };
   }
+}
+
+/**
+ * A record's sentences in Gujarati, under the same tags as its grade: what drops the grade drops these. Null when there
+ * are none for this very grade, and the page then shows the English ones.
+ */
+export async function fetchPublicTexts(projectId: string, gradedAt: string): Promise<Texts | null> {
+  if (!/^\d{1,10}$/.test(projectId)) return null;
+  const stored = process.env.NODE_ENV === "development" ? { cache: "no-store" as const } : { next: { revalidate: 3600, tags: [GRADES_TAG, gradeTag(projectId)] } };
+  try {
+    // A stored answer that belongs to another grade is asked for once more, past the store.
+    for (const how of [stored, { cache: "no-store" as const }]) {
+      const response = await fetch(`${API_URL}/cgm21/public/ask/words/${projectId}?lang=gu`, { ...how, headers: { Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+      if (!response.ok) return null;
+      const read = parseTexts(await response.json().catch(() => null), projectId);
+      if (!read) return null;
+      if (read.gradedAt === gradedAt) return read.texts;
+    }
+  } catch {
+    // The page is still whole in English sentences.
+  }
+  return null;
 }

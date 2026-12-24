@@ -3,7 +3,8 @@ import type { BuyerNeed, CheckCode } from "@/lib/fg1/types";
 import { formatDate, safeHttpUrl } from "@/components/fg1/format";
 import type { AnswerSource } from "./answers";
 import type { Effort } from "./effort";
-import { en, type Words } from "./words/en";
+import type { LanguageTag } from "./language";
+import type { Words } from "./words/en";
 
 /**
  * The answering service, as the browser sees it: one question goes out, checked statements come back one by one.
@@ -22,6 +23,8 @@ export interface AgentRequest {
   need?: BuyerNeed | null;
   mode?: "ask" | "check_claims";
   effort?: Effort;
+  /** The language to answer in. */
+  lang: LanguageTag;
 }
 
 export interface AgentStatement {
@@ -128,7 +131,7 @@ function readClaim(data: Fields, language: Words): AgentClaim | null {
 }
 
 /** `language` is the one the answer is in: only its dates are written here. */
-export function readEvent(name: string, raw: string, language: Words = en): AgentEvent | { type: "done"; done: AgentDone } | null {
+export function readEvent(name: string, raw: string, language: Words): AgentEvent | { type: "done"; done: AgentDone } | null {
   let data: unknown;
   try { data = JSON.parse(raw); } catch { return null; }
   if (!isFields(data)) return null;
@@ -203,7 +206,7 @@ async function refusal(response: Response): Promise<AgentError> {
 }
 
 /** Ask once. It resolves with the closing event, or throws an AgentError. Aborting `signal` ends the work on both sides. */
-export async function askAgent(request: AgentRequest, options: { signal: AbortSignal; onEvent: (event: AgentEvent) => void; words?: Words }): Promise<AgentResult> {
+export async function askAgent(request: AgentRequest, options: { signal: AbortSignal; onEvent: (event: AgentEvent) => void; words: Words }): Promise<AgentResult> {
   const { signal, onEvent } = options;
   const line = new AbortController();
   let slow = false;
@@ -216,7 +219,7 @@ export async function askAgent(request: AgentRequest, options: { signal: AbortSi
   let started = false;
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   try {
-    const { quote, need, mode, effort } = request;
+    const { quote, need, mode, effort, lang } = request;
     const response = await fetch(publicApiEndpoint("/ask"), {
       method: "POST",
       headers: { "content-type": "application/json", accept: "text/event-stream" },
@@ -224,6 +227,7 @@ export async function askAgent(request: AgentRequest, options: { signal: AbortSi
         message: request.message,
         project_id: request.projectId,
         thread: request.thread,
+        lang,
         ...(quote ? { quote: { text: quote.text, about: quote.about, project_id: quote.projectId } } : {}),
         ...(need ? { need } : {}),
         ...(mode === "check_claims" ? { mode } : {}),

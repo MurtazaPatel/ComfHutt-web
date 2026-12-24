@@ -20,7 +20,7 @@ describe("a refresh reaches the chat home", () => {
     const read = vi.fn(async (_url: string, _init?: { next?: { tags?: string[] } }) => Response.json({ reason_code: "temporarily_unavailable" }, { status: 404 }));
     vi.stubGlobal("fetch", read);
     vi.stubEnv("CGM21_PURGE_SECRET", SECRET);
-    await readHome();
+    await readHome("en");
     for (const { id } of LAUNCH_PROJECTS) {
       const tags = read.mock.calls.find(([url]) => url.endsWith(`/grade/${id}`))?.[1]?.next?.tags ?? [];
       tag.mockClear();

@@ -8,10 +8,12 @@ import { buildChecklist, mergeChecklist, progress, type ChecklistItem } from "@/
 import { buildComparison, MAX_COMPARE, type CompareCell, type CompareRow } from "@/lib/ask/compare";
 import { MAX_NOTE, type KeptData, type KeptStore } from "@/lib/ask/kept";
 import type { ProjectRef } from "@/lib/ask/project-ref";
+import { ITEM_NAMES } from "@/lib/ask/item-names";
+import { loadWords } from "@/lib/ask/language";
 import { storedPayload } from "@/lib/ask/shown";
 import { withReturn } from "@/lib/auth/return-path";
 import { useWords } from "@/lib/ask/words";
-import { en, type Words } from "@/lib/ask/words/en";
+import type { Words } from "@/lib/ask/words/en";
 import { cn } from "@/lib/utils";
 import { AskAbout } from "./AskAbout";
 import { useGrades } from "./useGrades";
@@ -124,7 +126,7 @@ function Cell({ cell, row, project }: { cell: CompareCell; row: CompareRow; proj
   const t = useWords();
   const check = CHECK_ORDER.find((id) => id === row.key);
   // The answering service knows these rows by their English names.
-  const item = { result: en.kept.rows.result, count: en.kept.rows.count, completion: en.kept.rows.completion, graded: en.kept.rows.graded, checked: en.kept.rows.checked }[row.key] ?? row.label;
+  const item = Object.hasOwn(ITEM_NAMES, row.key) ? ITEM_NAMES[row.key as keyof typeof ITEM_NAMES] : row.label;
   return (
     <>
       <span className={cn("block text-[15px] leading-6", cell.scored ? "font-semibold text-crux-text-primary" : "text-crux-text-secondary")}>{cell.text}</span>
@@ -294,10 +296,15 @@ function ProjectChecklist({ project, kept, store, onOpen, onRemove, onFailed }: 
   // Built from the present record, and brought up to date once each time it is opened.
   useEffect(() => {
     if (!payload) return;
-    const before = store.get().checklists[project.id]?.items;
-    const items = mergeChecklist(before ?? [], buildChecklist(payload, t, storedPayload(payload)));
-    if (before && JSON.stringify(before) === JSON.stringify(items)) return;
-    void store.putChecklist(project, items).then((ok) => { if (!ok) onFailed(); });
+    let gone = false;
+    void loadWords("en").then((english) => {
+      if (gone) return true;
+      const before = store.get().checklists[project.id]?.items;
+      const items = mergeChecklist(before ?? [], buildChecklist(payload, t, english, storedPayload(payload)));
+      if (before && JSON.stringify(before) === JSON.stringify(items)) return true;
+      return store.putChecklist(project, items);
+    }).then((ok) => { if (!ok) onFailed(); }, onFailed);
+    return () => { gone = true; };
     // Deleting the list changes `kept`, not these, so a deleted list is not built again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [payload, store, t]);

@@ -79,7 +79,7 @@ describe("a typed question", () => {
     open();
     await say("Is the work late?");
     const first = await line(0);
-    expect(first.body).toEqual({ message: "Is the work late?", project_id: "1", thread: null });
+    expect(first.body).toEqual({ message: "Is the work late?", project_id: "1", thread: null, lang: "en" });
     await first.send("status", { text: "Reading the delivery check…" });
     expect(screen.getAllByText("Reading the delivery check").length).toBeGreaterThan(0);
     await first.send("statement", record("DEMO work is at 40 percent."));

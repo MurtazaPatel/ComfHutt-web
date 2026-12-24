@@ -11,9 +11,9 @@ const record = (id: string) => createMockGradePayload({ project: { ...base.proje
 
 describe("trial grades of the launch projects", () => {
   it.each(LAUNCH_PROJECTS.map((project) => project.id))("marks every place %s shows a result", (id) => {
-    const shown = markTrial(record(id));
+    const shown = markTrial(record(id), en);
     expect(isTrial(id)).toBe(true);
-    expect(gradeText(id, "B+")).toBe("Grade B+, test data");
+    expect(gradeText(id, "B+", en)).toBe("Grade B+, test data");
     expect(shown.overall.summary.startsWith(en.trial.note)).toBe(true);
     expect(shown.overall.output_level).toBe("provisional");
     expect(shown.checks.find((check) => check.check_id === "Z")?.headline).toMatch(/^Test figure, not final/);
@@ -25,12 +25,12 @@ describe("trial grades of the launch projects", () => {
 
   it("changes no figure, is safe twice, and leaves other projects alone", () => {
     const before = record("13413");
-    const shown = markTrial(before);
+    const shown = markTrial(before, en);
     expect(shown.checks.map((check) => check.score)).toEqual(before.checks.map((check) => check.score));
     expect(shown.grade_letter).toBe(before.grade_letter);
-    expect(markTrial(shown)).toBe(shown);
+    expect(markTrial(shown, en)).toBe(shown);
     const other = record("999");
-    expect(markTrial(other)).toBe(other);
-    expect(gradeText("999", "A")).toBe("Grade A");
+    expect(markTrial(other, en)).toBe(other);
+    expect(gradeText("999", "A", en)).toBe("Grade A");
   });
 });

@@ -115,7 +115,7 @@ function why(payload: GradePayload, words: Words): Pick<Answer, "lead" | "points
   const checks = orderedChecks(payload);
   const scored = checks.filter((check) => check.state === "scored");
   const opening = payload.display_mode === "lettered" && payload.grade_letter
-    ? [words.ready.hasGrade({ project, letter: payload.grade_letter }), isTrial(payload.project.project_id) ? words.trial.note : ""].filter(Boolean).join(" ")
+    ? [words.ready.hasGrade({ project, letter: payload.grade_letter }), isTrial(payload.project.project_id) && !payload.overall.summary.startsWith(words.trial.note) ? words.trial.note : ""].filter(Boolean).join(" ")
     : payload.display_mode === "scorecard"
       ? words.ready.hasScorecard({ project, scored: scored.length })
       : words.ready.hasNoGrade({ project, reason: sentence(payload.not_graded_reason ?? words.ready.noReason) });

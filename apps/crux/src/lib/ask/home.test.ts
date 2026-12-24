@@ -20,7 +20,7 @@ describe("what the chat home shows before the browser has read anything", () => 
   it("names the projects that could be read, with one starting point each, and never a letter", async () => {
     results.set(first.id, { kind: "graded", payload: payload(first.id) });
     results.set(second.id, { kind: "not_graded", payload: { ...payload(second.id), display_mode: "not_graded", grade_letter: null }, reason: "DEMO" });
-    const home = await readHome();
+    const home = await readHome("en");
     expect(home?.projects).toEqual([{ id: first.id, label: first.label, name: `DEMO ${first.id}` }, { id: second.id, label: second.label, name: `DEMO ${second.id}` }]);
     expect(home?.starts.map((start) => start.projectId)).toEqual([first.id]);
     expect(JSON.stringify(home)).not.toMatch(/grade_letter|composite/);
@@ -28,6 +28,6 @@ describe("what the chat home shows before the browser has read anything", () => 
 
   it("leaves out a hidden project, and gives nothing when no record can be read", async () => {
     results.set(first.id, { kind: "suppressed", reason: "DEMO" });
-    expect(await readHome()).toBeNull();
+    expect(await readHome("en")).toBeNull();
   });
 });
