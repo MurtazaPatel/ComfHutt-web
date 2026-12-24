@@ -1,15 +1,23 @@
 /** The screens inside the chat. Each has its own address, so it can be reloaded or bookmarked. */
 export const KEPT_VIEWS = ["saved", "compare", "checklist"] as const;
 export type KeptView = (typeof KEPT_VIEWS)[number];
-export type AskView = "chat" | KeptView;
+/** These read the account itself, so their pages are private and each has its own page file. */
+export const ACCOUNT_VIEWS = ["reports", "settings"] as const;
+export type AccountView = (typeof ACCOUNT_VIEWS)[number];
+export type OwnView = KeptView | AccountView;
+export type AskView = "chat" | OwnView;
 
-export function isKeptView(value: string): value is KeptView {
-  return (KEPT_VIEWS as readonly string[]).includes(value);
-}
+const has = <View extends string>(views: readonly View[], value: string): value is View => (views as readonly string[]).includes(value);
+export const isKeptView = (value: string): value is KeptView => has(KEPT_VIEWS, value);
+export const isAccountView = (value: string): value is AccountView => has(ACCOUNT_VIEWS, value);
+
+/** One older result: /ask/reports/<id>. The ids are those of the old service. */
+export const reportFromPath = (path: string): string | null => path.match(/^\/ask\/reports\/([\w-]{1,64})$/)?.[1] ?? null;
 
 /** Which screen an address shows, or null if the address is not part of the chat. */
 export function viewFromPath(path: string): AskView | null {
   if (path === "/ask" || /^\/p\/[^/]+$/.test(path)) return "chat";
+  if (reportFromPath(path)) return "reports";
   const view = path.match(/^\/ask\/([^/]+)$/)?.[1];
-  return view && isKeptView(view) ? view : null;
+  return view && (isKeptView(view) || isAccountView(view)) ? view : null;
 }

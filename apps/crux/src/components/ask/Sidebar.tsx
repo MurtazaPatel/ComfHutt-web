@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { useEffect, useState, type MouseEvent } from "react";
-import { Bookmark, ChevronDown, Columns3, ListChecks, LogOut, PanelLeftClose, SquarePen, X } from "lucide-react";
+import { Bookmark, ChevronDown, Columns3, FileText, ListChecks, LogOut, PanelLeftClose, Settings, SquarePen, X } from "lucide-react";
 import type { VisitProject } from "@/lib/ask/visit";
 import type { KeptData } from "@/lib/ask/kept";
 import { CHAT_HOME } from "@/config/ask";
 import { useWords } from "@/lib/ask/words";
 import type { Words } from "@/lib/ask/words/en";
 import { cn } from "@/lib/utils";
-import type { AskView, KeptView } from "./views";
+import type { AskView, OwnView } from "./views";
 import { LanguageSwitch, type LanguageSwitchProps } from "./LanguageSwitch";
 import { useDialog } from "./useDialog";
 import type { useOutcomes } from "./useOutcomes";
@@ -42,7 +42,7 @@ export interface SidebarProps {
   signInHref: string;
   onNewCheck: () => void;
   onProject: (project: VisitProject) => void;
-  onView: (view: KeptView) => void;
+  onView: (view: OwnView) => void;
   /** Signing in from here is not about one project, so nothing is waiting to be finished. */
   onSignIn: () => void;
   /** Set only when someone is signed in. */
@@ -101,6 +101,8 @@ function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHre
     { view: "saved" as const, label: t.menu.saved, Icon: Bookmark, count: kept.projects.length },
     { view: "compare" as const, label: t.menu.compare, Icon: Columns3, count: 0 },
     { view: "checklist" as const, label: t.menu.checklist, Icon: ListChecks, count: Object.keys(kept.checklists).length },
+    { view: "reports" as const, label: t.mine.reports, Icon: FileText, count: 0 },
+    { view: "settings" as const, label: t.mine.settings, Icon: Settings, count: 0 },
   ];
 
   return (

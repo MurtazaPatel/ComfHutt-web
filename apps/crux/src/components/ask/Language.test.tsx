@@ -151,7 +151,7 @@ describe("which page is sent", () => {
     expect(await rules()).toEqual([]);
     vi.stubEnv("NEXT_PUBLIC_CRUX_CHAT", "1");
     const found = await rules();
-    expect(new Set(found.map((rule) => rule.destination))).toEqual(new Set(["/gu/ask", "/gu/ask/:view", "/gu/p/:id"]));
+    expect(new Set(found.map((rule) => rule.destination))).toEqual(new Set(["/gu/ask", "/gu/ask/:view", "/gu/ask/reports", "/gu/ask/reports/:id", "/gu/ask/settings", "/gu/p/:id"]));
     const browser = found.find((rule) => rule.has[0]!.type === "header")!;
     expect(browser.missing).toMatchObject([{ key: "crux-lang" }]);
     const lists = new RegExp(`^${browser.has[0]!.value}$`);

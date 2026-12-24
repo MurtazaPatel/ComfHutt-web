@@ -19,19 +19,21 @@ import { AskAbout } from "./AskAbout";
 import { useGrades } from "./useGrades";
 import type { Viewer } from "./useKept";
 import { useOutcomes } from "./useOutcomes";
-import type { KeptView } from "./views";
+import { isAccountView, type OwnView } from "./views";
 
 const CHOICE =
   "inline-flex min-h-11 max-w-full touch-manipulation items-center gap-2 rounded-[22px] border px-4 text-left text-[14px] leading-5 transition-colors duration-150 motion-reduce:transition-none";
 const CHOSEN = "border-crux-green-mid bg-crux-green-tint text-crux-green-deep";
 const NOT_CHOSEN = "border-crux-border bg-white text-crux-text-primary hover:border-crux-green-mid hover:bg-crux-green-tint";
-const views = ({ kept }: Words): Record<KeptView, { title: string; out: string }> => ({
+const views = ({ kept, mine }: Words): Record<OwnView, { title: string; out: string }> => ({
   saved: { title: kept.savedTitle, out: kept.savedSignIn },
   compare: { title: kept.compareTitle, out: kept.compareSignIn },
   checklist: { title: kept.checklistTitle, out: kept.checklistSignIn },
+  reports: { title: mine.reports, out: mine.reportsSignIn },
+  settings: { title: mine.settings, out: mine.settingsSignIn },
 });
 
-function Frame({ view, wide = false, children }: { view: KeptView; wide?: boolean; children: ReactNode }) {
+export function Frame({ view, wide = false, children }: { view: OwnView; wide?: boolean; children: ReactNode }) {
   const t = useWords();
   return (
     <div className="h-full overflow-y-auto overscroll-contain">
@@ -61,15 +63,14 @@ function Retry({ onClick }: { onClick: () => void }) {
 }
 
 /** For someone signed out who opens one of these addresses directly. */
-export function SignedOutView({ view, viewer, onSignIn }: { view: KeptView; viewer: Viewer; onSignIn: () => void }) {
+export function SignedOutView({ view, viewer, onSignIn, path = `/ask/${view}` }: { view: OwnView; path?: string; viewer: Viewer; onSignIn: () => void }) {
   const t = useWords();
-  const path = `/ask/${view}`;
   return (
     <Frame view={view}>
       {viewer === "checking" ? <p className="mt-6 text-[15px] text-crux-text-secondary">{t.kept.checking}</p> : (
         <>
           <p className="mt-4 max-w-[52ch] text-[16px] leading-7 text-crux-text-primary">{views(t)[view].out}</p>
-          <Lead>{t.kept.signedOut}</Lead>
+          {!isAccountView(view) && <Lead>{t.kept.signedOut}</Lead>}
           <div className="mt-6 flex flex-wrap gap-3">
             <Link prefetch={false} href={withReturn("/signin", path)} onClick={onSignIn} className="btn-crux">{t.common.signIn}</Link>
             <Link prefetch={false} href={withReturn("/signup", path)} onClick={onSignIn} className="btn-crux btn-crux--outline">{t.common.createAccount}</Link>

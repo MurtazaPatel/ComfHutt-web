@@ -57,7 +57,7 @@ import { useKept } from "./useKept";
 import { useOutcomes } from "./useOutcomes";
 import { prefersReducedMotion, useThreadScroll } from "./useThreadScroll";
 import { useVisibleViewport } from "./useVisibleViewport";
-import { viewFromPath, type AskView, type KeptView } from "./views";
+import { isAccountView, reportFromPath, viewFromPath, type AskView, type OwnView } from "./views";
 
 const CHIP_WORDS: Record<ShowcaseChipId, keyof Words["home"]["chips"]> = {
   top_grade: "topGrade",
@@ -128,22 +128,27 @@ const last = (turns: Turn[]): Turn | undefined => turns.at(-1);
 const coarse = () => window.matchMedia("(pointer: coarse)").matches;
 
 const AccountService = dynamic(() => import("@/components/auth/AccountService"), { ssr: false });
+/** Only in the browser and only once an account is confirmed, so nothing of it is ever in the page the server sends. */
+const AccountViews = dynamic(() => import("@/components/settings/AccountViews"), { ssr: false });
 
 export interface AskChatProps {
   /** Set on /p/[id]: the chat opens on this project, already in the server HTML. */
   initial?: { projectId: string; result: ServerGradeResult };
-  /** Set on /ask/saved and the other kept screens. */
-  initialView?: KeptView;
+  /** Set on /ask/saved and the other screens. */
+  initialView?: OwnView;
+  /** Set on /ask/reports/<id>. */
+  initialReport?: string;
   /** ASK_TYPED_ENABLED. Changes only what the box invites; the grade does not depend on it. */
   typedQuestions?: boolean;
   /** Set on /ask: the names and starting points already in the server HTML. Null when they could not be read. */
   home?: HomeData | null;
 }
 
-export default function AskChat({ initial, initialView, typedQuestions = false, home = null }: AskChatProps) {
+export default function AskChat({ initial, initialView, initialReport, typedQuestions = false, home = null }: AskChatProps) {
   const t = useWords();
   const provider = getFg1DataProvider();
   const [view, setView] = useState<AskView>(initialView ?? "chat");
+  const [reportId, setReportId] = useState<string | null>(initialReport ?? null);
   const [inChat, setInChat] = useState(Boolean(initial));
   const [text, setText] = useState("");
   const [matches, setMatches] = useState<PublicIndexRow[] | null>(null);
@@ -316,6 +321,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
       const chat = next === "chat" && (Boolean(event.state?.askChat) || window.location.pathname.startsWith("/p/"));
       if (!chat) settle();
       setView(next);
+      setReportId(reportFromPath(window.location.pathname));
       if (next === "chat") setInChat(chat);
     };
     window.addEventListener("popstate", onPopState);
@@ -380,11 +386,12 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
     // Once, on arrival.
   }, []);
 
-  function openView(next: KeptView) {
+  function openView(next: OwnView, report: string | null = null) {
     settle();
     setNotice(null); // It spoke about the screen being left, and would cover the next title.
-    if (view !== next) window.history.pushState({}, "", `${CHAT_HOME}/${next}`);
+    if (view !== next || report !== reportId) window.history.pushState({}, "", `${CHAT_HOME}/${next}${report ? `/${report}` : ""}`);
     setView(next);
+    setReportId(report);
   }
 
   async function onType(value: string) {
@@ -484,6 +491,11 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
     setView("chat");
     setInChat(true);
     thread.reopen(turn.id);
+  };
+
+  const forgetVisits = () => {
+    visitsOf(viewer, accountId)?.forget();
+    setNotice({ text: t.mine.forgotten });
   };
 
   const setDockedOpen = (open: boolean) => {
@@ -606,7 +618,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
   const openReply = turns.find((turn) => turn.id === openId)?.reply;
   const showsHeading = openReply?.type === "project" && openReply.stage !== "loading" && openReply.stage !== "grading";
   const projectId = subject?.project.project_id;
-  const here = view !== "chat" ? `${CHAT_HOME}/${view}` : chatting && projectId ? `/p/${projectId}` : CHAT_HOME;
+  const here = view !== "chat" ? `${CHAT_HOME}/${view}${reportId ? `/${reportId}` : ""}` : chatting && projectId ? `/p/${projectId}` : CHAT_HOME;
   const signInHref = withReturn("/signin", here);
   const claimable = listed.length > 0
     ? LAUNCH_PROJECTS.flatMap(({ id }) => { const row = listed.find((item) => item.id === id); return row ? [{ id, name: row.n }] : []; })
@@ -629,7 +641,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
     openId: chatting ? projectId : undefined,
     onNewCheck: newCheck,
     onProject: openRef,
-    onView: openView,
+    onView: (next) => openView(next),
     onSignIn: clearPending,
     signOut,
     onLanguage,
@@ -686,7 +698,20 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
 
         <main className={cn("flex min-h-0 flex-1 flex-col", atHome && "overflow-y-auto overscroll-contain")}>
           {view !== "chat" ? (
-            store === null ? <SignedOutView view={view} viewer={viewer} onSignIn={clearPending} />
+            store === null ? <SignedOutView view={view} path={here} viewer={viewer} onSignIn={clearPending} />
+              : isAccountView(view) ? (accountId && (
+                <AccountViews
+                  key={accountId}
+                  view={view}
+                  reportId={reportId}
+                  accountId={accountId}
+                  onReport={(id) => openView("reports", id)}
+                  onSearch={(query) => enter(() => thread.look(query))}
+                  onSaved={() => openView("saved")}
+                  onForgetVisits={forgetVisits}
+                  onLanguage={onLanguage}
+                />
+              ))
               : view === "saved" ? <SavedView kept={kept} onOpen={openRef} onRemove={removeSaved} onCompare={() => openView("compare")} onChecklist={(project) => onKeep("checklist", project)} onCheck={newCheck} />
                 : view === "compare" ? <CompareView kept={kept} picked={picked ?? kept.projects.slice(0, MAX_COMPARE).map((project) => project.id)} onPick={setPicked} onCheck={newCheck} />
                   : <ChecklistView kept={kept} store={store} project={checklistFor} onSelect={setChecklistFor} onOpen={openRef} onRemove={removeChecklist} onFailed={onNotKept} onCheck={newCheck} />
@@ -862,7 +887,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
                     onChecklist={(project) => onKeep("checklist", project)}
                     onCompare={(ids) => { setPicked(ids); openView("compare"); }}
                     onSaved={() => openView("saved")}
-                    onForget={() => { visitsOf(viewer, accountId)?.forget(); remembered.current.clear(); setNotice({ text: t.mine.forgotten }); }}
+                    onForget={forgetVisits}
                     onFailed={onNotKept}
                   />
                 </div>

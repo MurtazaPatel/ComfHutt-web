@@ -22,7 +22,7 @@ function gujaratiPages() {
     { has: [{ type: "cookie", key: LANGUAGE_COOKIE, value: "gu" }] },
     { has: [{ type: "header", key: "accept-language", value: "(?:.*[,\\s])?[gG][uU](?:[-;,].*)?" }], missing: [{ type: "cookie", key: LANGUAGE_COOKIE, value: "(?:en|gu)" }] },
   ];
-  return ["/ask", "/ask/:view(saved|compare|checklist)", "/p/:id(\\d{1,10})"].flatMap((source) => readers.map((reader) => ({ source, destination: `/gu${source.replace(/\(.*\)/, "")}`, ...reader })));
+  return ["/ask", "/ask/:view(saved|compare|checklist)", "/ask/reports", "/ask/reports/:id([\\w-]{1,64})", "/ask/settings", "/p/:id(\\d{1,10})"].flatMap((source) => readers.map((reader) => ({ source, destination: `/gu${source.replace(/\(.*\)/, "")}`, ...reader })));
 }
 
 /**
@@ -35,6 +35,11 @@ function oldDashboard() {
   return [
     to("/dashboard", "/ask"),
     to("/dashboard/properties", "/ask/saved"),
+    // Both showed one result of the old service. Its number is not one of the public list.
+    to("/dashboard/properties/:id([\\w-]{1,64})", "/ask/reports/:id"),
+    to("/dashboard/reports", "/ask/reports"),
+    to("/dashboard/reports/:id([\\w-]{1,64})", "/ask/reports/:id"),
+    to("/dashboard/settings", "/ask/settings"),
     // Lens could name a project of the public list, or one of the old service that the chat does not know.
     to("/dashboard/lens/:id(\\d{1,10})", "/p/:id"),
     to("/dashboard/lens/:path*", "/ask"),
