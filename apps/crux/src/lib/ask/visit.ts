@@ -2,9 +2,11 @@ import { parseRef, type ProjectRef } from "./project-ref";
 
 /**
  * The projects opened in this visit. Kept in this tab's session storage, so the list survives signing in
- * and is gone when the tab closes. It holds project names only, never what was typed.
+ * and is gone when the tab closes. It holds project names only: never what was typed, and never a result, because a
+ * stored result would go on showing an old grade after a new one.
  */
 export interface VisitProject extends ProjectRef {
+  /** The result as last read on this page. Empty after a reload, until the list has been read again. */
   outcome: string;
 }
 
@@ -29,8 +31,7 @@ function read(): Visit {
     if (!stored || !Array.isArray(stored.projects)) return EMPTY;
     const projects = stored.projects.slice(0, MAX_PROJECTS).flatMap((item: unknown) => {
       const ref = parseRef(item);
-      const outcome = (item as { outcome?: unknown } | null)?.outcome;
-      return ref && typeof outcome === "string" ? [{ ...ref, outcome: outcome.slice(0, 40) }] : [];
+      return ref ? [{ ...ref, outcome: "" }] : [];
     });
     return { projects, nudge: stored.nudged ? "done" : "waiting" };
   } catch {
@@ -42,7 +43,7 @@ function write(next: Visit) {
   visit = next;
   try {
     // Once shown it counts as used, so a reload never shows it a second time.
-    sessionStorage.setItem(KEY, JSON.stringify({ projects: next.projects, nudged: next.nudge !== "waiting" }));
+    sessionStorage.setItem(KEY, JSON.stringify({ projects: next.projects.map(({ id, name, builder, area }) => ({ id, name, builder, area })), nudged: next.nudge !== "waiting" }));
   } catch {
     // Storage can be blocked. The list then lasts until the page is reloaded.
   }

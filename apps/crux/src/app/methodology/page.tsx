@@ -25,7 +25,7 @@ function PageLink({ href, children }: { href: string; children: React.ReactNode 
 export default function MethodologyPage() {
   return (
     <>
-      <main className="flex-1">
+      <main data-ask="" className="flex-1">
         <header className="border-b border-crux-line bg-white">
           <div className="crux-container flex min-h-16 items-center justify-between">
             <Link href="/" className="inline-flex min-h-11 items-center text-[22px] font-bold tracking-[-0.03em]">CRUX</Link>

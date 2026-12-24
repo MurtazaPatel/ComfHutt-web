@@ -1,4 +1,5 @@
 import type { PublicIndexRow } from "@/lib/fg1/types";
+import type { Quote } from "./quote";
 
 /**
  * What the landing box passes to the chat.
@@ -9,6 +10,8 @@ import type { PublicIndexRow } from "@/lib/fg1/types";
 export interface Handoff {
   text?: string;
   row?: PublicIndexRow;
+  /** Words selected on another page, to sit beside the question. */
+  quote?: Quote;
   /** Where the box stood on the landing page, so it can glide on from there. */
   top?: number;
 }

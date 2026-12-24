@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useClerk } from "@clerk/nextjs";
 import { useEffect, useState, type MouseEvent } from "react";
-import { Bookmark, ChevronDown, Columns3, LayoutDashboard, ListChecks, PanelLeftClose, SquarePen, X } from "lucide-react";
+import { Bookmark, ChevronDown, Columns3, LayoutDashboard, ListChecks, LogOut, PanelLeftClose, SquarePen, X } from "lucide-react";
 import type { VisitProject } from "@/lib/ask/visit";
 import type { KeptData } from "@/lib/ask/kept";
 import { CHAT_HOME } from "@/config/ask";
@@ -31,6 +32,8 @@ export interface SidebarProps {
   viewer: Viewer;
   visit: VisitProject[];
   kept: KeptData;
+  /** Each project's result in the public list now. */
+  outcomes: Map<string, string> | null;
   /** The project on screen, marked in the list. */
   openId?: string;
   signInHref: string;
@@ -58,7 +61,26 @@ export function Wordmark() {
   );
 }
 
-function SidebarContent({ view, viewer, visit, kept, openId, signInHref, onNewCheck, onProject, onView, onSignIn, onHide, hideLabel, HideIcon }: SidebarProps & {
+/** Its own component, so the sign-in service is only asked when someone is signed in. */
+function SignOut() {
+  const { signOut } = useClerk();
+  const [state, setState] = useState<"ready" | "leaving" | "failed">("ready");
+  return (
+    <button
+      type="button"
+      disabled={state === "leaving"}
+      onClick={() => {
+        setState("leaving");
+        void signOut({ redirectUrl: CHAT_HOME }).catch(() => setState("failed"));
+      }}
+      className={ROW}
+    >
+      <LogOut aria-hidden size={18} className="shrink-0" /><span role="status">{state === "leaving" ? "Signing out…" : state === "failed" ? "Could not sign out. Try again" : "Sign out"}</span>
+    </button>
+  );
+}
+
+function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHref, onNewCheck, onProject, onView, onSignIn, onHide, hideLabel, HideIcon }: SidebarProps & {
   onHide: () => void;
   hideLabel: string;
   HideIcon: typeof X;
@@ -94,7 +116,7 @@ function SidebarContent({ view, viewer, visit, kept, openId, signInHref, onNewCh
                   <li key={project.id}>
                     <button type="button" onClick={() => onProject(project)} aria-current={view === "chat" && project.id === openId ? "page" : undefined} className={ROW}>
                       <span className="min-w-0 flex-1 truncate" title={project.name}>{project.name}</span>
-                      <span className="shrink-0 text-[12px] text-crux-text-secondary">{project.outcome.replace(/^Grade /, "")}</span>
+                      <span className="shrink-0 text-[12px] text-crux-text-secondary">{(outcomes?.get(project.id) ?? project.outcome).replace(/^Grade /, "")}</span>
                     </button>
                   </li>
                 ))}
@@ -111,6 +133,8 @@ function SidebarContent({ view, viewer, visit, kept, openId, signInHref, onNewCh
               {count > 0 && <span className="text-[12px] text-crux-text-secondary">{count}</span>}
             </button>
           ))}
+          {viewer === "in" && <Link href="/dashboard" className={ROW}><LayoutDashboard aria-hidden size={18} className="shrink-0" />Dashboard</Link>}
+          {viewer === "in" && <SignOut />}
           {viewer === "out" && (
             <div className="ask-in px-3 pb-2 pt-1">
               <p className="text-[13px] leading-5 text-crux-text-secondary">Sign in to save projects, compare them and keep a checklist. Grades stay free without it.</p>
@@ -127,7 +151,6 @@ function SidebarContent({ view, viewer, visit, kept, openId, signInHref, onNewCh
           {about && (
             <ul className="ask-in max-h-[40svh] overflow-y-auto">
               {ABOUT.map((link) => <li key={link.href}><Link href={link.href} className={cn(ROW, "text-crux-text-secondary")}>{link.label}</Link></li>)}
-              {viewer === "in" && <li><Link href="/dashboard" className={cn(ROW, "text-crux-text-secondary")}><LayoutDashboard aria-hidden size={16} />Dashboard</Link></li>}
             </ul>
           )}
         </div>

@@ -2,37 +2,48 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { ArrowDown, X } from "lucide-react";
+import { ArrowDown, ArrowRight, ClipboardCheck, X } from "lucide-react";
 import { FeedbackSheet } from "@/components/fg1";
 import { submitFeedback } from "@/components/free-grade/writes";
 import { trackEvent, trackPageView } from "@/lib/fg1/analytics";
 import { getFg1DataProvider, type DataSource } from "@/lib/fg1/provider";
 import { getVisibleChips, type ShowcaseChipId } from "@/lib/fg1/search";
-import type { PublicIndexRow } from "@/lib/fg1/types";
+import type { GradePayload, PublicIndexRow } from "@/lib/fg1/types";
 import type { ServerGradeResult } from "@/lib/fg1-server";
 import { CHAT_HOME } from "@/config/ask";
 import { LAUNCH_PROJECTS } from "@/config/launch-projects";
 import { nextQuestions, QUESTIONS } from "@/lib/ask/answers";
 import { MAX_COMPARE } from "@/lib/ask/compare";
+import { readGrade } from "@/lib/ask/grades";
 import { takeHandoff } from "@/lib/ask/handoff";
 import { topAreas } from "@/lib/ask/intent";
 import type { KeptStore } from "@/lib/ask/kept";
 import { clearPending, setPending, takePending, type KeepAction, type Pending } from "@/lib/ask/pending";
 import { refFrom, type ProjectRef } from "@/lib/ask/project-ref";
+import { receiveQuotes, type Quote } from "@/lib/ask/quote";
+import { homeStarts, type HomeStart } from "@/lib/ask/starts";
 import { dismissNudge, getServerVisit, getVisit, recordProject, subscribeVisit } from "@/lib/ask/visit";
 import { withReturn } from "@/lib/auth/return-path";
 import { cn } from "@/lib/utils";
+import { AskAboutContext } from "./AskAbout";
+import { failureText } from "./AgentAnswer";
 import { ChatHeader } from "./ChatHeader";
+import { ClaimBox } from "./ClaimCheck";
 import { Composer } from "./Composer";
+import { EffortMenu, useEffort } from "./EffortMenu";
+import { FocusMenu } from "./FocusMenu";
 import { HomeLine } from "./HomeLine";
 import { ChecklistView, CompareView, SavedView, SignedOutView } from "./KeptViews";
 import { ProjectPicker } from "./ProjectPicker";
 import { ProjectTools } from "./ProjectTools";
-import { outcome, ReplyView, type ReplyActions } from "./ReplyView";
+import { outcome, ReplyView, type ReplyActions, type ReplyContext } from "./ReplyView";
 import { DockedSidebar, SidebarDrawer, type SidebarProps } from "./Sidebar";
 import { SignInPrompt } from "./SignInPrompt";
+import { Tone, useNeed } from "./StartingPoints";
 import { useAskThread, type Turn } from "./useAskThread";
+import { useGrades } from "./useGrades";
 import { useKept } from "./useKept";
+import { useOutcomes } from "./useOutcomes";
 import { prefersReducedMotion, useThreadScroll } from "./useThreadScroll";
 import { useVisibleViewport } from "./useVisibleViewport";
 import { viewFromPath, type AskView, type KeptView } from "./views";
@@ -94,9 +105,16 @@ function announcement(turn: Turn | undefined): string {
     case "unreachable": return "The project service is unavailable right now.";
     case "stopped": return "Stopped.";
     case "pointer": return "Typed questions can’t be answered yet.";
+    case "agent":
+      if (reply.phase === "working") return reply.statements.length + reply.claims.length > 0 && !reply.stepIsNews ? "" : reply.steps.at(-1) ?? "Asking CRUX";
+      if (reply.phase === "stopped") return "Stopped.";
+      return reply.failure ? failureText(reply.failure.kind, reply.failure.retryAfterS, reply.statements.length > 0) : reply.notice ?? "Answer finished.";
     case "answer": return [reply.answer.lead.text, `${reply.answer.points.length} points follow.`].join(" ");
   }
 }
+
+const last = (turns: Turn[]): Turn | undefined => turns.at(-1);
+const coarse = () => window.matchMedia("(pointer: coarse)").matches;
 
 export interface AskChatProps {
   /** Set on /p/[id]: the chat opens on this project, already in the server HTML. */
@@ -124,6 +142,17 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
   /** Projects chosen to compare. Null until someone chooses: then the latest saved ones stand in. */
   const [picked, setPicked] = useState<string[] | null>(null);
   const [checklistFor, setChecklistFor] = useState<ProjectRef | null>(null);
+  const [quote, setQuote] = useState<Quote | null>(null);
+  /** The turn whose question is back in the box to be changed. */
+  const [editing, setEditing] = useState<number | null>(null);
+  const [starts, setStarts] = useState<HomeStart[]>([]);
+  const [claiming, setClaiming] = useState(false);
+  const [listed, setListed] = useState<PublicIndexRow[]>([]);
+  /** A newer grade than the one on the open card, found while it was open. */
+  const [newer, setNewer] = useState<GradePayload | null>(null);
+  const need = useNeed();
+  const effort = useEffort();
+  const outcomes = useOutcomes();
 
   const { viewer, store, kept } = useKept();
   const visit = useSyncExternalStore(subscribeVisit, getVisit, getServerVisit);
@@ -145,13 +174,13 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
       window.history.replaceState({ askChat: true }, "", `/p/${projectId}`);
     }
   }, []);
-  const thread = useAskThread({ initial, onProject });
-  const { turns, openId, subject, busy, loadProject, settle } = thread;
+  const thread = useAskThread({ initial, onProject, live: typedQuestions });
+  const { turns, openId, subject, busy, focus, loadProject, settle } = thread;
   const atHome = view === "chat" && !(inChat && turns.length > 0);
   const chatting = view === "chat" && !atHome;
-  const last = turns.at(-1);
-  const lastStage = last?.reply.type === "project" ? last.reply.stage : null;
-  const { scroller, lastTurn, onScroll, away, jump } = useThreadScroll({ active: chatting, lastId: last?.id ?? null, openId, lastStage });
+  const lastReply = last(turns);
+  const lastStage = lastReply?.reply.type === "project" ? lastReply.reply.stage : null;
+  const { scroller, lastTurn, onScroll, away, jump } = useThreadScroll({ active: chatting, lastId: lastReply?.id ?? null, openId, lastStage, writing: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working" });
   useVisibleViewport(shell, true);
 
   useEffect(() => {
@@ -176,11 +205,44 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
       setSource(index.source);
       setIndexDown(index.data.rows.length === 0);
       setChips(homeChips(index.data.rows));
+      if (!typedQuestions) return;
+      // Real places to start, from the graded launch projects. One that cannot be read is simply not suggested.
+      const graded = LAUNCH_PROJECTS.filter(({ id }) => index.data.rows.some((row) => row.id === id && row.m !== "not_graded"));
+      void Promise.allSettled(graded.map(({ id }) => readGrade(id))).then((grades) => {
+        if (!cancelled) setStarts(homeStarts(grades.flatMap((grade) => (grade.status === "fulfilled" && !grade.value.offline ? [grade.value.payload] : []))));
+      });
     }).catch(() => {
       if (!cancelled) setIndexDown(true);
     });
     return () => { cancelled = true; };
-  }, [atHome, provider]);
+  }, [atHome, provider, typedQuestions]);
+
+  // Names for projects an answer mentions, and for the menu that changes the project.
+  useEffect(() => {
+    let cancelled = false;
+    provider.getIndex().then((index) => { if (!cancelled) setListed(index.data.rows); }).catch(() => {});
+    return () => { cancelled = true; };
+  }, [provider, turns.length]);
+
+  // The page can be older than the grade. Look when it opens, when the reader comes back to it, and after each answer.
+  const openGrade = subject?.methodology.grade_id;
+  const openGradedAt = subject?.graded_at;
+  const openProject = subject?.project.project_id;
+  const answered = last(turns)?.reply.type === "agent" && !busy ? last(turns)?.id : null;
+  useEffect(() => {
+    if (!openProject || !openGrade || !openGradedAt) return;
+    let gone = false;
+    const look = () => {
+      if (document.hidden) return;
+      readGrade(openProject).then(({ payload, offline }) => {
+        const later = !offline && payload.methodology.grade_id !== openGrade && payload.graded_at >= openGradedAt;
+        if (!gone) setNewer(later ? payload : null);
+      }).catch(() => {}); // Only a look: the grade on screen stays, with its date.
+    };
+    look();
+    document.addEventListener("visibilitychange", look);
+    return () => { gone = true; document.removeEventListener("visibilitychange", look); };
+  }, [openProject, openGrade, openGradedAt, answered]);
 
   // A project joins "This visit" once its result is on screen, whatever that result is.
   useEffect(() => {
@@ -226,7 +288,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
   }, [notice]);
 
   /** Every way into the chat goes through here. */
-  function enter(action: () => void, focusInput = false, from?: number) {
+  function enter(action: () => void, focusInput = false, from?: number, keepText = false) {
     if (!chatting) {
       dockTop.current = from ?? dock.current?.getBoundingClientRect().top ?? null;
       window.history.pushState({ askChat: true }, "", CHAT_HOME);
@@ -234,11 +296,14 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
       setInChat(true);
     }
     setNotice(null);
-    setText("");
+    // A question being written stays when something else is tapped. On the first screen the box holds a search.
+    if (!keepText || !chatting) setText("");
+    setEditing(null);
+    setClaiming(false);
     setMatches(null);
     lookup.current += 1;
     // On a phone the keyboard would hide the reply; on a desktop the buyer keeps typing.
-    if (window.matchMedia("(pointer: coarse)").matches) input.current?.blur();
+    if (coarse()) input.current?.blur();
     else if (focusInput) input.current?.focus();
     action();
   }
@@ -247,12 +312,15 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
   useIsoLayoutEffect(() => {
     const arrived = takeHandoff();
     if (!arrived) return;
-    const { row, text: typed, top } = arrived;
-    if (row) enter(() => thread.openProject(row), true, top);
+    const { row, text: typed, top, quote: carried } = arrived;
+    if (carried && typedQuestions) {
+      setQuote(carried);
+      input.current?.focus({ preventScroll: true });
+    } else if (row) enter(() => thread.openProject(row), true, top);
     else if (typed) enter(() => thread.send(typed), true, top);
     else {
       glide(dock.current, top ?? null);
-      if (!window.matchMedia("(pointer: coarse)").matches) input.current?.focus({ preventScroll: true });
+      if (!coarse()) input.current?.focus({ preventScroll: true });
     }
     // Once, on arrival.
   }, []);
@@ -285,8 +353,34 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
 
   function onSend() {
     const message = text.trim();
-    if (message) enter(() => thread.send(message), true);
+    if (!message) return;
+    const changed = editing;
+    const about = quote;
+    setQuote(null);
+    enter(() => (changed === null ? thread.send(message, { quote: about, need, effort }) : thread.revise(changed, message, about, effort)), true);
   }
+
+  /** Something on the page is put beside the box. The reader still writes the question, and nothing is sent. */
+  function attach(next: Quote) {
+    setQuote(next);
+    if (view !== "chat") {
+      window.history.pushState({ askChat: inChat && turns.length > 0 }, "", CHAT_HOME);
+      setView("chat");
+    }
+    // At once, so a phone opens its keyboard; and again once the box is there, when it was not.
+    input.current?.focus({ preventScroll: true });
+    requestAnimationFrame(() => input.current?.focus({ preventScroll: true }));
+  }
+  const attachNow = useRef(attach);
+  useEffect(() => { attachNow.current = attach; });
+  useEffect(() => (typedQuestions ? receiveQuotes((next) => attachNow.current(next)) : undefined), [typedQuestions]);
+
+  const cancelEdit = () => {
+    setEditing(null);
+    setQuote(null);
+    setText("");
+    input.current?.focus();
+  };
 
   async function onChip(chip: Chip) {
     const { row: launch } = chip;
@@ -315,11 +409,14 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
     }
     setText("");
     setMatches(null);
+    setQuote(null);
+    setEditing(null);
+    setClaiming(false);
   };
   const newCheck = () => {
     goHome();
     thread.reset();
-    if (atHome && !window.matchMedia("(pointer: coarse)").matches) input.current?.focus();
+    if (atHome && !coarse()) input.current?.focus();
   };
 
   /** Show a project again: in place if it is still in this chat, otherwise read afresh. */
@@ -405,22 +502,57 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
     onPick: (row) => enter(() => thread.openProject(row), true),
     onRetry: (turn) => {
       // The button that was pressed is about to go, so keep keyboard focus somewhere useful.
-      if (!window.matchMedia("(pointer: coarse)").matches) input.current?.focus();
+      if (!coarse()) input.current?.focus();
       thread.retry(turn);
     },
     onReopen: thread.reopen,
     onGradingDone: thread.gradingDone,
     onPlayingChange: setPlaying,
     tools: (project, only) => <ProjectTools project={visit.projects.find((item) => item.id === project.id) ?? project} kept={kept} onKeep={onKeep} only={only} />,
+    onAsk: typedQuestions ? (question, project) => enter(() => thread.send(question, { need, effort, about: project }), false, undefined, true) : null,
+    onCheckClaims: (message, project) => enter(() => thread.checkClaims(message, project, effort), false, undefined, true),
+    onUpdate: (id) => { if (newer) { thread.refresh(id, newer); setNewer(null); } },
+    onEdit: (turn) => {
+      if (turn.reply.type !== "agent") return;
+      setEditing(turn.id);
+      setQuote(turn.reply.ask.quote);
+      setText(turn.reply.ask.message);
+      input.current?.focus();
+    },
+    onSay: (message) => enter(() => thread.send(message, { need, effort }), false, undefined, true),
+    onQuestion: (question) => { if (about) enter(() => thread.ask(question, about), false, undefined, true); },
+    onSearch: (query) => enter(() => thread.look(query), false, undefined, true),
+    onSeeGrade: (id) => enter(() => thread.openProject({ id, n: nameOf(id) ?? `Project ${id}` }), false, undefined, true),
   };
 
-  const asked = turns.flatMap(({ reply }) => (reply.type === "answer" && reply.answer.projectId === subject?.project.project_id ? [reply.answer.question] : []));
-  const questions = subject ? nextQuestions(subject, asked) : [];
+  const nameOf = (id: string): string | null => (id === subject?.project.project_id ? subject.project.name : listed.find((row) => row.id === id)?.n) ?? null;
+  // The conversation can be about a project whose card is not open. Its record is then read for the ready answers.
+  const elsewhere = typedQuestions && focus && focus.id !== subject?.project.project_id ? focus.id : null;
+  const { grade } = useGrades(elsewhere ? [elsewhere] : []);
+  const focused = elsewhere ? grade(elsewhere) : null;
+  const about = focused ? (focused.status === "ready" ? focused.payload : null) : subject;
+  const aboutId = about?.project.project_id;
+  const asked = turns.flatMap(({ reply }) => (reply.type === "answer" && reply.answer.projectId === aboutId && reply.answer.question !== "check" ? [reply.answer.question] : []));
+  const questions = about ? nextQuestions(about, asked) : [];
+  const choices = [
+    ...visit.projects.map(({ id, name }) => ({ id, name })),
+    ...LAUNCH_PROJECTS.flatMap(({ id }) => { const row = listed.find((item) => item.id === id); return row ? [{ id, name: row.n }] : []; }),
+  ].filter((item, index, list) => item.id !== focus?.id && list.findIndex(({ id }) => id === item.id) === index).slice(0, 8);
+  const context: Omit<ReplyContext, "latest"> = {
+    payload: about, openProjectId: subject?.project.project_id ?? null, nameOf, updated: newer !== null,
+    gradeIdOf: (id) => (id === subject?.project.project_id ? subject.methodology.grade_id : null),
+  };
   const openReply = turns.find((turn) => turn.id === openId)?.reply;
   const showsHeading = openReply?.type === "project" && openReply.stage !== "loading" && openReply.stage !== "grading";
   const projectId = subject?.project.project_id;
   const here = view !== "chat" ? `${CHAT_HOME}/${view}` : chatting && projectId ? `/p/${projectId}` : CHAT_HOME;
   const signInHref = withReturn("/signin", here);
+  const claimable = LAUNCH_PROJECTS.flatMap(({ id }) => { const row = listed.find((item) => item.id === id); return row ? [{ id, name: row.n }] : []; });
+  const showStarts = () => {
+    const section = shell.current?.querySelector<HTMLElement>("#where-to-start");
+    section?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+    section?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+  };
   const [newest, before] = visit.projects;
   const nudge = visit.nudge === "showing" && viewer === "out" && subject && newest && before ? [before, newest] : null;
   const other = subject && !nudge ? visit.projects.find((project) => project.id !== projectId) : undefined;
@@ -429,7 +561,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
   const chatPlaceholder = typedQuestions ? "Ask a question" : "Type another project";
 
   const sidebar: SidebarProps = {
-    view, viewer, kept, signInHref, visit: visit.projects,
+    view, viewer, kept, outcomes, signInHref, visit: visit.projects,
     openId: chatting ? projectId : undefined,
     onNewCheck: newCheck,
     onProject: openRef,
@@ -438,6 +570,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
   };
 
   return (
+    <AskAboutContext value={typedQuestions ? attach : null}>
     <div ref={shell} className="fixed inset-x-0 top-[var(--ask-top,0px)] z-40 flex h-[var(--ask-height,100dvh)] bg-white">
       <DockedSidebar {...sidebar} open={docked} onHide={() => setDockedOpen(false)} />
       <SidebarDrawer {...sidebar} open={drawer} onClose={() => setDrawer(false)} />
@@ -492,17 +625,22 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
             <div className="relative min-h-0 flex-1">
               {!showsHeading && <h1 className="sr-only">CRUX chat</h1>}
               <div ref={scroller} onScroll={onScroll} role="region" aria-label="Conversation" tabIndex={0} className="ask-thread h-full overflow-y-auto overscroll-contain outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-crux-green-mid">
-                <ol className="mx-auto w-full max-w-[768px] px-4 pt-4 sm:px-6">
+                <ol data-ask="" className="mx-auto w-full max-w-[768px] px-4 pt-4 sm:px-6">
                   {turns.map((turn) => (
                     <li
                       key={turn.id}
                       data-turn={turn.id}
+                      data-ask-project={turn.reply.type === "agent" ? turn.reply.ask.project?.id : turn.reply.type === "project" ? turn.reply.projectId : turn.reply.type === "answer" ? turn.reply.answer.projectId : undefined}
                       tabIndex={-1}
-                      ref={turn === last ? lastTurn : undefined}
-                      className={cn("pb-10 outline-none", turn === last && "min-h-[var(--ask-turn,0px)]")}
+                      ref={turn === lastReply ? lastTurn : undefined}
+                      className={cn("pb-10 outline-none", turn === lastReply && "min-h-[var(--ask-turn,0px)]")}
                     >
                       {turn.said !== null && (
-                        <div className="mb-6 flex justify-end">
+                        <div className="mb-6 flex flex-col items-end">
+                          {turn.reply.type === "agent" && turn.reply.ask.mode === "check_claims" && <p className="mb-1.5 text-[13px] leading-5 text-crux-text-secondary">What you were told</p>}
+                          {turn.reply.type === "agent" && turn.reply.ask.quote && (
+                            <p className="ask-in mb-1.5 line-clamp-3 max-w-[85%] break-words border-l-2 border-crux-green pl-3 text-[14px] leading-5 text-crux-text-secondary sm:max-w-[70%]"><span className="sr-only">About: </span>{turn.reply.ask.quote.text}</p>
+                          )}
                           <p className="ask-in max-w-[85%] whitespace-pre-wrap break-words rounded-3xl bg-crux-green-tint px-5 py-2.5 text-[16px] leading-6 text-crux-green-deep sm:max-w-[70%]">
                             <span className="sr-only">You: </span>{turn.said}
                           </p>
@@ -510,8 +648,9 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
                       )}
                       <div className="min-w-0 break-words">
                         <span className="sr-only">CRUX: </span>
-                        <ReplyView turn={turn} open={turn.id === openId} hasSubject={subject !== null} actions={actions} />
+                        <ReplyView turn={turn} open={turn.id === openId} hasSubject={subject !== null} context={{ ...context, latest: turn === lastReply }} actions={actions} />
                       </div>
+                      {turn === lastReply && turn.reply.type !== "project" && <span data-end="" aria-hidden className="block h-px" />}
                     </li>
                   ))}
                 </ol>
@@ -547,10 +686,21 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
                   </div>
                 )}
                 <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-gradient-to-t from-white to-transparent" />
-                <div className="-mx-4 sm:-mx-6">
-                  <div role="group" aria-label={subject ? `Questions about ${subject.project.name}` : "Suggested questions"} className="ask-scroll-x ask-fade-end flex min-h-11 gap-2 overflow-x-auto px-4 sm:px-6">
-                    {subject && questions.map((question) => (
-                      <button key={question} type="button" onClick={() => enter(() => thread.ask(question, subject))} className={cn(CHIP, "ask-in")}>
+                <div className="-mx-4 flex min-h-11 items-start gap-2 pl-4 sm:-mx-6 sm:pl-6">
+                  {typedQuestions && (
+                    <FocusMenu
+                      current={focus && { id: focus.id, name: focus.name }}
+                      others={choices}
+                      onSwitch={(item) => { thread.setFocus({ builder: null, area: null, ...item }); input.current?.focus(); }}
+                      onCompare={(item) => { if (focus) actions.onSay(`Compare ${focus.name} with ${item.name}`); }}
+                    />
+                  )}
+                  <div role="group" aria-label={about ? `Questions about ${about.project.name}` : "Suggested questions"} className="ask-scroll-x ask-fade-end flex min-h-11 min-w-0 flex-1 gap-2 overflow-x-auto pr-4 sm:pr-6">
+                    {typedQuestions && subject && about === subject && (subject.starting_points?.length ?? 0) > 0 && (
+                      <button type="button" onClick={showStarts} className={cn(CHIP, "ask-in")}>Where to start</button>
+                    )}
+                    {about && questions.map((question) => (
+                      <button key={question} type="button" onClick={() => enter(() => thread.ask(question, about), false, undefined, true)} className={cn(CHIP, "ask-in")}>
                         {QUESTIONS[question]}
                       </button>
                     ))}
@@ -569,8 +719,12 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
                 onSend={onSend}
                 onStop={chatting && busy ? thread.stop : undefined}
                 onArrowDown={matches?.length ? () => picker.current?.querySelector("button")?.focus() : undefined}
-                label={chatting ? chatLabel : HOME_LABEL}
-                placeholder={chatting ? chatPlaceholder : HOME_LABEL}
+                quote={quote}
+                extra={typedQuestions ? <EffortMenu className={chatting ? undefined : "max-sm:hidden"} /> : undefined}
+                onRemoveQuote={() => { setQuote(null); input.current?.focus(); }}
+                onCancelEdit={editing !== null ? cancelEdit : undefined}
+                label={quote ? "Ask about this" : chatting ? chatLabel : HOME_LABEL}
+                placeholder={quote ? "Ask about this" : chatting ? chatPlaceholder : HOME_LABEL}
               />
             </div>
             {chatting && <p className="mt-2 text-center text-[12px] leading-4 text-crux-text-secondary [@media(max-height:500px)]:hidden">Preview, not a valuation. This chat isn’t saved.</p>}
@@ -589,6 +743,33 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
               ) : !indexDown && (
                 <p className="text-center text-[14px] leading-6 text-crux-text-secondary">No match in the Ahmedabad catalog so far. Keep typing, or send it as it is.</p>
               )}
+              {typedQuestions && matches === null && !indexDown && claimable.length > 0 && (
+                <div className="mx-auto mt-6 max-w-[640px]">
+                  {claiming ? <ClaimBox projects={claimable} onCheck={actions.onCheckClaims} className="ask-in" /> : (
+                    <button type="button" onClick={() => setClaiming(true)} className="ask-in flex min-h-14 w-full touch-manipulation items-center gap-3.5 rounded-[var(--radius-panel)] border border-crux-border bg-white px-5 py-3 text-left transition-colors duration-150 hover:border-crux-green-mid hover:bg-crux-green-tint motion-reduce:transition-none">
+                      <ClipboardCheck aria-hidden size={20} className="shrink-0 text-crux-green-dark" />
+                      <span className="min-w-0 flex-1 text-[15px] leading-6 text-crux-text-primary"><strong className="font-semibold">Check what they told you.</strong> Paste the builder’s or broker’s message.</span>
+                      <ArrowRight aria-hidden size={18} className="shrink-0 text-crux-green-dark" />
+                    </button>
+                  )}
+                  {starts.length > 0 && (
+                    <section aria-labelledby="home-starts" className="ask-in mt-7">
+                      <h2 id="home-starts" className="text-[15px] font-semibold text-crux-text-primary">Or start with something CRUX noticed</h2>
+                      <ul className="mt-3 space-y-3">
+                        {starts.map(({ projectId, projectName, point }) => (
+                          <li key={projectId}>
+                            <button type="button" onClick={() => enter(() => thread.send(point.ask_crux, { need, effort, about: { id: projectId, name: projectName } }))} className="w-full touch-manipulation rounded-[var(--radius-card)] border border-crux-border bg-white p-4 text-left transition-colors duration-150 hover:border-crux-green-mid hover:bg-crux-green-tint motion-reduce:transition-none sm:p-5">
+                              <Tone tone={point.tone} about={projectName} />
+                              <span className="mt-2 block text-[16px] font-semibold leading-6 text-crux-text-primary">{point.saw}</span>
+                              <span className="mt-1.5 flex items-center gap-2 text-[14px] font-medium leading-5 text-crux-green-dark">{point.ask_crux}<ArrowRight aria-hidden size={15} className="shrink-0" /></span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  )}
+                </div>
+              )}
               <div className="mt-6 space-y-2 text-center text-[13px] leading-5 text-crux-text-secondary">
                 {indexDown
                   ? <p>The project service is unavailable right now. Try again shortly; no grade has been guessed.</p>
@@ -599,9 +780,10 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
           )}
         </main>
         <p className="sr-only" role="status" aria-live="polite">
-          {chatting ? announcement(last) : matches === null ? "" : `${matches.length} matching projects.`}
+          {chatting ? announcement(lastReply) : matches === null ? "" : `${matches.length} matching projects.`}
         </p>
       </div>
     </div>
+    </AskAboutContext>
   );
 }

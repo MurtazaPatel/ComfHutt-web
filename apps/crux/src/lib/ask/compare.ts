@@ -1,5 +1,5 @@
 import { CHECK_ORDER, formatDate } from "@/components/fg1/format";
-import { gradeText } from "./trial";
+import { payloadResult, scoredCount } from "@/lib/fg1/result";
 import type { CheckCode, GradePayload } from "@/lib/fg1/types";
 
 export const MAX_COMPARE = 3;
@@ -24,11 +24,6 @@ const CHECK_NAMES: Record<CheckCode, string> = {
   X: "Neighbourhood", P: "Price", Z: "Land potential",
 };
 
-export function resultText(payload: GradePayload): string {
-  if (payload.display_mode === "lettered" && payload.grade_letter) return gradeText(payload.project.project_id, payload.grade_letter);
-  return payload.display_mode === "scorecard" ? "Scorecard" : "Not graded yet";
-}
-
 function checkCell(payload: GradePayload, id: CheckCode): CompareCell {
   const check = payload.checks.find((item) => item.check_id === id);
   if (check?.state === "scored" && check.score !== null) {
@@ -49,11 +44,11 @@ export function buildComparison(payloads: GradePayload[]): { result: CompareRow[
   return {
     result: [
       row("result", "Result", (payload) => ({
-        text: resultText(payload),
+        text: payloadResult(payload),
         detail: payload.display_mode === "not_graded" ? payload.not_graded_reason ?? undefined : undefined,
         scored: payload.display_mode !== "not_graded",
       })),
-      row("count", "Checks scored", (payload) => ({ text: `${payload.checks.filter((check) => check.state === "scored").length} of 7`, scored: true })),
+      row("count", "Checks scored", (payload) => ({ text: `${scoredCount(payload)} of 7`, scored: true })),
     ],
     checks: CHECK_ORDER.map((id) => row(id, payloads.flatMap((payload) => payload.checks.find((check) => check.check_id === id)?.name ?? [])[0] ?? CHECK_NAMES[id], (payload) => checkCell(payload, id))),
     dates: [
@@ -61,7 +56,9 @@ export function buildComparison(payloads: GradePayload[]): { result: CompareRow[
         text: project.rera_completion_date ? formatDate(project.rera_completion_date) : "Not in the record",
         scored: Boolean(project.rera_completion_date),
       })),
-      row("checked", "Records last checked", (payload) => ({ text: formatDate(payload.records_checked_at), scored: true })),
+      row("graded", "Graded on", (payload) => (payload.display_mode === "not_graded"
+        ? { text: "Not graded yet", scored: false } : { text: formatDate(payload.graded_at), scored: true })),
+      row("checked", "Records read", (payload) => ({ text: formatDate(payload.records_checked_at), scored: true })),
     ],
   };
 }

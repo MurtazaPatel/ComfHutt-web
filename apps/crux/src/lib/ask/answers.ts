@@ -27,9 +27,12 @@ export interface AnswerPoint {
 }
 
 export interface Answer {
-  question: QuestionId;
+  /** "check" explains one check, for words picked out of it. It is not one of the suggested questions. */
+  question: QuestionId | "check";
   projectId: string;
   projectName: string;
+  /** The grade it was built from, so an answer from before an update can say so. */
+  gradeId: string;
   lead: AnswerPoint;
   points: AnswerPoint[];
   /** Fixed closing line, never a finding. */
@@ -73,13 +76,13 @@ export function questionsFor(payload: GradePayload): QuestionId[] {
 function recordSource(payload: GradePayload): AnswerSource {
   return {
     name: "GujRERA public records",
-    dated: `last checked ${formatDate(payload.records_checked_at)}`,
+    dated: `records read ${formatDate(payload.records_checked_at)}`,
     url: safeHttpUrl(payload.facts?.rera_source_url ?? null),
   };
 }
 
 function gradeSource(payload: GradePayload): AnswerSource {
-  return { name: "CRUX stored grade", dated: `graded ${formatDate(payload.graded_at)}`, url: null };
+  return { name: "CRUX stored grade", dated: `graded on ${formatDate(payload.graded_at)}`, url: null };
 }
 
 function checkSources(check: PayloadCheck, payload: GradePayload): AnswerSource[] {
@@ -288,6 +291,29 @@ function askBuilder(payload: GradePayload): Pick<Answer, "lead" | "points" | "cl
   };
 }
 
+/** One check in the record's own words, with its caution and sources. */
+export function explainCheck(checkId: CheckCode, payload: GradePayload): Answer | null {
+  const check = payload.checks.find((item) => item.check_id === checkId);
+  if (!check) return null;
+  const { project } = payload;
+  const scored = payload.display_mode !== "not_graded" && check.state === "scored" && check.score !== null;
+  const text = scored ? [sentence(check.headline), check.reason ? sentence(check.reason) : ""].filter(Boolean).join(" ") : sentence(gapReason(check));
+  return {
+    question: "check", projectId: project.project_id, projectName: project.name, gradeId: payload.methodology.grade_id, points: [],
+    lead: { label: scored ? `${check.name}, ${Math.round(check.score!)} of 100` : check.name, text, sources: checkSources(check, payload) },
+  };
+}
+
+/** The suggested question a typed one is plainly about, for when only the plain answers are there. */
+export function closestQuestion(text: string): QuestionId | null {
+  const asked = text.toLowerCase();
+  if (/\b(?:on time|late|delay\w*|possession|completion|finish\w*|ready|handover)\b/.test(asked)) return "on_time";
+  if (/\b(?:ask|question\w*)\b.*\b(?:builder|broker|developer|site visit)\b/.test(asked)) return "ask_builder";
+  if (/\b(?:missing|gaps?|not (?:checked|searched|scored)|unchecked|incomplete)\b/.test(asked)) return "missing";
+  if (/\b(?:grade|score|letter|rating)\b/.test(asked)) return "why";
+  return null;
+}
+
 const BUILDERS = { why, on_time: onTime, missing, ask_builder: askBuilder };
 
 export function buildAnswer(question: QuestionId, payload: GradePayload): Answer {
@@ -295,11 +321,12 @@ export function buildAnswer(question: QuestionId, payload: GradePayload): Answer
     question,
     projectId: payload.project.project_id,
     projectName: payload.project.name,
+    gradeId: payload.methodology.grade_id,
     ...BUILDERS[question](payload),
   };
 }
 
 /** Stable text for one source, used for display and to spot repeats. */
 export function sourceText(source: AnswerSource): string {
-  return `${source.name}, ${source.dated}`;
+  return source.dated ? `${source.name}, ${source.dated}` : source.name;
 }

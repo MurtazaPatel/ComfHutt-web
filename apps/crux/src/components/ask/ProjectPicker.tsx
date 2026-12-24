@@ -1,14 +1,8 @@
 "use client";
 
 import type { KeyboardEvent, Ref } from "react";
-import { gradeText } from "@/lib/ask/trial";
+import { resultLabel, rowDates } from "@/lib/fg1/result";
 import type { PublicIndexRow } from "@/lib/fg1/types";
-
-function resultMode(row: PublicIndexRow) {
-  if (row.m === "lettered") return row.g ? gradeText(row.id, row.g) : "Letter grade";
-  if (row.m === "scorecard") return "Scorecard";
-  return "Not graded yet";
-}
 
 export interface ProjectPickerProps {
   rows: PublicIndexRow[];
@@ -55,8 +49,9 @@ export function ProjectPicker({ rows, onPick, listRef, onLeave }: ProjectPickerP
                 <span className="mt-0.5 block break-words text-[13px] text-crux-text-secondary">
                   {detail}{repeated && `${detail ? ", " : ""}record ${row.id}`}
                 </span>
+                {rowDates(row) && <span className="mt-0.5 block text-[12px] leading-5 text-crux-text-secondary">{rowDates(row)}</span>}
               </span>
-              <span className="shrink-0 text-[13px] text-crux-text-secondary">{resultMode(row)}</span>
+              <span className="shrink-0 text-[13px] text-crux-text-secondary">{resultLabel(row.id, row.m, row.g)}</span>
             </button>
           </li>
         );

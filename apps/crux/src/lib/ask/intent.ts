@@ -1,9 +1,10 @@
 import { normalizeSearchText } from "@/lib/fg1/search";
+import type { Fg1DataProvider } from "@/lib/fg1/provider";
 import type { PublicIndexRow } from "@/lib/fg1/types";
 import { QUESTIONS, type QuestionId } from "./answers";
 
-/** Longest message the box accepts. Project names and short questions fit well inside it. */
-export const MAX_MESSAGE = 300;
+/** Longest message the box accepts: the same limit the answering service has. */
+export const MAX_MESSAGE = 600;
 /** How many matches the chat lists before asking the buyer to narrow the search. */
 export const MAX_CHOICES = 8;
 
@@ -69,4 +70,31 @@ export function topAreas(rows: readonly PublicIndexRow[], limit: number): string
     if (area) counts.set(area, (counts.get(area) ?? 0) + 1);
   }
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit).map(([area]) => area);
+}
+
+/** Words that are also questions about a grade. On their own they are asked, not looked up as a name. */
+const PLAIN_WORDS = new Set([
+  "land", "price", "legal", "builder", "location", "delivery", "paperwork", "neighbourhood", "metro", "school", "schools", "hospital",
+  "court", "case", "cases", "loan", "money", "hello", "thanks", "thank", "help", "risk", "risks", "grade", "score", "compare", "start",
+  "summary", "more", "next", "okay", "please", "ahmedabad", "gujarat", "residency", "heights", "tower", "towers", "home", "homes", "flat", "flats",
+]);
+
+/**
+ * The name, when a message is nothing but the name of a project, builder or area in the index (or its number).
+ * Then its stored grade opens at once. Everything else is a question and goes to the answering service.
+ */
+export async function namesProject(text: string, provider: Pick<Fg1DataProvider, "getIndex">): Promise<string | null> {
+  const trimmed = text.trim();
+  if (/[?!\n]/.test(trimmed) || trimmed.length > 80) return null;
+  const query = trimmed.replace(LEAD_IN, "").trim();
+  const typed = normalizeSearchText(query).split(" ").filter(Boolean);
+  if (typed.length === 0) return null;
+  const { data } = await provider.getIndex();
+  if (/^\d{3,10}$/.test(query)) return data.rows.some((row) => row.id === query) ? query : null;
+  if (typed.every((word) => word.length < 4 || PLAIN_WORDS.has(word)) && !data.rows.some((row) => normalizeSearchText(row.n) === typed.join(" "))) return null;
+  const named = data.rows.some((row) => [row.n, row.b, row.a].some((value) => {
+    const known = normalizeSearchText(value ?? "").split(" ");
+    return typed.every((word) => known.includes(word));
+  }));
+  return named ? query : null;
 }

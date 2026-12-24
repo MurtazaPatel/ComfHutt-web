@@ -5,6 +5,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 /** Space kept above a turn when it is brought to the top of the thread. */
 const TOP_GAP = 16;
 const NEAR = 64;
+/** The quickest the page moves by itself, in pixels a millisecond. */
+const FASTEST = 1.8;
 
 // The server render needs no measuring, and React warns about layout effects there.
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -21,9 +23,13 @@ export function prefersReducedMotion(): boolean {
  *   and means a reply landing inside it never shifts the page.
  * - While steps play, the thread follows them only if the reader has not
  *   scrolled away. Scrolling up stops it until they return.
- * - If the newest turn is out of sight below, `away` is true.
+ * - A written answer starts under its question. Once it grows past the box, the page follows its end in one even
+ *   motion. Scrolling up at any time stops that; the arrow, or reaching the end again, starts it.
+ * - If the newest turn, or the end of an answer being read, is out of sight below, `away` is true.
  */
-export function useThreadScroll({ active, lastId, openId, lastStage }: {
+export function useThreadScroll({ active, lastId, openId, lastStage, writing }: {
+  /** True while an answer is being written into the newest turn. */
+  writing: boolean;
   active: boolean;
   lastId: number | null;
   openId: number | null;
@@ -34,6 +40,12 @@ export function useThreadScroll({ active, lastId, openId, lastStage }: {
   const wasActive = useRef(active);
   const following = useRef(true);
   const previousTop = useRef(0);
+  /** The reader asked to stay with the end of the answer. */
+  const sticking = useRef(false);
+  /** The box shrinks just after a question is sent. Until it has, the question is held at the top. */
+  const settling = useRef(0);
+  const gliding = useRef(0);
+  const isWriting = useRef(writing);
   const seenId = useRef<number | null>(lastId);
   const seenOpen = useRef(openId);
   const seenStage = useRef(lastStage);
@@ -60,24 +72,75 @@ export function useThreadScroll({ active, lastId, openId, lastStage }: {
     box.scrollTo({ top, behavior: "smooth" });
   }, []);
 
+  /** How far the end of a written answer is below the fold. Zero for a grade, which is read from the top. */
+  const endBelow = useCallback(() => {
+    const box = scroller.current;
+    const end = lastTurn.current?.querySelector("[data-end]");
+    return box && end ? end.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom + TOP_GAP : 0;
+  }, []);
+
+  /**
+   * Keep the end in view. The page covers a part of the distance at a time and never moves faster than an eye can
+   * follow, so growing text carries it along and never jerks it. Timed by the clock, so every screen feels the same.
+   */
+  const follow = useCallback(() => {
+    if (gliding.current) return;
+    let last = performance.now();
+    const step = (now: number) => {
+      gliding.current = 0;
+      const passed = Math.min(Math.max(now - last, 1), 34);
+      last = now;
+      const box = scroller.current;
+      const left = endBelow();
+      if (!box || !sticking.current || left < 1) return;
+      const before = box.scrollTop;
+      box.scrollTop += prefersReducedMotion() ? left : Math.max(1, Math.min(left * (1 - Math.exp(-passed / 95)), passed * FASTEST));
+      if (box.scrollTop > before) gliding.current = requestAnimationFrame(step);
+    };
+    gliding.current = requestAnimationFrame(step);
+  }, [endBelow]);
+  useEffect(() => () => cancelAnimationFrame(gliding.current), []);
+
   const jump = useCallback(() => {
+    const box = scroller.current;
+    if (!box) return;
     following.current = true;
-    goTo(turnTop(), true);
-  }, [goTo, turnTop]);
+    if (turnTop() > box.scrollTop + box.clientHeight - 48) goTo(turnTop(), true);
+    else {
+      sticking.current = true;
+      // Skip the middle of a long way, as for every other move.
+      const skip = endBelow() - box.clientHeight * 0.5;
+      if (skip > 0) box.scrollTop += skip;
+      follow();
+    }
+  }, [endBelow, follow, goTo, turnTop]);
 
   const measureAway = useCallback(() => {
     const box = scroller.current;
-    if (box) setAway(turnTop() > box.scrollTop + box.clientHeight - 48);
-  }, [turnTop]);
+    if (box) setAway(turnTop() > box.scrollTop + box.clientHeight - 48 || (!sticking.current && endBelow() > NEAR));
+  }, [endBelow, turnTop]);
 
   const onScroll = useCallback(() => {
     const box = scroller.current;
     if (!box) return;
-    if (box.scrollTop < previousTop.current - 2) following.current = false;
+    // A line folding away can pull the end of the page up. That is not the reader scrolling.
+    const pulledUp = box.scrollHeight - box.scrollTop - box.clientHeight < 2;
+    if (box.scrollTop < previousTop.current - 2 && !pulledUp) {
+      following.current = false;
+      sticking.current = false;
+    }
     if (box.scrollHeight - box.scrollTop - box.clientHeight < NEAR) following.current = true;
+    // Back at the end of an answer still being written: follow it again.
+    if (isWriting.current && box.scrollTop > previousTop.current && Math.abs(endBelow()) < NEAR) sticking.current = true;
     previousTop.current = box.scrollTop;
     measureAway();
-  }, [measureAway]);
+  }, [endBelow, measureAway]);
+
+  // Before the effect that greets a new turn, so that one knows whether an answer is being written.
+  useIsoLayoutEffect(() => {
+    if (writing && !isWriting.current) sticking.current = true;
+    isWriting.current = writing;
+  }, [writing]);
 
   // Coming back from another screen: return to the project that is open, not to the top of the chat.
   useIsoLayoutEffect(() => {
@@ -94,6 +157,8 @@ export function useThreadScroll({ active, lastId, openId, lastStage }: {
     if (lastId === null || lastId === seenId.current) return;
     seenId.current = lastId;
     following.current = true;
+    sticking.current = isWriting.current;
+    settling.current = Date.now() + 700;
     goTo(turnTop(), true);
   }, [goTo, lastId, turnTop]);
 
@@ -131,12 +196,14 @@ export function useThreadScroll({ active, lastId, openId, lastStage }: {
       if (seenStage.current === "grading" && following.current) {
         goTo(Math.max(turnTop(), box.scrollHeight - box.clientHeight), true);
       }
+      if (following.current && isWriting.current && Date.now() < settling.current && endBelow() < 0) goTo(turnTop(), true);
+      else if (sticking.current && endBelow() > 0) follow();
       measureAway();
     });
     observer.observe(box);
     observer.observe(content);
     return () => observer.disconnect();
-  }, [active, goTo, measureAway, turnTop]);
+  }, [active, endBelow, follow, goTo, measureAway, turnTop]);
 
   return { scroller, lastTurn, onScroll, away, jump };
 }

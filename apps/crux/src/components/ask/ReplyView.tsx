@@ -9,12 +9,17 @@ import type { GradePayload, PublicIndexRow } from "@/lib/fg1/types";
 import { NO_ADVICE } from "@/lib/ask/answers";
 import { MAX_CHOICES } from "@/lib/ask/intent";
 import { refFrom, type ProjectRef } from "@/lib/ask/project-ref";
-import { gradeText, isTrial } from "@/lib/ask/trial";
+import { isTrial } from "@/lib/ask/trial";
+import { payloadResult } from "@/lib/fg1/result";
+import { AgentAnswer, type AgentActions } from "./AgentAnswer";
 import { AnswerView } from "./AnswerView";
+import { ClaimBox } from "./ClaimCheck";
 import { ProjectPicker } from "./ProjectPicker";
+import { RecordExtras } from "./RecordExtras";
+import { StartingPoints } from "./StartingPoints";
 import type { ProjectReply, Reply, Turn } from "./useAskThread";
 
-export interface ReplyActions {
+export interface ReplyActions extends Omit<AgentActions, "onRetry"> {
   onPick: (row: PublicIndexRow) => void;
   onRetry: (turn: Turn) => void;
   onReopen: (id: number) => void;
@@ -22,15 +27,31 @@ export interface ReplyActions {
   onPlayingChange: (playing: boolean) => void;
   /** Save, Compare and Checklist for one project. Always below the result, never in place of any of it. */
   tools: (project: ProjectRef, only?: "checklist") => ReactNode;
+  /** Ask about a project from its own card. Null while typed questions are off. */
+  onAsk: ((question: string, project: { id: string; name: string }) => void) | null;
+  onCheckClaims: (text: string, project: { id: string; name: string }) => void;
+  /** Swap the card for the newer grade that was found. */
+  onUpdate: (id: number) => void;
+}
+
+/** What a reply needs to know about the rest of the conversation. */
+export interface ReplyContext {
+  latest: boolean;
+  /** The stored record of the project in focus. */
+  payload: GradePayload | null;
+  openProjectId: string | null;
+  nameOf: (id: string) => string | null;
+  /** Set when the open card's grade has been replaced on the server. */
+  updated: boolean;
+  /** The newest grade known for a project, by id. */
+  gradeIdOf: (id: string) => string | null;
 }
 
 const notified = (projectId?: string) => trackEvent("notify_signup", { project_id: projectId });
 
 export function outcome(reply: ProjectReply): string {
   if (reply.stage === "graded" || reply.stage === "grading") {
-    return reply.payload?.display_mode === "lettered" && reply.payload.grade_letter
-      ? gradeText(reply.projectId, reply.payload.grade_letter)
-      : "Scorecard";
+    return reply.payload ? payloadResult(reply.payload) : "Scorecard";
   }
   if (reply.stage === "not_graded") return "Not graded yet";
   if (reply.stage === "uncovered") return "Not in our records yet";
@@ -59,7 +80,7 @@ function Retry({ onClick }: { onClick: () => void }) {
   );
 }
 
-function ProjectView({ turn, reply, open, actions }: { turn: Turn; reply: ProjectReply; open: boolean; actions: ReplyActions }) {
+function ProjectView({ turn, reply, open, context, actions }: { turn: Turn; reply: ProjectReply; open: boolean; context: ReplyContext; actions: ReplyActions }) {
   const { payload, projectId, name, stage } = reply;
 
   if (stage === "loading") return <Waiting>Finding the stored checks for {name}…</Waiting>;
@@ -79,9 +100,25 @@ function ProjectView({ turn, reply, open, actions }: { turn: Turn; reply: Projec
     );
   }
 
+  const project = { id: projectId, name: payload?.project.name ?? name };
+  const { onAsk } = actions;
+  const guidance = payload && onAsk && (
+    <>
+      <StartingPoints payload={payload} onAsk={(question) => onAsk(question, project)} className="mt-8" />
+      <ClaimBox projects={[project]} onCheck={actions.onCheckClaims} className="my-8" />
+    </>
+  );
+  const update = context.updated && (
+    <div role="status" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-crux-green-dark bg-crux-green-tint py-2 pl-5 pr-2 text-[14px] leading-6 text-crux-green-deep">
+      <span>This grade was updated.</span>
+      <button type="button" onClick={() => actions.onUpdate(turn.id)} className="btn-crux"><RotateCw aria-hidden size={16} />Reload</button>
+    </div>
+  );
+
   if (payload && (stage === "grading" || stage === "graded")) {
     return (
       <>
+        {update}
         {reply.source === "fixture" && <p className="mb-3 text-[13px] text-crux-text-secondary">Development fixture data.</p>}
         {reply.source === "booth" && <p className="mb-3 text-[13px] text-crux-warning">Offline mode: showing the bundled booth copy.</p>}
         {isTrial(projectId) && (
@@ -115,11 +152,13 @@ function ProjectView({ turn, reply, open, actions }: { turn: Turn; reply: Projec
                 />
                 </div>
               }
+              afterSummary={guidance}
               onSubmitNotify={submitNotify}
               onNotify={notified}
               onCheckExpanded={(checkId) => trackEvent("check_expanded", { project_id: projectId, tag: checkId })}
             />
-            <p className="break-all font-mono text-[11px] leading-5 text-crux-text-muted">Method {payload.methodology.version}, {payload.methodology.hash}</p>
+            <RecordExtras payload={payload} />
+            <p className="mt-5 break-all font-mono text-[11px] leading-5 text-crux-text-muted">Method {payload.methodology.version}, {payload.methodology.hash}</p>
           </div>
         )}
       </>
@@ -129,9 +168,11 @@ function ProjectView({ turn, reply, open, actions }: { turn: Turn; reply: Projec
   if (payload && stage === "not_graded") {
     return (
       <>
+        {update}
         {reply.source === "fixture" && <p className="mb-3 text-[13px] text-crux-text-secondary">Development fixture data.</p>}
-        <NotGradedView className="ask-in bg-transparent! p-0! [&>div]:max-w-none" payload={payload} onSubmitNotify={submitNotify} onNotify={notified} />
+        <NotGradedView className="ask-in bg-transparent! p-0! [&>div]:max-w-none" payload={payload} afterSummary={guidance} onSubmitNotify={submitNotify} onNotify={notified} />
         <div className="mt-6">{actions.tools(refFrom(payload))}</div>
+        <RecordExtras payload={payload} />
       </>
     );
   }
@@ -170,15 +211,18 @@ function chooseLead(reply: Extract<Reply, { type: "choose" }>): string {
   return `${reply.rows.length} projects match “${reply.query}”. Which one?`;
 }
 
-export function ReplyView({ turn, open, hasSubject, actions }: { turn: Turn; open: boolean; hasSubject: boolean; actions: ReplyActions }) {
+export function ReplyView({ turn, open, hasSubject, context, actions }: { turn: Turn; open: boolean; hasSubject: boolean; context: ReplyContext; actions: ReplyActions }) {
   const { reply } = turn;
   switch (reply.type) {
     case "project":
-      return <ProjectView turn={turn} reply={reply} open={open} actions={actions} />;
+      return <ProjectView turn={turn} reply={reply} open={open} context={context} actions={actions} />;
+    case "agent":
+      return <AgentAnswer turn={turn} reply={reply} {...context} actions={actions} />;
     case "answer":
       return (
         <>
           <AnswerView answer={reply.answer} />
+          {(context.gradeIdOf(reply.answer.projectId) ?? reply.answer.gradeId) !== reply.answer.gradeId && <p className="mt-4 text-[13px] leading-5 text-crux-text-secondary">This answer is from before the grade was updated. Ask again for the present one.</p>}
           {reply.answer.question === "ask_builder" && reply.answer.points.length > 0 && (
             <div className="mt-5">{actions.tools({ id: reply.answer.projectId, name: reply.answer.projectName, builder: null, area: null }, "checklist")}</div>
           )}

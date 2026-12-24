@@ -1,14 +1,19 @@
 "use client";
 
-import { markTrial } from "@/lib/ask/trial";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { trackEvent, trackPageView } from "@/lib/fg1/analytics";
 import { PublicApiError } from "@/lib/fg1/api";
 import { getFg1DataProvider, type DataSource } from "@/lib/fg1/provider";
-import type { GradePayload, PublicIndexRow } from "@/lib/fg1/types";
+import type { BuyerNeed, GradePayload, PublicIndexRow } from "@/lib/fg1/types";
 import type { ServerGradeResult } from "@/lib/fg1-server";
 import { buildAnswer, QUESTIONS, type Answer, type QuestionId } from "@/lib/ask/answers";
-import { MAX_CHOICES, readIntent, resolveMatches } from "@/lib/ask/intent";
+import { AgentError, askAgent, type AgentClaim, type AgentEvent, type AgentStatement, type FailureKind } from "@/lib/ask/agent";
+import type { Effort } from "@/lib/ask/effort";
+import { readGrade } from "@/lib/ask/grades";
+import { MAX_CHOICES, namesProject, readIntent, resolveMatches } from "@/lib/ask/intent";
+import { refFrom, type ProjectRef } from "@/lib/ask/project-ref";
+import type { Quote } from "@/lib/ask/quote";
+import { markTrial } from "@/lib/ask/trial";
 
 export type ProjectStage =
   | "loading" | "grading" | "graded" | "not_graded" | "uncovered" | "suppressed" | "failed";
@@ -25,8 +30,37 @@ export interface ProjectReply {
   showSteps: boolean;
 }
 
+/** What was asked, kept so the same question can be tried again or changed. In memory only, like the whole chat. */
+export interface AgentAsk {
+  message: string;
+  quote: Quote | null;
+  mode: "ask" | "check_claims";
+  /** The project it was about when it was asked. */
+  project: { id: string; name: string } | null;
+  need: BuyerNeed | null;
+  effort: Effort;
+}
+
+export interface AgentReply {
+  type: "agent";
+  ask: AgentAsk;
+  phase: "working" | "done" | "stopped" | "failed";
+  /** What the service said it was doing, in order. */
+  steps: string[];
+  /** True while the newest step came after the newest statement. */
+  stepIsNews: boolean;
+  statements: AgentStatement[];
+  claims: AgentClaim[];
+  followUps: string[];
+  outcome: "answered" | "declined" | "unavailable" | null;
+  notice: string | null;
+  failure: { kind: FailureKind; retryAfterS: number | null } | null;
+  left: number | null;
+}
+
 export type Reply =
   | ProjectReply
+  | AgentReply
   | { type: "searching"; query: string }
   | { type: "choose"; query: string; rows: PublicIndexRow[]; more: boolean; exact: boolean }
   | { type: "no_match"; query: string }
@@ -57,6 +91,25 @@ function fromServer(projectId: string, result: ServerGradeResult): ProjectReply 
   return { ...base, stage: payload ? "not_graded" : "uncovered", reason: result.reason };
 }
 
+const starting = (ask: AgentAsk): AgentReply => ({
+  type: "agent", ask, phase: "working", steps: [], stepIsNews: false, statements: [], claims: [], followUps: [],
+  outcome: null, notice: null, failure: null, left: null,
+});
+
+function withEvent(reply: AgentReply, event: AgentEvent): AgentReply {
+  switch (event.type) {
+    case "status": return reply.steps.at(-1) === event.text ? reply : { ...reply, steps: [...reply.steps, event.text].slice(-20), stepIsNews: true };
+    case "statement": return { ...reply, statements: [...reply.statements, event.statement], stepIsNews: false };
+    case "claim": return { ...reply, claims: [...reply.claims.filter((claim) => claim.id !== event.claim.id), event.claim], stepIsNews: false };
+    case "follow_ups": return { ...reply, followUps: event.items };
+  }
+}
+
+/** After the service says it is off, typed questions go straight to the plain answers for this long. */
+const OFF_MS = 60_000;
+/** Deciding whether a message only names a project must never hold a question up. */
+const LOOKUP_MS = 600;
+
 /** An offline latch with an empty bundle must read as "can't reach it", never as "no such project". */
 async function reachableProvider() {
   const provider = getFg1DataProvider();
@@ -73,14 +126,26 @@ export function useAskThread(options: {
   initial?: { projectId: string; result: ServerGradeResult };
   /** Called with each project that opens, so the address bar can follow it. */
   onProject: (projectId: string) => void;
+  /** Typed questions go to the answering service. Off: plain rules decide what a message means. */
+  live?: boolean;
 }) {
-  const { initial, onProject } = options;
+  const { initial, onProject, live = false } = options;
   const [turns, setTurns] = useState<Turn[]>(() =>
     initial ? [{ id: 1, said: null, reply: fromServer(initial.projectId, initial.result) }] : [],
   );
   /** One project card is open at a time; suggested questions are about that one. */
   const [openId, setOpenId] = useState<number | null>(initial ? 1 : null);
+  /** The project the conversation is about now. It can move on without that project's card being open. */
+  const [focus, setFocus] = useState<ProjectRef | null>(() => {
+    const payload = initial && "payload" in initial.result ? initial.result.payload : null;
+    return payload ? refFrom(payload) : null;
+  });
   const nextId = useRef(2);
+  /** The sealed token for the conversation so far, and the one each question was asked with. */
+  const token = useRef<string | null>(null);
+  const tokenBefore = useRef(new Map<number, string | null>());
+  const running = useRef<{ id: number; line: AbortController } | null>(null);
+  const offUntil = useRef(0);
   /** Turns whose request was stopped or cleared. A late response for them is dropped. */
   const cancelled = useRef(new Set<number>());
   const latest = useRef(1);
@@ -102,12 +167,12 @@ export function useAskThread(options: {
     setReply(id, { ...base, stage: "loading" });
     setOpenId(id);
     try {
-      const provider = await reachableProvider();
-      const response = await provider.getGrade(projectId);
+      await reachableProvider();
+      const response = await readGrade(projectId);
       if (cancelled.current.has(id)) return;
       if (response.offline) trackEvent("offline_mode", { project_id: projectId });
-      const { status } = response.data;
-      const payload = markTrial(response.data.payload);
+      const { status, payload } = response;
+      if (latest.current === id) setFocus(refFrom(payload));
       const loaded = { ...base, name: payload.project.name || name, payload, source: response.source };
       if (status === "graded") setReply(id, { ...loaded, stage: "grading" });
       else {
@@ -161,22 +226,127 @@ export function useAskThread(options: {
     addTurn(QUESTIONS[question], { type: "answer", answer: buildAnswer(question, payload) });
   }, [addTurn]);
 
-  const send = (text: string) => {
+  /** The rules used when no answering service is there: a suggested question, a name to look up, or a pointer. */
+  const sendPlain = (id: number, text: string, ask?: AgentAsk) => {
     const intent = readIntent(text);
-    if (intent.kind === "suggested" && subject) {
-      addTurn(text, { type: "answer", answer: buildAnswer(intent.question, subject) });
-    } else if (intent.kind === "search") {
-      void search(addTurn(text, { type: "searching", query: intent.query }), intent.query);
-    } else {
-      addTurn(text, { type: "pointer", advice: intent.kind === "question" && intent.advice });
+    if (ask && intent.kind === "question") {
+      // The service is off. The question stays an open one, with the nearest stored answer under it.
+      setReply(id, { ...starting(ask), phase: "failed", failure: { kind: "off", retryAfterS: null } });
+      return;
     }
+    if (intent.kind === "suggested" && subject) setReply(id, { type: "answer", answer: buildAnswer(intent.question, subject) });
+    else if (intent.kind === "search") void search(id, intent.query);
+    else setReply(id, { type: "pointer", advice: intent.kind === "question" && intent.advice });
+  };
+
+  const patchAgent = useCallback((id: number, line: AbortController, change: (reply: AgentReply) => AgentReply) => {
+    // Only the question now running may write. A stopped or replaced one has nothing more to say.
+    if (running.current?.line !== line) return;
+    setTurns((current) => current.map((turn) => (turn.id === id && turn.reply.type === "agent" ? { ...turn, reply: change(turn.reply) } : turn)));
+  }, []);
+
+  /** Ends whatever answer is being written, keeping what has arrived. */
+  const halt = useCallback(() => {
+    const work = running.current;
+    if (!work) return;
+    running.current = null;
+    work.line.abort();
+    setTurns((current) => current.map((turn) => (turn.id === work.id && turn.reply.type === "agent" && turn.reply.phase === "working"
+      ? { ...turn, reply: { ...turn.reply, phase: "stopped" } } : turn)));
+  }, []);
+
+  // Leaving the page ends the work on the server too.
+  useEffect(() => () => { running.current?.line.abort(); running.current = null; }, []);
+
+  const runAgent = async (id: number, ask: AgentAsk) => {
+    const line = new AbortController();
+    running.current = { id, line };
+    cancelled.current.delete(id);
+    const thread = tokenBefore.current.get(id) ?? null;
+    setReply(id, starting(ask));
+    if (ask.mode === "ask" && !ask.quote) {
+      const query = await Promise.race([
+        namesProject(ask.message, getFg1DataProvider()),
+        new Promise<null>((resolve) => { setTimeout(resolve, LOOKUP_MS, null); }),
+      ]).catch(() => null);
+      if (running.current?.line !== line) return;
+      if (query) {
+        running.current = null;
+        void search(id, query);
+        return;
+      }
+    }
+    try {
+      const done = await askAgent({
+        message: ask.message, projectId: ask.project?.id ?? null, thread, need: ask.need, mode: ask.mode, effort: ask.effort,
+        quote: ask.quote && { text: ask.quote.text, about: ask.quote.about, projectId: ask.quote.projectId },
+      }, { signal: line.signal, onEvent: (event) => patchAgent(id, line, (reply) => withEvent(reply, event)) });
+      if (running.current?.line !== line) return;
+      if (done.thread) token.current = done.thread;
+      patchAgent(id, line, (reply) => ({ ...reply, phase: "done", outcome: done.outcome, notice: done.notice, left: done.left }));
+      const about = done.projectId;
+      if (about && about !== ask.project?.id) {
+        const index = await getFg1DataProvider().getIndex().catch(() => null);
+        const row = index?.data.rows.find((item) => item.id === about);
+        if (row && latest.current === id) setFocus({ id: row.id, name: row.n, builder: row.b, area: row.a ?? row.d });
+      }
+    } catch (error) {
+      if (running.current?.line !== line) return;
+      const failure = error instanceof AgentError ? { kind: error.kind, retryAfterS: error.retryAfterS } : { kind: "network" as const, retryAfterS: null };
+      if (failure.kind === "off") offUntil.current = Date.now() + OFF_MS;
+      patchAgent(id, line, (reply) => ({ ...reply, phase: "failed", failure }));
+      if (failure.kind === "off" && ask.mode === "ask" && !ask.quote) sendPlain(id, ask.message, ask);
+    } finally {
+      if (running.current?.line === line) running.current = null;
+    }
+  };
+
+  /** Look a name up in the index, whatever else it might mean. */
+  const look = (query: string) => { halt(); void search(addTurn(query, { type: "searching", query }), query); };
+
+  /** One message from the box. A second one while an answer is being written ends the first. */
+  const send = (text: string, extra: { quote?: Quote | null; need?: BuyerNeed | null; effort?: Effort; about?: { id: string; name: string } } = {}) => {
+    const { quote = null, need = null, effort = "medium" } = extra;
+    halt();
+    const about = extra.about ?? (focus && { id: focus.id, name: focus.name });
+    const ask: AgentAsk = { message: text, quote, mode: "ask", project: about, need, effort };
+    if (extra.about && extra.about.id !== focus?.id) setFocus({ builder: null, area: null, ...extra.about });
+    const id = addTurn(text, starting(ask));
+    tokenBefore.current.set(id, token.current);
+    if (live && (quote || Date.now() >= offUntil.current)) void runAgent(id, ask);
+    else sendPlain(id, text, live ? ask : undefined);
+  };
+
+  /** Put a message someone was sent beside the record of one project. */
+  const checkClaims = (message: string, project: { id: string; name: string }, effort: Effort = "medium") => {
+    halt();
+    if (project.id !== focus?.id) setFocus({ builder: null, area: null, ...project });
+    const ask: AgentAsk = { message, quote: null, mode: "check_claims", project, need: null, effort };
+    const id = addTurn(message, starting(ask));
+    tokenBefore.current.set(id, token.current);
+    void runAgent(id, ask);
+  };
+
+  /** Ask the last question again in different words. Its old answer goes, and so does what it added to the conversation. */
+  const revise = (id: number, text: string, quote: Quote | null, effort: Effort) => {
+    const turn = turns.find((item) => item.id === id);
+    if (turn?.reply.type !== "agent") return;
+    halt();
+    token.current = tokenBefore.current.get(id) ?? null;
+    const ask = { ...turn.reply.ask, message: text, quote, effort };
+    setTurns((current) => current.map((item) => (item.id === id ? { ...item, said: text } : item)));
+    void runAgent(id, ask);
   };
 
   /** Run a failed or stopped request again, in place. */
   const retry = (turn: Turn) => {
     cancelled.current.delete(turn.id);
     const { reply } = turn;
-    if (reply.type === "project") void loadProject(turn.id, reply.projectId, reply.name);
+    if (reply.type === "agent") {
+      halt();
+      if (turn.id === latest.current) token.current = tokenBefore.current.get(turn.id) ?? null;
+      void runAgent(turn.id, reply.ask);
+    } else if (reply.type === "project") void loadProject(turn.id, reply.projectId, reply.name);
     else if (reply.type === "unreachable") void search(turn.id, reply.query);
     else if (reply.type === "stopped") {
       if ("query" in reply.retry) void search(turn.id, reply.retry.query);
@@ -185,11 +355,15 @@ export function useAskThread(options: {
   };
 
   const last = turns.at(-1);
-  const busy = last !== undefined && (last.reply.type === "searching" || (last.reply.type === "project" && last.reply.stage === "loading"));
+  const busy = last !== undefined && ((last.reply.type === "agent" && last.reply.phase === "working") || last.reply.type === "searching" || (last.reply.type === "project" && last.reply.stage === "loading"));
 
   const stop = () => {
     if (!last || !busy) return;
     const { reply } = last;
+    if (reply.type === "agent") {
+      halt();
+      return;
+    }
     const request: Request = reply.type === "project"
       ? { projectId: reply.projectId, name: reply.name }
       : { query: reply.type === "searching" ? reply.query : "" };
@@ -214,6 +388,13 @@ export function useAskThread(options: {
     setOpenId(id);
   };
 
+  /** A newer grade was found for the open card. It takes the old one's place, and nothing else moves. */
+  const refresh = (id: number, payload: GradePayload) => {
+    setTurns((current) => current.map((turn) => (turn.id === id && turn.reply.type === "project"
+      ? { ...turn, reply: { ...turn.reply, payload, showSteps: false, stage: payload.display_mode === "not_graded" ? "not_graded" : "graded", reason: payload.not_graded_reason ?? NOT_GRADED } }
+      : turn)));
+  };
+
   /** Leaving the chat: finish any steps still playing, so coming back does not replay them. */
   const settle = useCallback(() => {
     setTurns((current) => current.map((turn) =>
@@ -223,10 +404,14 @@ export function useAskThread(options: {
   }, []);
 
   const reset = () => {
+    halt();
+    token.current = null;
+    tokenBefore.current.clear();
+    setFocus(null);
     turns.forEach((turn) => cancelled.current.add(turn.id));
     setTurns([]);
     setOpenId(null);
   };
 
-  return { turns, openId, subject, busy, send, openProject, ask, retry, stop, gradingDone, reopen, settle, reset, loadProject };
+  return { turns, openId, subject, busy, focus, setFocus, send, look, checkClaims, revise, refresh, openProject, ask, retry, stop, gradingDone, reopen, settle, reset, loadProject };
 }

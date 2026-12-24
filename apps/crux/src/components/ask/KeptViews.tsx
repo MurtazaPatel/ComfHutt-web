@@ -3,17 +3,17 @@
 import Link from "next/link";
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { Check, Columns3, ListChecks, RotateCw, Trash2 } from "lucide-react";
-import { formatDate } from "@/components/fg1/format";
+import { CHECK_ORDER, formatDate } from "@/components/fg1/format";
 import { buildChecklist, mergeChecklist, progress, type ChecklistItem } from "@/lib/ask/checklist";
 import { buildComparison, MAX_COMPARE, type CompareCell, type CompareRow } from "@/lib/ask/compare";
 import { MAX_NOTE, type KeptData, type KeptStore } from "@/lib/ask/kept";
 import type { ProjectRef } from "@/lib/ask/project-ref";
-import { gradeText } from "@/lib/ask/trial";
 import { withReturn } from "@/lib/auth/return-path";
-import { getFg1DataProvider } from "@/lib/fg1/provider";
 import { cn } from "@/lib/utils";
+import { AskAbout } from "./AskAbout";
 import { useGrades } from "./useGrades";
 import type { Viewer } from "./useKept";
+import { useOutcomes } from "./useOutcomes";
 import type { KeptView } from "./views";
 
 const CHOICE =
@@ -73,20 +73,6 @@ export function SignedOutView({ view, viewer, onSignIn }: { view: KeptView; view
   );
 }
 
-/** Each project's result as the public index has it now, never as it was on the day it was saved. */
-function useOutcomes(): Map<string, string> | null {
-  const [outcomes, setOutcomes] = useState<Map<string, string> | null>(null);
-  useEffect(() => {
-    let gone = false;
-    getFg1DataProvider().getIndex().then(({ data, offline }) => {
-      if (gone || offline) return;
-      setOutcomes(new Map(data.rows.map((row) => [row.id, row.m === "lettered" && row.g ? gradeText(row.id, row.g) : row.m === "scorecard" ? "Scorecard" : "Not graded yet"])));
-    }).catch(() => {});
-    return () => { gone = true; };
-  }, []);
-  return outcomes;
-}
-
 export function SavedView({ kept, onOpen, onRemove, onCompare, onChecklist, onCheck }: {
   kept: KeptData;
   onOpen: (project: ProjectRef) => void;
@@ -127,11 +113,13 @@ export function SavedView({ kept, onOpen, onRemove, onCompare, onChecklist, onCh
   );
 }
 
-function Cell({ cell }: { cell: CompareCell }) {
+function Cell({ cell, row, project }: { cell: CompareCell; row: CompareRow; project: ProjectRef | undefined }) {
+  const check = CHECK_ORDER.find((id) => id === row.key);
   return (
     <>
       <span className={cn("block text-[15px] leading-6", cell.scored ? "font-semibold text-crux-text-primary" : "text-crux-text-secondary")}>{cell.text}</span>
       {cell.detail && <span className="mt-0.5 block break-words text-[13px] leading-5 text-crux-text-secondary">{cell.detail}</span>}
+      {project && <AskAbout label={`${row.label} for ${project.name}: ${cell.text}`} about={check ? { type: "check", check_id: check } : { type: "item", name: row.label.slice(0, 60) }} projectId={project.id} className="-ml-3 hover:bg-crux-green-tint" />}
     </>
   );
 }
@@ -151,7 +139,7 @@ function CompareTable({ projects, rows }: { projects: ProjectRef[]; rows: Compar
           {rows.map((row) => (
             <tr key={row.key} className="border-b border-crux-line align-top">
               <th scope="row" className="py-3.5 pr-4 text-[14px] font-medium leading-6 text-crux-text-primary">{row.label}</th>
-              {row.cells.map((cell, index) => <td key={projects[index]?.id ?? index} className="px-3 py-3.5"><Cell cell={cell} /></td>)}
+              {row.cells.map((cell, index) => <td key={projects[index]?.id ?? index} data-ask-project={projects[index]?.id} className="group/ask px-3 pb-1 pt-3.5"><Cell cell={cell} row={row} project={projects[index]} /></td>)}
             </tr>
           ))}
         </tbody>
@@ -162,9 +150,9 @@ function CompareTable({ projects, rows }: { projects: ProjectRef[]; rows: Compar
           <div key={row.key} className="border-b border-crux-line py-4">
             <dt className="text-[15px] font-semibold text-crux-text-primary">{row.label}</dt>
             {row.cells.map((cell, index) => (
-              <dd key={projects[index]?.id ?? index} className="mt-3">
+              <dd key={projects[index]?.id ?? index} data-ask-project={projects[index]?.id} className="group/ask mt-3">
                 <span className="block break-words text-[13px] leading-5 text-crux-green-dark">{projects[index]?.name}</span>
-                <Cell cell={cell} />
+                <Cell cell={cell} row={row} project={projects[index]} />
               </dd>
             ))}
           </div>
@@ -234,7 +222,7 @@ export function CompareView({ kept, picked, onPick, onCheck }: {
             })}
           </div>
           {ready.length > 0 && (
-            <div className="mt-6">
+            <div data-ask="" className="mt-6">
               <CompareTable projects={ready.map(({ project }) => project)} rows={[...rows.result, ...rows.checks, ...rows.dates]} />
               <p className="mt-5 max-w-[68ch] text-[13px] leading-5 text-crux-text-secondary">Source: GujRERA public records and the other sources named in each grade. Open a project to read them. Preview, not a valuation.</p>
             </div>

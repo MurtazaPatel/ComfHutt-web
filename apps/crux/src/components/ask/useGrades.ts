@@ -1,9 +1,9 @@
 "use client";
 
-import { markTrial } from "@/lib/ask/trial";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PublicApiError } from "@/lib/fg1/api";
 import { getFg1DataProvider } from "@/lib/fg1/provider";
+import { readGrade } from "@/lib/ask/grades";
 import type { GradePayload } from "@/lib/fg1/types";
 
 export type GradeState =
@@ -26,9 +26,9 @@ export function useGrades(ids: readonly string[]): { grade: (id: string) => Grad
     let next: GradeState;
     try {
       if (provider.isOffline) await provider.retryOnline();
-      const response = await provider.getGrade(id);
+      const response = await readGrade(id);
       // The bundled offline copy may be old, so it is not put beside current records.
-      next = response.offline ? { status: "failed" } : { status: "ready", payload: markTrial(response.data.payload) };
+      next = response.offline ? { status: "failed" } : { status: "ready", payload: response.payload };
     } catch (error) {
       next = error instanceof PublicApiError && error.kind === "not_found"
         ? { status: "absent", reason: error.options.retryable ? "Temporarily unavailable while we review its records." : "Not in our records at the moment." }

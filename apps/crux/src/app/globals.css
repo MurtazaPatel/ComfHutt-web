@@ -444,6 +444,44 @@
   animation: askWait 1.2s ease-in-out infinite;
 }
 
+/* The working line. One light crosses the letters while CRUX reads, and stops existing when it has finished. */
+.ask-sweep {
+  color: transparent;
+  background-image: linear-gradient(100deg, var(--color-crux-text-secondary) 38%, var(--color-crux-green) 48%, var(--color-crux-mint) 51%, var(--color-crux-green) 54%, var(--color-crux-text-secondary) 64%);
+  background-size: 280% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: askSweep 2.4s linear infinite;
+}
+@keyframes askSweep {
+  from { background-position: 100% 0; }
+  to   { background-position: 0% 0; }
+}
+.ask-mark {
+  animation: askMark 2.4s ease-in-out infinite;
+}
+@keyframes askMark {
+  50% { opacity: 0.55; transform: scale(0.88); }
+}
+/* A finished statement settles in word by word. The words are all there from the start, for a screen reader. */
+.ask-word {
+  animation: askWord 0.32s ease-out both;
+}
+@keyframes askWord {
+  from { opacity: 0; }
+}
+/* Words only a screen reader hears are not part of what someone copies or asks about. */
+[data-ask] .sr-only {
+  user-select: none;
+}
+@media (forced-colors: active) {
+  .ask-sweep { color: CanvasText; background: none; animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask-sweep { color: var(--color-crux-text-secondary); background: none; animation: none; }
+  .ask-mark, .ask-word { animation: none; }
+}
+
 /* The letter lands once, when its steps have finished. A grade opened from a link is simply there. */
 .ask-landed [data-testid="grade-letter"] {
   width: fit-content;

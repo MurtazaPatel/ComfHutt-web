@@ -1,0 +1,62 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { ComfHuttMark } from "@/components/brand/ComfHuttMark";
+import type { AnswerSource } from "@/lib/ask/answers";
+import { sourceText } from "@/lib/ask/answers";
+import { cn } from "@/lib/utils";
+
+const QUIET_MS = 8000;
+const ROW = "flex min-h-11 items-center gap-2.5 text-[15px] leading-6";
+const Mark = ({ working }: { working: boolean }) => (
+  <span aria-hidden className={cn("flex h-5 w-5 shrink-0 items-center justify-center text-crux-green-dark", working && "ask-mark")}><ComfHuttMark className="h-4 w-4" /></span>
+);
+
+/**
+ * What CRUX is doing right now, in the service's own words. Each step takes the place of the one before in the
+ * same row, so nothing below it moves. A screen reader hears it from the page's one status region instead.
+ */
+export function WorkingLine({ step }: { step: string | undefined }) {
+  const [quietFor, setQuietFor] = useState<string | null>(null);
+  const text = step ?? "Asking CRUX";
+  useEffect(() => {
+    const timer = setTimeout(() => setQuietFor(text), QUIET_MS);
+    return () => clearTimeout(timer);
+  }, [text]);
+  const late = quietFor === text;
+  return (
+    <div aria-hidden className={ROW} data-testid="working-line">
+      <Mark working />
+      <span key={late ? `${text} late` : text} className="ask-in min-w-0 break-words"><span className="ask-sweep">{late ? `${text}. This is taking longer than usual` : text}</span></span>
+    </div>
+  );
+}
+
+/** The same row once the answer has begun: closed, quiet, and there for anyone who wants to see the work. */
+export function StepsTaken({ steps, sources }: { steps: string[]; sources: AnswerSource[] }) {
+  const [open, setOpen] = useState(false);
+  if (steps.length === 0) return null;
+  // CRUX’s own grade and comparisons are not records, so they are listed below but not counted.
+  const count = sources.filter((source) => !source.name.startsWith("CRUX")).length;
+  return (
+    <div className="mb-1">
+      <button type="button" aria-expanded={open} onClick={() => setOpen((now) => !now)} className={cn(ROW, "-ml-1 rounded-[var(--radius-control)] px-1 pr-2 text-left text-[14px] text-crux-text-secondary hover:text-crux-text-primary")}>
+        <Mark working={false} />
+        {count > 0 ? `Looked at ${count} ${count === 1 ? "record" : "records"}` : "What CRUX did"}
+        <ChevronDown aria-hidden size={16} className={cn("transition-transform duration-200 motion-reduce:transition-none", open && "rotate-180")} />
+      </button>
+      {open && (
+        <div className="ask-in mb-3 ml-2.5 border-l border-crux-border pl-5 text-[14px] leading-6 text-crux-text-secondary">
+          <ol className="space-y-1">{steps.map((step, index) => <li key={`${index}-${step}`}>{step}</li>)}</ol>
+          {sources.length > 0 && (
+            <>
+              <p className="mt-3 font-medium text-crux-text-primary">Records used in this answer</p>
+              <ul className="space-y-1">{sources.map((source) => <li key={sourceText(source)}>{sourceText(source)}</li>)}</ul>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
