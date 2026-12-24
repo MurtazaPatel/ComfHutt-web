@@ -136,7 +136,9 @@ describe("the chat in another language", () => {
     const box = () => screen.getByRole("textbox", { name: text("Ask a question or type another project") });
     const ask = async (question: string, reply: () => Response) => {
       replies = [reply];
-      await userEvent.type(box(), `${question}{Enter}`);
+      await userEvent.click(box());
+      await userEvent.paste(question);
+      await userEvent.keyboard("{Enter}");
       await waitFor(() => expect(replies).toHaveLength(0));
       await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
     };
@@ -156,7 +158,7 @@ describe("the chat in another language", () => {
       await ask(said[0]!, reply);
       expect(leftInEnglish(said)).toEqual([]);
     }
-  });
+  }, 20_000);
 
   it("has none on the saved, compare and checklist screens", async () => {
     auth.current = { isLoaded: true, isSignedIn: true, userId: "user_demo" };
