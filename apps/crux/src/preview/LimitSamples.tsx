@@ -7,7 +7,7 @@ import { LimitPanel } from "@/components/ask/LimitPanel";
 export function LimitSamples() {
   return (
     <InEnglish>
-      <LimitPanel questions={["why", "on_time", "missing", "ask_builder"]} projectName={null} onQuestion={() => {}} pack={null} />
+      <LimitPanel limited="visitor" why={null} today={null} questions={["why", "on_time", "missing", "ask_builder"]} projectName={null} onQuestion={() => {}} pack={null} />
     </InEnglish>
   );
 }

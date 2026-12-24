@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockGradePayload, createMockGradeResponse, createMockIndexRow, createMockPublicIndex } from "@/lib/fg1/factories";
 import { createFg1DataProvider } from "@/lib/fg1/provider";
+import { currentPass, reloadAllowance } from "@/lib/ask/allowance";
 import { effortChoice } from "@/lib/ask/effort";
 import { handOff } from "@/lib/ask/handoff";
 import { makeQuote, offerQuote } from "@/lib/ask/quote";
@@ -67,6 +68,8 @@ beforeEach(() => {
     },
   });
   window.sessionStorage.clear();
+  window.localStorage.clear();
+  reloadAllowance();
   resetVisit();
   needChoice.forget();
   effortChoice.forget();
@@ -208,14 +211,83 @@ describe("a typed question", () => {
     expect(screen.getByTestId("grade-letter")).toHaveTextContent("B+");
   });
 
-  it("explains the daily limit without selling anything, because no price is set", async () => {
-    answer = new Response(JSON.stringify({ error: { code: "daily_limit" } }), { status: 429 });
-    open();
+  describe("when today's free questions run out", () => {
+    const today = (left: number) => ({ left, per_day: 10, uses: { instant: 1, medium: 1, high: 2 }, resets_at: new Date(Date.now() + 3_600_000).toISOString() });
+    const items = { items: ["DEMO from the record?", "DEMO needs the AI?"], uses_question: [0, 1] };
+
+    it("keeps the answer from the record, says why under it, and sells nothing", async () => {
+      open();
+      await say("Is the work late?");
+      const first = await line(0);
+      await first.send("statement", record("DEMO from the record."));
+      await first.send("follow_ups", items);
+      await first.send("done", { ...DONE, visitor: "demo-pass", allowance: today(0), limited: "visitor", notice: "DEMO limit reason" });
+      const panel = await screen.findByRole("region", { name: "Free questions for today" });
+      expect(document.body).toHaveTextContent("DEMO from the record.");
+      // Once for the eye. The other is the page's one status region, for a screen reader.
+      expect(screen.getAllByText("DEMO limit reason").filter((one) => !one.closest("[role=status], .sr-only"))).toHaveLength(1);
+      expect(panel).toHaveTextContent("You get 10 free AI questions a day.");
+      expect(panel).toHaveTextContent("still free");
+      expect(panel).not.toHaveTextContent(/₹|buy|pack/i);
+      expect(screen.getByRole("button", { name: "DEMO from the record?" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /DEMO needs the AI/ })).toBeNull();
+    });
+
+    it.each(["connection", "everyone"])("never puts it down to this person when the reason is %s", async (limited) => {
+      open();
+      await say("Is the work late?");
+      const first = await line(0);
+      await first.send("done", { ...DONE, visitor: null, allowance: today(7), limited, notice: null });
+      const panel = await screen.findByRole("region", { name: "Free questions for today" });
+      expect(panel).toHaveTextContent("The AI is resting for now.");
+      expect(document.body).not.toHaveTextContent(/you have used|you get|questions left/i);
+    });
+
+    it("sends the pass back with the next question and nowhere else, and drops it when the day is over", async () => {
+      open();
+      await say("Is the work late?");
+      let next = await line(0);
+      expect(next.body).not.toHaveProperty("visitor");
+      await next.send("done", { ...DONE, visitor: null, allowance: today(10), limited: null });
+      expect(localStorage.getItem("crux-pass")).toBeNull();
+      await say("And the land?");
+      next = await line(1);
+      await next.send("done", { ...DONE, visitor: "demo-pass", allowance: today(9), limited: null });
+      reloadAllowance();
+      await say("And the price?");
+      next = await line(2);
+      expect(next.body).toMatchObject({ visitor: "demo-pass" });
+      await next.send("done", { ...DONE, visitor: "demo-pass", allowance: today(8), limited: null });
+      expect(currentPass(Date.now() + 3_700_000)).toBeNull();
+      expect(localStorage.getItem("crux-pass")).toBeNull();
+    });
+
+    it("says quietly which next question takes one, and follows the level", async () => {
+      open();
+      await say("Is the work late?");
+      const first = await line(0);
+      await first.send("statement", record("DEMO line."));
+      await first.send("follow_ups", items);
+      await first.send("done", { ...DONE, visitor: "demo-pass", allowance: today(2), limited: null });
+      expect(await screen.findByRole("button", { name: "DEMO needs the AI? Uses 1 free question" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "DEMO from the record?" })).toBeInTheDocument();
+      expect(document.body).toHaveTextContent("2 free questions left today. Free questions return at");
+      act(() => effortChoice.set("high"));
+      expect(screen.getByRole("button", { name: /Uses 2 free questions/ })).toBeInTheDocument();
+    });
+  });
+
+  it("shines only while the service says it is working", async () => {
+    const { container } = open();
     await say("Is the work late?");
-    const panel = await screen.findByRole("region", { name: "Free questions for today" });
-    expect(panel).toHaveTextContent("Your free questions return at midnight, India time.");
-    expect(panel).toHaveTextContent("still free");
-    expect(panel).not.toHaveTextContent(/₹|buy/i);
+    const first = await line(0);
+    expect(screen.queryByTestId("working-line")).toBeNull();
+    await first.send("statement", record("DEMO from the record."));
+    expect(container.querySelector(".ask-sweep, .ask-word")).toBeNull();
+    await first.send("status", { text: "DEMO thinking" });
+    expect(screen.getByTestId("working-line")).toHaveTextContent("DEMO thinking");
+    await first.send("done", DONE);
+    expect(container.querySelector(".ask-sweep")).toBeNull();
   });
 
   it("shows what the service writes as plain text only", async () => {

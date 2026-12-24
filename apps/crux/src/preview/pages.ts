@@ -30,7 +30,7 @@ export const PREVIEW_AREAS: PreviewArea[] = [
     note: "No real accounts here. Use an address ending in @example.com, any password and any six digits.",
     pages: [
       page("/signin", "Sign in", "Sign in as demo@example.com. A signed-in visitor is sent on."),
-      page("/signin/google", "Back from Google", "Google is not part of the preview, so it leads to the sign-in page."),
+      page("/signin/google", "Back from Google", "Opened by itself, it leads to the sign-in page, as after a cancel at Google."),
       page("/signup", "Create an account", "Finish it and you reach the three first questions."),
       page("/forgot-password", "Reset a password", "Go through both steps."),
       page("/onboarding", "Three first questions", "Use “New account” above first, then answer them.", "sign-in"),

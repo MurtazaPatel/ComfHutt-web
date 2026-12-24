@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, type ReactNode } from "react";
-import { readPreviewAccount, setPreviewAccount, usePreviewAccount } from "./session";
+import { PREVIEW_GOOGLE, readPreviewAccount, setPreviewAccount, usePreviewAccount } from "./session";
 
 /**
  * Stands in for "@clerk/nextjs" in the local preview only (see next.config.ts). It covers the parts this
@@ -40,9 +40,11 @@ interface Client {
   reload: () => Promise<Client>;
 }
 
-/** Nobody comes back from Google in the preview: on to the sign-in page, as the service does when nothing was started. */
-export function AuthenticateWithRedirectCallback({ signInUrl }: { signInUrl?: string }) {
-  useEffect(() => { window.location.replace(signInUrl ?? "/signin"); }, [signInUrl]);
+/** As the service does: on to making the account, or to the sign-in page when nothing was started. */
+export function AuthenticateWithRedirectCallback({ signInUrl = "/signin", continueSignUpUrl = "/signup" }: { signInUrl?: string; continueSignUpUrl?: string }) {
+  useEffect(() => {
+    window.location.replace(sessionStorage.getItem(PREVIEW_GOOGLE) ? continueSignUpUrl : signInUrl);
+  }, [signInUrl, continueSignUpUrl]);
   return null;
 }
 

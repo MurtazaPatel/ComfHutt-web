@@ -50,3 +50,10 @@ export function withReturn(authPage: "/signin" | "/signup" | "/forgot-password" 
   const safe = safeReturnPath(path);
   return safe ? `${authPage}?${RETURN_PARAM}=${encodeURIComponent(safe)}` : authPage;
 }
+
+/** "start" goes on to Google as soon as the page is ready. "stopped" says that Google did not finish. */
+export const GOOGLE_PARAM = "google";
+export function withGoogle(authPage: "/signin" | "/signup", path: string | null, what: "start" | "stopped"): string {
+  const link = withReturn(authPage, path);
+  return `${link}${link.includes("?") ? "&" : "?"}${GOOGLE_PARAM}=${what}`;
+}

@@ -536,6 +536,13 @@
 @keyframes askMark {
   50% { opacity: 0.55; transform: scale(0.88); }
 }
+/* Shown only when the wait is long enough to notice. The place is kept from the start. */
+.ask-late {
+  animation: askLate 0.2s ease-out 0.6s both;
+}
+@keyframes askLate {
+  from { opacity: 0; }
+}
 /* A finished statement settles in word by word. The words are all there from the start, for a screen reader. */
 .ask-word {
   animation: askWord 0.32s ease-out both;

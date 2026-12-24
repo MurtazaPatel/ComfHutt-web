@@ -78,7 +78,7 @@ const text = (value: string) => `⟦${value}⟧`;
 let replies: (Response | (() => Response))[] = [];
 const stream = (...events: [string, unknown][]) => () => new Response(events.map(([name, data]) => `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
 const refused = (status: number, code: string) => () => new Response(JSON.stringify({ error: { code, message: "English message" } }), { status, headers: { "retry-after": "7200" } });
-const DONE = { outcome: "answered", thread: null, project_id: "19180", notice: null, allowance: { left: 2 } };
+const DONE = { outcome: "answered", thread: null, project_id: "19180", notice: null, visitor: "demo-pass", allowance: { left: 2, per_day: 10, uses: { instant: 1, medium: 1, high: 2 }, resets_at: "2126-12-24T18:30:00.000Z" }, limited: null };
 
 beforeEach(() => {
   replies = [];
@@ -150,12 +150,12 @@ describe("the chat in another language", () => {
       ["statement", { kind: "general", label: null, text: said[2], project_id: null, sources: [] }],
       ["claim", { id: "c", said: said[4], result: "differs", filed: said[5], source: said[6], as_of: "2026-10-01", note: null, ask_builder: said[7] }],
       ["claim", { id: "d", said: said[4], result: "cannot_check", filed: null, source: null, as_of: null, note: null, ask_builder: null }],
-      ["follow_ups", { items: [said[3]] }], ["done", DONE],
+      ["follow_ups", { items: [said[3]], uses_question: [1] }], ["done", DONE],
     ));
-    expect(document.body).toHaveTextContent("⟦2 free questions left today. They return at midnight, India time.⟧");
+    expect(document.body).toHaveTextContent("⟦2 free questions left today.⟧ ⟦Free questions return at midnight, India time.⟧");
     await press(/Looked at 1 record/);
     expect(leftInEnglish(said)).toEqual([]);
-    for (const reply of [refused(429, "rate_limited"), refused(429, "daily_limit"), refused(503, "busy"), refused(400, "bad"), stream()]) {
+    for (const reply of [refused(429, "rate_limited"), refused(429, "daily_limit"), stream(["status", { text: "DEMO reading" }], ["follow_ups", { items: [said[3]], uses_question: [0] }], ["done", { ...DONE, limited: "connection" }]), refused(503, "busy"), refused(400, "bad"), stream()]) {
       await ask(said[0]!, reply);
       expect(leftInEnglish(said)).toEqual([]);
     }
@@ -175,7 +175,7 @@ describe("the chat in another language", () => {
   });
 
   it("has none in the pack offer", () => {
-    render(<WordsContext value={other}><LimitPanel questions={["why"]} projectName="DEMO Heights" onQuestion={() => {}} pack={{ questions: 1000, priceInr: 1000, href: "/x", sample: true }} /></WordsContext>);
+    render(<WordsContext value={other}><LimitPanel limited="visitor" why={null} today={{ left: 0, perDay: 1000, uses: { instant: 1, medium: 1, high: 2 }, resetsAt: "2026-12-24T12:00:00Z" }} questions={["why"]} projectName="DEMO Heights" onQuestion={() => {}} pack={{ questions: 1000, priceInr: 1000, href: "/x", sample: true }} /></WordsContext>);
     expect(leftInEnglish()).toEqual([]);
   });
 
