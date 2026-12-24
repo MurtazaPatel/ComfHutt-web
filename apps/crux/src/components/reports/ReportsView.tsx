@@ -16,7 +16,7 @@ const given = ({ letter, score }: OlderResult, t: Words) => (letter ? t.mine.old
 
 function OlderMethod() {
   const t = useWords();
-  return <span className="inline-block whitespace-nowrap rounded-full border border-crux-border px-2 text-[12px] leading-5 text-crux-text-secondary">{t.mine.olderMethod}</span>;
+  return <span className="inline-block whitespace-nowrap rounded-full border border-crux-border px-2 text-[12px] font-normal leading-5 text-crux-text-secondary">{t.mine.olderMethod}</span>;
 }
 
 /** As tall as three results, so what follows does not move when they arrive. */
