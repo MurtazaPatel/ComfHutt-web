@@ -1,6 +1,7 @@
 import { ASK_CHAT_ENABLED, gradeHref } from "@/config/ask";
 import Link from "next/link";
 import { LEGAL } from "@/config/legal";
+import FooterMark from "@/components/landing/FooterMark";
 
 interface FooterCTAProps {
   methodologyVersion?: string | null;
@@ -81,6 +82,7 @@ export default function FooterCTA({ methodologyVersion, methodologyHash }: Foote
           )}
         </section>
       </div>
+      <FooterMark />
     </footer>
   );
 }
