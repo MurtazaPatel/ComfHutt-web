@@ -1,9 +1,11 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockGradePayload, createMockGradeResponse, createMockIndexRow, createMockPublicIndex } from "@/lib/fg1/factories";
 import { createFg1DataProvider } from "@/lib/fg1/provider";
 import { effortChoice } from "@/lib/ask/effort";
+import { handOff } from "@/lib/ask/handoff";
 import { makeQuote, offerQuote } from "@/lib/ask/quote";
 import { needChoice } from "@/lib/ask/starts";
 import { resetVisit } from "@/lib/ask/visit";
@@ -91,6 +93,30 @@ describe("a typed question", () => {
     expect(await screen.findByRole("button", { name: /Looked at 1 record/ })).toBeInTheDocument();
     await userEvent.click(within(screen.getByRole("list", { name: "Ask next" })).getByRole("button", { name: "DEMO next?" }));
     expect((await line(1)).body).toMatchObject({ message: "DEMO next?", thread: "t1" });
+  });
+
+  it("answers a question typed on the landing page, even when React mounts the page twice", async () => {
+    window.history.replaceState({}, "", "/ask");
+    handOff({ text: "What is DEMO FSI?", top: 100 });
+    render(<StrictMode><AskChat typedQuestions /></StrictMode>);
+    const first = await line(0);
+    expect(first.body).toMatchObject({ message: "What is DEMO FSI?" });
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(first.signal.aborted).toBe(false);
+    expect(lines).toHaveLength(1);
+    await first.send("statement", { kind: "general", label: null, text: "DEMO meaning.", project_id: null, sources: [] });
+    await first.send("done", { ...DONE, project_id: null });
+    expect(document.body).toHaveTextContent("DEMO meaning.");
+    expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
+  });
+
+  it("ends the work on the server when the page is really left", async () => {
+    const view = open();
+    await say("Is the work late?");
+    const first = await line(0);
+    view.unmount();
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(first.signal.aborted).toBe(true);
   });
 
   it("never looks finished while more is being written", async () => {

@@ -56,6 +56,8 @@ export interface AgentReply {
   notice: string | null;
   failure: { kind: FailureKind; retryAfterS: number | null } | null;
   left: number | null;
+  /** Something arrived that could not be shown. The reader is told. */
+  unread: boolean;
 }
 
 export type Reply =
@@ -93,7 +95,7 @@ function fromServer(projectId: string, result: ServerGradeResult): ProjectReply 
 
 const starting = (ask: AgentAsk): AgentReply => ({
   type: "agent", ask, phase: "working", steps: [], stepIsNews: false, statements: [], claims: [], followUps: [],
-  outcome: null, notice: null, failure: null, left: null,
+  outcome: null, notice: null, failure: null, left: null, unread: false,
 });
 
 function withEvent(reply: AgentReply, event: AgentEvent): AgentReply {
@@ -255,8 +257,14 @@ export function useAskThread(options: {
       ? { ...turn, reply: { ...turn.reply, phase: "stopped" } } : turn)));
   }, []);
 
-  // Leaving the page ends the work on the server too.
-  useEffect(() => () => { running.current?.line.abort(); running.current = null; }, []);
+  // Leaving the page ends the work on the server too. React can also take a page down and put it straight back (it
+  // does so on every first visit while developing), and a question handed over from the landing page is already
+  // running by then. So the work ends only if the page has not come back at once.
+  const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => {
+    clearTimeout(leaving.current);
+    return () => { leaving.current = setTimeout(() => { running.current?.line.abort(); running.current = null; }, 0); };
+  }, []);
 
   const runAgent = async (id: number, ask: AgentAsk) => {
     const line = new AbortController();
@@ -283,7 +291,7 @@ export function useAskThread(options: {
       }, { signal: line.signal, onEvent: (event) => patchAgent(id, line, (reply) => withEvent(reply, event)) });
       if (running.current?.line !== line) return;
       if (done.thread) token.current = done.thread;
-      patchAgent(id, line, (reply) => ({ ...reply, phase: "done", outcome: done.outcome, notice: done.notice, left: done.left }));
+      patchAgent(id, line, (reply) => ({ ...reply, phase: "done", outcome: done.outcome, notice: done.notice, left: done.left, unread: done.unread }));
       const about = done.projectId;
       if (about && about !== ask.project?.id) {
         const index = await getFg1DataProvider().getIndex().catch(() => null);

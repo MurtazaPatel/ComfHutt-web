@@ -1,5 +1,5 @@
 // A stand-in for the answering service, following the same contract. No model: it repeats stored check lines.
-// Words that start with # force one case: #slow #drop #limit #daily #busy #off #decline #unavailable #hostile #long #silent #last #talk
+// Words that start with # force one case: #slow #drop #limit #daily #busy #off #decline #unavailable #hostile #long #silent #last #talk #gap
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const sourceOf = (check, payload) => (check.sources.length ? check.sources : [{ name: "CRUX stored grade", as_of: payload.graded_at, url: null }])
@@ -39,6 +39,16 @@ export async function stubAnswer({ body, payloads, response, headers }) {
   if (flag("hostile")) {
     send("statement", { kind: "record", label: "<b>Label</b>", text: "<img src=x onerror=alert(1)> [click](javascript:alert(1))", project_id: "13413", sources: [{ name: "Bad link", dated: "as of today", url: "javascript:alert(1)" }] });
     return done("answered", null);
+  }
+  if (flag("gap") && about[0]) {
+    // As the real service does: a stored fact at once, then a long quiet while the rest is written.
+    const [first, second] = about[0].checks.filter(({ state }) => state === "scored");
+    const line = (item) => send("statement", { kind: "record", label: item.name, text: item.headline, project_id: about[0].project.project_id, sources: sourceOf(item, about[0]) });
+    line(first);
+    await wait(6000);
+    line(second);
+    await wait(3000);
+    return done("answered", null, about[0].project.project_id);
   }
   const check = quote?.about?.type === "check" ? about[0]?.checks.find((item) => item.check_id === quote.about.check_id) : null;
   if (check) {

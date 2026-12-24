@@ -21,7 +21,7 @@ import type { KeptStore } from "@/lib/ask/kept";
 import { clearPending, setPending, takePending, type KeepAction, type Pending } from "@/lib/ask/pending";
 import { refFrom, type ProjectRef } from "@/lib/ask/project-ref";
 import { receiveQuotes, type Quote } from "@/lib/ask/quote";
-import { homeStarts, type HomeStart } from "@/lib/ask/starts";
+import { homeStarts, leadAndRest, type HomeStart } from "@/lib/ask/starts";
 import { dismissNudge, getServerVisit, getVisit, recordProject, subscribeVisit } from "@/lib/ask/visit";
 import { withReturn } from "@/lib/auth/return-path";
 import { cn } from "@/lib/utils";
@@ -760,7 +760,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
                           <li key={projectId}>
                             <button type="button" onClick={() => enter(() => thread.send(point.ask_crux, { need, effort, about: { id: projectId, name: projectName } }))} className="w-full touch-manipulation rounded-[var(--radius-card)] border border-crux-border bg-white p-4 text-left transition-colors duration-150 hover:border-crux-green-mid hover:bg-crux-green-tint motion-reduce:transition-none sm:p-5">
                               <Tone tone={point.tone} about={projectName} />
-                              <span className="mt-2 block text-[16px] font-semibold leading-6 text-crux-text-primary">{point.saw}</span>
+                              <span className="mt-2 block text-[16px] font-semibold leading-6 text-crux-text-primary">{leadAndRest(point.saw)[0]}</span>
                               <span className="mt-1.5 flex items-center gap-2 text-[14px] font-medium leading-5 text-crux-green-dark">{point.ask_crux}<ArrowRight aria-hidden size={15} className="shrink-0" /></span>
                             </button>
                           </li>

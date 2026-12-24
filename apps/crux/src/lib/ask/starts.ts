@@ -39,3 +39,9 @@ export function homeStarts(payloads: readonly GradePayload[], limit = SHOWN): Ho
 
 /** Who the reader said they are. */
 export const needChoice = visitChoice<BuyerNeed>("crux-need", NEEDS.map((item) => item.need));
+
+/** What was seen, as one leading sentence and the rest. A stop inside a figure ("3.00 m") is not the end of a sentence. */
+export function leadAndRest(saw: string): [string, string] {
+  const end = /[.!?]\s+(?=\p{Lu})/u.exec(saw);
+  return end ? [saw.slice(0, end.index + 1), saw.slice(end.index + end[0].length)] : [saw, ""];
+}

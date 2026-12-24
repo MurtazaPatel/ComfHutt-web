@@ -75,6 +75,7 @@ function Statement({ statement, all, moving }: { statement: AgentStatement; all:
             {numbers.join(", ")}
           </button>
         )}
+        {statement.kind === "record" && sources.length === 0 && <span className="ml-1.5 text-[13px] text-crux-text-secondary">(source not given)</span>}
       </p>
       {open && (
         <ul id={id} className="ask-in mt-2 space-y-1 border-l-2 border-crux-green pl-4 text-[14px] leading-6 text-crux-text-secondary">
@@ -203,7 +204,8 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
             <div key={index} className={cn(general && "border-l-2 border-dashed border-crux-text-muted pl-4", heading && index > 0 && "pt-3")}>
               {heading && <h3 className="mb-1 text-[17px] font-semibold">{heading}</h3>}
               {general && previous?.kind !== "general" && <p className="text-[13px] font-medium leading-6 text-crux-text-secondary">General information, not from CRUX records</p>}
-              <Statement statement={statement} all={all} moving={live && latest ? pace : null} />
+              {/* The heading has just named the project, so the line need not begin with the name again. */}
+              <Statement statement={heading && statement.text.startsWith(`${heading}: `) ? { ...statement, text: statement.text.slice(heading.length + 2) } : statement} all={all} moving={live && latest ? pace : null} />
             </div>
           );
         })}
@@ -224,6 +226,7 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
         </>
       )}
 
+      {settled && reply.unread && <p className="mt-3 text-[14px] leading-6 text-crux-text-secondary">Part of this answer could not be shown. Try again to get all of it.</p>}
       {settled && trial && <p className="mt-4 text-[13px] leading-5 text-crux-text-secondary">{TRIAL_NOTE} It can change.</p>}
 
       {settled && elsewhere.length > 0 && (

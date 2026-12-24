@@ -3,7 +3,7 @@
 import { useLayoutEffect, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowRight, Check, ChevronDown, Search } from "lucide-react";
 import { CHECK_ORDER } from "@/components/fg1/format";
-import { needChoice, NEEDS, orderPoints, TONE_WORDS } from "@/lib/ask/starts";
+import { leadAndRest, needChoice, NEEDS, orderPoints, TONE_WORDS } from "@/lib/ask/starts";
 import type { GradePayload, StartingPoint } from "@/lib/fg1/types";
 import { cn } from "@/lib/utils";
 import { AskAbout } from "./AskAbout";
@@ -27,13 +27,15 @@ export function Tone({ tone, about }: { tone: StartingPoint["tone"]; about: stri
 
 function PointCard({ point, checkName, projectId, onAsk }: { point: StartingPoint; checkName: string; projectId: string; onAsk: (question: string) => void }) {
   const [open, setOpen] = useState(false);
+  const [lead, rest] = leadAndRest(point.saw);
   return (
     <div className="group/ask rounded-[var(--radius-card)] border border-crux-border bg-white p-4 sm:p-5">
       <div className="flex min-h-11 items-center justify-between gap-2">
         <Tone tone={point.tone} about={checkName} />
         <AskAbout label={point.saw} about={{ type: "check", check_id: point.check_id }} projectId={projectId} className="-mr-2 hover:bg-crux-green-tint" />
       </div>
-      <h3 className="mt-1 text-[17px] font-semibold leading-6 text-crux-text-primary">{point.saw}</h3>
+      <h3 className="mt-1 text-[17px] font-semibold leading-6 text-crux-text-primary">{lead}</h3>
+      {rest && <p className="mt-1.5 text-[15px] leading-6 text-crux-text-primary">{rest}</p>}
       <p className="mt-1.5 text-[15px] leading-6 text-crux-text-secondary">{point.why}</p>
       <div className="mt-2 flex flex-wrap items-center gap-x-5">
         <button type="button" onClick={() => onAsk(point.ask_crux)} className="inline-flex min-h-11 touch-manipulation items-center gap-2 text-left text-[15px] font-medium leading-5 text-crux-green-dark underline-offset-4 hover:underline">

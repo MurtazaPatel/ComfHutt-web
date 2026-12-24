@@ -24,7 +24,7 @@ export interface AgentRequest {
 }
 
 export interface AgentStatement {
-  /** `record` rests on a stored record. `general` is common knowledge. `talk` is a greeting or a question back. */
+  /** `record` rests on a stored record; with no sources, the page says that none was given. `general` is common knowledge. `talk` is a greeting or a question back. */
   kind: "record" | "general" | "talk";
   label: string | null;
   text: string;
@@ -54,6 +54,9 @@ export interface AgentDone {
   left: number | null;
 }
 
+/** The closing event, and whether anything before it could not be read. */
+export type AgentResult = AgentDone & { unread: boolean };
+
 export type AgentEvent =
   | { type: "status"; text: string }
   | { type: "statement"; statement: AgentStatement }
@@ -78,7 +81,9 @@ export class AgentError extends Error {
 const SILENT_MS = 45_000;
 const LONGEST_MS = 180_000;
 const MAX_BYTES = 512_000;
-const MAX_ITEMS = 60;
+const MAX_ITEMS = 120;
+/** Events that carry part of an answer. A new kind of event we do not know yet is no loss to the reader. */
+const KNOWN = new Set(["statement", "claim", "done"]);
 
 /** Control characters, and the ones that can make text read in a false order. Joiners stay: Gujarati and Hindi need them. */
 const UNSAFE = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
@@ -101,8 +106,6 @@ function readStatement(data: Fields): AgentStatement | null {
     const name = isFields(item) ? words(item.name, 200) : null;
     return name && isFields(item) ? [{ name, dated: dated(words(item.dated, 80) ?? ""), url: safeHttpUrl(words(item.url, 600)) }] : [];
   });
-  // A line about a record with no source is not one the contract allows, so it is not shown as one.
-  if (data.kind === "record" && sources.length === 0) return null;
   return { kind: data.kind, label: words(data.label, 120), text, projectId: projectId(data.project_id), sources };
 }
 
@@ -198,7 +201,7 @@ async function refusal(response: Response): Promise<AgentError> {
 }
 
 /** Ask once. It resolves with the closing event, or throws an AgentError. Aborting `signal` ends the work on both sides. */
-export async function askAgent(request: AgentRequest, options: { signal: AbortSignal; onEvent: (event: AgentEvent) => void }): Promise<AgentDone> {
+export async function askAgent(request: AgentRequest, options: { signal: AbortSignal; onEvent: (event: AgentEvent) => void }): Promise<AgentResult> {
   const { signal, onEvent } = options;
   const line = new AbortController();
   let slow = false;
@@ -238,11 +241,14 @@ export async function askAgent(request: AgentRequest, options: { signal: AbortSi
     let done: AgentDone | null = null;
     let bytes = 0;
     let items = 0;
+    let unread = false;
     const read = eventReader((name, data) => {
-      if (done || (items += 1) > MAX_ITEMS * 2) return;
+      if (done) return;
       const event = readEvent(name, data);
+      // The end is always heard, whatever came before it.
       if (event?.type === "done") done = event.done;
-      else if (event) onEvent(event);
+      else if (event && (items += 1) <= MAX_ITEMS) onEvent(event);
+      else if (KNOWN.has(name)) unread = true;
     });
     while (!done) {
       const part = await reader.read();
@@ -253,7 +259,7 @@ export async function askAgent(request: AgentRequest, options: { signal: AbortSi
       read(decoder.decode(part.value, { stream: true }));
     }
     if (!done) throw new AgentError("dropped");
-    return done;
+    return { ...(done as AgentDone), unread };
   } catch (error) {
     if (signal.aborted) throw signal.reason;
     if (error instanceof AgentError) throw error;

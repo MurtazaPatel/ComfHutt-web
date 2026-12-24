@@ -56,13 +56,12 @@ describe("asking the answering service", () => {
       { type: "status", text: "Reading the land check" },
       { type: "statement", statement: { kind: "record", label: null, text: "ગુજરાત ₹4,423", projectId: "1", sources: [{ name: "DEMO register", dated: "4 Nov 2026", url: "https://example.com/a" }] } },
     ]);
-    expect(done).toEqual({ outcome: "answered", thread: "next-token", projectId: "1", notice: null, left: 2 });
+    expect(done).toEqual({ outcome: "answered", thread: "next-token", projectId: "1", notice: null, left: 2, unread: false });
   });
 
-  it("keeps nothing unsafe: no script links, no reversed text, no record line without a source, no unknown event", () => {
+  it("keeps nothing unsafe: no script links, no reversed text, no unknown event", () => {
     const good = { kind: "record", label: null, text: "a\u202Eb\u0000c", project_id: "../x", sources: [{ name: "DEMO", dated: null, url: "javascript:alert(1)" }] };
     expect(readEvent("statement", JSON.stringify(good))).toEqual({ type: "statement", statement: { kind: "record", label: null, text: "abc", projectId: null, sources: [{ name: "DEMO", dated: "", url: null }] } });
-    expect(readEvent("statement", JSON.stringify({ ...good, sources: [] }))).toBeNull();
     expect(readEvent("statement", JSON.stringify({ ...good, kind: "html" }))).toBeNull();
     expect(readEvent("claim", JSON.stringify({ said: "DEMO", result: "constructor" }))).toBeNull();
     expect(readEvent("claim", JSON.stringify({ said: "DEMO", result: "matches", filed: null }))).toBeNull();
@@ -102,6 +101,16 @@ describe("asking the answering service", () => {
     stop.abort();
     await stopped;
     expect(signals.every((signal) => signal.aborted)).toBe(true);
+  });
+
+  it("shows what it can read, says something was missing, and always hears the end", async () => {
+    const good = { kind: "record", label: null, text: "DEMO", project_id: null, sources: [] };
+    fetchMock.mockResolvedValue(stream([line("statement", good), line("statement", { kind: "odd" }), line("new_kind", { a: 1 }), ...Array.from({ length: 200 }, (_, index) => line("status", { text: `DEMO ${index}` })), DONE]));
+    const { events, done } = await ask();
+    expect(events[0]).toMatchObject({ type: "statement", statement: { text: "DEMO", sources: [] } });
+    expect(done).toMatchObject({ outcome: "answered", unread: true });
+    fetchMock.mockResolvedValue(stream([line("new_kind", { a: 1 }), DONE]));
+    expect((await ask()).done.unread).toBe(false);
   });
 
   it("ignores anything after the end of the answer", () => {

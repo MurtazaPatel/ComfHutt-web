@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createMockGradePayload } from "@/lib/fg1/factories";
 import { parseGradePayload } from "@/lib/fg1/validation";
 import type { GradePayload, StartingPoint } from "@/lib/fg1/types";
-import { homeStarts, orderPoints } from "./starts";
+import { homeStarts, leadAndRest, orderPoints } from "./starts";
 
 const point = (id: string, over: Partial<StartingPoint> = {}): StartingPoint => ({
   id, check_id: "D", tone: "look_closer", strength: 2, saw: `DEMO saw ${id}`, why: "DEMO why", ask_crux: "DEMO ask?", ask_builder: null, suits: [], ...over,
@@ -14,6 +14,10 @@ describe("where to start", () => {
     const points = [point("a"), point("b", { suits: ["renting"] }), point("c"), point("d", { suits: ["renting"] })];
     expect(orderPoints(points, null).map(({ id }) => id)).toEqual(["a", "b", "c"]);
     expect(orderPoints(points, "renting").map(({ id }) => id)).toEqual(["b", "d", "a"]);
+  });
+  it("leads with the first sentence, and does not stop inside a figure", () => {
+    expect(leadAndRest("DEMO strips are 3.00 m and 1.50 m wide. They stay open.")).toEqual(["DEMO strips are 3.00 m and 1.50 m wide.", "They stay open."]);
+    expect(leadAndRest("DEMO only one.")).toEqual(["DEMO only one.", ""]);
   });
   it("drops a broken point without losing the grade, and keeps at most five", () => {
     const payload = with_([point("a"), { id: "x" }, null, { ...point("b"), tone: "alarm" }, ...["c", "d", "e", "f", "g"].map((id) => point(id))]);
