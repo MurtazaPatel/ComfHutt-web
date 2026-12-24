@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
  * service itself knows, and the cookie. Another tab changes the last two and not the first.
  */
 interface Client {
-  sessions: { id: string; status: string; user: { id: string } }[];
+  sessions: { id: string; status: string; user: { id: string }; getToken: () => Promise<string> }[];
   lastActiveSessionId: string | null;
   reload: () => Promise<Client>;
 }
@@ -15,11 +15,13 @@ let snapshot: { loaded: boolean; client: Client | undefined };
 const listeners = new Set<() => void>();
 
 const client = (id: string | null): Client => ({
-  sessions: id ? [{ id: `session_${id}`, status: "active", user: { id } }] : [], lastActiveSessionId: id && `session_${id}`,
+  sessions: id ? [{ id: `session_${id}`, status: "active", user: { id }, getToken: async () => id }] : [], lastActiveSessionId: id && `session_${id}`,
   reload: async () => { memory = truth; publish(); return client(memory); },
 });
 function publish() {
   snapshot = { loaded, client: loaded ? client(memory) : undefined };
+  // What the real one leaves on the page. Its `loaded` is set only by alreadyRunning().
+  if (loaded) (globalThis as { Clerk?: object }).Clerk = { ...(globalThis as { Clerk?: object }).Clerk, client: snapshot.client };
   listeners.forEach((listener) => listener());
 }
 const cookie = (id: string | null) => { document.cookie = `__client_uat=${id ? (stamp += 1) : 0}; Path=/`; };
@@ -36,7 +38,7 @@ export const service = {
   loading() { loaded = false; publish(); },
   arrives() { loaded = true; publish(); },
   /** Left running by an earlier page. */
-  alreadyRunning() { (globalThis as { Clerk?: unknown }).Clerk = { loaded: true }; },
+  alreadyRunning() { (globalThis as { Clerk?: unknown }).Clerk = { ...(globalThis as { Clerk?: object }).Clerk, loaded: true }; },
   signOut: async () => { truth = memory = null; cookie(null); publish(); lookAgain(); },
 };
 publish();

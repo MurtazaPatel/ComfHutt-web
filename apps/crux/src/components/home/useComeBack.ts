@@ -54,8 +54,10 @@ export function useComeBack({ active, viewer, accountId, kept }: { active: boole
   const store = visitsOf(viewer, accountId);
   const visits = useSyncExternalStore(store?.subscribe ?? noSubscribe, store?.get ?? nothing, nothing);
   const [english, setEnglish] = useState<Words | null>(null);
+  /** Whose parts are on screen. From then on one more project from the account joins when it is read, and nothing goes away meanwhile. */
+  const [shownFor, setShownFor] = useState<string | null>(null);
 
-  const saved = kept.projects.slice(0, ON_HOME);
+  const saved = kept.projects.filter((project) => project.available !== false).slice(0, ON_HOME);
   const wanted = active && store ? [...new Set([...visits.slice(0, ON_HOME).map(({ id }) => id), ...saved.map(({ id }) => id)])] : [];
   const { grade, retry } = useGrades(wanted);
 
@@ -67,7 +69,10 @@ export function useComeBack({ active, viewer, accountId, kept }: { active: boole
     return () => { gone = true; };
   }, [any]);
 
-  if (!store || !any || !english || wanted.some((id) => grade(id).status === "loading")) return null;
+  const owner = store ? accountId ?? "" : null;
+  const loading = wanted.some((id) => grade(id).status === "loading");
+  if (owner !== shownFor && (owner === null || (any && english && !loading))) setShownFor(owner);
+  if (!store || !any || !english || (loading && shownFor !== owner)) return null;
 
   const read = (id: string): GradePayload | null => {
     const state = grade(id);
@@ -82,7 +87,7 @@ export function useComeBack({ active, viewer, accountId, kept }: { active: boole
     return payload ? [{ before, payload, changes: changesSince(before, payload) }] : [];
   });
   const [last, ...others] = seen;
-  const rows = saved.filter(({ id }) => grade(id).status !== "absent").map((project) => {
+  const rows = saved.filter(({ id }) => !["absent", "loading"].includes(grade(id).status)).map((project) => {
     const payload = read(project.id);
     return { project: payload ? refFrom(payload) : project, payload, items: listFor(payload, project.id) };
   });

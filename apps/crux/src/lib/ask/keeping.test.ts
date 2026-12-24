@@ -4,7 +4,8 @@ import { nextQuestions } from "./answers";
 import { buildChecklist, mergeChecklist, progress } from "./checklist";
 import { buildComparison } from "./compare";
 import { handOff, takeHandoff } from "./handoff";
-import { createBrowserStore, MAX_SAVED } from "./kept";
+import { MAX_SAVED } from "./kept";
+import { accountStore, reloadStores } from "./kept-account";
 import { clearPending, peekPending, setPending, takePending } from "./pending";
 import { refFrom } from "./project-ref";
 import { dismissNudge, getVisit, recordProject, resetVisit } from "./visit";
@@ -15,6 +16,7 @@ const payload = createMockGradePayload();
 
 beforeEach(() => {
   localStorage.clear();
+  reloadStores();
   sessionStorage.clear();
   resetVisit();
   vi.useRealTimers();
@@ -22,28 +24,20 @@ beforeEach(() => {
 
 describe("what is kept on the device", () => {
   it("keeps projects per person, without repeats, and never a grade", async () => {
-    const store = createBrowserStore("a");
+    const store = accountStore("a");
     expect(await store.save([refFrom(payload)])).toBe(true);
     expect(await store.save([refFrom(payload)])).toBe(true);
     expect(store.get().projects).toHaveLength(1);
-    expect(createBrowserStore("b").get().projects).toHaveLength(0);
-    expect(localStorage.getItem("crux-kept:v1:a")).not.toMatch(/grade|score/);
+    expect(accountStore("b").get().projects).toHaveLength(0);
+    expect(localStorage.getItem("crux-kept:v2:a")).not.toMatch(/grade|score/);
     expect(await store.remove(payload.project.project_id)).toBe(true);
     expect(store.get().projects).toHaveLength(0);
   });
 
-  it("reports a refused write instead of pretending it was kept", async () => {
-    const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("full"); });
-    expect(await createBrowserStore("a").save([project("1")])).toBe(false);
-    spy.mockRestore();
-    const store = createBrowserStore("a");
+  it("takes no more than the account has room for", async () => {
+    const store = accountStore("a");
     await store.save(Array.from({ length: MAX_SAVED }, (_, i) => project(String(i + 1))));
     expect(await store.save([project("999")])).toBe(false);
-  });
-
-  it.each(["not json", "[]", '{"projects":[{"id":"../x","name":"y"}],"checklists":{"1":5}}'])("reads damaged storage as empty: %s", (raw) => {
-    localStorage.setItem("crux-kept:v1:a", raw);
-    expect(createBrowserStore("a").get()).toEqual({ projects: [], checklists: {} });
   });
 });
 

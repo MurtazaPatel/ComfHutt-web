@@ -25,14 +25,17 @@ export function useClerk() {
   return useMemo(() => {
     const read = (): Client => {
       const now = readPreviewAccount();
-      return { sessions: now ? [{ id: now.id, status: "active", user: { id: now.id } }] : [], lastActiveSessionId: now?.id ?? null, reload: async () => read() };
+      return { sessions: now ? [{ id: now.id, status: "active", user: { id: now.id }, getToken: async () => now.id }] : [], lastActiveSessionId: now?.id ?? null, reload: async () => read() };
     };
-    return { signOut, loaded: account !== undefined, client: account === undefined ? undefined : read() };
+    const client = account === undefined ? undefined : read();
+    // The real service leaves itself on the page, and requests to our own server take the key from there (lib/auth/account-token.ts).
+    if (typeof window !== "undefined") (globalThis as { Clerk?: object }).Clerk = { get client() { return read(); } };
+    return { signOut, loaded: account !== undefined, client };
   }, [account]);
 }
 
 interface Client {
-  sessions: { id: string; status: string; user: { id: string } }[];
+  sessions: { id: string; status: string; user: { id: string }; getToken: () => Promise<string> }[];
   lastActiveSessionId: string | null;
   reload: () => Promise<Client>;
 }

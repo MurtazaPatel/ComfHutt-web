@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockGradePayload, createMockGradeResponse, createMockIndexRow, createMockPublicIndex } from "@/lib/fg1/factories";
 import { createFg1DataProvider } from "@/lib/fg1/provider";
 import { buildChecklist } from "@/lib/ask/checklist";
-import { createBrowserStore } from "@/lib/ask/kept";
+import { accountStore, reloadStores } from "@/lib/ask/kept-account";
 import { refFrom } from "@/lib/ask/project-ref";
 import { shownPayload } from "@/lib/ask/shown";
 import { resetVisit } from "@/lib/ask/visit";
@@ -94,6 +94,7 @@ beforeEach(() => {
   });
   window.sessionStorage.clear();
   window.localStorage.clear();
+  reloadStores();
   resetVisit();
   service.reset();
   window.history.replaceState({}, "", "/ask");
@@ -162,7 +163,7 @@ describe("the chat in another language", () => {
 
   it("has none on the saved, compare and checklist screens", async () => {
     service.signedIn("user_demo");
-    const store = createBrowserStore("user_demo");
+    const store = accountStore("user_demo");
     await store.save([refFrom(PAYLOAD), refFrom(WITHOUT)]);
     await store.putChecklist(refFrom(PAYLOAD), buildChecklist(shownPayload(PAYLOAD, other), other, en, PAYLOAD));
     for (const [view, ready] of [["saved", en.kept.compareProjects], ["compare", en.kept.compareSource], ["checklist", en.kept.checklistFoot]] as const) {

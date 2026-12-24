@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { AccountServiceProps, ConfirmedAccount } from "@/components/auth/AccountService";
 import { useAccountSignature } from "@/hooks/useAccountSignature";
 import { peekPending } from "@/lib/ask/pending";
-import { createBrowserStore, EMPTY_KEPT, type KeptData, type KeptStore } from "@/lib/ask/kept";
+import { EMPTY_KEPT, NOWHERE, type KeptData, type KeptPlace, type KeptStore } from "@/lib/ask/kept";
+import { accountStore, clearOthers } from "@/lib/ask/kept-account";
 
 export type Viewer = "checking" | "out" | "in";
 
@@ -18,6 +19,8 @@ export interface Kept {
   store: KeptStore | null;
   accountId: string | null;
   kept: KeptData;
+  /** Whether it is in the account yet. */
+  place: KeptPlace;
   signOut: ConfirmedAccount["signOut"] | null;
   /** Given to AccountService when it should be loaded, otherwise null. */
   service: AccountServiceProps | null;
@@ -65,8 +68,11 @@ export function useKept(urgent: boolean): Kept {
   }, [wanted, signature, confirmed]);
 
   const id = confirmed?.id ?? null;
-  const store = useMemo(() => (id ? createBrowserStore(id) : null), [id]);
+  const store = useMemo(() => (id ? accountStore(id) : null), [id]);
   const kept = useSyncExternalStore(store?.subscribe ?? noSubscribe, store?.get ?? (() => EMPTY_KEPT), () => EMPTY_KEPT);
+  const place = useSyncExternalStore(store?.subscribe ?? noSubscribe, store?.place ?? (() => NOWHERE), () => NOWHERE);
+  const known = signature === "" || confirmed !== null;
+  useEffect(() => { if (known) clearOthers(id); }, [known, id]);
   const checking = signature === null || (maybeIn && !confirmed && waitedFor !== signature);
   const signOut: ConfirmedAccount["signOut"] = async (options) => {
     setLeaving(true);
@@ -78,7 +84,7 @@ export function useKept(urgent: boolean): Kept {
   };
   return {
     viewer: store ? "in" : checking ? "checking" : "out",
-    store, accountId: id, kept,
+    store, accountId: id, kept, place,
     signOut: store ? signOut : null,
     service: wanted || leaving ? { signature: signature ?? "", onConfirm: setAccount } : null,
   };
