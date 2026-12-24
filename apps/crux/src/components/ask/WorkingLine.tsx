@@ -33,6 +33,22 @@ export function WorkingLine({ step }: { step: string | undefined }) {
   );
 }
 
+/** Long enough that two lines arriving together never make it flash. */
+const PAUSE_MS = 700;
+
+/**
+ * Under an answer that is still being written. A new step shows at once; a pause with no step says that more is
+ * coming. The row keeps its height throughout, so the words above it never move and never look finished.
+ */
+export function StillWorking({ step, arrived }: { step: string | null; arrived: number }) {
+  const [pausedAt, setPausedAt] = useState(-1);
+  useEffect(() => {
+    const timer = setTimeout(() => setPausedAt(arrived), PAUSE_MS);
+    return () => clearTimeout(timer);
+  }, [arrived]);
+  return <div className="mt-2 min-h-11">{(step !== null || pausedAt === arrived) && <WorkingLine step={step ?? "Still writing"} />}</div>;
+}
+
 /** The same row once the answer has begun: closed, quiet, and there for anyone who wants to see the work. */
 export function StepsTaken({ steps, sources }: { steps: string[]; sources: AnswerSource[] }) {
   const [open, setOpen] = useState(false);

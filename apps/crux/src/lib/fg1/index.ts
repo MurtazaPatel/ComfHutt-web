@@ -7,5 +7,4 @@ export * from "./search";
 export * from "./booth";
 export * from "./provider";
 export * from "./analytics";
-export * from "./format";
 // Deliberately no factories export: DEMO ONLY mocks belong in test imports only.

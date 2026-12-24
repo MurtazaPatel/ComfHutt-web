@@ -14,7 +14,7 @@ import { ClaimsView } from "./ClaimCheck";
 import { CopyButton, QUIET_ACTION } from "./CopyButton";
 import { LimitPanel } from "./LimitPanel";
 import type { AgentReply, Turn } from "./useAskThread";
-import { StepsTaken, WorkingLine } from "./WorkingLine";
+import { StepsTaken, StillWorking, WorkingLine } from "./WorkingLine";
 
 export interface AgentActions {
   onRetry: (turn: Turn) => void;
@@ -53,7 +53,9 @@ function Statement({ statement, all, moving }: { statement: AgentStatement; all:
   const [from] = useState(() => moving?.(statement.text) ?? 0);
   const [open, setOpen] = useState(false);
   const id = useId();
-  const { label, text, sources } = statement;
+  const { text, sources } = statement;
+  // General words already have their own line above them that says so.
+  const label = statement.kind === "general" ? null : statement.label;
   const numbers = sources.map((source) => all.findIndex((item) => sourceText(item) === sourceText(source)) + 1);
   return (
     <div>
@@ -207,7 +209,7 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
         })}
       </div>
 
-      {working && began && reply.stepIsNews && <div className="mt-2"><WorkingLine step={reply.steps.at(-1)} /></div>}
+      {working && began && <StillWorking step={reply.stepIsNews ? reply.steps.at(-1) ?? null : null} arrived={statements.length + claims.length} />}
 
       {phase === "stopped" && <p className="mt-3 text-[14px] leading-6 text-crux-text-secondary">{began ? "Stopped here." : "Stopped before an answer arrived."}</p>}
       {phase === "done" && reply.notice && settled && <p className={cn("ask-in", began && "mt-4")}>{reply.notice}</p>}

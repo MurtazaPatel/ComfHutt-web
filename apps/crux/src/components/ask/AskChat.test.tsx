@@ -14,7 +14,7 @@ import AskChat, { homeChips } from "./AskChat";
 const SIGNED_OUT = { isLoaded: true, isSignedIn: false, userId: null as string | null };
 const SIGNED_IN = { isLoaded: true, isSignedIn: true, userId: "user_demo" as string | null };
 const auth = vi.hoisted(() => ({ current: { isLoaded: true, isSignedIn: false, userId: null as string | null } }));
-vi.mock("@clerk/nextjs", () => ({ useAuth: () => auth.current }));
+vi.mock("@clerk/nextjs", () => ({ useAuth: () => auth.current, useClerk: () => ({ signOut: vi.fn() }) }));
 vi.mock("@/lib/fg1/analytics", () => ({ trackEvent: vi.fn(), trackPageView: vi.fn() }));
 
 let provider = createFg1DataProvider();
@@ -114,10 +114,10 @@ describe("the chat", () => {
     expect(await screen.findByTestId("grade-letter", {}, { timeout: 3000 })).toHaveTextContent(/^A$/);
   });
 
-  it.each([false, true])("points a typed question to the suggested ones (typed switch: %s)", async (typed) => {
+  it("points a typed question to the suggested ones while typed questions are off", async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal("fetch", fetchMock);
-    render(<AskChat typedQuestions={typed} initial={{ projectId: "1", result: { kind: "graded", payload: GRADES["1"]!.payload } }} />);
+    render(<AskChat initial={{ projectId: "1", result: { kind: "graded", payload: GRADES["1"]!.payload } }} />);
     await say("Should I buy here?");
     expect(screen.getByText(/CRUX doesn’t tell you whether to buy/)).toBeInTheDocument();
     expect(screen.getByText(/Tap one of the questions below/)).toBeInTheDocument();
@@ -254,7 +254,7 @@ describe("the journey around the chat", () => {
     const table = await screen.findByRole("table");
     await waitFor(() => expect(within(table).getAllByRole("columnheader")).toHaveLength(3));
     expect(within(table).getAllByText("Not scored").length).toBeGreaterThan(0);
-    expect(within(table).getByText("Not graded yet")).toBeInTheDocument();
+    expect(within(table).getAllByText("Not graded yet")).toHaveLength(2); // the result, and the day it was graded
     expect(screen.queryByText(/\bbest\b|recommended/i)).toBeNull();
   });
 

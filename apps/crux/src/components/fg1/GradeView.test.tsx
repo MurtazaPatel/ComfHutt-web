@@ -39,7 +39,7 @@ describe("GradeView", () => {
     const { container } = render(
       <GradeView payload={makeGradePayload("scorecard")} onSubmitNotify={vi.fn()} />,
     );
-    const codes = Array.from(container.querySelectorAll("ol > li > button > span.t-num.h-8")).map((node) => node.textContent);
+    const codes = Array.from(container.querySelectorAll("ol > li button > span.t-num.h-8")).map((node) => node.textContent);
     expect(codes).toEqual(["L", "D", "B", "C", "X", "P", "Z"]);
     expect(screen.queryByText("Why this result")).not.toBeInTheDocument();
   });
@@ -82,7 +82,8 @@ describe("GradeView", () => {
     expect(screen.getByRole("heading", { name: "What we couldn’t check yet and why" })).toBeInTheDocument();
     expect(screen.getByText(/The land fields are not in our records yet/)).toBeInTheDocument();
     expect(screen.queryByText(/air quality/i)).not.toBeInTheDocument();
-    expect(screen.getAllByText(/Records last checked 6 Dec 2026/)).toHaveLength(1);
+    expect(screen.getByText(/^Records read 6 Dec 2026$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Graded on /)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "How CRUX grades" })).toHaveAttribute("href", "/methodology");
     expect(screen.getByRole("link", { name: "Read the disclaimer" })).toHaveAttribute("href", "/disclaimer");
   });

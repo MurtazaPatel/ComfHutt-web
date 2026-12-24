@@ -4,6 +4,8 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
 <div>
   <article
     class="bg-crux-bg-primary text-crux-text-primary "
+    data-ask=""
+    data-ask-project="10038"
   >
     <header
       class="surface-panel overflow-hidden"
@@ -38,14 +40,20 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
         <div
           class="mt-6 flex flex-wrap items-end justify-between gap-5"
         >
-          <div>
-            <p
-              class="text-6xl font-bold leading-none tracking-tight"
-              data-testid="grade-letter"
-              style="color: rgb(4, 120, 87);"
+          <div
+            class="group/ask"
+          >
+            <div
+              class="flex flex-wrap items-center gap-x-3"
             >
-              A
-            </p>
+              <p
+                class="text-6xl font-bold leading-none tracking-tight"
+                data-testid="grade-letter"
+                style="color: rgb(4, 120, 87);"
+              >
+                A
+              </p>
+            </div>
             <p
               class="t-eyebrow mt-3 text-crux-green-deep"
             >
@@ -88,17 +96,21 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
           Higher evidence confidence
         </p>
         <p
-          class="mt-4 text-sm font-medium text-crux-green-deep"
+          class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-crux-green-deep"
         >
-          Records last checked 
-          6 Dec 2026
+          <span>
+            Graded on 6 Dec 2026
+          </span>
+          <span>
+            Records read 6 Dec 2026
+          </span>
         </p>
       </div>
       <div
         class="grid grid-cols-2 gap-5 p-5 sm:p-7"
       >
         <div
-          class="border-t border-crux-border pt-4"
+          class="group/ask relative border-t border-crux-border pt-4"
         >
           <p
             class="t-eyebrow text-crux-text-secondary"
@@ -125,7 +137,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
           </p>
         </div>
         <div
-          class="border-t border-crux-border pt-4"
+          class="group/ask relative border-t border-crux-border pt-4"
         >
           <p
             class="t-eyebrow text-crux-text-secondary"
@@ -334,7 +346,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
           <dt
             class="text-sm text-crux-text-muted"
           >
-            Carpet-area range
+            Carpet area
           </dt>
           <dd
             class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
@@ -472,424 +484,452 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
         class="surface-card divide-y divide-crux-border overflow-hidden"
       >
         <li>
-          <button
-            aria-controls="check-L-details"
-            aria-expanded="false"
-            aria-label="L Legal: Scored"
-            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-            type="button"
+          <div
+            class="group/ask flex flex-wrap items-start sm:flex-nowrap"
           >
-            <span
-              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
-            >
-              L
-            </span>
-            <span
-              class="min-w-0 flex-1"
+            <button
+              aria-controls="check-L-details"
+              aria-expanded="false"
+              aria-label="L Legal: Scored"
+              class="flex min-h-11 w-full min-w-0 items-start gap-3 px-5 py-4 text-left sm:flex-1 sm:pl-6 sm:pr-4"
+              type="button"
             >
               <span
-                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+              >
+                L
+              </span>
+              <span
+                class="min-w-0 flex-1"
               >
                 <span
-                  class="font-semibold text-crux-text-primary"
+                  class="flex flex-wrap items-center gap-x-3 gap-y-1"
                 >
-                  Legal
+                  <span
+                    class="font-semibold text-crux-text-primary"
+                  >
+                    Legal
+                  </span>
+                  <span
+                    class="text-xs text-crux-text-secondary"
+                  >
+                    Scored
+                  </span>
                 </span>
                 <span
-                  class="text-xs text-crux-text-secondary"
+                  class="mt-1 block text-sm leading-6 text-crux-text-secondary"
                 >
-                  Scored
+                  Legal records support this result.
                 </span>
               </span>
               <span
-                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
               >
-                Legal records support this result.
+                82
               </span>
-            </span>
-            <span
-              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
-            >
-              82
-            </span>
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                />
+              </svg>
+            </button>
+          </div>
         </li>
         <li>
-          <button
-            aria-controls="check-D-details"
-            aria-expanded="false"
-            aria-label="D Delivery: Scored"
-            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-            type="button"
+          <div
+            class="group/ask flex flex-wrap items-start sm:flex-nowrap"
           >
-            <span
-              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
-            >
-              D
-            </span>
-            <span
-              class="min-w-0 flex-1"
+            <button
+              aria-controls="check-D-details"
+              aria-expanded="false"
+              aria-label="D Delivery: Scored"
+              class="flex min-h-11 w-full min-w-0 items-start gap-3 px-5 py-4 text-left sm:flex-1 sm:pl-6 sm:pr-4"
+              type="button"
             >
               <span
-                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+              >
+                D
+              </span>
+              <span
+                class="min-w-0 flex-1"
               >
                 <span
-                  class="font-semibold text-crux-text-primary"
+                  class="flex flex-wrap items-center gap-x-3 gap-y-1"
                 >
-                  Delivery
+                  <span
+                    class="font-semibold text-crux-text-primary"
+                  >
+                    Delivery
+                  </span>
+                  <span
+                    class="text-xs text-crux-text-secondary"
+                  >
+                    Scored
+                  </span>
                 </span>
                 <span
-                  class="text-xs text-crux-text-secondary"
+                  class="mt-1 block text-sm leading-6 text-crux-text-secondary"
                 >
-                  Scored
+                  Delivery records support this result.
                 </span>
               </span>
               <span
-                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
               >
-                Delivery records support this result.
+                78
               </span>
-            </span>
-            <span
-              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
-            >
-              78
-            </span>
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                />
+              </svg>
+            </button>
+          </div>
         </li>
         <li>
-          <button
-            aria-controls="check-B-details"
-            aria-expanded="false"
-            aria-label="B Builder: Scored"
-            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-            type="button"
+          <div
+            class="group/ask flex flex-wrap items-start sm:flex-nowrap"
           >
-            <span
-              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
-            >
-              B
-            </span>
-            <span
-              class="min-w-0 flex-1"
+            <button
+              aria-controls="check-B-details"
+              aria-expanded="false"
+              aria-label="B Builder: Scored"
+              class="flex min-h-11 w-full min-w-0 items-start gap-3 px-5 py-4 text-left sm:flex-1 sm:pl-6 sm:pr-4"
+              type="button"
             >
               <span
-                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+              >
+                B
+              </span>
+              <span
+                class="min-w-0 flex-1"
               >
                 <span
-                  class="font-semibold text-crux-text-primary"
+                  class="flex flex-wrap items-center gap-x-3 gap-y-1"
                 >
-                  Builder
+                  <span
+                    class="font-semibold text-crux-text-primary"
+                  >
+                    Builder
+                  </span>
+                  <span
+                    class="text-xs text-crux-text-secondary"
+                  >
+                    Scored
+                  </span>
                 </span>
                 <span
-                  class="text-xs text-crux-text-secondary"
+                  class="mt-1 block text-sm leading-6 text-crux-text-secondary"
                 >
-                  Scored
+                  Builder records support this result.
                 </span>
               </span>
               <span
-                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
               >
-                Builder records support this result.
+                74
               </span>
-            </span>
-            <span
-              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
-            >
-              74
-            </span>
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                />
+              </svg>
+            </button>
+          </div>
         </li>
         <li>
-          <button
-            aria-controls="check-C-details"
-            aria-expanded="false"
-            aria-label="C Paperwork: Scored"
-            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-            type="button"
+          <div
+            class="group/ask flex flex-wrap items-start sm:flex-nowrap"
           >
-            <span
-              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
-            >
-              C
-            </span>
-            <span
-              class="min-w-0 flex-1"
+            <button
+              aria-controls="check-C-details"
+              aria-expanded="false"
+              aria-label="C Paperwork: Scored"
+              class="flex min-h-11 w-full min-w-0 items-start gap-3 px-5 py-4 text-left sm:flex-1 sm:pl-6 sm:pr-4"
+              type="button"
             >
               <span
-                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+              >
+                C
+              </span>
+              <span
+                class="min-w-0 flex-1"
               >
                 <span
-                  class="font-semibold text-crux-text-primary"
+                  class="flex flex-wrap items-center gap-x-3 gap-y-1"
                 >
-                  Paperwork
+                  <span
+                    class="font-semibold text-crux-text-primary"
+                  >
+                    Paperwork
+                  </span>
+                  <span
+                    class="text-xs text-crux-text-secondary"
+                  >
+                    Scored
+                  </span>
                 </span>
                 <span
-                  class="text-xs text-crux-text-secondary"
+                  class="mt-1 block text-sm leading-6 text-crux-text-secondary"
                 >
-                  Scored
+                  Paperwork records support this result.
                 </span>
               </span>
               <span
-                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
               >
-                Paperwork records support this result.
+                70
               </span>
-            </span>
-            <span
-              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
-            >
-              70
-            </span>
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                />
+              </svg>
+            </button>
+          </div>
         </li>
         <li>
-          <button
-            aria-controls="check-X-details"
-            aria-expanded="false"
-            aria-label="X Location: Scored"
-            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-            type="button"
+          <div
+            class="group/ask flex flex-wrap items-start sm:flex-nowrap"
           >
-            <span
-              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
-            >
-              X
-            </span>
-            <span
-              class="min-w-0 flex-1"
+            <button
+              aria-controls="check-X-details"
+              aria-expanded="false"
+              aria-label="X Location: Scored"
+              class="flex min-h-11 w-full min-w-0 items-start gap-3 px-5 py-4 text-left sm:flex-1 sm:pl-6 sm:pr-4"
+              type="button"
             >
               <span
-                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+              >
+                X
+              </span>
+              <span
+                class="min-w-0 flex-1"
               >
                 <span
-                  class="font-semibold text-crux-text-primary"
+                  class="flex flex-wrap items-center gap-x-3 gap-y-1"
                 >
-                  Location
+                  <span
+                    class="font-semibold text-crux-text-primary"
+                  >
+                    Location
+                  </span>
+                  <span
+                    class="text-xs text-crux-text-secondary"
+                  >
+                    Scored
+                  </span>
                 </span>
                 <span
-                  class="text-xs text-crux-text-secondary"
+                  class="mt-1 block text-sm leading-6 text-crux-text-secondary"
                 >
-                  Scored
+                  Location records support this result.
                 </span>
               </span>
               <span
-                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
               >
-                Location records support this result.
+                66
               </span>
-            </span>
-            <span
-              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
-            >
-              66
-            </span>
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                />
+              </svg>
+            </button>
+          </div>
         </li>
         <li>
-          <button
-            aria-controls="check-P-details"
-            aria-expanded="false"
-            aria-label="P Price: Scored"
-            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-            type="button"
+          <div
+            class="group/ask flex flex-wrap items-start sm:flex-nowrap"
           >
-            <span
-              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
-            >
-              P
-            </span>
-            <span
-              class="min-w-0 flex-1"
+            <button
+              aria-controls="check-P-details"
+              aria-expanded="false"
+              aria-label="P Price: Scored"
+              class="flex min-h-11 w-full min-w-0 items-start gap-3 px-5 py-4 text-left sm:flex-1 sm:pl-6 sm:pr-4"
+              type="button"
             >
               <span
-                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+              >
+                P
+              </span>
+              <span
+                class="min-w-0 flex-1"
               >
                 <span
-                  class="font-semibold text-crux-text-primary"
+                  class="flex flex-wrap items-center gap-x-3 gap-y-1"
                 >
-                  Price
+                  <span
+                    class="font-semibold text-crux-text-primary"
+                  >
+                    Price
+                  </span>
+                  <span
+                    class="text-xs text-crux-text-secondary"
+                  >
+                    Scored
+                  </span>
                 </span>
                 <span
-                  class="text-xs text-crux-text-secondary"
+                  class="mt-1 block text-sm leading-6 text-crux-text-secondary"
                 >
-                  Scored
+                  Price records support this result.
                 </span>
               </span>
               <span
-                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
               >
-                Price records support this result.
+                62
               </span>
-            </span>
-            <span
-              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
-            >
-              62
-            </span>
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                />
+              </svg>
+            </button>
+          </div>
         </li>
         <li>
-          <button
-            aria-controls="check-Z-details"
-            aria-expanded="false"
-            aria-label="Z Land: Scored"
-            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-            type="button"
+          <div
+            class="group/ask flex flex-wrap items-start sm:flex-nowrap"
           >
-            <span
-              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
-            >
-              Z
-            </span>
-            <span
-              class="min-w-0 flex-1"
+            <button
+              aria-controls="check-Z-details"
+              aria-expanded="false"
+              aria-label="Z Land: Scored"
+              class="flex min-h-11 w-full min-w-0 items-start gap-3 px-5 py-4 text-left sm:flex-1 sm:pl-6 sm:pr-4"
+              type="button"
             >
               <span
-                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+              >
+                Z
+              </span>
+              <span
+                class="min-w-0 flex-1"
               >
                 <span
-                  class="font-semibold text-crux-text-primary"
+                  class="flex flex-wrap items-center gap-x-3 gap-y-1"
                 >
-                  Land
+                  <span
+                    class="font-semibold text-crux-text-primary"
+                  >
+                    Land
+                  </span>
+                  <span
+                    class="text-xs text-crux-text-secondary"
+                  >
+                    Scored
+                  </span>
                 </span>
                 <span
-                  class="text-xs text-crux-text-secondary"
+                  class="mt-1 block text-sm leading-6 text-crux-text-secondary"
                 >
-                  Scored
+                  Land records support this result.
                 </span>
               </span>
               <span
-                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
               >
-                Land records support this result.
+                58
               </span>
-            </span>
-            <span
-              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
-            >
-              58
-            </span>
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                />
+              </svg>
+            </button>
+          </div>
         </li>
       </ol>
     </section>
@@ -956,6 +996,8 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
 <div>
   <article
     class="bg-crux-bg-primary text-crux-text-primary "
+    data-ask=""
+    data-ask-project="10038"
   >
     <header
       class="surface-panel overflow-hidden"
@@ -990,14 +1032,20 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
         <div
           class="mt-6 flex flex-wrap items-end justify-between gap-5"
         >
-          <div>
-            <p
-              class="text-2xl font-semibold tracking-tight text-crux-green-deep"
+          <div
+            class="group/ask"
+          >
+            <div
+              class="flex flex-wrap items-center gap-x-3"
             >
-              Scorecard, 
-              4
-               of 7 checks
-            </p>
+              <p
+                class="text-2xl font-semibold tracking-tight text-crux-green-deep"
+              >
+                Scorecard, 
+                4
+                 of 7 checks
+              </p>
+            </div>
             <p
               class="t-eyebrow mt-3 text-crux-green-deep"
             >
@@ -1040,17 +1088,21 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
           Medium evidence confidence
         </p>
         <p
-          class="mt-4 text-sm font-medium text-crux-green-deep"
+          class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-crux-green-deep"
         >
-          Records last checked 
-          6 Dec 2026
+          <span>
+            Graded on 6 Dec 2026
+          </span>
+          <span>
+            Records read 6 Dec 2026
+          </span>
         </p>
       </div>
       <div
         class="grid grid-cols-2 gap-5 p-5 sm:p-7"
       >
         <div
-          class="border-t border-crux-border pt-4"
+          class="group/ask relative border-t border-crux-border pt-4"
         >
           <p
             class="t-eyebrow text-crux-text-secondary"
@@ -1077,7 +1129,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
           </p>
         </div>
         <div
-          class="border-t border-crux-border pt-4"
+          class="group/ask relative border-t border-crux-border pt-4"
         >
           <p
             class="t-eyebrow text-crux-text-secondary"
@@ -1281,7 +1333,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
           <dt
             class="text-sm text-crux-text-muted"
           >
-            Carpet-area range
+            Carpet area
           </dt>
           <dd
             class="min-w-0 break-words text-sm leading-6 text-crux-text-primary"
@@ -1419,409 +1471,437 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
         class="surface-card divide-y divide-crux-border overflow-hidden"
       >
         <li>
-          <button
-            aria-controls="check-L-details"
-            aria-expanded="false"
-            aria-label="L Legal: Scored"
-            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-            type="button"
+          <div
+            class="group/ask flex flex-wrap items-start sm:flex-nowrap"
           >
-            <span
-              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
-            >
-              L
-            </span>
-            <span
-              class="min-w-0 flex-1"
+            <button
+              aria-controls="check-L-details"
+              aria-expanded="false"
+              aria-label="L Legal: Scored"
+              class="flex min-h-11 w-full min-w-0 items-start gap-3 px-5 py-4 text-left sm:flex-1 sm:pl-6 sm:pr-4"
+              type="button"
             >
               <span
-                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+              >
+                L
+              </span>
+              <span
+                class="min-w-0 flex-1"
               >
                 <span
-                  class="font-semibold text-crux-text-primary"
+                  class="flex flex-wrap items-center gap-x-3 gap-y-1"
                 >
-                  Legal
+                  <span
+                    class="font-semibold text-crux-text-primary"
+                  >
+                    Legal
+                  </span>
+                  <span
+                    class="text-xs text-crux-text-secondary"
+                  >
+                    Scored
+                  </span>
                 </span>
                 <span
-                  class="text-xs text-crux-text-secondary"
+                  class="mt-1 block text-sm leading-6 text-crux-text-secondary"
                 >
-                  Scored
+                  Legal records support this result.
                 </span>
               </span>
               <span
-                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
               >
-                Legal records support this result.
+                82
               </span>
-            </span>
-            <span
-              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
-            >
-              82
-            </span>
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                />
+              </svg>
+            </button>
+          </div>
         </li>
         <li>
-          <button
-            aria-controls="check-D-details"
-            aria-expanded="false"
-            aria-label="D Delivery: Scored"
-            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-            type="button"
+          <div
+            class="group/ask flex flex-wrap items-start sm:flex-nowrap"
           >
-            <span
-              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
-            >
-              D
-            </span>
-            <span
-              class="min-w-0 flex-1"
+            <button
+              aria-controls="check-D-details"
+              aria-expanded="false"
+              aria-label="D Delivery: Scored"
+              class="flex min-h-11 w-full min-w-0 items-start gap-3 px-5 py-4 text-left sm:flex-1 sm:pl-6 sm:pr-4"
+              type="button"
             >
               <span
-                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+              >
+                D
+              </span>
+              <span
+                class="min-w-0 flex-1"
               >
                 <span
-                  class="font-semibold text-crux-text-primary"
+                  class="flex flex-wrap items-center gap-x-3 gap-y-1"
                 >
-                  Delivery
+                  <span
+                    class="font-semibold text-crux-text-primary"
+                  >
+                    Delivery
+                  </span>
+                  <span
+                    class="text-xs text-crux-text-secondary"
+                  >
+                    Scored
+                  </span>
                 </span>
                 <span
-                  class="text-xs text-crux-text-secondary"
+                  class="mt-1 block text-sm leading-6 text-crux-text-secondary"
                 >
-                  Scored
+                  Delivery records support this result.
                 </span>
               </span>
               <span
-                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
               >
-                Delivery records support this result.
+                78
               </span>
-            </span>
-            <span
-              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
-            >
-              78
-            </span>
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                />
+              </svg>
+            </button>
+          </div>
         </li>
         <li>
-          <button
-            aria-controls="check-B-details"
-            aria-expanded="false"
-            aria-label="B Builder: Scored"
-            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-            type="button"
+          <div
+            class="group/ask flex flex-wrap items-start sm:flex-nowrap"
           >
-            <span
-              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
-            >
-              B
-            </span>
-            <span
-              class="min-w-0 flex-1"
+            <button
+              aria-controls="check-B-details"
+              aria-expanded="false"
+              aria-label="B Builder: Scored"
+              class="flex min-h-11 w-full min-w-0 items-start gap-3 px-5 py-4 text-left sm:flex-1 sm:pl-6 sm:pr-4"
+              type="button"
             >
               <span
-                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+              >
+                B
+              </span>
+              <span
+                class="min-w-0 flex-1"
               >
                 <span
-                  class="font-semibold text-crux-text-primary"
+                  class="flex flex-wrap items-center gap-x-3 gap-y-1"
                 >
-                  Builder
+                  <span
+                    class="font-semibold text-crux-text-primary"
+                  >
+                    Builder
+                  </span>
+                  <span
+                    class="text-xs text-crux-text-secondary"
+                  >
+                    Scored
+                  </span>
                 </span>
                 <span
-                  class="text-xs text-crux-text-secondary"
+                  class="mt-1 block text-sm leading-6 text-crux-text-secondary"
                 >
-                  Scored
+                  Builder records support this result.
                 </span>
               </span>
               <span
-                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
               >
-                Builder records support this result.
+                74
               </span>
-            </span>
-            <span
-              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
-            >
-              74
-            </span>
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                />
+              </svg>
+            </button>
+          </div>
         </li>
         <li>
-          <button
-            aria-controls="check-C-details"
-            aria-expanded="false"
-            aria-label="C Paperwork: Scored"
-            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-            type="button"
+          <div
+            class="group/ask flex flex-wrap items-start sm:flex-nowrap"
           >
-            <span
-              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
-            >
-              C
-            </span>
-            <span
-              class="min-w-0 flex-1"
+            <button
+              aria-controls="check-C-details"
+              aria-expanded="false"
+              aria-label="C Paperwork: Scored"
+              class="flex min-h-11 w-full min-w-0 items-start gap-3 px-5 py-4 text-left sm:flex-1 sm:pl-6 sm:pr-4"
+              type="button"
             >
               <span
-                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
+              >
+                C
+              </span>
+              <span
+                class="min-w-0 flex-1"
               >
                 <span
-                  class="font-semibold text-crux-text-primary"
+                  class="flex flex-wrap items-center gap-x-3 gap-y-1"
                 >
-                  Paperwork
+                  <span
+                    class="font-semibold text-crux-text-primary"
+                  >
+                    Paperwork
+                  </span>
+                  <span
+                    class="text-xs text-crux-text-secondary"
+                  >
+                    Scored
+                  </span>
                 </span>
                 <span
-                  class="text-xs text-crux-text-secondary"
+                  class="mt-1 block text-sm leading-6 text-crux-text-secondary"
                 >
-                  Scored
+                  Paperwork records support this result.
                 </span>
               </span>
               <span
-                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
               >
-                Paperwork records support this result.
+                70
               </span>
-            </span>
-            <span
-              class="t-num shrink-0 text-sm font-semibold text-crux-text-primary"
-            >
-              70
-            </span>
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                />
+              </svg>
+            </button>
+          </div>
         </li>
         <li>
-          <button
-            aria-controls="check-X-details"
-            aria-expanded="false"
-            aria-label="X Location: Not assessed"
-            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-            type="button"
+          <div
+            class="group/ask flex flex-wrap items-start sm:flex-nowrap"
           >
-            <span
-              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
-            >
-              X
-            </span>
-            <span
-              class="min-w-0 flex-1"
+            <button
+              aria-controls="check-X-details"
+              aria-expanded="false"
+              aria-label="X Location: Not assessed"
+              class="flex min-h-11 w-full min-w-0 items-start gap-3 px-5 py-4 text-left sm:flex-1 sm:pl-6 sm:pr-4"
+              type="button"
             >
               <span
-                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
               >
-                <span
-                  class="font-semibold text-crux-text-primary"
-                >
-                  Location
-                </span>
-                <span
-                  class="text-xs text-crux-text-secondary"
-                >
-                  Not assessed
-                </span>
+                X
               </span>
               <span
-                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                class="min-w-0 flex-1"
               >
-                Location evidence is not complete yet.
+                <span
+                  class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                >
+                  <span
+                    class="font-semibold text-crux-text-primary"
+                  >
+                    Location
+                  </span>
+                  <span
+                    class="text-xs text-crux-text-secondary"
+                  >
+                    Not assessed
+                  </span>
+                </span>
+                <span
+                  class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                >
+                  Location evidence is not complete yet.
+                </span>
               </span>
-            </span>
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                />
+              </svg>
+            </button>
+          </div>
         </li>
         <li>
-          <button
-            aria-controls="check-P-details"
-            aria-expanded="false"
-            aria-label="P Price: Not assessed"
-            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-            type="button"
+          <div
+            class="group/ask flex flex-wrap items-start sm:flex-nowrap"
           >
-            <span
-              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
-            >
-              P
-            </span>
-            <span
-              class="min-w-0 flex-1"
+            <button
+              aria-controls="check-P-details"
+              aria-expanded="false"
+              aria-label="P Price: Not assessed"
+              class="flex min-h-11 w-full min-w-0 items-start gap-3 px-5 py-4 text-left sm:flex-1 sm:pl-6 sm:pr-4"
+              type="button"
             >
               <span
-                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
               >
-                <span
-                  class="font-semibold text-crux-text-primary"
-                >
-                  Price
-                </span>
-                <span
-                  class="text-xs text-crux-text-secondary"
-                >
-                  Not assessed
-                </span>
+                P
               </span>
               <span
-                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                class="min-w-0 flex-1"
               >
-                Price evidence is not complete yet.
+                <span
+                  class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                >
+                  <span
+                    class="font-semibold text-crux-text-primary"
+                  >
+                    Price
+                  </span>
+                  <span
+                    class="text-xs text-crux-text-secondary"
+                  >
+                    Not assessed
+                  </span>
+                </span>
+                <span
+                  class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                >
+                  Price evidence is not complete yet.
+                </span>
               </span>
-            </span>
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                />
+              </svg>
+            </button>
+          </div>
         </li>
         <li>
-          <button
-            aria-controls="check-Z-details"
-            aria-expanded="false"
-            aria-label="Z Land: Coming soon"
-            class="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-            type="button"
+          <div
+            class="group/ask flex flex-wrap items-start sm:flex-nowrap"
           >
-            <span
-              class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
-            >
-              Z
-            </span>
-            <span
-              class="min-w-0 flex-1"
+            <button
+              aria-controls="check-Z-details"
+              aria-expanded="false"
+              aria-label="Z Land: Coming soon"
+              class="flex min-h-11 w-full min-w-0 items-start gap-3 px-5 py-4 text-left sm:flex-1 sm:pl-6 sm:pr-4"
+              type="button"
             >
               <span
-                class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                class="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary"
               >
-                <span
-                  class="font-semibold text-crux-text-primary"
-                >
-                  Land
-                </span>
-                <span
-                  class="text-xs text-crux-text-secondary"
-                >
-                  Coming soon
-                </span>
+                Z
               </span>
               <span
-                class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                class="min-w-0 flex-1"
               >
-                Land records are coming soon.
+                <span
+                  class="flex flex-wrap items-center gap-x-3 gap-y-1"
+                >
+                  <span
+                    class="font-semibold text-crux-text-primary"
+                  >
+                    Land
+                  </span>
+                  <span
+                    class="text-xs text-crux-text-secondary"
+                  >
+                    Coming soon
+                  </span>
+                </span>
+                <span
+                  class="mt-1 block text-sm leading-6 text-crux-text-secondary"
+                >
+                  Land records are coming soon.
+                </span>
               </span>
-            </span>
-            <svg
-              aria-hidden="true"
-              class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
-              fill="none"
-              height="24"
-              stroke="currentColor"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-              width="24"
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <path
-                d="m6 9 6 6 6-6"
-              />
-            </svg>
-          </button>
+              <svg
+                aria-hidden="true"
+                class="lucide lucide-chevron-down mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200"
+                fill="none"
+                height="24"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                viewBox="0 0 24 24"
+                width="24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                />
+              </svg>
+            </button>
+          </div>
         </li>
       </ol>
     </section>

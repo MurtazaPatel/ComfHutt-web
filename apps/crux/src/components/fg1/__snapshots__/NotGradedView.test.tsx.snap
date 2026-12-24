@@ -5,6 +5,8 @@ exports[`NotGradedView > matches the not-graded snapshot with identity, reason a
   <section
     aria-label="Project not graded yet"
     class="bg-crux-bg-primary px-5 py-8 text-crux-text-primary sm:px-8 "
+    data-ask=""
+    data-ask-project="10038"
   >
     <div
       class="mx-auto max-w-2xl"
@@ -151,8 +153,7 @@ exports[`NotGradedView > matches the not-graded snapshot with identity, reason a
       <p
         class="mt-5 text-sm text-crux-text-secondary"
       >
-        Records last checked 
-        6 Dec 2026
+        Records read 6 Dec 2026
       </p>
     </div>
   </section>

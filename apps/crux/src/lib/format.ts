@@ -8,19 +8,21 @@
 
 /** CRUX serves Gujarat; dates read in the order its users write them. */
 const LOCALE = "en-IN";
+/** The day it was in India, wherever the page is drawn. A server in another zone would print the day before. */
+const timeZone = "Asia/Kolkata";
 
 /** "27 Sep 2026" — the default for a card, list row or byline. */
 export function formatDate(value: string | number | Date): string {
   const d = toDate(value);
   if (!d) return typeof value === "string" ? value : "";
-  return d.toLocaleDateString(LOCALE, { day: "numeric", month: "short", year: "numeric" });
+  return d.toLocaleDateString(LOCALE, { day: "numeric", month: "short", year: "numeric", timeZone });
 }
 
 /** "27 September 2026" — for a headline where the long month reads better. */
 export function formatDateLong(value: string | number | Date): string {
   const d = toDate(value);
   if (!d) return typeof value === "string" ? value : "";
-  return d.toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric" });
+  return d.toLocaleDateString(LOCALE, { day: "numeric", month: "long", year: "numeric", timeZone });
 }
 
 /**

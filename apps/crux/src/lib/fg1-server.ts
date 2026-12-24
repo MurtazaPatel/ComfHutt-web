@@ -23,7 +23,8 @@ export async function fetchPublicGrade(projectId: string): Promise<ServerGradeRe
   }
   try {
     const response = await fetch(`${API_URL}/cgm21/public/grade/${projectId}`, {
-      next: { revalidate: 3600 },
+      // On a developer's own computer the records change under the page, so nothing is stored there.
+      ...(process.env.NODE_ENV === "development" ? { cache: "no-store" as const } : { next: { revalidate: 3600 } }),
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(8000),
     });
