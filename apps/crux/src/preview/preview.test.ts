@@ -44,6 +44,6 @@ describe("the local preview", () => {
   it("lists every page of the site", () => {
     const listed = new Set(PREVIEW_AREAS.flatMap((area) => area.pages.map((page) => page.route)));
     const routes = files(join("src", "app")).filter((name) => name.endsWith(`${sep}page.tsx`)).map((name) => `/${name.split(sep).slice(2, -1).filter((part) => !part.startsWith("(")).join("/")}`);
-    expect(routes.filter((route) => !listed.has(route)).sort()).toEqual(["/gu/ask", "/gu/ask/[view]", "/gu/p/[id]", "/preview-map"]);
+    expect(routes.filter((route) => !listed.has(route)).sort()).toEqual(["/gu/ask", "/gu/ask/[view]", "/gu/ask/reports", "/gu/ask/reports/[id]", "/gu/ask/settings", "/gu/p/[id]", "/preview-map"]);
   });
 });

@@ -704,6 +704,8 @@ export const en = {
     olderLead: "Results you got before CRUX changed how it grades. They stay here with their dates. Do not compare them with a grade from today.",
     olderMethod: "older method",
     olderNone: "You have no older results.",
+    olderInvite: "Check a project to see what its records show today.",
+    olderLatest: ({ count }: { count: number }) => `Your latest ${count} results are listed.`,
     olderLoading: "Reading your older results…",
     olderFailed: "Your older results could not be loaded. They have not been deleted.",
     olderNoGrade: "No grade was given",
@@ -724,11 +726,10 @@ export const en = {
     accountLoading: "Reading your account…",
     accountFailed: "Your account details could not be loaded.",
     manage: "Change password or sign-in details",
-    onDevice: "On this device",
     forgetVisits: "Forget my last visits",
-    deleteAccount: "Delete your account",
-    deleteBody: "This is not possible in the app yet. Our contact page has the address for erasing your personal data.",
-    contact: "Go to the contact page",
+    keeps: "What CRUX keeps",
+    keepsBody: "What CRUX keeps about you, why, and for how long, is in the privacy policy.",
+    eraseBody: "The address for having your personal data erased is on the contact page.",
   },
 };
 

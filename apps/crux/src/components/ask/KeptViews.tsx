@@ -57,7 +57,7 @@ function Empty({ children, onCheck }: { children: ReactNode; onCheck: () => void
   );
 }
 
-function Retry({ onClick }: { onClick: () => void }) {
+export function Retry({ onClick }: { onClick: () => void }) {
   const t = useWords();
   return <button type="button" onClick={onClick} className="btn-crux btn-crux--outline mt-3"><RotateCw aria-hidden size={16} />{t.common.tryAgain}</button>;
 }

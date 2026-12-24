@@ -708,6 +708,8 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
                   onReport={(id) => openView("reports", id)}
                   onSearch={(query) => enter(() => thread.look(query))}
                   onSaved={() => openView("saved")}
+                  onCheck={newCheck}
+                  signOut={signOut}
                   onForgetVisits={forgetVisits}
                   onLanguage={onLanguage}
                 />
