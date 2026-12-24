@@ -12,17 +12,6 @@ async function signOut(options?: { redirectUrl?: string }) {
   window.location.href = options?.redirectUrl ?? "/";
 }
 
-/** The account screens read the service from the page, where the real one puts itself. Asked again each time, as the account can change. */
-if (typeof window !== "undefined") {
-  (globalThis as { Clerk?: unknown }).Clerk = {
-    loaded: true,
-    get session() {
-      const now = readPreviewAccount();
-      return now && { user: { id: now.id }, getToken: async () => now.id };
-    },
-  };
-}
-
 export function useAuth() {
   const account = usePreviewAccount();
   const id = account?.id ?? null;
@@ -40,7 +29,10 @@ export function useClerk() {
     };
     const client = account === undefined ? undefined : read();
     // The real service leaves itself on the page, and requests to our own server take the key from there (lib/auth/account-token.ts).
-    if (typeof window !== "undefined") (globalThis as { Clerk?: object }).Clerk = { get client() { return read(); } };
+    if (typeof window !== "undefined") (globalThis as { Clerk?: object }).Clerk = {
+      get client() { return read(); },
+      get session() { return read().sessions[0] ?? null; },
+    };
     return { signOut, loaded: account !== undefined, client };
   }, [account]);
 }
