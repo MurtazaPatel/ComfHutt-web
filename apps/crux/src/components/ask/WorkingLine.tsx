@@ -35,6 +35,11 @@ export function WorkingLine({ step }: { step: string | undefined }) {
   );
 }
 
+/** Before the service has said anything. No shine: nothing is known to be at work yet, and most replies are quicker than this shows. */
+export function Waiting({ text, late = false }: { text: string; late?: boolean }) {
+  return <div aria-hidden className={cn(ROW, "text-crux-text-secondary", late && "ask-late")} data-testid="waiting"><Mark working={false} />{text}</div>;
+}
+
 /** Long enough that two lines arriving together never make it flash. */
 const PAUSE_MS = 700;
 
@@ -42,14 +47,14 @@ const PAUSE_MS = 700;
  * Under an answer that is still being written. A new step shows at once; a pause with no step says that more is
  * coming. The row keeps its height throughout, so the words above it never move and never look finished.
  */
-export function StillWorking({ step, arrived }: { step: string | null; arrived: number }) {
+export function StillWorking({ step, arrived, thinking }: { step: string | null; arrived: number; thinking: boolean }) {
   const t = useWords();
   const [pausedAt, setPausedAt] = useState(-1);
   useEffect(() => {
     const timer = setTimeout(() => setPausedAt(arrived), PAUSE_MS);
     return () => clearTimeout(timer);
   }, [arrived]);
-  return <div className="mt-2 min-h-11">{(step !== null || pausedAt === arrived) && <WorkingLine step={step ?? t.answer.stillWriting} />}</div>;
+  return <div className="mt-2 min-h-11">{(step !== null || pausedAt === arrived) && (thinking ? <WorkingLine step={step ?? t.answer.stillWriting} /> : <Waiting text={t.answer.stillWriting} />)}</div>;
 }
 
 /** The same row once the answer has begun: closed, quiet, and there for anyone who wants to see the work. */

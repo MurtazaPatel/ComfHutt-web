@@ -11,6 +11,7 @@ import {
   formatDate,
   formatNumber,
   safeHttpUrl,
+  asFiled,
 } from "./format";
 import { CheckList } from "./CheckList";
 import NotGradedView from "./NotGradedView";
@@ -201,8 +202,8 @@ export function GradeView({
               t.common.notAvailable
             )}
           </FactRow>
-          <FactRow label={t.card.projectType}>{project.project_type ?? t.common.notAvailable}</FactRow>
-          <FactRow label={t.card.status}>{project.gujrera_status ?? t.common.notAvailable}</FactRow>
+          <FactRow label={t.card.projectType}>{asFiled(project.project_type, t)}</FactRow>
+          <FactRow label={t.card.status}>{asFiled(project.gujrera_status, t)}</FactRow>
           <FactRow label={t.card.completion}>
             {formatDate(project.rera_completion_date, t)}
             {reraTiming && <span className="mt-1 block text-crux-text-secondary">{reraTiming}</span>}

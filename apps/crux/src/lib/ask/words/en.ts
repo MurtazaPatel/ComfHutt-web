@@ -30,6 +30,8 @@ export const en = {
   },
 
   // ---------------------------------------------------------------- Written the same way everywhere
+  /** How the register writes a few fixed values, for a reader in this language. Any other value is shown as filed. */
+  register: {} as Record<string, string>,
   common: {
     askCrux: "Ask CRUX",
     /** What a screen reader hears for that button. `subject` is what it is about. */
@@ -219,8 +221,11 @@ export const en = {
     copyFailed: "Could not copy. Select the text instead",
     edit: "Edit question",
     askNext: "Ask next",
-    lastFree: "That was your last free question today. They return at midnight, India time.",
-    freeLeft: ({ count }: { count: number }) => `${count} free ${count === 1 ? "question" : "questions"} left today. They return at midnight, India time.`,
+    /** Followed by limit.returns. */
+    noneLeft: "No free questions left today.",
+    freeLeft: ({ count }: { count: number }) => `${count} free ${count === 1 ? "question" : "questions"} left today.`,
+    /** Under a suggested question. */
+    uses: ({ count }: { count: number }) => `Uses ${count} free ${count === 1 ? "question" : "questions"}`,
     meanwhile: "Meanwhile, from the stored record",
     readyNow: "These answers are ready now:",
     lookUp: ({ query }: { query: string }) => `Look up “${query}” as a project`,
@@ -249,11 +254,16 @@ export const en = {
   },
   limit: {
     label: "Free questions for today",
-    title: "You have used today’s free questions",
+    /** Only when the person used up their own, and the service gave no words for it. */
+    title: "You have used today’s free questions.",
+    /** The same when it was not their doing. */
+    titleOthers: "The AI is resting for now.",
+    perDay: ({ count }: { count: number }) => `You get ${count} free AI questions a day.`,
     stillFree: "Every grade, all seven checks and the places to start are still free, with no limit and no sign-in.",
     ready: "Ready answers, also free",
     readyFor: ({ project }: { project: string }) => `Ready answers for ${project}, also free`,
-    returns: "Your free questions return at midnight, India time.",
+    /** `clock` is null at midnight. */
+    returns: ({ clock, date }: { clock: string | null; date: string }) => (clock ? `Free questions return at ${clock} on ${date}, India time.` : "Free questions return at midnight, India time."),
     pack: ({ questions, price }: { questions: string; price: string }) => `If you need more before then: ${questions} questions for ${price}. One payment. It never renews by itself.`,
     buy: ({ questions }: { questions: string }) => `Buy ${questions} questions`,
     sample: "Sample price, invented for this preview.",

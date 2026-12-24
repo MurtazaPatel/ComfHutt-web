@@ -1,9 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { ArrowRight, ExternalLink, Pencil, RotateCw } from "lucide-react";
+import { formatDate } from "@/components/fg1/format";
 import { packOffer } from "@/config/ask";
-import type { AgentStatement, FailureKind } from "@/lib/ask/agent";
+import type { AgentStatement, FailureKind, FollowUp } from "@/lib/ask/agent";
+import { allowance, resetClock } from "@/lib/ask/allowance";
+import type { Effort } from "@/lib/ask/effort";
 import { closestQuestion, buildAnswer, explainCheck, questionsFor, sourceText, type AnswerSource, type QuestionId } from "@/lib/ask/answers";
 import { readIntent } from "@/lib/ask/intent";
 import { isTrial } from "@/lib/ask/trial";
@@ -15,9 +18,10 @@ import { cn } from "@/lib/utils";
 import { AnswerView } from "./AnswerView";
 import { ClaimsView } from "./ClaimCheck";
 import { CopyButton, QUIET_ACTION } from "./CopyButton";
+import { useEffort } from "./EffortMenu";
 import { LimitPanel } from "./LimitPanel";
 import type { AgentReply, Turn } from "./useAskThread";
-import { StepsTaken, StillWorking, WorkingLine } from "./WorkingLine";
+import { Waiting, StepsTaken, StillWorking, WorkingLine } from "./WorkingLine";
 
 export interface AgentActions {
   onRetry: (turn: Turn) => void;
@@ -159,6 +163,15 @@ function plainText(reply: AgentReply, sources: AnswerSource[], nameOf: (id: stri
   return [...claims, ...lines, ...(sources.length ? [t.copied.sources({ sources: sources.map(sourceText).join("; ") })] : []), t.common.preview].join("\n\n");
 }
 
+/** Under a question that needs the AI. One the record answers says nothing. */
+function Uses({ followUp, asked }: { followUp: FollowUp; asked: Effort }) {
+  const t = useWords();
+  const now = useSyncExternalStore(allowance.subscribe, allowance.get, allowance.server);
+  const effort = useEffort();
+  const count = followUp.uses === 0 ? 0 : effort === asked ? followUp.uses : now?.uses[effort] ?? followUp.uses;
+  return count > 0 ? <span className="block text-[13px] leading-5 text-crux-text-secondary">{t.answer.uses({ count })}</span> : null;
+}
+
 export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameOf, actions }: {
   turn: Turn;
   reply: AgentReply;
@@ -186,18 +199,23 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
       return start - now;
     };
   });
+  /** The AI has said that it is at work. What only repeats the record is simply there. */
+  const thinking = reply.steps.length > 0;
   const settled = !working;
   const began = statements.length > 0 || claims.length > 0;
   const projects = new Set(statements.flatMap(({ projectId }) => projectId ?? []));
   const trial = statements.some(({ kind, projectId }) => kind === "record" && projectId !== null && isTrial(projectId));
   const elsewhere = [...projects].filter((id) => id !== openProjectId && nameOf(id));
   const { failure } = reply;
+  const limited = phase === "done" ? reply.limited : failure?.kind === "daily" ? "visitor" as const : null;
+  // With none left, only what the record answers is offered.
+  const followUps = limited || reply.allowance?.left === 0 ? reply.followUps.filter(({ uses }) => uses === 0) : reply.followUps;
   const unavailable = phase === "done" && reply.outcome === "unavailable";
   const needsFallback = failure !== null || unavailable;
 
   return (
     <div className="max-w-[68ch] text-[16px] leading-7 text-crux-text-primary">
-      {began ? <StepsTaken steps={reply.steps} sources={settled ? all : []} /> : working && <WorkingLine step={reply.steps.at(-1)} />}
+      {began ? <StepsTaken steps={reply.steps} sources={settled ? all : []} /> : working && (reply.steps.length > 0 ? <WorkingLine step={reply.steps.at(-1)} /> : <Waiting text={t.answer.asking} late />)}
 
       {claims.length > 0 && <ClaimsView claims={claims} finished={!working} />}
 
@@ -211,20 +229,20 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
               {heading && <h3 className="mb-1 text-[17px] font-semibold">{heading}</h3>}
               {general && previous?.kind !== "general" && <p className="text-[13px] font-medium leading-6 text-crux-text-secondary">{t.answer.general}</p>}
               {/* The heading has just named the project, so the line need not begin with the name again. */}
-              <Statement statement={heading && statement.text.startsWith(`${heading}: `) ? { ...statement, text: statement.text.slice(heading.length + 2) } : statement} all={all} moving={live && latest ? pace : null} />
+              <Statement statement={heading && statement.text.startsWith(`${heading}: `) ? { ...statement, text: statement.text.slice(heading.length + 2) } : statement} all={all} moving={live && latest && thinking ? pace : null} />
             </div>
           );
         })}
       </div>
 
-      {working && began && <StillWorking step={reply.stepIsNews ? reply.steps.at(-1) ?? null : null} arrived={statements.length + claims.length} />}
+      {working && began && <StillWorking thinking={thinking} step={reply.stepIsNews ? reply.steps.at(-1) ?? null : null} arrived={statements.length + claims.length} />}
 
       {phase === "stopped" && <p className="mt-3 text-[14px] leading-6 text-crux-text-secondary">{began ? t.answer.stopped : t.answer.stoppedEarly}</p>}
-      {phase === "done" && reply.notice && settled && <p className={cn("ask-in", began && "mt-4")}>{reply.notice}</p>}
+      {phase === "done" && reply.notice && !reply.limited && settled && <p className={cn("ask-in", began && "mt-4")}>{reply.notice}</p>}
       {phase === "done" && !reply.notice && !began && settled && <p className="ask-in">{unavailable ? t.answer.unavailable : t.answer.nothing}</p>}
 
-      {failure?.kind === "daily" ? (
-        <LimitPanel questions={payload ? questionsFor(payload) : []} projectName={payload?.project.name ?? null} onQuestion={actions.onQuestion} pack={packOffer()} />
+      {limited ? (
+        <div className={cn(began && "mt-5")}><LimitPanel limited={limited} why={reply.notice} today={reply.allowance} questions={payload ? questionsFor(payload) : []} projectName={payload?.project.name ?? null} onQuestion={actions.onQuestion} pack={packOffer()} /></div>
       ) : (
         <>
           {failure && <p className={cn("ask-in", began && "mt-4 text-[15px]")}>{failureText(t, failure.kind, failure.retryAfterS, began)}</p>}
@@ -241,7 +259,7 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
         </div>
       )}
 
-      {settled && failure?.kind !== "daily" && (
+      {settled && (began || !limited) && (
         <div className="-ml-3 mt-3 flex flex-wrap items-center">
           {began && <CopyButton text={plainText(reply, all, nameOf, t)} label={t.answer.copy} />}
           {latest && failure?.kind !== "refused" && <button type="button" onClick={() => actions.onRetry(turn)} className={QUIET_ACTION}><RotateCw aria-hidden size={15} />{t.common.tryAgain}</button>}
@@ -253,14 +271,14 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
         <p lang="gu" className="mt-3 text-[14px] leading-6 text-crux-text-secondary">{GUJARATI_OFFER.text} <button type="button" onClick={actions.onGujarati} className="-my-2.5 min-h-11 font-medium text-crux-green-dark underline underline-offset-4">{GUJARATI_OFFER.action}</button></p>
       )}
 
-      {settled && latest && reply.left !== null && reply.left <= 3 && phase === "done" && (
-        <p className="mt-2 text-[13px] leading-5 text-crux-text-secondary">{reply.left === 0 ? t.answer.lastFree : t.answer.freeLeft({ count: reply.left })}</p>
+      {settled && latest && !limited && reply.allowance && reply.allowance.left <= 3 && phase === "done" && (
+        <p className="mt-2 text-[13px] leading-5 text-crux-text-secondary">{reply.allowance.left === 0 ? t.answer.noneLeft : t.answer.freeLeft({ count: reply.allowance.left })} {t.limit.returns({ clock: resetClock(reply.allowance.resetsAt), date: formatDate(reply.allowance.resetsAt, t) })}</p>
       )}
 
-      {settled && latest && reply.followUps.length > 0 && (
+      {settled && latest && followUps.length > 0 && (
         <ul aria-label={t.answer.askNext} className="ask-in mt-4 divide-y divide-crux-line border-y border-crux-line">
-          {reply.followUps.map((item) => (
-            <li key={item}><button type="button" onClick={() => actions.onSay(item)} className="flex min-h-12 w-full touch-manipulation items-center justify-between gap-4 py-2.5 text-left text-[15px] leading-6 text-crux-text-primary transition-colors duration-150 hover:text-crux-green-dark motion-reduce:transition-none">{item}<ArrowRight aria-hidden size={16} className="shrink-0 text-crux-green-dark" /></button></li>
+          {followUps.map((item) => (
+            <li key={item.text}><button type="button" onClick={() => actions.onSay(item.text)} className="flex min-h-12 w-full touch-manipulation items-center justify-between gap-4 py-2.5 text-left text-[15px] leading-6 text-crux-text-primary transition-colors duration-150 hover:text-crux-green-dark motion-reduce:transition-none"><span>{item.text}{" "}<Uses followUp={item} asked={reply.ask.effort} /></span><ArrowRight aria-hidden size={16} className="shrink-0 text-crux-green-dark" /></button></li>
           ))}
         </ul>
       )}

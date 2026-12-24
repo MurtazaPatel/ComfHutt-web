@@ -1,6 +1,7 @@
 import { publicApiEndpoint } from "@/lib/fg1/api";
 import type { BuyerNeed, CheckCode } from "@/lib/fg1/types";
 import { formatDate, safeHttpUrl } from "@/components/fg1/format";
+import { isPass, type Allowance, type Limited } from "./allowance";
 import type { AnswerSource } from "./answers";
 import type { Effort } from "./effort";
 import type { LanguageTag } from "./language";
@@ -25,6 +26,8 @@ export interface AgentRequest {
   effort?: Effort;
   /** The language to answer in. */
   lang: LanguageTag;
+  /** The service's own count of today's questions, as it came. */
+  visitor?: string | null;
 }
 
 export interface AgentStatement {
@@ -54,9 +57,14 @@ export interface AgentDone {
   thread: string | null;
   projectId: string | null;
   notice: string | null;
-  /** Free questions left today, when the service says. */
-  left: number | null;
+  visitor: string | null;
+  allowance: Allowance | null;
+  /** Set when the question needed the AI and could not have it. What the record says was still given. */
+  limited: Limited | null;
 }
+
+/** A question to ask next, and how many free questions it takes at the level just used. None when the record answers it. */
+export interface FollowUp { text: string; uses: number }
 
 /** The closing event, and whether anything before it could not be read. */
 export type AgentResult = AgentDone & { unread: boolean };
@@ -65,7 +73,7 @@ export type AgentEvent =
   | { type: "status"; text: string }
   | { type: "statement"; statement: AgentStatement }
   | { type: "claim"; claim: AgentClaim }
-  | { type: "follow_ups"; items: string[] };
+  | { type: "follow_ups"; items: FollowUp[] };
 
 /**
  * off: the chat is switched off. limited: too many questions at once. daily: today's free questions are used.
@@ -130,6 +138,17 @@ function readClaim(data: Fields, language: Words): AgentClaim | null {
   return { id: words(data.id, 80) ?? said, said, result, filed, source, asOf: asOf && dated(asOf, language), note: words(data.note, 600), askBuilder: words(data.ask_builder, 400) };
 }
 
+const count = (value: unknown, least = 0): number | null => (typeof value === "number" && Number.isInteger(value) && value >= least && value <= 10_000 ? value : null);
+/** The whole of it, or nothing: half a count would say something untrue. */
+function readAllowance(value: unknown): Allowance | null {
+  if (!isFields(value) || !isFields(value.uses)) return null;
+  const left = count(value.left), perDay = count(value.per_day, 1);
+  const instant = count(value.uses.instant), medium = count(value.uses.medium), high = count(value.uses.high);
+  const resetsAt = words(value.resets_at, 40);
+  if (left === null || perDay === null || instant === null || medium === null || high === null || !resetsAt || Number.isNaN(Date.parse(resetsAt))) return null;
+  return { left, perDay, uses: { instant, medium, high }, resetsAt };
+}
+
 /** `language` is the one the answer is in: only its dates are written here. */
 export function readEvent(name: string, raw: string, language: Words): AgentEvent | { type: "done"; done: AgentDone } | null {
   let data: unknown;
@@ -149,12 +168,15 @@ export function readEvent(name: string, raw: string, language: Words): AgentEven
       return claim && { type: "claim", claim };
     }
     case "follow_ups": {
-      const items = (Array.isArray(data.items) ? data.items : []).flatMap((item: unknown) => words(item, 200) ?? []);
-      return { type: "follow_ups", items: [...new Set(items)].slice(0, 3) };
+      const uses = Array.isArray(data.uses_question) ? data.uses_question : [];
+      const items = new Map((Array.isArray(data.items) ? data.items : []).flatMap((item: unknown, index: number): [string, number][] => {
+        const text = words(item, 200);
+        return text ? [[text, count(uses[index]) ?? 0]] : [];
+      }));
+      return { type: "follow_ups", items: [...items].slice(0, 3).map(([text, taken]) => ({ text, uses: taken })) };
     }
     case "done": {
-      const { outcome } = data;
-      const left = isFields(data.allowance) ? data.allowance.left : null;
+      const { outcome, limited } = data;
       return {
         type: "done",
         done: {
@@ -163,7 +185,9 @@ export function readEvent(name: string, raw: string, language: Words): AgentEven
           thread: typeof data.thread === "string" && data.thread.length <= 200_000 ? data.thread : null,
           projectId: projectId(data.project_id),
           notice: words(data.notice, 600),
-          left: typeof left === "number" && Number.isInteger(left) && left >= 0 ? left : null,
+          visitor: typeof data.visitor === "string" && isPass(data.visitor) ? data.visitor : null,
+          allowance: readAllowance(data.allowance),
+          limited: limited === "visitor" || limited === "connection" || limited === "everyone" ? limited : null,
         },
       };
     }
@@ -219,7 +243,7 @@ export async function askAgent(request: AgentRequest, options: { signal: AbortSi
   let started = false;
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   try {
-    const { quote, need, mode, effort, lang } = request;
+    const { quote, need, mode, effort, lang, visitor } = request;
     const response = await fetch(publicApiEndpoint("/ask"), {
       method: "POST",
       headers: { "content-type": "application/json", accept: "text/event-stream" },
@@ -228,6 +252,7 @@ export async function askAgent(request: AgentRequest, options: { signal: AbortSi
         project_id: request.projectId,
         thread: request.thread,
         lang,
+        ...(visitor ? { visitor } : {}),
         ...(quote ? { quote: { text: quote.text, about: quote.about, project_id: quote.projectId } } : {}),
         ...(need ? { need } : {}),
         ...(mode === "check_claims" ? { mode } : {}),

@@ -21,6 +21,10 @@ export const gu: Words = {
     onlyEnglish: "(અંગ્રેજીમાં)",
   },
 
+  register: {
+    "Residential/Group Housing": "રહેણાંક, ગ્રુપ હાઉસિંગ (Residential/Group Housing)",
+    Ongoing: "કામ ચાલુ (Ongoing)",
+  },
   common: {
     askCrux: "CRUXને પૂછો",
     askCruxAbout: ({ subject }) => `આ વિશે CRUXને પૂછો: ${subject}`,
@@ -189,8 +193,9 @@ export const gu: Words = {
     copyFailed: "કૉપિ થયું નહીં. લખાણ જાતે પસંદ કરો",
     edit: "પ્રશ્ન બદલો",
     askNext: "હવે આ પૂછો",
-    lastFree: "આજનો આ તમારો છેલ્લો મફત પ્રશ્ન હતો. નવા પ્રશ્નો રાત્રે 12 વાગ્યે મળશે.",
-    freeLeft: ({ count }) => `આજે ${count} મફત ${count === 1 ? "પ્રશ્ન બાકી છે" : "પ્રશ્નો બાકી છે"}. રાત્રે 12 વાગ્યે ફરી પૂરા મળશે.`,
+    noneLeft: "આજે કોઈ મફત પ્રશ્ન બાકી નથી.",
+    freeLeft: ({ count }) => `આજે ${count} મફત ${count === 1 ? "પ્રશ્ન બાકી છે" : "પ્રશ્નો બાકી છે"}.`,
+    uses: ({ count }) => (count === 1 ? "1 મફત પ્રશ્ન વપરાશે" : `${count} મફત પ્રશ્નો વપરાશે`),
     meanwhile: "ત્યાં સુધી, રેકોર્ડમાંથી",
     readyNow: "આ જવાબ અત્યારે તૈયાર છે:",
     lookUp: ({ query }) => `“${query}” નામનો પ્રોજેક્ટ શોધો`,
@@ -217,11 +222,13 @@ export const gu: Words = {
   },
   limit: {
     label: "આજના મફત પ્રશ્નો",
-    title: "આજના તમારા મફત પ્રશ્નો વપરાઈ ગયા છે",
+    title: "આજના તમારા મફત પ્રશ્નો વપરાઈ ગયા છે.",
+    titleOthers: "AI હમણાં આરામમાં છે.",
+    perDay: ({ count }) => `તમને રોજ ${count} મફત AI પ્રશ્નો મળે છે.`,
     stillFree: "દરેક ગ્રેડ, સાતેય તપાસ અને ક્યાંથી શરૂ કરવું તે હજી મફત છે. કોઈ મર્યાદા નહીં, સાઇન ઇન પણ નહીં.",
     ready: "તૈયાર જવાબ, એ પણ મફત",
     readyFor: ({ project }) => `${project} માટે તૈયાર જવાબ, એ પણ મફત`,
-    returns: "તમારા મફત પ્રશ્નો રાત્રે 12 વાગ્યે ફરી મળશે.",
+    returns: ({ clock, date }) => (clock ? `મફત પ્રશ્નો ${date}ના રોજ ${clock} વાગ્યે ફરી મળશે (ભારતનો સમય).` : "મફત પ્રશ્નો રાત્રે 12 વાગ્યે ફરી મળશે."),
     pack: ({ questions, price }) => `તે પહેલાં વધુ જોઈએ તો: ${price}માં ${questions} પ્રશ્નો. એક જ વાર ચુકવણી. તે જાતે ફરી ચાલુ થતું નથી.`,
     buy: ({ questions }) => `${questions} પ્રશ્નો ખરીદો`,
     sample: "નમૂનાનો ભાવ, ફક્ત આ Preview માટે.",

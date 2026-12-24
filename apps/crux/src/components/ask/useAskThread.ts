@@ -7,7 +7,8 @@ import { getFg1DataProvider, type DataSource } from "@/lib/fg1/provider";
 import type { BuyerNeed, GradePayload, PublicIndexRow } from "@/lib/fg1/types";
 import type { ServerGradeResult } from "@/lib/fg1-server";
 import { buildAnswer, type Answer, type QuestionId } from "@/lib/ask/answers";
-import { AgentError, askAgent, type AgentClaim, type AgentEvent, type AgentStatement, type FailureKind } from "@/lib/ask/agent";
+import { currentPass, keepAllowance, type Allowance, type Limited } from "@/lib/ask/allowance";
+import { AgentError, askAgent, type AgentClaim, type AgentEvent, type AgentStatement, type FailureKind, type FollowUp } from "@/lib/ask/agent";
 import type { Effort } from "@/lib/ask/effort";
 import { readGrade } from "@/lib/ask/grades";
 import { MAX_CHOICES, namesProject, readIntent, resolveMatches } from "@/lib/ask/intent";
@@ -53,11 +54,12 @@ export interface AgentReply {
   stepIsNews: boolean;
   statements: AgentStatement[];
   claims: AgentClaim[];
-  followUps: string[];
+  followUps: FollowUp[];
   outcome: "answered" | "declined" | "unavailable" | null;
   notice: string | null;
   failure: { kind: FailureKind; retryAfterS: number | null } | null;
-  left: number | null;
+  allowance: Allowance | null;
+  limited: Limited | null;
   /** Something arrived that could not be shown. The reader is told. */
   unread: boolean;
 }
@@ -113,7 +115,7 @@ function fromServer(projectId: string, result: ServerGradeResult): ProjectReply 
 
 const starting = (ask: AgentAsk): AgentReply => ({
   type: "agent", ask, phase: "working", steps: [], stepIsNews: false, statements: [], claims: [], followUps: [],
-  outcome: null, notice: null, failure: null, left: null, unread: false,
+  outcome: null, notice: null, failure: null, allowance: null, limited: null, unread: false,
 });
 
 function withEvent(reply: AgentReply, event: AgentEvent): AgentReply {
@@ -306,12 +308,15 @@ export function useAskThread(options: {
       const done = await askAgent({
         // Someone who writes in Gujarati is answered in it, whatever language the screen is in. A pasted message is not theirs.
         lang: ask.mode === "ask" && isGujarati(ask.message) ? "gu" : tagOf(words),
+        visitor: currentPass(),
         message: ask.message, projectId: ask.project?.id ?? null, thread, need: ask.need, mode: ask.mode, effort: ask.effort,
         quote: ask.quote && { text: ask.quote.text, about: ask.quote.about, projectId: ask.quote.projectId },
       }, { signal: line.signal, words, onEvent: (event) => patchAgent(id, line, (reply) => withEvent(reply, event)) });
+      // Kept even when nobody waits for this answer any more: the question was used.
+      keepAllowance(done.visitor, done.allowance);
       if (running.current?.line !== line) return;
       if (done.thread) token.current = done.thread;
-      patchAgent(id, line, (reply) => ({ ...reply, phase: "done", outcome: done.outcome, notice: done.notice, left: done.left, unread: done.unread }));
+      patchAgent(id, line, (reply) => ({ ...reply, phase: "done", outcome: done.outcome, notice: done.notice, allowance: done.allowance, limited: done.limited, unread: done.unread }));
       const about = done.projectId;
       if (about && about !== ask.project?.id) {
         const index = await getFg1DataProvider().getIndex().catch(() => null);

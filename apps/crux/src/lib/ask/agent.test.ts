@@ -4,7 +4,7 @@ import { askAgent, eventReader, readEvent, type AgentEvent } from "./agent";
 
 const ASK = { message: "DEMO question", projectId: "1", thread: "sealed-token", lang: "en" as const };
 const line = (name: string, data: unknown) => `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`;
-const DONE = line("done", { outcome: "answered", thread: "next-token", project_id: "1", notice: null, allowance: { left: 2 } });
+const DONE = line("done", { outcome: "answered", thread: "next-token", project_id: "1", notice: null, visitor: "sealed.pass", allowance: { left: 2, per_day: 10, uses: { instant: 1, medium: 1, high: 2 }, resets_at: "2126-12-24T18:30:00.000Z" }, limited: null });
 const bytes = (text: string) => new TextEncoder().encode(text);
 
 function stream(parts: (string | Uint8Array)[], end = true): Response {
@@ -57,7 +57,7 @@ describe("asking the answering service", () => {
       { type: "status", text: "Reading the land check" },
       { type: "statement", statement: { kind: "record", label: null, text: "ગુજરાત ₹4,423", projectId: "1", sources: [{ name: "DEMO register", dated: "4 Nov 2026", url: "https://example.com/a" }] } },
     ]);
-    expect(done).toEqual({ outcome: "answered", thread: "next-token", projectId: "1", notice: null, left: 2, unread: false });
+    expect(done).toEqual({ outcome: "answered", thread: "next-token", projectId: "1", notice: null, visitor: "sealed.pass", allowance: { left: 2, perDay: 10, uses: { instant: 1, medium: 1, high: 2 }, resetsAt: "2126-12-24T18:30:00.000Z" }, limited: null, unread: false });
   });
 
   it("keeps nothing unsafe: no script links, no reversed text, no unknown event", () => {
@@ -68,6 +68,16 @@ describe("asking the answering service", () => {
     expect(readEvent("claim", JSON.stringify({ said: "DEMO", result: "matches", filed: null }), en)).toBeNull();
     expect(readEvent("surprise", "{}", en)).toBeNull();
     expect(readEvent("status", "not json", en)).toBeNull();
+  });
+
+  it("reads the count of today whole or not at all, and what each next question takes", () => {
+    const done = (over: object) => readEvent("done", JSON.stringify({ outcome: "answered", thread: null, project_id: null, notice: null, ...over }), en);
+    const whole = { left: 0, per_day: 10, uses: { instant: 1, medium: 1, high: 2 }, resets_at: "2126-12-24T18:30:00.000Z" };
+    expect(done({ allowance: whole, limited: "everyone", visitor: null })).toMatchObject({ done: { allowance: { left: 0, perDay: 10 }, limited: "everyone", visitor: null } });
+    for (const allowance of [{ left: 2 }, { ...whole, left: -1 }, { ...whole, uses: {} }, { ...whole, resets_at: "soon" }, "x"]) expect(done({ allowance })).toMatchObject({ done: { allowance: null } });
+    expect(done({ limited: "someone", visitor: "with a space" })).toMatchObject({ done: { limited: null, visitor: null } });
+    expect(readEvent("follow_ups", JSON.stringify({ items: ["DEMO a?", "", "DEMO b?"], uses_question: [0, 1, 2] }), en)).toEqual({ type: "follow_ups", items: [{ text: "DEMO a?", uses: 0 }, { text: "DEMO b?", uses: 2 }] });
+    expect(readEvent("follow_ups", JSON.stringify({ items: ["DEMO a?"] }), en)).toEqual({ type: "follow_ups", items: [{ text: "DEMO a?", uses: 0 }] });
   });
 
   it.each([

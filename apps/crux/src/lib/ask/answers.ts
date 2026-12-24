@@ -1,6 +1,6 @@
 import { isTrial } from "./trial";
 import type { Words } from "./words/en";
-import { CHECK_ORDER, formatDate, formatNumber, safeHttpUrl } from "@/components/fg1/format";
+import { asFiled, CHECK_ORDER, formatDate, formatNumber, safeHttpUrl } from "@/components/fg1/format";
 import type { CheckCode, GradePayload, GradingStep, PayloadCheck } from "@/lib/fg1/types";
 
 /**
@@ -164,7 +164,7 @@ function onTime(payload: GradePayload, words: Words): Pick<Answer, "lead" | "poi
 
   points.push({
     label: words.ready.status,
-    text: project.gujrera_status ? sentence(project.gujrera_status) : words.ready.statusUnknown,
+    text: project.gujrera_status ? sentence(asFiled(project.gujrera_status, words)) : words.ready.statusUnknown,
     sources: [records],
   });
   const delivery = payload.checks.find((check) => check.check_id === "D");
