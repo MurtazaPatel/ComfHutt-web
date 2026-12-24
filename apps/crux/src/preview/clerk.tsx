@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { readPreviewAccount, setPreviewAccount, usePreviewAccount } from "./session";
 
 /**
@@ -35,6 +35,12 @@ interface Client {
   sessions: { id: string; status: string; user: { id: string } }[];
   lastActiveSessionId: string | null;
   reload: () => Promise<Client>;
+}
+
+/** Nobody comes back from Google in the preview: on to the sign-in page, as the service does when nothing was started. */
+export function AuthenticateWithRedirectCallback({ signInUrl }: { signInUrl?: string }) {
+  useEffect(() => { window.location.replace(signInUrl ?? "/signin"); }, [signInUrl]);
+  return null;
 }
 
 export function UserButton() {

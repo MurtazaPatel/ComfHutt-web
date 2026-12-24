@@ -5,7 +5,7 @@ import { useSignIn } from "@clerk/nextjs/legacy";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
 import { clearSigningIn, markSigningIn } from "@/lib/auth/account-cookie";
-import { DEFAULT_RETURN, returnPathFrom } from "@/lib/auth/return-path";
+import { DEFAULT_RETURN, GOOGLE_RETURN, returnPathFrom, withReturn } from "@/lib/auth/return-path";
 import { Loader2 } from "lucide-react";
 
 export default function SocialAuth() {
@@ -27,13 +27,15 @@ export default function SocialAuth() {
     try {
       if (typeof window === "undefined") return;
 
-      const target = `${window.location.origin}${returnPathFrom(window.location.search) ?? DEFAULT_RETURN}`;
+      const { origin, search } = window.location;
+      const path = returnPathFrom(search);
 
       markSigningIn(); // The page they come back to loads the sign-in service only if it knows to expect them.
       await signIn?.authenticateWithRedirect({
         strategy: strategy as "oauth_google",
-        redirectUrl: target,
-        redirectUrlComplete: target,
+        // An address with no account yet comes back unfinished, and that page makes the account.
+        redirectUrl: `${origin}${withReturn(GOOGLE_RETURN, path)}`,
+        redirectUrlComplete: `${origin}${path ?? DEFAULT_RETURN}`,
       });
     } catch {
       clearSigningIn();
