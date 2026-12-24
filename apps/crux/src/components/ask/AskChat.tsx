@@ -32,6 +32,10 @@ import type { Words } from "@/lib/ask/words/en";
 import { payloadResultShort } from "@/lib/fg1/result";
 import { withReturn } from "@/lib/auth/return-path";
 import { cn } from "@/lib/utils";
+import { HomeParts } from "@/components/home/HomeParts";
+import { useComeBack, visitsOf, type Seen } from "@/components/home/useComeBack";
+import { WhatChanged } from "@/components/home/WhatChanged";
+import { changesSince } from "@/lib/ask/last-visit";
 import { AskAboutContext } from "./AskAbout";
 import { failureText } from "./AgentAnswer";
 import { ChatHeader } from "./ChatHeader";
@@ -162,6 +166,8 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
   const [listed, setListed] = useState<PublicIndexRow[]>([]);
   /** A newer grade than the one on the open card, found while it was open. */
   const [newer, setNewer] = useState<GradePayload | null>(null);
+  /** What is different on an opened project since this person last had it on screen here. */
+  const [since, setSince] = useState<(Seen & { owner: string | null }) | null>(null);
   const need = useNeed();
   const effort = useEffort();
   const outcomes = useOutcomes();
@@ -193,6 +199,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
   const dockTop = useRef<number | null>(null);
   const lookup = useRef(0);
   const recovering = useRef(false);
+  const remembered = useRef(new Map<string, string>());
   const seenView = useRef(view);
 
   const onProject = useCallback((projectId: string) => {
@@ -282,6 +289,24 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
       }
     }
   }, [turns, t]);
+
+  // The last visit is read before this one takes its place, or nothing would ever look changed.
+  useEffect(() => {
+    const visits = visitsOf(viewer, accountId);
+    if (!visits) return;
+    for (const { reply } of turns) {
+      if (reply.type !== "project" || !reply.payload || (reply.stage !== "graded" && reply.stage !== "not_graded")) continue;
+      const payload = reply.payload;
+      const key = `${accountId ?? ""}:${reply.projectId}`;
+      if (remembered.current.get(key) === payload.methodology.grade_id) continue;
+      remembered.current.set(key, payload.methodology.grade_id);
+      const before = visits.get().find(({ id }) => id === payload.project.project_id);
+      visits.remember(payload);
+      const changes = before ? changesSince(before, payload) : [];
+      if (before && changes.length > 0) void Promise.resolve().then(() => setSince({ before, payload, changes, owner: accountId }));
+    }
+  }, [turns, viewer, accountId]);
+  const comeBack = useComeBack({ active: atHome, viewer, accountId, kept });
 
   // Back and forward move between the first screen, the chat and the kept screens. All stay in memory.
   useEffect(() => {
@@ -540,7 +565,11 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
     onGradingDone: thread.gradingDone,
     onPlayingChange: setPlaying,
     tools: (project, only) => <ProjectTools project={visit.projects.find((item) => item.id === project.id) ?? project} kept={kept} onKeep={onKeep} only={only} />,
-    onAsk: typedQuestions ? (question, project) => enter(() => thread.send(question, { need, effort, about: project }), false, undefined, true) : null,
+    onAsk: typedQuestions ? (question, project) => {
+      const point = subject?.project.project_id === project.id ? subject.starting_points?.find(({ ask_crux }) => ask_crux === question) : undefined;
+      if (point) visitsOf(viewer, accountId)?.discussed(project.id, point.id);
+      enter(() => thread.send(question, { need, effort, about: project }), false, undefined, true);
+    } : null,
     onCheckClaims: (message, project) => enter(() => thread.checkClaims(message, project, effort), false, undefined, true),
     onUpdate: (id) => { if (newer) { thread.refresh(id, newer); setNewer(null); } },
     onEdit: (turn) => {
@@ -588,6 +617,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
     section?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
   };
   const [newest, before] = visit.projects;
+  const changedHere = since && since.owner === accountId && since.payload.project.project_id === projectId ? { ...since, payload: subject ?? since.payload } : null;
   const nudge = visit.nudge === "showing" && viewer === "out" && subject && newest && before ? [before, newest] : null;
   const other = subject && !nudge ? visit.projects.find((project) => project.id !== projectId) : undefined;
   const chatLabel = typedQuestions ? t.box.message : t.box.search;
@@ -724,6 +754,12 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
                     <button type="button" onClick={dismissNudge} aria-label={t.common.dismiss} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-white/60 focus-visible:rounded-full"><X aria-hidden size={16} /></button>
                   </div>
                 )}
+                {changedHere && (
+                  <div role="note" className="ask-in relative mb-2 flex items-start gap-1 rounded-[var(--radius-card)] bg-crux-green-tint py-0.5 pl-4 pr-1">
+                    <WhatChanged before={changedHere.before} payload={changedHere.payload} changes={changedHere.changes} className="max-h-[28svh] min-w-0 flex-1 overflow-y-auto py-2.5" />
+                    <button type="button" onClick={() => setSince(null)} aria-label={t.common.dismiss} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-crux-green-deep hover:bg-white/60 focus-visible:rounded-full"><X aria-hidden size={16} /></button>
+                  </div>
+                )}
                 <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-gradient-to-t from-white to-transparent" />
                 <div className="-mx-4 flex min-h-11 items-start gap-2 pl-4 sm:-mx-6 sm:pl-6">
                   {typedQuestions && (
@@ -792,7 +828,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
                       <ArrowRight aria-hidden size={18} className="shrink-0 text-crux-green-dark" />
                     </button>
                   )}
-                  {starts.length > 0 && (
+                  {!comeBack && starts.length > 0 && (
                     <section aria-labelledby="home-starts" className="mt-7">
                       <h2 id="home-starts" className="text-[15px] font-semibold text-crux-text-primary">{t.home.startsTitle}</h2>
                       <ul className="mt-3 space-y-3">
@@ -808,6 +844,27 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
                       </ul>
                     </section>
                   )}
+                </div>
+              )}
+              {/* In place of the suggestions, for someone who has something to come back to. Nothing above it moves. */}
+              {comeBack && matches === null && (
+                <div className="mx-auto mt-8 max-w-[640px]">
+                  <HomeParts
+                    key={accountId ?? ""}
+                    data={comeBack}
+                    kept={kept}
+                    store={store}
+                    onOpen={openRef}
+                    onAsk={typedQuestions ? (question, project, pointId) => {
+                      visitsOf(viewer, accountId)?.discussed(project.id, pointId);
+                      enter(() => thread.send(question, { need, effort, about: project }));
+                    } : null}
+                    onChecklist={(project) => onKeep("checklist", project)}
+                    onCompare={(ids) => { setPicked(ids); openView("compare"); }}
+                    onSaved={() => openView("saved")}
+                    onForget={() => { visitsOf(viewer, accountId)?.forget(); remembered.current.clear(); setNotice({ text: t.mine.forgotten }); }}
+                    onFailed={onNotKept}
+                  />
                 </div>
               )}
               {/* Last in, so nothing above can push it down after it has been seen. */}
