@@ -1,0 +1,111 @@
+// Local preview only. One address for everything the pages call:
+//   /api/cgm21/public/*  the chat and grade server (AGENT_URL). If it is down, stored grades come from PREVIEW_DATA.
+//   /api/crux/*          invented data for the signed-in pages.
+// AGENT=stub answers questions without the chat server, for testing.
+import http from "node:http";
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { invented } from "./invented.mjs";
+import { stubAnswer } from "./stub-agent.mjs";
+
+const PORT = Number(process.env.GATEWAY_PORT || 4602);
+const SITE = process.env.PREVIEW_SITE || "http://crux.localhost:4601";
+const AGENT_URL = new URL(process.env.AGENT_URL || "http://127.0.0.1:4597");
+const DATA = process.env.PREVIEW_DATA;
+const PUBLIC = "/api/cgm21/public";
+const ORIGIN = /^http:\/\/(?:crux\.localhost|localhost|127\.0\.0\.1)(?::\d+)?$/;
+
+/** As the live site does while the Scorecard switch is off: no letter, "not graded yet". */
+const asLive = (payload) => (payload.display_mode !== "scorecard" ? payload : {
+  ...payload, public_status: "not_graded_yet", display_mode: "not_graded", grade_letter: null,
+  not_graded_reason: payload.not_graded_reason ?? "Not enough checked records yet for a letter grade.",
+});
+
+/** Read again each time, so replaced files show without a restart. */
+function readPayloads() {
+  if (!DATA) return [];
+  return readdirSync(DATA).filter((name) => /^\d+\.json$/.test(name)).flatMap((name) => {
+    try {
+      const item = JSON.parse(readFileSync(join(DATA, name), "utf8"));
+      return [asLive(item.payload ?? item)];
+    } catch {
+      return []; // Being replaced at this moment.
+    }
+  });
+}
+
+function stored(path) {
+  const payloads = readPayloads();
+  if (path === "/index") {
+    const rows = payloads.map(({ project, ...payload }) => ({
+      id: project.project_id, n: project.name, b: project.promoter_name, a: project.area, d: project.district,
+      s: project.gujrera_status, g: payload.grade_letter, m: payload.display_mode, t: payload.showcase_tags, w: 1,
+    }));
+    return [200, { generated_at: new Date().toISOString(), scorecard_live: false, records_checked_at_max: null, count: rows.length, rows }];
+  }
+  if (path === "/waitlist/cities") return [200, []];
+  const payload = payloads.find((item) => path === `/grade/${item.project.project_id}`);
+  if (payload?.display_mode === "not_graded") return [404, { status: "not_graded_yet", display_mode: "not_graded", reason_code: "not_enough_records", error: { code: "not_graded", message: "Not graded yet." }, payload }];
+  if (payload) return [200, { status: "graded", display_mode: payload.display_mode, payload }];
+  return [404, { error: { code: "not_found", message: "This project is not in our records yet." } }];
+}
+
+const readBody = (request) => new Promise((resolve) => {
+  const parts = [];
+  let size = 0;
+  request.on("data", (part) => { size += part.length; if (size < 100_000) parts.push(part); });
+  request.on("end", () => resolve(Buffer.concat(parts)));
+});
+
+http.createServer(async (request, response) => {
+  const { origin } = request.headers;
+  const headers = {
+    "content-type": "application/json",
+    ...(ORIGIN.test(origin ?? "") ? { "access-control-allow-origin": origin, "access-control-allow-credentials": "true", vary: "Origin" } : {}),
+    "access-control-allow-headers": "authorization, content-type, accept",
+    "access-control-allow-methods": "GET, POST, PATCH, PUT, DELETE, OPTIONS",
+    "access-control-expose-headers": "Retry-After",
+  };
+  const json = (status, body) => response.writeHead(status, headers).end(JSON.stringify(body));
+  if (request.method === "OPTIONS") return void response.writeHead(204, headers).end();
+  const url = new URL(request.url, "http://preview.invalid");
+  const raw = await readBody(request);
+  const parsed = () => { try { return JSON.parse(raw.toString("utf8")); } catch { return null; } };
+
+  if (url.pathname.startsWith("/api/crux/")) {
+    const path = url.pathname.slice("/api/crux".length);
+    const token = request.headers.authorization?.replace(/^Bearer /, "") || null;
+    const result = invented({ method: request.method, path, token, body: parsed(), origin: SITE });
+    if (!result) return json(404, { success: false, error: { code: "PREVIEW", message: "Not part of the preview." } });
+    if (!result.stream) return json(result.status, result.body);
+    response.writeHead(200, { ...headers, "content-type": "text/event-stream" });
+    for (const message of result.stream) {
+      response.write(`data: ${JSON.stringify({ type: "progress", data: { message } })}\n\n`);
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+    return void response.end(`data: ${JSON.stringify({ type: "done", data: result.done })}\n\n`);
+  }
+
+  if (!url.pathname.startsWith(PUBLIC)) return json(404, { error: { code: "not_found", message: "Not part of the preview." } });
+  const path = url.pathname.slice(PUBLIC.length);
+  if (path === "/ask" && process.env.AGENT === "stub") return void stubAnswer({ body: parsed(), payloads: readPayloads(), response, headers });
+  // Emails, feedback and page events typed into a preview are accepted and thrown away.
+  if (request.method === "POST" && path !== "/ask") return json(200, path === "/events" ? { ok: true, accepted: 0, dropped: 0 } : { ok: true });
+
+  const upstream = http.request(new URL(url.pathname + url.search, AGENT_URL), {
+    method: request.method,
+    headers: { accept: request.headers.accept ?? "*/*", "content-type": "application/json", "content-length": raw.length },
+  }, (answer) => {
+    const keep = Object.fromEntries(["content-type", "retry-after", "cache-control"].flatMap((name) => (answer.headers[name] ? [[name, answer.headers[name]]] : [])));
+    response.writeHead(answer.statusCode, { ...headers, ...keep });
+    answer.on("error", () => response.destroy());
+    answer.pipe(response);
+  });
+  upstream.on("error", () => {
+    if (response.headersSent) return void response.destroy();
+    if (path === "/ask") return json(503, { error: { code: "unavailable", message: "The chat server is not running." } });
+    json(...stored(path));
+  });
+  response.on("close", () => upstream.destroy()); // Stop in the browser also stops the answer.
+  upstream.end(raw);
+}).listen(PORT, "127.0.0.1", () => console.log(`preview gateway on ${PORT}, ${readPayloads().length} stored projects, answers from ${process.env.AGENT === "stub" ? "the stub" : AGENT_URL.origin}`));
