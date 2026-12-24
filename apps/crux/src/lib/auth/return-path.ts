@@ -32,9 +32,15 @@ export function safeReturnPath(value: string | null | undefined): string | null 
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
-/** Read the return path out of a query string such as window.location.search. */
-export function returnPathFrom(search: string): string | null {
-  return safeReturnPath(new URLSearchParams(search).get(RETURN_PARAM));
+/**
+ * Read the return path out of a query string such as window.location.search. A private page that sent someone here itself
+ * wrote its whole address under the sign-in service's own name for it; that counts only when it is an address of this site.
+ */
+export function returnPathFrom(search: string, origin = typeof window === "undefined" ? BASE : window.location.origin): string | null {
+  const query = new URLSearchParams(search);
+  const ours = safeReturnPath(query.get(RETURN_PARAM));
+  const from = query.get("redirect_url");
+  return ours ?? (from?.startsWith(`${origin}/`) ? safeReturnPath(from.slice(origin.length)) : null);
 }
 
 /** Add a return path to an auth link. An unsafe path is left off. */

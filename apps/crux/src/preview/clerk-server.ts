@@ -18,7 +18,9 @@ export function clerkMiddleware(handler: Handler, options: { signInUrl: string }
       return await handler({ protect: async () => { if (!signedIn) throw new SignInNeeded(); } }, request) ?? NextResponse.next();
     } catch (error) {
       if (!(error instanceof SignInNeeded)) throw error;
-      return NextResponse.redirect(new URL(options.signInUrl, request.url));
+      const signIn = new URL(options.signInUrl, request.url);
+      signIn.searchParams.set("redirect_url", new URL(request.nextUrl.pathname + request.nextUrl.search, process.env.PREVIEW_SITE ?? request.url).href);
+      return NextResponse.redirect(signIn);
     }
   };
 }

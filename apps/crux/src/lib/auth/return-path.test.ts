@@ -20,4 +20,11 @@ describe("the return path after signing in", () => {
     expect(returnPathFrom("?return_to=https%3A%2F%2Fevil.example")).toBeNull();
     expect(returnPathFrom("")).toBeNull();
   });
+
+  it("goes back to the private page that asked for sign-in, and never to another site", () => {
+    const from = (address: string) => returnPathFrom(`?redirect_url=${encodeURIComponent(address)}`, "https://crux.test");
+    expect(from("https://crux.test/ask/reports")).toBe("/ask/reports");
+    for (const address of ["https://evil.example/ask", "https://crux.test.evil.example/ask", "https://crux.test@evil.example/", "https://crux.test//evil.example", "//evil.example", "/ask", "https://crux.test/signin"]) expect(from(address), address).toBeNull();
+    expect(returnPathFrom(`?return_to=%2Fp%2F1&redirect_url=${encodeURIComponent("https://crux.test/ask/reports")}`, "https://crux.test")).toBe("/p/1");
+  });
 });

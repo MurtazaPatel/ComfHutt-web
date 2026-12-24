@@ -66,7 +66,9 @@ export default clerkMiddleware(
     }
     // A private page asks for sign-in. An address that is on neither list has no page: it goes on to the
     // not-found page, signed in or not. routes.test.ts keeps the two lists complete.
-    if (!isPublicRoute(request) && isPrivatePath(pathname)) {
+    // The private list comes first: /ask/reports and /ask/settings lie under an address that is otherwise public.
+    // Our own backend calls /api/purge with a secret, so exactly that address stays open.
+    if (isPrivatePath(pathname) && pathname !== "/api/purge") {
       await auth.protect();
     }
   },

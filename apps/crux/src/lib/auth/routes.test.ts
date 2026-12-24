@@ -57,6 +57,16 @@ describe("which pages ask for sign-in", () => {
     expect(uncovered.filter((path) => !HIDES_ITSELF.includes(path))).toEqual([]);
   });
 
+  it("closes Reports and Settings, and no other address of the chat", async () => {
+    for (const path of ["/ask/reports", "/ask/reports/", "/ask/reports/00000000-0000-4000-8000-000000000001", "/ask/settings", "/ASK/Settings", "/ask/%73ettings", "//ask/reports"]) expect(await asks(path), path).toBe(true);
+    for (const path of ["/ask", "/ask/", "/ask/saved", "/ask/compare", "/ask/checklist", "/ask/report", "/ask/nope", "/p/19180", "/", "/signin", "/signin/google", "/methodology"]) expect(await asks(path), path).toBe(false);
+  });
+
+  it("leaves the one address our backend calls open, and nothing beside it", async () => {
+    expect(await asks("/api/purge")).toBe(false);
+    for (const path of ["/api/purge/x", "/api/purges", "/api/x", "/API/purge"]) expect(await asks(path), path).toBe(true);
+  });
+
   it("sends a mistyped address on to the not-found page", async () => {
     for (const path of ["/nope", "/aks", "/methodolgy", "/p", "/ગુજરાત", "/projects/1"]) expect(await asks(path), path).toBe(false);
   });

@@ -5,7 +5,7 @@
  * routes.test.ts reads the app folder and fails if one is not. An address in neither list has no page, so it
  * gets the not-found page instead of a request to sign in for something that does not exist.
  */
-export const PRIVATE_PREFIXES = ["/dashboard", "/onboarding", "/api", "/trpc"] as const;
+export const PRIVATE_PREFIXES = ["/dashboard", "/onboarding", "/ask/reports", "/ask/settings", "/api", "/trpc"] as const;
 
 /**
  * Whether an address must be signed in for. Read cautiously: an address that is written in an unusual way
