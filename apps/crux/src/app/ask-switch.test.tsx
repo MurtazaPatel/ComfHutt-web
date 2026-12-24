@@ -42,7 +42,7 @@ describe("the chat switch", () => {
   it("keeps every address as it was when off", async () => {
     vi.stubEnv("NEXT_PUBLIC_CRUX_CHAT", undefined);
     const { default: Ask } = await import("./ask/page");
-    expect(() => Ask()).toThrow(/404|NOT_FOUND/);
+    await expect(Ask()).rejects.toThrow(/404|NOT_FOUND/);
     const { generateStaticParams } = await import("./ask/[view]/page");
     expect(generateStaticParams()).toEqual([]);
     const { default: sitemap } = await import("./sitemap");
@@ -66,7 +66,7 @@ describe("the chat switch", () => {
     expect(screen.queryByText(/more cities every week|3 free/i)).toBeNull();
     unmount();
     const { default: Ask } = await import("./ask/page");
-    render(Ask());
+    render(await Ask());
     expect(screen.getByRole("main")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /pricing/i })).toBeNull();
     const { default: sitemap } = await import("./sitemap");

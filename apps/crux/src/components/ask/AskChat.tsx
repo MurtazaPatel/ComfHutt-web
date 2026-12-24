@@ -15,6 +15,7 @@ import { LAUNCH_PROJECTS } from "@/config/launch-projects";
 import { nextQuestions, QUESTIONS } from "@/lib/ask/answers";
 import { MAX_COMPARE } from "@/lib/ask/compare";
 import { readGrade } from "@/lib/ask/grades";
+import type { HomeData } from "@/lib/ask/home";
 import { takeHandoff } from "@/lib/ask/handoff";
 import { topAreas } from "@/lib/ask/intent";
 import type { KeptStore } from "@/lib/ask/kept";
@@ -60,7 +61,7 @@ const CHIP =
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-type Chip = { label: string; row?: PublicIndexRow; showcase?: ShowcaseChipId; area?: string };
+type Chip = { label: string; row?: Pick<PublicIndexRow, "id" | "n">; showcase?: ShowcaseChipId; area?: string };
 type Notice = { text: string; action?: { label: string; run: () => void } };
 
 const NOTICE_MS = 9000;
@@ -123,15 +124,17 @@ export interface AskChatProps {
   initialView?: KeptView;
   /** ASK_TYPED_ENABLED. Changes only what the box invites; the grade does not depend on it. */
   typedQuestions?: boolean;
+  /** Set on /ask: the names and starting points already in the server HTML. Null when they could not be read. */
+  home?: HomeData | null;
 }
 
-export default function AskChat({ initial, initialView, typedQuestions = false }: AskChatProps) {
+export default function AskChat({ initial, initialView, typedQuestions = false, home = null }: AskChatProps) {
   const provider = getFg1DataProvider();
   const [view, setView] = useState<AskView>(initialView ?? "chat");
   const [inChat, setInChat] = useState(Boolean(initial));
   const [text, setText] = useState("");
   const [matches, setMatches] = useState<PublicIndexRow[] | null>(null);
-  const [chips, setChips] = useState<Chip[]>([]);
+  const [chips, setChips] = useState<Chip[]>(() => (home?.projects ?? []).map(({ id, name, label }) => ({ label, row: { id, n: name } })));
   const [source, setSource] = useState<DataSource>("api");
   const [indexDown, setIndexDown] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -145,7 +148,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
   const [quote, setQuote] = useState<Quote | null>(null);
   /** The turn whose question is back in the box to be changed. */
   const [editing, setEditing] = useState<number | null>(null);
-  const [starts, setStarts] = useState<HomeStart[]>([]);
+  const [starts, setStarts] = useState<HomeStart[]>(home?.starts ?? []);
   const [claiming, setClaiming] = useState(false);
   const [listed, setListed] = useState<PublicIndexRow[]>([]);
   /** A newer grade than the one on the open card, found while it was open. */
@@ -205,7 +208,8 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
       setSource(index.source);
       setIndexDown(index.data.rows.length === 0);
       setChips(homeChips(index.data.rows));
-      if (!typedQuestions) return;
+      // Already in the page, so they are not read a second time.
+      if (!typedQuestions || home?.starts.length) return;
       // Real places to start, from the graded launch projects. One that cannot be read is simply not suggested.
       const graded = LAUNCH_PROJECTS.filter(({ id }) => index.data.rows.some((row) => row.id === id && row.m !== "not_graded"));
       void Promise.allSettled(graded.map(({ id }) => readGrade(id))).then((grades) => {
@@ -215,7 +219,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
       if (!cancelled) setIndexDown(true);
     });
     return () => { cancelled = true; };
-  }, [atHome, provider, typedQuestions]);
+  }, [atHome, home, provider, typedQuestions]);
 
   // Names for projects an answer mentions, and for the menu that changes the project.
   useEffect(() => {
@@ -547,7 +551,9 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
   const projectId = subject?.project.project_id;
   const here = view !== "chat" ? `${CHAT_HOME}/${view}` : chatting && projectId ? `/p/${projectId}` : CHAT_HOME;
   const signInHref = withReturn("/signin", here);
-  const claimable = LAUNCH_PROJECTS.flatMap(({ id }) => { const row = listed.find((item) => item.id === id); return row ? [{ id, name: row.n }] : []; });
+  const claimable = listed.length > 0
+    ? LAUNCH_PROJECTS.flatMap(({ id }) => { const row = listed.find((item) => item.id === id); return row ? [{ id, name: row.n }] : []; })
+    : (home?.projects ?? []).map(({ id, name }) => ({ id, name }));
   const showStarts = () => {
     const section = shell.current?.querySelector<HTMLElement>("#where-to-start");
     section?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
@@ -668,7 +674,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
               )}
             </div>
           ) : (
-            <div className="flex min-h-[26svh] flex-[1_0_auto] flex-col justify-end px-4 pb-8 sm:px-6">
+            <div className="flex min-h-[26svh] shrink-0 flex-col justify-end px-4 pb-8 sm:px-6">
               <HomeLine />
             </div>
           )}
@@ -770,12 +776,13 @@ export default function AskChat({ initial, initialView, typedQuestions = false }
                   )}
                 </div>
               )}
-              <div className="mt-6 space-y-2 text-center text-[13px] leading-5 text-crux-text-secondary">
+              {/* Last in, so nothing above can push it down after it has been seen. */}
+              {(chips.length > 0 || matches !== null || indexDown) && <div className="mt-6 space-y-2 text-center text-[13px] leading-5 text-crux-text-secondary">
                 {indexDown
                   ? <p>The project service is unavailable right now. Try again shortly; no grade has been guessed.</p>
                   : <p>Free, no sign-in. CRUX reads stored GujRERA records for Ahmedabad.</p>}
                 {source === "fixture" && <p>Development fixture data.</p>}
-              </div>
+              </div>}
             </div>
           )}
         </main>
