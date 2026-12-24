@@ -9,7 +9,7 @@ import type { Words } from "./words/en";
  */
 export const LANGUAGES = [{ tag: "en", name: "English" }, { tag: "gu", name: "ગુજરાતી" }] as const;
 /** Under an answer to a question typed in Gujarati while the screen is English, so it is written in Gujarati. */
-export const GUJARATI_OFFER = { text: "CRUX આખું ગુજરાતીમાં પણ છે.", action: "ગુજરાતીમાં જુઓ" } as const;
+export const GUJARATI_OFFER = { text: "આ ચેટ ગુજરાતીમાં પણ છે.", action: "ગુજરાતીમાં જુઓ" } as const;
 export type LanguageTag = (typeof LANGUAGES)[number]["tag"];
 export const isLanguage = (value: unknown): value is LanguageTag => LANGUAGES.some(({ tag }) => tag === value);
 export const tagOf = (words: Words): LanguageTag => (isLanguage(words.language.tag) ? words.language.tag : "en");

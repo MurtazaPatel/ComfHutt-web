@@ -69,14 +69,12 @@ export async function fetchPublicTexts(projectId: string, gradedAt: string): Pro
   if (!/^\d{1,10}$/.test(projectId)) return null;
   const stored = process.env.NODE_ENV === "development" ? { cache: "no-store" as const } : { next: { revalidate: 3600, tags: [GRADES_TAG, gradeTag(projectId)] } };
   try {
-    // A stored answer that belongs to another grade is asked for once more, past the store.
-    for (const how of [stored, { cache: "no-store" as const }]) {
-      const response = await fetch(`${API_URL}/cgm21/public/ask/words/${projectId}?lang=gu`, { ...how, headers: { Accept: "application/json" }, signal: AbortSignal.timeout(8000) });
-      if (!response.ok) return null;
-      const read = parseTexts(await response.json().catch(() => null), projectId);
-      if (!read) return null;
-      if (read.gradedAt === gradedAt) return read.texts;
-    }
+    // The grade's time is part of what the answer is stored under, so a new grade never meets the sentences of an old one.
+    const headers = { Accept: "application/json", "X-Graded-At": gradedAt };
+    const response = await fetch(`${API_URL}/cgm21/public/ask/words/${projectId}?lang=gu`, { ...stored, headers, signal: AbortSignal.timeout(8000) });
+    if (!response.ok) return null;
+    const read = parseTexts(await response.json().catch(() => null), projectId);
+    return read?.gradedAt === gradedAt ? read.texts : null;
   } catch {
     // The page is still whole in English sentences.
   }
