@@ -36,6 +36,15 @@ describe("suggested answers", () => {
     expect(answer.points.map((point) => point.label)).toContain("Legal record, 70 of 100");
   });
 
+  it("carries the caution of a scored check into why and missing", () => {
+    const payload = createMockGradePayload();
+    const caution = "The score is a neutral starting point, not a result, good or bad.";
+    payload.checks = payload.checks.map((check) => (check.check_id === "B" ? { ...check, state: "scored", score: 50, reason: caution } : check));
+    expect(words(buildAnswer("why", payload))).toContain(caution);
+    const gap = buildAnswer("missing", payload).points.find((point) => point.label?.endsWith(", partly checked"));
+    expect(gap?.text).toBe(caution);
+  });
+
   it.each(ALL)("never shows a letter or score for a project that is not graded (%s)", (question) => {
     const payload = notGraded();
     const text = words(buildAnswer(question, payload));

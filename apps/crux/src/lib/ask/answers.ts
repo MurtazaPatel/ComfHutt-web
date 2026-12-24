@@ -123,7 +123,8 @@ function why(payload: GradePayload): Pick<Answer, "lead" | "points"> {
       : `${payload.project.name} has no grade yet. ${sentence(payload.not_graded_reason ?? "The stored record gives no reason")}`;
   const points = scored.map((check) => ({
     label: check.score === null ? check.name : `${check.name}, ${Math.round(check.score)} of 100`,
-    text: sentence(check.headline),
+    // The reason on a scored check is its caution ("not a clean record", "a neutral starting point"): never drop it.
+    text: [sentence(check.headline), check.reason ? sentence(check.reason) : ""].filter(Boolean).join(" "),
     sources: checkSources(check, payload),
   }));
   const unscored = checks.filter((check) => check.state !== "scored");
@@ -203,8 +204,12 @@ function missing(payload: GradePayload): Pick<Answer, "lead" | "points"> {
   const { project } = payload;
   const records = recordSource(payload);
   const points: AnswerPoint[] = orderedChecks(payload)
-    .filter((check) => check.state !== "scored")
-    .map((check) => ({ label: check.name, text: sentence(gapReason(check)), sources: checkSources(check, payload) }));
+    .filter((check) => check.state !== "scored" || check.reason)
+    .map((check) => ({
+      label: check.state === "scored" ? `${check.name}, partly checked` : check.name,
+      text: sentence(gapReason(check)),
+      sources: checkSources(check, payload),
+    }));
   for (const step of payload.grading_steps.filter((item) => item.status === "missing")) {
     points.push({ label: step.label, text: sentence(step.finding), sources: stepSources(step, payload) });
   }

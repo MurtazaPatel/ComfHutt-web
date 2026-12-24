@@ -180,6 +180,8 @@ export function GradeView({
   );
   const scoredCount = orderedChecks.filter((check) => check.state === "scored").length;
   const unavailableChecks = orderedChecks.filter((check) => check.state !== "scored");
+  // A score can still rest on an unfinished search or a neutral starting point: those belong in the gaps section too.
+  const partlyChecked = orderedChecks.filter((check) => check.state === "scored" && check.reason);
   const missingFindings = payload.grading_steps.filter((step) => step.status === "missing");
   const location = [project.area, project.district].filter(Boolean).join(", ");
   const reraHref = safeHttpUrl(facts?.rera_source_url ?? null);
@@ -372,7 +374,7 @@ export function GradeView({
         <h2 id="could-not-check" className="text-xl font-semibold">
           What we couldn’t check yet and why
         </h2>
-        {unavailableChecks.length === 0 && missingFindings.length === 0 ? (
+        {unavailableChecks.length === 0 && partlyChecked.length === 0 && missingFindings.length === 0 ? (
           <p className="mt-3 text-sm leading-6 text-crux-text-secondary">No additional evidence gaps were listed in this record.</p>
         ) : (
           <ul className="mt-3 list-disc space-y-3 pl-5 text-sm leading-6 text-crux-text-secondary">
@@ -380,6 +382,12 @@ export function GradeView({
               <li key={check.check_id}>
                 <strong className="font-medium text-crux-text-primary">{check.name}:</strong>{" "}
                 {check.reason ?? (check.state === "coming_soon" ? "This check is not available yet." : "The available records were not enough to assess it.")}
+              </li>
+            ))}
+            {partlyChecked.map((check) => (
+              <li key={check.check_id}>
+                <strong className="font-medium text-crux-text-primary">{check.name}, scored but not fully checked:</strong>{" "}
+                {check.reason}
               </li>
             ))}
             {missingFindings.map((step, index) => (

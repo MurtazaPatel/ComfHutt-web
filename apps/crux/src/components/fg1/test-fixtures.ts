@@ -35,7 +35,7 @@ export function makeChecks(mode: DisplayMode): PayloadCheck[] {
           ? "Land records are coming soon."
           : `${checkNames[check_id]} evidence is not complete yet.`,
       reason: scored
-        ? `The stored filing and linked source provided the evidence for ${checkNames[check_id]}.`
+        ? null // as the engine sends it: a scored check carries a reason only when its score needs a caution
         : comingSoon
           ? "The land fields are not in our records yet."
           : "The available records were not enough for a useful assessment.",
