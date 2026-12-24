@@ -1,4 +1,5 @@
 import { AccountSwitch } from "./AccountSwitch";
+import { LimitSamples } from "./LimitSamples";
 import { PREVIEW_AREAS, type Access } from "./pages";
 
 const ACCESS: Record<Access, string> = { open: "No sign-in", "sign-in": "Needs sign-in", both: "Opens for anyone, works signed in" };
@@ -36,6 +37,11 @@ export function PreviewMap() {
           </ul>
         </section>
       ))}
+      <section className="mt-12" aria-labelledby="limit-samples">
+        <h2 id="limit-samples" className="t-h3 text-crux-text-primary">When today’s free questions are used</h2>
+        <p className="mt-2 text-[14px] leading-6 text-crux-text-secondary">The chat shows this in place of an answer. Here the buttons do nothing.</p>
+        <LimitSamples />
+      </section>
     </main>
   );
 }

@@ -7,11 +7,13 @@ import {
   House,
   Building2,
   MessageSquare,
+  MessagesSquare,
   FileText,
   Settings,
   type LucideIcon,
 } from "lucide-react";
 import { ComfHuttMark } from "@/components/brand/ComfHuttMark";
+import { ASK_CHAT_ENABLED, CHAT_HOME } from "@/config/ask";
 import { cn } from "@/lib/utils";
 
 interface NavItem {
@@ -20,7 +22,10 @@ interface NavItem {
   icon: LucideIcon;
 }
 
-/** The four destinations that fit a phone's bottom bar. */
+/** The chat, where a project is checked. It exists only while its switch is on. */
+const CHAT_ITEM: NavItem[] = ASK_CHAT_ENABLED ? [{ href: CHAT_HOME, label: "Ask CRUX", icon: MessagesSquare }] : [];
+
+/** The four destinations of the dashboard itself. */
 const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: House },
   { href: "/dashboard/properties", label: "Properties", icon: Building2 },
@@ -34,7 +39,7 @@ const NAV_ITEMS: NavItem[] = [
  */
 const SETTINGS_ITEM: NavItem = { href: "/dashboard/settings", label: "Settings", icon: Settings };
 
-const ALL_ITEMS: NavItem[] = [...NAV_ITEMS, SETTINGS_ITEM];
+const ALL_ITEMS: NavItem[] = [...NAV_ITEMS.slice(0, 1), ...CHAT_ITEM, ...NAV_ITEMS.slice(1), SETTINGS_ITEM];
 
 /** One weight pair for both breakpoints; they used to disagree. */
 function iconStroke(active: boolean) {
@@ -141,7 +146,7 @@ export function Sidebar() {
         Mobile bottom bar. `pb-safe` was a class this Tailwind v4 setup never
         defined (no plugin, no `@utility`), so the bar sat under the home indicator
         on iOS — real safe-area padding instead. Tiles flex rather than taking a
-        fixed 56px so six of them still fit at 360px without a horizontal scroll.
+        fixed 56px so seven of them still fit at 360px without a horizontal scroll.
       */}
       <nav
         aria-label="Dashboard"

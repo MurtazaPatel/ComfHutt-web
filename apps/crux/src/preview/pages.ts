@@ -13,13 +13,13 @@ export const PREVIEW_AREAS: PreviewArea[] = [
   {
     title: "The four launch projects",
     note: "Real stored results, still marked as test data.",
-    pages: LAUNCH_PROJECTS.map(({ id, label }) => page(`/p/${id}`, label, "Read the grade, open a check, select any words and press Ask CRUX, then type a question.", "open", "/p/[id]")),
+    pages: LAUNCH_PROJECTS.map(({ id, label }) => page(`/p/${id}`, label, "Open “Where to start” and tap a question. Select any words, press Ask CRUX and write what you want to know. Paste a builder’s message under “Check what they told you”.", "open", "/p/[id]")),
   },
   {
     title: "Start here",
     pages: [
       page("/", "Landing page", "Type a project in the box, or press Grade a project."),
-      page("/ask", "Chat", "Ask in any words, in English, Hindi or Gujarati. Press Stop, edit your question, open a source mark."),
+      page("/ask", "Chat", "Ask in any words. Change the effort in the box, press Stop, edit your question, open a source mark."),
       page("/ask/saved", "Saved projects", "Save a project from its grade first. Signed out, it explains itself.", "both", "/ask/[view]"),
       page("/ask/compare", "Compare", "Save two projects, then set them side by side.", "both", "/ask/[view]"),
       page("/ask/checklist", "My checklist", "Tick a question, add a note, reload the page.", "both", "/ask/[view]"),
@@ -39,7 +39,7 @@ export const PREVIEW_AREAS: PreviewArea[] = [
     title: "Dashboard",
     note: "Every property in here is invented and says TEST.",
     pages: [
-      page("/dashboard", "Dashboard home", "Type a name in the box. Go back to the chat from the menu.", "sign-in"),
+      page("/dashboard", "Dashboard home", "Type a name in the box. “Ask CRUX” in the menu goes back to the chat.", "sign-in"),
       page("/dashboard/properties", "Properties", "Open one.", "sign-in"),
       page(`/dashboard/properties/${DEMO}1`, "One property", "Try each action on the right, including Share Card.", "sign-in", "/dashboard/properties/[id]"),
       page("/dashboard/reports", "Reports", "Open one.", "sign-in"),

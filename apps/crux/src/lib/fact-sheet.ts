@@ -22,7 +22,7 @@ export async function fetchFactSheet(entityId: string, preview?: string): Promis
   if (!/^[1-9]\d{0,12}$/.test(entityId)) return null;
   const qs = preview ? `?preview=${encodeURIComponent(preview)}` : "";
   try {
-    const res = await fetch(`${API_URL}/crux/fact-sheets/${entityId}${qs}`, { cache: "no-store" });
+    const res = await fetch(`${API_URL}/crux/fact-sheets/${entityId}${qs}`, { cache: "no-store", signal: AbortSignal.timeout(8000) });
     if (!res.ok) return null;
     const body = (await res.json()) as { success?: boolean; data?: FactSheet };
     return body.success && body.data?.text ? body.data : null;

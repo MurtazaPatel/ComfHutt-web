@@ -81,7 +81,7 @@ export function useCruxReport(propertyId: string, intent: ReportIntent = "balanc
     // below covers the pending window without one.
     (async () => {
       try {
-        const resp = await apiFetch<ReportResponse>(`/crux/report/${propertyId}?intent=${intent}`);
+        const resp = await apiFetch<ReportResponse>(`/crux/report/${propertyId}?intent=${intent}`, { limitMs: 90_000 });
         if (!cancelled) setSettled({ key, report: resp.data ?? null, error: null });
       } catch (err) {
         if (!cancelled) {

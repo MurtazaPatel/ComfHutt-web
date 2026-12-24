@@ -10,6 +10,8 @@ interface FetchOptions extends Omit<RequestInit, "headers"> {
   headers?: Record<string, string>;
   skipAuth?: boolean;
   getToken?: () => Promise<string | null>;
+  /** For the few reads that write something first, such as a report. */
+  limitMs?: number;
 }
 
 class ApiError extends Error {
@@ -60,7 +62,7 @@ async function refreshAndRetry(
         ...options.headers,
         Authorization: `Bearer ${freshToken}`,
       };
-      return fetch(url, { ...options, headers: retryHeaders });
+      return await fetchOnce(url, { ...options, headers: retryHeaders });
     }
     throw new ApiError(401, "SESSION_EXPIRED", "Session expired. Please sign in again.");
   } catch (err) {
@@ -93,6 +95,26 @@ function isIdempotent(method: string | undefined): boolean {
   return m === "GET" || m === "HEAD";
 }
 
+/** The longest one attempt may take. A write gets longer, because giving up on it leaves its result unknown. */
+const READ_LIMIT_MS = 30_000;
+const WRITE_LIMIT_MS = 60_000;
+
+/** One attempt, with an end. Without it a server that accepts a request and never answers would spin for good. */
+async function fetchOnce(url: string, { limitMs, ...options }: FetchOptions): Promise<Response> {
+  const reads = isIdempotent(options.method);
+  const limit = AbortSignal.timeout(limitMs ?? (reads ? READ_LIMIT_MS : WRITE_LIMIT_MS));
+  try {
+    return await fetch(url, { ...options, signal: options.signal ? AbortSignal.any([options.signal, limit]) : limit });
+  } catch (err) {
+    if (limit.aborted && !options.signal?.aborted) {
+      throw new ApiError(408, "TIMEOUT", reads
+        ? "This is taking too long. Please try again."
+        : "This is taking too long. It may still have gone through, so check before trying again.");
+    }
+    throw err;
+  }
+}
+
 async function fetchWithRetry(
   url: string,
   options: FetchOptions,
@@ -103,7 +125,7 @@ async function fetchWithRetry(
 
   for (let attempt = 0; attempt < attempts; attempt++) {
     try {
-      const response = await fetch(url, { ...options, signal: options.signal });
+      const response = await fetchOnce(url, options);
 
       if (response.status === 401) {
         return refreshAndRetry(url, options);
@@ -119,6 +141,8 @@ async function fetchWithRetry(
     } catch (err) {
       // An abort is the caller's own decision, not a failure to retry around.
       if ((err as Error)?.name === "AbortError") throw err;
+      // Nor is a time limit: three long waits in a row would be one very long one.
+      if (err instanceof ApiError) throw err;
       if (attempt === attempts - 1) throw err;
       const backoff = Math.pow(2, attempt) * 1000;
       await delay(backoff);

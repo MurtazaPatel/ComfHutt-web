@@ -45,7 +45,7 @@ export function GradeDisclosure({ confidence, asOf }: { confidence: number; asOf
 
   useEffect(() => {
     let cancelled = false;
-    fetch(`${API_URL}/crux/disclosure`)
+    fetch(`${API_URL}/crux/disclosure`, { signal: AbortSignal.timeout(15_000) })
       .then((r) => (r.ok ? r.json() : null))
       .then((b) => {
         if (cancelled || !b?.success || !Array.isArray(b.checks) || !Array.isArray(b.notChecked)) return;
