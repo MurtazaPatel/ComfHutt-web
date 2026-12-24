@@ -12,6 +12,17 @@ async function signOut(options?: { redirectUrl?: string }) {
   window.location.href = options?.redirectUrl ?? "/";
 }
 
+/** The account screens read the service from the page, where the real one puts itself. Asked again each time, as the account can change. */
+if (typeof window !== "undefined") {
+  (globalThis as { Clerk?: unknown }).Clerk = {
+    loaded: true,
+    get session() {
+      const now = readPreviewAccount();
+      return now && { user: { id: now.id }, getToken: async () => now.id };
+    },
+  };
+}
+
 export function useAuth() {
   const account = usePreviewAccount();
   const id = account?.id ?? null;

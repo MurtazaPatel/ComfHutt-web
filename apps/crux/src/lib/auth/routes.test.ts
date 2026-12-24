@@ -31,12 +31,13 @@ function appAddresses(): string[] {
 
 /** THE PRIVATE PAGES. A page added under these stays private; removing one from here needs a reason. */
 const PRIVATE_PAGES = [
+  "/ask/reports", "/ask/reports/1", "/ask/settings",
   "/dashboard", "/dashboard/properties", "/dashboard/properties/1",
   "/dashboard/reports", "/dashboard/reports/1", "/dashboard/settings", "/onboarding",
 ];
 /** In neither list on purpose: it answers "not found" by itself unless this is the local preview. */
 // The Gujarati pages are only ever shown at the address of their English twin, which is the one checked here.
-const HIDES_ITSELF = ["/preview-map", "/gu/ask", "/gu/ask/1", "/gu/p/1"];
+const HIDES_ITSELF = ["/preview-map", "/gu/ask", "/gu/ask/1", "/gu/ask/reports", "/gu/ask/reports/1", "/gu/ask/settings", "/gu/p/1"];
 
 describe("which pages ask for sign-in", () => {
   beforeEach(() => {

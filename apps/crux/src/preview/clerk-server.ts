@@ -1,8 +1,14 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
+import { cookies } from "next/headers";
 import { parseAccount, PREVIEW_COOKIE } from "./account";
 
 /** Stands in for "@clerk/nextjs/server" in the local preview only (see next.config.ts). Same rules, invented account. */
 class SignInNeeded extends Error {}
+
+/** For a page that checks the account itself. */
+export async function auth() {
+  return { userId: parseAccount((await cookies()).get(PREVIEW_COOKIE)?.value)?.id ?? null };
+}
 
 export function createRouteMatcher(patterns: string[]) {
   const rules = patterns.map((pattern) => new RegExp(`^${pattern}/?$`));
