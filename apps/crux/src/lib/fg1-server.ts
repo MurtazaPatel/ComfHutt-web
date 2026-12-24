@@ -4,6 +4,10 @@ import { parseGradeResponse } from "@/lib/fg1/validation";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api";
 
+/** Names on the stored answers, so the backend can drop one project's or all of them (app/api/purge). */
+export const GRADES_TAG = "grades";
+export const gradeTag = (projectId: string): string => `grade-${projectId}`;
+
 export type ServerGradeResult =
   | { kind: "graded"; payload: GradePayload }
   | { kind: "not_graded"; payload: GradePayload | null; reason: string }
@@ -24,7 +28,7 @@ export async function fetchPublicGrade(projectId: string): Promise<ServerGradeRe
   try {
     const response = await fetch(`${API_URL}/cgm21/public/grade/${projectId}`, {
       // On a developer's own computer the records change under the page, so nothing is stored there.
-      ...(process.env.NODE_ENV === "development" ? { cache: "no-store" as const } : { next: { revalidate: 3600 } }),
+      ...(process.env.NODE_ENV === "development" ? { cache: "no-store" as const } : { next: { revalidate: 3600, tags: [GRADES_TAG, gradeTag(projectId)] } }),
       headers: { Accept: "application/json" },
       signal: AbortSignal.timeout(8000),
     });

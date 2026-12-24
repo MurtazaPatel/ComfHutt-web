@@ -48,6 +48,8 @@ export const isPublicRoute = createRouteMatcher([
   "/e",
   "/preview-paused",
   "/contact",
+  // Called by our backend with its own secret; there is no signed-in person.
+  "/api/purge",
   // The chat needs no account. Its Saved, Compare and Checklist screens explain themselves to someone
   // signed out, and hold nothing on the server to protect. Off with the chat switch.
   ...(ASK_CHAT_ENABLED ? ["/ask", "/ask/(.*)"] : []),
