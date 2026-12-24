@@ -6,7 +6,7 @@ import { Check, Columns3, ListChecks, RotateCw, Trash2 } from "lucide-react";
 import { CHECK_ORDER, formatDate } from "@/components/fg1/format";
 import { buildChecklist, mergeChecklist, progress, type ChecklistItem } from "@/lib/ask/checklist";
 import { buildComparison, MAX_COMPARE, type CompareCell, type CompareRow } from "@/lib/ask/compare";
-import { MAX_NOTE, type KeptData, type KeptStore } from "@/lib/ask/kept";
+import { MAX_NOTE, type KeptData, type KeptPlace, type KeptStore } from "@/lib/ask/kept";
 import type { ProjectRef } from "@/lib/ask/project-ref";
 import { ITEM_NAMES } from "@/lib/ask/item-names";
 import { loadWords } from "@/lib/ask/language";
@@ -19,6 +19,7 @@ import { AskAbout } from "./AskAbout";
 import { useGrades } from "./useGrades";
 import type { Viewer } from "./useKept";
 import { useOutcomes } from "./useOutcomes";
+import { KeptWhere } from "./KeptWhere";
 import { isAccountView, type OwnView } from "./views";
 
 const CHOICE =
@@ -62,6 +63,26 @@ export function Retry({ onClick }: { onClick: () => void }) {
   return <button type="button" onClick={onClick} className="btn-crux btn-crux--outline mt-3"><RotateCw aria-hidden size={16} />{t.common.tryAgain}</button>;
 }
 
+/** Never "nothing saved" while the account has not been read: there may be things from another phone. */
+function NothingYet({ place, children, onCheck }: { place: KeptPlace; children: ReactNode; onCheck: () => void }) {
+  return place.where === "account" ? <Empty onCheck={onCheck}>{children}</Empty> : null;
+}
+
+/** Kept, and hidden by CRUX since. Its name and grade are gone, and it can only be taken off the list. */
+function Gone({ items, label, onRemove }: { items: ProjectRef[]; label: string; onRemove: (project: ProjectRef) => void }) {
+  const t = useWords();
+  return items.length > 0 && (
+    <ul className="mt-6 divide-y divide-crux-line border-y border-crux-line">
+      {items.map((project) => (
+        <li key={project.id} className="flex flex-wrap items-center justify-between gap-x-4 py-2">
+          <span className="min-w-0 text-[14px] leading-6 text-crux-text-secondary">{t.kept.goneNow}</span>
+          <button type="button" onClick={() => onRemove(project)} className="min-h-11 rounded-full px-3 text-[13px] font-medium text-crux-green-dark hover:bg-crux-green-tint focus-visible:rounded-full">{label}</button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** For someone signed out who opens one of these addresses directly. */
 export function SignedOutView({ view, viewer, onSignIn, path = `/ask/${view}` }: { view: OwnView; path?: string; viewer: Viewer; onSignIn: () => void }) {
   const t = useWords();
@@ -81,8 +102,9 @@ export function SignedOutView({ view, viewer, onSignIn, path = `/ask/${view}` }:
   );
 }
 
-export function SavedView({ kept, onOpen, onRemove, onCompare, onChecklist, onCheck }: {
+export function SavedView({ kept, place, onOpen, onRemove, onCompare, onChecklist, onCheck }: {
   kept: KeptData;
+  place: KeptPlace;
   onOpen: (project: ProjectRef) => void;
   onRemove: (project: ProjectRef) => void;
   onCompare: () => void;
@@ -91,13 +113,15 @@ export function SavedView({ kept, onOpen, onRemove, onCompare, onChecklist, onCh
 }) {
   const t = useWords();
   const outcomes = useOutcomes();
+  const shown = kept.projects.filter((project) => project.available !== false);
   return (
     <Frame view="saved">
-      <Lead>{t.kept.device}</Lead>
-      {kept.projects.length === 0 ? <Empty onCheck={onCheck}>{t.kept.savedEmpty}</Empty> : (
+      <KeptWhere place={place} className="mt-2" />
+      {kept.projects.length === 0 && <NothingYet place={place} onCheck={onCheck}>{t.kept.savedEmpty}</NothingYet>}
+      {shown.length > 0 && (
         <>
           <ul className="mt-6 divide-y divide-crux-line border-y border-crux-line">
-            {kept.projects.map((project) => {
+            {shown.map((project) => {
               const list = kept.checklists[project.id];
               const checklist = list ? t.tools.checklistWith({ progress: progress(list.items, t).label }) : t.tools.checklist;
               return (
@@ -119,6 +143,7 @@ export function SavedView({ kept, onOpen, onRemove, onCompare, onChecklist, onCh
           <button type="button" onClick={onCompare} className="btn-crux btn-crux--outline mt-6"><Columns3 aria-hidden size={18} />{t.kept.compareProjects}</button>
         </>
       )}
+      <Gone items={kept.projects.filter((project) => project.available === false)} label={t.common.remove} onRemove={onRemove} />
     </Frame>
   );
 }
@@ -176,13 +201,15 @@ function CompareTable({ projects, rows }: { projects: ProjectRef[]; rows: Compar
   );
 }
 
-export function CompareView({ kept, picked, onPick, onCheck }: {
+export function CompareView({ kept: all, place, picked, onPick, onCheck }: {
   kept: KeptData;
+  place: KeptPlace;
   picked: string[];
   onPick: (ids: string[]) => void;
   onCheck: () => void;
 }) {
   const t = useWords();
+  const kept = { projects: all.projects.filter((project) => project.available !== false) };
   // In the order of the buttons above the table, so the two read the same way.
   const chosen = kept.projects.filter((project) => picked.includes(project.id));
   const { grade, retry } = useGrades(chosen.map((project) => project.id));
@@ -197,8 +224,8 @@ export function CompareView({ kept, picked, onPick, onCheck }: {
   return (
     <Frame view="compare" wide>
       <Lead>{t.kept.compareLead}</Lead>
-      <Lead>{t.kept.device}</Lead>
-      {kept.projects.length === 0 ? <Empty onCheck={onCheck}>{t.kept.compareEmpty}</Empty> : (
+      <KeptWhere place={place} className="mt-2" />
+      {kept.projects.length === 0 ? <NothingYet place={place} onCheck={onCheck}>{t.kept.compareEmpty}</NothingYet> : (
         <>
           <div role="group" aria-label={t.kept.compareChoose} aria-describedby={hint} className="mt-6 flex flex-wrap gap-2">
             {kept.projects.map((project) => {
@@ -354,8 +381,9 @@ function ProjectChecklist({ project, kept, store, onOpen, onRemove, onFailed }: 
   );
 }
 
-export function ChecklistView({ kept, store, project, onSelect, onOpen, onRemove, onFailed, onCheck }: {
+export function ChecklistView({ kept, place, store, project, onSelect, onOpen, onRemove, onFailed, onCheck }: {
   kept: KeptData;
+  place: KeptPlace;
   store: KeptStore;
   /** The one being read. It may not be kept yet: opening it is what builds it. */
   project: ProjectRef | null;
@@ -367,12 +395,13 @@ export function ChecklistView({ kept, store, project, onSelect, onOpen, onRemove
 }) {
   const t = useWords();
   // In name order, so ticking a box never moves these buttons.
-  const lists = Object.values(kept.checklists).map((list) => list.project).sort((a, b) => a.name.localeCompare(b.name));
-  const current = project ?? lists[0] ?? null;
+  const gone = Object.values(kept.checklists).filter((list) => list.available === false).map((list) => list.project);
+  const lists = Object.values(kept.checklists).filter((list) => list.available !== false).map((list) => list.project).sort((a, b) => a.name.localeCompare(b.name));
+  const current = (project && !gone.some(({ id }) => id === project.id) ? project : null) ?? lists[0] ?? null;
   return (
     <Frame view="checklist">
-      <Lead>{t.kept.device}</Lead>
-      {!current ? <Empty onCheck={onCheck}>{t.kept.checklistEmpty}</Empty> : (
+      <KeptWhere place={place} className="mt-2" />
+      {!current ? gone.length === 0 && <NothingYet place={place} onCheck={onCheck}>{t.kept.checklistEmpty}</NothingYet> : (
         <>
           {lists.length > 1 && (
             <div role="group" aria-label={t.kept.checklistChoose} className="mt-6 flex flex-wrap gap-2">
@@ -386,6 +415,7 @@ export function ChecklistView({ kept, store, project, onSelect, onOpen, onRemove
           <ProjectChecklist key={current.id} project={current} kept={kept} store={store} onOpen={onOpen} onRemove={onRemove} onFailed={onFailed} />
         </>
       )}
+      <Gone items={gone} label={t.kept.deleteChecklist} onRemove={onRemove} />
     </Frame>
   );
 }

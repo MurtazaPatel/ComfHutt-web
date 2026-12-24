@@ -22,6 +22,12 @@ export function formatDate(value: string | null, words: Words): string {
   return words.format.date({ day: figure("day"), month: words.format.months[figure("month") - 1] ?? "", year: figure("year") });
 }
 
+/** A value from the register, in the reader's language where it has fixed words for it, and otherwise as filed. */
+export function asFiled(value: string | null, words: Words): string {
+  if (!value) return words.common.notAvailable;
+  return Object.hasOwn(words.register, value) ? words.register[value]! : value;
+}
+
 export function formatNumber(value: number): string {
   return numberFormatter.format(value);
 }

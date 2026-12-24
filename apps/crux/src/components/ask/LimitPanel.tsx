@@ -1,16 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { formatNumber } from "@/components/fg1/format";
+import { formatDate, formatNumber } from "@/components/fg1/format";
 import type { PackOffer } from "@/config/ask";
+import { resetClock, type Allowance, type Limited } from "@/lib/ask/allowance";
 import type { QuestionId } from "@/lib/ask/answers";
 import { useWords } from "@/lib/ask/words";
 
 /**
- * Today's free questions are used. What still works comes first, then when free questions return, then the pack,
- * and the pack only when a price has been set.
+ * The AI could not take part in this answer. Why, in the service's own words, then what still works, and when free
+ * questions return. Only `visitor` is about this person: the other two are never put down to them. The pack comes last,
+ * and only when a price has been set.
  */
-export function LimitPanel({ questions, projectName, onQuestion, pack }: {
+export function LimitPanel({ limited, why, today, questions, projectName, onQuestion, pack }: {
+  limited: Limited;
+  why: string | null;
+  today: Allowance | null;
   questions: QuestionId[];
   projectName: string | null;
   onQuestion: (question: QuestionId) => void;
@@ -20,7 +25,7 @@ export function LimitPanel({ questions, projectName, onQuestion, pack }: {
   const amount = pack && { questions: formatNumber(pack.questions), price: `₹${formatNumber(pack.priceInr)}` };
   return (
     <section aria-label={t.limit.label} className="ask-in max-w-[68ch] rounded-[var(--radius-card)] border border-crux-border bg-white p-5 text-[15px] leading-6 text-crux-text-primary sm:p-6">
-      <h2 className="text-[18px] font-semibold">{t.limit.title}</h2>
+      <p className="font-medium">{why ?? (limited === "visitor" ? t.limit.title : t.limit.titleOthers)}</p>
       <p className="mt-2 text-crux-text-secondary">{t.limit.stillFree}</p>
       {questions.length > 0 && (
         <div className="mt-4">
@@ -30,7 +35,11 @@ export function LimitPanel({ questions, projectName, onQuestion, pack }: {
           </div>
         </div>
       )}
-      <p className="mt-4 border-t border-crux-line pt-4">{t.limit.returns}</p>
+      {today && (
+        <p className="mt-4 border-t border-crux-line pt-4 text-crux-text-secondary">
+          {limited === "visitor" && `${t.limit.perDay({ count: today.perDay })} `}{t.limit.returns({ clock: resetClock(today.resetsAt), date: formatDate(today.resetsAt, t) })}
+        </p>
+      )}
       {pack && amount && (
         <div className="mt-4 border-t border-crux-line pt-4">
           {pack.sample && <p className="mb-2 font-semibold">{t.limit.sample}</p>}

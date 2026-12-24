@@ -4,7 +4,7 @@ import { renderToString } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import AskChat from "@/components/ask/AskChat";
 import ChatEnglish from "@/components/ask/ChatEnglish";
-import { createBrowserStore } from "@/lib/ask/kept";
+import { accountStore, reloadStores } from "@/lib/ask/kept-account";
 import { lastVisitsFor } from "@/lib/ask/last-visit";
 import { resetVisit } from "@/lib/ask/visit";
 import { PublicApiError } from "@/lib/fg1/api";
@@ -45,6 +45,7 @@ const settle = () => act(async () => { await new Promise((done) => setTimeout(do
 beforeEach(() => {
   sessionStorage.clear();
   localStorage.clear();
+  reloadStores();
   resetVisit();
   service.reset();
   hidden = new Set();
@@ -97,7 +98,7 @@ describe("what someone comes back to, on the chat home", () => {
   });
 
   it("compares the shortlist and ticks a question in place, which stays ticked in the checklist", async () => {
-    await createBrowserStore("user_a").save([ref("1", "DEMO One"), ref("2", "DEMO Two")]);
+    await accountStore("user_a").save([ref("1", "DEMO One"), ref("2", "DEMO Two")]);
     service.signedIn("user_a");
     render(<AskChat typedQuestions />);
     expect(await main().findByRole("heading", { name: "Your shortlist" }, { timeout: 5000 })).toBeInTheDocument();
@@ -106,7 +107,7 @@ describe("what someone comes back to, on the chat home", () => {
     const box = main().getAllByRole("checkbox")[0]!;
     await userEvent.click(box);
     expect(box).toBeChecked();
-    const lists = Object.values(createBrowserStore("user_a").get().checklists);
+    const lists = Object.values(accountStore("user_a").get().checklists);
     expect(lists).toHaveLength(1);
     expect(lists[0]!.items.filter((item) => item.done)).toHaveLength(1);
     await userEvent.click(main().getByRole("button", { name: "Compare" }));
@@ -114,7 +115,7 @@ describe("what someone comes back to, on the chat home", () => {
   });
 
   it("empties at once when another tab changes account or signs out", async () => {
-    await createBrowserStore("user_a").save([ref("1", "DEMO One")]);
+    await accountStore("user_a").save([ref("1", "DEMO One")]);
     lastVisitsFor("user_a").remember(grades["1"]!);
     service.signedIn("user_a");
     render(<AskChat typedQuestions />);

@@ -30,6 +30,8 @@ export const en = {
   },
 
   // ---------------------------------------------------------------- Written the same way everywhere
+  /** How the register writes a few fixed values, for a reader in this language. Any other value is shown as filed. */
+  register: {} as Record<string, string>,
   common: {
     askCrux: "Ask CRUX",
     /** What a screen reader hears for that button. `subject` is what it is about. */
@@ -219,8 +221,11 @@ export const en = {
     copyFailed: "Could not copy. Select the text instead",
     edit: "Edit question",
     askNext: "Ask next",
-    lastFree: "That was your last free question today. They return at midnight, India time.",
-    freeLeft: ({ count }: { count: number }) => `${count} free ${count === 1 ? "question" : "questions"} left today. They return at midnight, India time.`,
+    /** Followed by limit.returns. */
+    noneLeft: "No free questions left today.",
+    freeLeft: ({ count }: { count: number }) => `${count} free ${count === 1 ? "question" : "questions"} left today.`,
+    /** Under a suggested question. */
+    uses: ({ count }: { count: number }) => `Uses ${count} free ${count === 1 ? "question" : "questions"}`,
     meanwhile: "Meanwhile, from the stored record",
     readyNow: "These answers are ready now:",
     lookUp: ({ query }: { query: string }) => `Look up “${query}” as a project`,
@@ -249,11 +254,16 @@ export const en = {
   },
   limit: {
     label: "Free questions for today",
-    title: "You have used today’s free questions",
+    /** Only when the person used up their own, and the service gave no words for it. */
+    title: "You have used today’s free questions.",
+    /** The same when it was not their doing. */
+    titleOthers: "The AI is resting for now.",
+    perDay: ({ count }: { count: number }) => `You get ${count} free AI questions a day.`,
     stillFree: "Every grade, all seven checks and the places to start are still free, with no limit and no sign-in.",
     ready: "Ready answers, also free",
     readyFor: ({ project }: { project: string }) => `Ready answers for ${project}, also free`,
-    returns: "Your free questions return at midnight, India time.",
+    /** `clock` is null at midnight. */
+    returns: ({ clock, date }: { clock: string | null; date: string }) => (clock ? `Free questions return at ${clock} on ${date}, India time.` : "Free questions return at midnight, India time."),
     pack: ({ questions, price }: { questions: string; price: string }) => `If you need more before then: ${questions} questions for ${price}. One payment. It never renews by itself.`,
     buy: ({ questions }: { questions: string }) => `Buy ${questions} questions`,
     sample: "Sample price, invented for this preview.",
@@ -443,20 +453,35 @@ export const en = {
     toChecklist: ({ projects }: { projects: string[] }) => `Sign in to keep a checklist for ${and(projects)}`,
     toCompare: ({ projects }: { projects: string[] }) => (projects.length > 1 ? `Sign in to compare ${and(projects)}` : `Sign in to compare ${and(projects)} with other projects`),
     comeBack: "You’ll come straight back here with it done.",
-    device: "For now it is kept on this device, not in your account. Grades, risks and sources stay free without signing in.",
+    device: "It is kept in your account, so you can see it on any phone or computer where you sign in. Grades, risks and sources stay free without signing in.",
     notNow: "Not now",
+    google: "Continue with Google",
   },
   notice: {
-    saved: ({ project }: { project: string }) => `Saved ${project} on this device.`,
+    saved: ({ project }: { project: string }) => `Saved ${project} on this device. It will be sent to your account.`,
+    savedAccount: ({ project }: { project: string }) => `Saved ${project} to your account.`,
     seeSaved: "See saved",
     removed: ({ project }: { project: string }) => `Removed ${project}.`,
     checklistDeleted: ({ project }: { project: string }) => `Deleted the checklist for ${project}.`,
+    removedGone: "Removed.",
+    checklistRestored: ({ project }: { project: string }) => `The checklist for ${project} was changed on another device, so it was not deleted.`,
     notKept: "This could not be kept. This browser may be blocking storage, or its space is full.",
   },
   kept: {
-    device: "Kept on this device. It isn’t in your account yet, so it won’t show on another phone or computer.",
+    inAccount: "Saved to your account. You can see it on any phone or computer where you sign in.",
+    sending: "On this device. Being sent to your account now.",
+    waiting: "On this device for now. It will be sent to your account when the connection works again.",
+    stale: "Your account could not be reached just now. This is the copy on this device.",
+    reading: "Reading your account…",
+    tabOnly: "This browser blocks storage, so your last changes are only in this tab until they reach your account.",
+    refused: ({ count }: { count: number }) => (count === 1 ? "One thing could not be saved to your account and is on this device only." : `${count} things could not be saved to your account and are on this device only.`),
+    goneNow: "This project is not available now.",
+    leaveTitle: "Not everything is in your account yet",
+    leaveBody: ({ count }: { count: number }) => `Signing out removes your list from this device. ${count === 1 ? "One change has" : `${count} changes have`} not reached your account and would be lost.`,
+    leaveStay: "Stay signed in",
+    leaveAnyway: "Sign out and lose it",
     checking: "Checking whether you’re signed in…",
-    signedOut: "For now it is kept on this device, not in your account. Checking a project, its risks and its sources never needs an account.",
+    signedOut: "It is kept in your account, so you can see it on any phone or computer where you sign in. Checking a project, its risks and its sources never needs an account.",
     checkProject: "Check a project",
     absent: "Not in our records at the moment.",
     absentForNow: "Temporarily unavailable while we review its records.",

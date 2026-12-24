@@ -1,13 +1,14 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createBrowserStore } from "@/lib/ask/kept";
+import { accountStore, reloadStores } from "@/lib/ask/kept-account";
 import { peekPending } from "@/lib/ask/pending";
 import { resetVisit } from "@/lib/ask/visit";
 import { markSigningIn } from "@/lib/auth/account-cookie";
 import { createMockGradePayload, createMockGradeResponse, createMockPublicIndex } from "@/lib/fg1/factories";
 import { createFg1DataProvider } from "@/lib/fg1/provider";
 import { service } from "@/test/clerk";
+import { keptServer } from "@/test/kept-server";
 import AskChat from "./AskChat";
 
 vi.mock("@clerk/nextjs", () => import("@/test/clerk"));
@@ -18,23 +19,26 @@ vi.mock("@/lib/fg1/provider", async (original) => ({ ...(await original<typeof i
 const base = createMockGradePayload();
 const PAYLOAD = { ...base, project: { ...base.project, project_id: "1", name: "DEMO Heights" } };
 const initial = { projectId: "1", result: { kind: "graded" as const, payload: PAYLOAD } };
-const ref = (id: string, name: string) => ({ id, name, builder: "DEMO", area: "DEMO" });
+let server: ReturnType<typeof keptServer>;
 const main = () => within(screen.getByRole("main"));
 const written = (text: string) => screen.getByText((_text, node) => node?.tagName === "P" && node.textContent === text);
 const signInLink = () => main().queryByRole("link", { name: "Sign in" });
 
-beforeEach(async () => {
+beforeEach(() => {
   provider = createFg1DataProvider({ fixtureMode: false, api: {
     getIndex: async () => createMockPublicIndex([]), getGrade: async () => createMockGradeResponse(PAYLOAD),
     getStats: async () => { throw new Error("unused"); }, getCityCounts: async () => [],
   } });
   sessionStorage.clear();
   localStorage.clear();
+  reloadStores();
   resetVisit();
   service.reset();
   window.history.replaceState({}, "", "/ask/saved");
-  await createBrowserStore("user_a").save([ref("1", "DEMO of A")]);
-  await createBrowserStore("user_b").save([ref("2", "DEMO of B")]);
+  server = keptServer({ 1: "DEMO of A", 2: "DEMO of B" });
+  server.install();
+  server.as("user_a", "PUT", "/projects/1");
+  server.as("user_b", "PUT", "/projects/2");
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
@@ -94,7 +98,7 @@ describe("the sign-in service beside the chat", () => {
   });
 
   it("saves a project tapped before the service was ready, without asking to sign in", async () => {
-    await createBrowserStore("user_a").remove("1");
+    server.as("user_a", "DELETE", "/projects/1");
     service.signedIn("user_a");
     service.loading();
     window.history.replaceState({}, "", "/p/1");
@@ -103,8 +107,8 @@ describe("the sign-in service beside the chat", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(peekPending()?.action).toBe("save");
     await act(async () => { service.arrives(); });
-    expect(await screen.findByText("Saved DEMO Heights on this device.")).toBeInTheDocument();
-    expect(createBrowserStore("user_a").get().projects.map(({ id }) => id)).toContain("1");
+    expect(await screen.findByText("Saved DEMO Heights to your account.")).toBeInTheDocument();
+    expect(accountStore("user_a").get().projects.map(({ id }) => id)).toContain("1");
   });
 
   it("signs out from the menu and leaves nothing behind", async () => {
@@ -114,12 +118,32 @@ describe("the sign-in service beside the chat", () => {
     await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
     await waitFor(() => expect(signInLink()).toBeInTheDocument());
     expect(document.body).not.toHaveTextContent("DEMO of A");
+    expect(JSON.stringify({ ...localStorage })).not.toContain("DEMO of A");
   });
+
+  it("warns before signing out loses a change that has not reached the account", async () => {
+    service.signedIn("user_a");
+    render(<AskChat initialView="saved" />);
+    expect(await main().findByText("Saved to your account. You can see it on any phone or computer where you sign in.")).toBeInTheDocument();
+    server.down = true;
+    await userEvent.click(main().getByRole("button", { name: "Remove DEMO of A" }));
+    expect(await main().findByText(/^On this device for now/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    const warning = await screen.findByRole("dialog", {}, { timeout: 7000 });
+    expect(warning).toHaveTextContent("One change has not reached your account and would be lost.");
+    await userEvent.click(within(warning).getByRole("button", { name: "Stay signed in" }));
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeEnabled();
+    server.down = false;
+    await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+    await waitFor(() => expect(signInLink()).toBeInTheDocument());
+    expect(server.as("user_a", "GET", "/")).toMatchObject({ projects: [] });
+  }, 15_000);
 
   it("arrives in the middle of an answer without losing, repeating or restarting anything", async () => {
     let writer!: ReadableStreamDefaultController<Uint8Array>;
     const send = vi.fn(async () => new Response(new ReadableStream<Uint8Array>({ start: (controller) => { writer = controller; } }), { headers: { "content-type": "text/event-stream" } }));
-    vi.stubGlobal("fetch", send);
+    const keep = globalThis.fetch;
+    vi.stubGlobal("fetch", (url: string, init: RequestInit) => (url.includes("/crux/kept") ? keep(url, init) : (send as unknown as typeof fetch)(url, init)));
     vi.stubEnv("NEXT_PUBLIC_API_URL", "/api");
     const event = (name: string, data: unknown) => act(async () => { writer.enqueue(new TextEncoder().encode(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`)); await new Promise((resolve) => setTimeout(resolve, 0)); });
     const line = (text: string) => ({ kind: "general", label: null, text, project_id: null, sources: [] });

@@ -49,6 +49,7 @@ import { ProjectPicker } from "./ProjectPicker";
 import { ProjectTools } from "./ProjectTools";
 import { outcome, ReplyView, type ReplyActions, type ReplyContext } from "./ReplyView";
 import { DockedSidebar, SidebarDrawer, type SidebarProps } from "./Sidebar";
+import { LeaveWarning } from "./LeaveWarning";
 import { SignInPrompt } from "./SignInPrompt";
 import { Tone, useNeed } from "./StartingPoints";
 import { useAskThread, type Turn } from "./useAskThread";
@@ -75,6 +76,9 @@ type Chip = { label: string; row: Pick<PublicIndexRow, "id" | "n"> } | { showcas
 const chipText = (chip: Chip, t: Words) => ("row" in chip ? chip.label : "area" in chip ? chip.area : t.home.chips[CHIP_WORDS[chip.showcase]]);
 type Notice = { text: string; action?: { label: string; run: () => void } };
 
+/** How long the notice after Save waits for the account before it says "on this device". */
+const ANSWER_MS = 800;
+const LEAVE_MS = 5000;
 const NOTICE_MS = 9000;
 
 /** Folded or not, for as long as the tab is open. Not stored, so a page never opens and then shifts. */
@@ -178,7 +182,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
   const outcomes = useOutcomes();
 
   // Loaded at once when what they opened or tapped waits for it, and otherwise when the page is quiet.
-  const { viewer, store, accountId, kept, signOut, service } = useKept(view !== "chat" || prompt !== null);
+  const { viewer, store, accountId, kept, place, signOut, service } = useKept(view !== "chat" || prompt !== null);
   // What was chosen under one account is never carried into another.
   const [owner, setOwner] = useState(accountId);
   if (accountId !== null && accountId !== owner) {
@@ -203,6 +207,8 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
   const picker = useRef<HTMLUListElement>(null);
   const dockTop = useRef<number | null>(null);
   const lookup = useRef(0);
+  /** Changes that signing out now would lose. Null when nobody is being asked. */
+  const [losing, setLosing] = useState<number | null>(null);
   const recovering = useRef(false);
   const remembered = useRef(new Map<string, string>());
   const seenView = useRef(view);
@@ -518,7 +524,9 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
       return;
     }
     if (action === "save") {
-      setNotice({ text: t.notice.saved({ project: first.name }), action: { label: t.notice.seeSaved, run: () => openView("saved") } });
+      // Said as it is: in the account only once the account has answered.
+      const inAccount = await keeper.settled(ANSWER_MS);
+      setNotice({ text: (inAccount ? t.notice.savedAccount : t.notice.saved)({ project: first.name }), action: { label: t.notice.seeSaved, run: () => openView("saved") } });
       return;
     }
     const chosen = [...(picked ?? []), ...projects.map((project) => project.id)];
@@ -540,7 +548,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
   function removeSaved(project: ProjectRef) {
     if (!store) return;
     void store.remove(project.id).then((ok) => setNotice(ok
-      ? { text: t.notice.removed({ project: project.name }), action: { label: t.common.undo, run: () => void store.save([project]) } }
+      ? project.name ? { text: t.notice.removed({ project: project.name }), action: { label: t.common.undo, run: () => void store.save([project]) } } : { text: t.notice.removedGone }
       : { text: t.notice.notKept }));
   }
 
@@ -549,9 +557,34 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
     const items = store.get().checklists[project.id]?.items ?? [];
     setChecklistFor(null);
     void store.removeChecklist(project.id).then((ok) => setNotice(ok
-      ? { text: t.notice.checklistDeleted({ project: project.name }), action: { label: t.common.undo, run: () => void store.putChecklist(project, items) } }
+      ? project.name ? { text: t.notice.checklistDeleted({ project: project.name }), action: { label: t.common.undo, run: () => void store.putChecklist(project, items) } } : { text: t.notice.removedGone }
       : { text: t.notice.notKept }));
   }
+
+  const { restored } = place;
+  useEffect(() => {
+    if (restored) void Promise.resolve().then(() => setNotice({ text: t.notice.checklistRestored({ project: restored }) }));
+  }, [restored, t]);
+
+  /** This device is emptied on the way out, but not of something the account does not have yet. */
+  const leave = signOut && store ? async (options: { redirectUrl: string }, anyway = false) => {
+    if (!anyway) {
+      await store.settled(LEAVE_MS);
+      const { unsent, refused } = store.place();
+      if (unsent + refused > 0) {
+        setDrawer(false);
+        setLosing(unsent + refused);
+        return false;
+      }
+    }
+    const reopen = store.forget();
+    try {
+      return await signOut(options);
+    } catch (error) {
+      reopen();
+      throw error;
+    }
+  } : null;
 
   /** Save, Compare or Checklist was tapped. Signed out, the tap is remembered and signing in is offered. */
   const onKeep = (action: KeepAction, ...projects: ProjectRef[]) => {
@@ -643,7 +676,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
     onProject: openRef,
     onView: (next) => openView(next),
     onSignIn: clearPending,
-    signOut,
+    signOut: leave,
     onLanguage,
   };
 
@@ -655,6 +688,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
       <DockedSidebar {...sidebar} open={docked} onHide={() => setDockedOpen(false)} />
       <SidebarDrawer {...sidebar} open={drawer} onClose={() => setDrawer(false)} />
       <SignInPrompt pending={viewer === "out" ? prompt : null} returnTo={here} onClose={() => { setPrompt(null); clearPending(); }} />
+      <LeaveWarning unsent={losing} onStay={() => setLosing(null)} onLeave={() => { setLosing(null); void leave?.({ redirectUrl: CHAT_HOME }, true); }} />
       <div className="relative isolate flex min-w-0 flex-1 flex-col">
         {atHome && (
           <div aria-hidden className="ask-wash -z-10">
@@ -714,9 +748,9 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
                   onLanguage={onLanguage}
                 />
               ))
-              : view === "saved" ? <SavedView kept={kept} onOpen={openRef} onRemove={removeSaved} onCompare={() => openView("compare")} onChecklist={(project) => onKeep("checklist", project)} onCheck={newCheck} />
-                : view === "compare" ? <CompareView kept={kept} picked={picked ?? kept.projects.slice(0, MAX_COMPARE).map((project) => project.id)} onPick={setPicked} onCheck={newCheck} />
-                  : <ChecklistView kept={kept} store={store} project={checklistFor} onSelect={setChecklistFor} onOpen={openRef} onRemove={removeChecklist} onFailed={onNotKept} onCheck={newCheck} />
+              : view === "saved" ? <SavedView kept={kept} place={place} onOpen={openRef} onRemove={removeSaved} onCompare={() => openView("compare")} onChecklist={(project) => onKeep("checklist", project)} onCheck={newCheck} />
+                : view === "compare" ? <CompareView kept={kept} place={place} picked={picked ?? kept.projects.slice(0, MAX_COMPARE).map((project) => project.id)} onPick={setPicked} onCheck={newCheck} />
+                  : <ChecklistView kept={kept} place={place} store={store} project={checklistFor} onSelect={setChecklistFor} onOpen={openRef} onRemove={removeChecklist} onFailed={onNotKept} onCheck={newCheck} />
           ) : chatting ? (
             <div className="relative min-h-0 flex-1">
               {!showsHeading && <h1 className="sr-only">{t.chat.title}</h1>}
@@ -880,6 +914,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
                     key={accountId ?? ""}
                     data={comeBack}
                     kept={kept}
+                    place={place}
                     store={store}
                     onOpen={openRef}
                     onAsk={typedQuestions ? (question, project, pointId) => {

@@ -46,6 +46,7 @@ export interface SidebarProps {
   /** Signing in from here is not about one project, so nothing is waiting to be finished. */
   onSignIn: () => void;
   /** Set only when someone is signed in. */
+  /** Answers false when someone is asked first, because a change would be lost. */
   signOut: Kept["signOut"];
   onLanguage: LanguageSwitchProps["onLanguage"];
 }
@@ -76,7 +77,7 @@ function SignOut({ signOut }: { signOut: NonNullable<Kept["signOut"]> }) {
       disabled={state === "leaving"}
       onClick={() => {
         setState("leaving");
-        void signOut({ redirectUrl: CHAT_HOME }).catch(() => setState("failed"));
+        void signOut({ redirectUrl: CHAT_HOME }).then((left) => { if (left === false) setState("ready"); }).catch(() => setState("failed"));
       }}
       className={ROW}
     >

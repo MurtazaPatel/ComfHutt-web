@@ -2,6 +2,7 @@
 
 import { useId, useSyncExternalStore, type KeyboardEvent } from "react";
 import { Check, ChevronDown } from "lucide-react";
+import { allowance } from "@/lib/ask/allowance";
 import { EFFORTS, effortChoice, type Effort } from "@/lib/ask/effort";
 import { useWords } from "@/lib/ask/words";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,7 @@ export function EffortMenu({ className }: { className?: string }) {
   const id = useId();
   const t = useWords();
   const { label } = t.effort[chosen];
+  const today = useSyncExternalStore(allowance.subscribe, allowance.get, allowance.server);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
@@ -44,7 +46,7 @@ export function EffortMenu({ className }: { className?: string }) {
               onClick={() => { effortChoice.set(effort); setOpen(false); button.current?.focus(); }}
               className="flex min-h-14 w-full touch-manipulation items-center justify-between gap-3 rounded-[var(--radius-control)] px-3 py-2 text-left hover:bg-crux-green-tint"
             >
-              <span><span className="block text-[15px] font-medium leading-5 text-crux-text-primary">{t.effort[effort].label}</span><span className="block text-[13px] leading-5 text-crux-text-secondary">{t.effort[effort].about}</span></span>
+              <span><span className="block text-[15px] font-medium leading-5 text-crux-text-primary">{t.effort[effort].label}</span><span className="block text-[13px] leading-5 text-crux-text-secondary">{t.effort[effort].about}{today && today.uses[effort] > 1 && `. ${t.answer.uses({ count: today.uses[effort] })}`}</span></span>
               {effort === chosen && <Check aria-hidden size={18} className="shrink-0 text-crux-green-dark" />}
             </button>
           ))}

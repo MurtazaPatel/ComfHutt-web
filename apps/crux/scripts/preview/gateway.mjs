@@ -6,6 +6,7 @@ import http from "node:http";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { invented } from "./invented.mjs";
+import { createKept } from "./kept.mjs";
 import { stubAnswer } from "./stub-agent.mjs";
 
 const PORT = Number(process.env.GATEWAY_PORT || 4602);
@@ -48,6 +49,12 @@ function storedWords(id, lang) {
   }
   return [404, { error: { code: "not_found", message: "This project is not in our records yet." } }];
 }
+
+/** Saved projects and checklists of the invented accounts, until the preview stops. */
+const kept = createKept((id) => {
+  const project = readPayloads().find((payload) => payload.project.project_id === id)?.project;
+  return project ? { name: project.name, builder: project.promoter_name, area: project.area ?? project.district } : null;
+});
 
 function stored(path) {
   const payloads = readPayloads();
@@ -92,6 +99,12 @@ http.createServer(async (request, response) => {
   if (url.pathname.startsWith("/api/crux/")) {
     const path = url.pathname.slice("/api/crux".length);
     const token = request.headers.authorization?.replace(/^Bearer /, "") || null;
+    if (/^\/kept(\/|$)/.test(path)) {
+      // For looking at the other states: KEPT=missing answers as a server without the tables.
+      if (process.env.KEPT === "missing") return json(503, { success: false, error: { code: "KEPT_UNAVAILABLE", message: "TEST", status: 503 } });
+      const answer = kept({ method: request.method, path: path.slice("/kept".length).replace(/\/$/, ""), query: url.searchParams, token, body: parsed() });
+      return json(answer.status, answer.body);
+    }
     const result = invented({ method: request.method, path, token, body: parsed(), origin: SITE });
     if (!result) return json(404, { success: false, error: { code: "PREVIEW", message: "Not part of the preview." } });
     if (!result.stream) return json(result.status, result.body);

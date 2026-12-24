@@ -36,7 +36,7 @@ Signed-in routes are enforced by Clerk middleware in `proxy.ts`. Everything else
 | `/methodology` | `app/methodology/page.tsx`, `content.ts` | Published grading method | **Hardcoded** transcription of engine constants (`content.ts`), `lib/grade.ts`, `CITED_CORPUS`. Version and hash from `/crux/stats/landing` (missing, F1). |
 | `/disclaimer`, `/terms`, `/privacy` | `app/<name>/page.tsx`, `content/legal/*.ts` | Legal pages | Hardcoded; facts from `config/legal.ts`. |
 | `/dispute` | `app/dispute/page.tsx`, `components/legal/DisputeForm.tsx` | Dispute/correction process | Hardcoded. The form opens a `mailto:` to `grievance@comfhutt.com`; it posts nowhere. |
-| `/signin`, `/signup`, `/forgot-password` | `app/(auth)/*`, `components/auth/*` | Clerk email-code auth | Clerk. Google button hidden unless `NEXT_PUBLIC_GOOGLE_SIGN_IN_ENABLED=true` (D7). |
+| `/signin`, `/signup`, `/forgot-password` | `app/(auth)/*`, `components/auth/*` | Clerk email-code auth | Clerk. Google button on by default since 2026-12-24, hidden when `NEXT_PUBLIC_GOOGLE_SIGN_IN_ENABLED=false`. Google leads back through `/signin/google`. |
 | `/opengraph-image`, `/robots.txt`, `/sitemap.xml` | `app/*.ts(x)` | SEO | Static. Sitemap lists `/`, `/methodology` and the 4 legal pages. |
 
 ### Signed in
@@ -173,7 +173,7 @@ The signed-in screens have not been moved onto these classes yet. They still use
 | Lens | `dashboard/lens/*` (container, message list, AI/user messages, tool result card, prompt bar, skeleton, avatar, thinking indicator) | `/dashboard/lens/[id]` |
 | Landing | `landing/*` (Hero, ProofStrip, Problem, HowItWorks, SevenChecks, Pricing, InvestTeaser, FooterCTA) | `/` |
 | Motion and brand | `motion/*` (CountUp, DotMatrix, ScrollProgress, SurveyCrosshair), `orb/*` (ThinkingOrb, used for the grading wait), `brand/ComfHuttMark.tsx` | Landing, grade pages, sidebar |
-| Auth and legal | `auth/*` (Clerk forms, `SocialAuth` behind the D7 flag), `legal/LegalDocument.tsx`, `legal/DisputeForm.tsx` | Auth and legal routes |
+| Auth and legal | `auth/*` (Clerk forms, `SocialAuth`, on unless `NEXT_PUBLIC_GOOGLE_SIGN_IN_ENABLED=false`), `legal/LegalDocument.tsx`, `legal/DisputeForm.tsx` | Auth and legal routes |
 | shadcn primitives | `ui/button.tsx` (onboarding only). **Unused:** `ui/badge.tsx`, `ui/card.tsx`, `ui/input.tsx` | — |
 
 **Duplication to remove:** `ReportViewer.tsx` keeps its own `MODULE_LABEL` and `MODULE_ORDER` copy instead of importing from `lib/grade.ts`, which its own comment acknowledges.

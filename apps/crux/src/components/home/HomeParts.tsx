@@ -2,10 +2,11 @@
 
 import { useId, useState, type ReactNode } from "react";
 import { ArrowRight, Columns3, RotateCw } from "lucide-react";
+import { KeptWhere } from "@/components/ask/KeptWhere";
 import { formatDate, formatNumber } from "@/components/fg1/format";
 import type { ChecklistItem } from "@/lib/ask/checklist";
 import { MAX_COMPARE } from "@/lib/ask/compare";
-import type { KeptData, KeptStore } from "@/lib/ask/kept";
+import type { KeptData, KeptPlace, KeptStore } from "@/lib/ask/kept";
 import { builtPct, nextStep } from "@/lib/ask/last-visit";
 import { refFrom, type ProjectRef } from "@/lib/ask/project-ref";
 import { leadAndRest } from "@/lib/ask/starts";
@@ -21,6 +22,7 @@ const LINK = "inline-flex min-h-11 touch-manipulation items-center gap-2 text-le
 export interface HomePartsProps {
   data: ComeBack;
   kept: KeptData;
+  place: KeptPlace;
   /** Null for someone signed out, who has a last visit but keeps nothing. */
   store: KeptStore | null;
   onOpen: (project: ProjectRef) => void;
@@ -137,7 +139,7 @@ function Questions({ row, first, onTick, onChecklist }: { row: HomeRow; first: s
  * Where someone is with their search, and what to do next. It stands under the question box in place of the suggestions,
  * so nothing above it moves when it arrives. useComeBack decides whether there is anything to show.
  */
-export function HomeParts({ data, kept, store, onOpen, onAsk, onChecklist, onCompare, onSaved, onForget, onFailed }: HomePartsProps) {
+export function HomeParts({ data, kept, place, store, onOpen, onAsk, onChecklist, onCompare, onSaved, onForget, onFailed }: HomePartsProps) {
   const t = useWords();
   const { last, changed, rows } = data;
   // The questions listed when it opened. One that gets ticked stays in its place, ticked, and can be unticked.
@@ -160,7 +162,7 @@ export function HomeParts({ data, kept, store, onOpen, onAsk, onChecklist, onCom
           aside={rows.length > 1 && <button type="button" onClick={() => onCompare(rows.slice(0, MAX_COMPARE).map(({ project }) => project.id))} className="btn-crux btn-crux--outline"><Columns3 aria-hidden size={17} />{t.menu.compare}</button>}
         >
           <ul className="mt-1 divide-y divide-crux-line">{rows.map((row) => <Row key={row.project.id} row={row} onOpen={onOpen} onRetry={data.retry} />)}</ul>
-          <p className="text-[13px] leading-5 text-crux-text-secondary">{t.kept.device}</p>
+          <KeptWhere place={place} className="text-[13px] leading-5" />
           {kept.projects.length > rows.length && <button type="button" onClick={onSaved} className={LINK}>{t.mine.seeAll({ count: kept.projects.length })}<ArrowRight aria-hidden size={15} className="shrink-0" /></button>}
         </Part>
       )}

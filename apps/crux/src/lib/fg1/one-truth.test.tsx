@@ -6,6 +6,7 @@ import AskChat from "@/components/ask/AskChat";
 import { SavedView, CompareView } from "@/components/ask/KeptViews";
 import { ProjectPicker } from "@/components/ask/ProjectPicker";
 import { buildAnswer } from "@/lib/ask/answers";
+import { NOWHERE } from "@/lib/ask/kept";
 import { resetVisit } from "@/lib/ask/visit";
 import { en } from "@/lib/ask/words/en";
 import { createMockGradePayload, createMockGradeResponse, createMockIndexRow, createMockPublicIndex } from "./factories";
@@ -52,10 +53,10 @@ async function screens(payload: GradePayload): Promise<Record<string, string>> {
   const page = show("page", <AskChat typedQuestions initial={{ projectId: "71", result: server.result as never }} />);
   await waitFor(() => expect(within(screen.getByRole("complementary")).getByText(project.name)).toBeInTheDocument());
   page.done();
-  const saved = show("saved", <SavedView kept={kept} onOpen={() => {}} onRemove={() => {}} onCompare={() => {}} onChecklist={() => {}} onCheck={() => {}} />);
+  const saved = show("saved", <SavedView kept={kept} place={NOWHERE} onOpen={() => {}} onRemove={() => {}} onCompare={() => {}} onChecklist={() => {}} onCheck={() => {}} />);
   await waitFor(() => expect(document.body).toHaveTextContent(graded ? /Grade B\+/ : /Not graded yet/));
   saved.done();
-  const compare = show("compare", <CompareView kept={kept} picked={["71"]} onPick={() => {}} onCheck={() => {}} />);
+  const compare = show("compare", <CompareView kept={kept} place={NOWHERE} picked={["71"]} onPick={() => {}} onCheck={() => {}} />);
   await waitFor(() => expect(document.body).toHaveTextContent("Records read"));
   compare.done();
   const picture = await ProjectOpengraphImage({ params: Promise.resolve({ id: "71" }) }) as unknown as { element: ReactElement };
@@ -99,7 +100,7 @@ describe("one stored record, every screen", () => {
       // The list is a day old; the grade itself is new.
       api: { getIndex: async () => createMockPublicIndex([rowFor(LETTERED)]), getGrade: async () => createMockGradeResponse(better), getStats: async () => { throw new Error("unused"); }, getCityCounts: async () => [] },
     });
-    render(<SavedView kept={kept} onOpen={() => {}} onRemove={() => {}} onCompare={() => {}} onChecklist={() => {}} onCheck={() => {}} />);
+    render(<SavedView kept={kept} place={NOWHERE} onOpen={() => {}} onRemove={() => {}} onCompare={() => {}} onChecklist={() => {}} onCheck={() => {}} />);
     expect(await screen.findByText(/Grade B\+/)).toBeInTheDocument();
     await provider.getGrade("71");
     expect(await screen.findByText(/Grade A$|Grade A,/)).toBeInTheDocument();

@@ -6,7 +6,7 @@ import { PublicApiError } from "@/lib/fg1/api";
 import { createFg1DataProvider, type Fg1ReadApi } from "@/lib/fg1/provider";
 import type { GradePayload } from "@/lib/fg1/types";
 import { handOff } from "@/lib/ask/handoff";
-import { createBrowserStore } from "@/lib/ask/kept";
+import { accountStore, reloadStores } from "@/lib/ask/kept-account";
 import { peekPending } from "@/lib/ask/pending";
 import { resetVisit } from "@/lib/ask/visit";
 import { service } from "@/test/clerk";
@@ -64,6 +64,7 @@ beforeEach(() => {
   provider = createFg1DataProvider({ api, fixtureMode: false });
   window.sessionStorage.clear();
   window.localStorage.clear();
+  reloadStores();
   resetVisit();
   service.reset();
   window.history.replaceState({}, "", "/ask");
@@ -218,12 +219,12 @@ describe("the journey around the chat", () => {
     view.unmount();
     service.signedIn("user_demo");
     const back = render(<AskChat initial={initial} />);
-    expect(await screen.findByText("Saved DEMO Heights Phase 1 on this device.")).toBeInTheDocument();
-    expect(createBrowserStore("user_demo").get().projects.map((project) => project.id)).toEqual(["1"]);
-    expect(createBrowserStore("someone_else").get().projects).toEqual([]);
+    expect(await screen.findByText("Saved DEMO Heights Phase 1 on this device. It will be sent to your account.", {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(accountStore("user_demo").get().projects.map((project) => project.id)).toEqual(["1"]);
+    expect(accountStore("someone_else").get().projects).toEqual([]);
     back.unmount();
     render(<AskChat initial={initial} />);
-    expect(screen.queryByText("Saved DEMO Heights Phase 1 on this device.")).toBeNull();
+    expect(screen.queryByText("Saved DEMO Heights Phase 1 on this device. It will be sent to your account.")).toBeNull();
   });
 
   it("suggests signing in once, after the second project, and never again once dismissed", async () => {
@@ -248,7 +249,7 @@ describe("the journey around the chat", () => {
 
   it("compares saved projects, says which are not scored and names no winner", async () => {
     service.signedIn("user_demo");
-    await createBrowserStore("user_demo").save([ref("1"), ref("4")]);
+    await accountStore("user_demo").save([ref("1"), ref("4")]);
     render(<AskChat initialView="compare" />);
     const table = await screen.findByRole("table");
     await waitFor(() => expect(within(table).getAllByRole("columnheader")).toHaveLength(3));
@@ -267,7 +268,7 @@ describe("the journey around the chat", () => {
     expect(await screen.findByText(/^1 of \d+ done$/)).toBeInTheDocument();
     await userEvent.click(screen.getAllByRole("button", { name: /^Add a note/ })[0]!);
     await userEvent.type(screen.getByRole("textbox", { name: /^Note for/ }), "Will email it");
-    const [kept] = createBrowserStore("user_demo").get().checklists["1"]!.items;
+    const [kept] = accountStore("user_demo").get().checklists["1"]!.items;
     expect(kept).toMatchObject({ done: true, note: "Will email it" });
   });
 
