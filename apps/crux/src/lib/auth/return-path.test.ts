@@ -1,7 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { returnPathFrom, safeReturnPath, withReturn } from "./return-path";
 
 describe("the return path after signing in", () => {
+  it("leads to the chat while its switch is on, and to the dashboard otherwise", async () => {
+    for (const [chat, page] of [["1", "/ask"], ["0", "/dashboard"]]) {
+      vi.stubEnv("NEXT_PUBLIC_CRUX_CHAT", chat);
+      vi.resetModules();
+      expect((await import("./return-path")).DEFAULT_RETURN).toBe(page);
+    }
+    vi.unstubAllEnvs();
+  });
+
   it.each(["/p/13413", "/ask", "/ask/compare", "/ask?x=1#top"])("accepts %s", (path) => {
     expect(safeReturnPath(path)).toBe(path);
     expect(returnPathFrom(withReturn("/signin", path).slice("/signin".length))).toBe(path);

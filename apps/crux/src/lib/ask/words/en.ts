@@ -446,6 +446,7 @@ export const en = {
     comeBack: "You’ll come straight back here with it done.",
     device: "For now it is kept on this device, not in your account. Grades, risks and sources stay free without signing in.",
     notNow: "Not now",
+    google: "Continue with Google",
   },
   notice: {
     saved: ({ project }: { project: string }) => `Saved ${project} on this device.`,

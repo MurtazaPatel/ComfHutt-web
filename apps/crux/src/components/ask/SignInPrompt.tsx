@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useId } from "react";
 import { pendingReason, setPending, type Pending } from "@/lib/ask/pending";
 import { useWords } from "@/lib/ask/words";
-import { withReturn } from "@/lib/auth/return-path";
+import { GoogleMark } from "@/components/auth/GoogleMark";
+import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth";
+import { withGoogle, withReturn } from "@/lib/auth/return-path";
 import { useDialog } from "./useDialog";
 
 /**
@@ -25,6 +27,9 @@ export function SignInPrompt({ pending, returnTo, onClose }: { pending: Pending 
           <p className="mt-3 text-[15px] leading-6 text-crux-text-secondary">{t.signIn.comeBack}</p>
           <p className="mt-3 text-[14px] leading-6 text-crux-text-secondary">{t.signIn.device}</p>
           <div className="mt-6 flex flex-col gap-2">
+            {GOOGLE_SIGN_IN_ENABLED && (
+              <Link prefetch={false} href={withGoogle("/signin", returnTo, "start")} onClick={remember} className="btn-crux btn-crux--outline min-h-12 gap-3 text-crux-text-primary"><GoogleMark />{t.signIn.google}</Link>
+            )}
             <Link prefetch={false} href={withReturn("/signin", returnTo)} onClick={remember} className="btn-crux min-h-12">{t.common.signIn}</Link>
             <Link prefetch={false} href={withReturn("/signup", returnTo)} onClick={remember} className="btn-crux btn-crux--outline min-h-12">{t.common.createAccount}</Link>
             <button type="button" onClick={() => dialog.ref.current?.close()} className="min-h-11 rounded-full text-[14px] font-medium text-crux-text-secondary hover:text-crux-text-primary">{t.signIn.notNow}</button>

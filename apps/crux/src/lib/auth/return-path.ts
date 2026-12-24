@@ -1,3 +1,5 @@
+import { gradeHref } from "@/config/ask";
+
 /**
  * Where to send someone after they sign in.
  *
@@ -5,7 +7,8 @@
  * anything that a browser could read as another site falls back to the usual page.
  */
 export const RETURN_PARAM = "return_to";
-export const DEFAULT_RETURN = "/dashboard";
+/** The chat, where everything someone kept is. The old dashboard while the chat switch is off. */
+export const DEFAULT_RETURN = gradeHref("/dashboard");
 /** The page Google sends people back to. */
 export const GOOGLE_RETURN = "/signin/google";
 
@@ -40,4 +43,11 @@ export function returnPathFrom(search: string): string | null {
 export function withReturn(authPage: "/signin" | "/signup" | "/forgot-password" | typeof GOOGLE_RETURN, path: string | null): string {
   const safe = safeReturnPath(path);
   return safe ? `${authPage}?${RETURN_PARAM}=${encodeURIComponent(safe)}` : authPage;
+}
+
+/** "start" goes on to Google as soon as the page is ready. "stopped" says that Google did not finish. */
+export const GOOGLE_PARAM = "google";
+export function withGoogle(authPage: "/signin" | "/signup", path: string | null, what: "start" | "stopped"): string {
+  const link = withReturn(authPage, path);
+  return `${link}${link.includes("?") ? "&" : "?"}${GOOGLE_PARAM}=${what}`;
 }

@@ -22,7 +22,7 @@ export default function SignUpForm() {
   const { isLoaded, signUp, setActive } = useSignUp();
   const { isSignedIn } = useAuth();
   const reduceMotion = useReducedMotion();
-  const { returnTo, reason } = useAuthReturn();
+  const { returnTo, reason, stopped } = useAuthReturn();
 
   const [screen, setScreen] = useState<Screen>("form");
   const [name, setName] = useState("");
@@ -360,8 +360,8 @@ export default function SignUpForm() {
           )}
         </div>
 
-        {banner && (
-          <AuthErrorBanner message={banner.message} variant={banner.variant} />
+        {(banner ?? stopped) && (
+          <AuthErrorBanner message={banner?.message ?? stopped ?? ""} variant={banner?.variant ?? "error"} />
         )}
 
         <button
@@ -380,7 +380,7 @@ export default function SignUpForm() {
         </button>
       </form>
 
-      {/* Google sign-in is off by default — see config/auth.ts (D7). */}
+      {/* Google can be turned off in config/auth.ts. */}
       {GOOGLE_SIGN_IN_ENABLED && (
         <>
           <AuthDivider />
