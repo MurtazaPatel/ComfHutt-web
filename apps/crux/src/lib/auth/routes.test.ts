@@ -31,8 +31,8 @@ function appAddresses(): string[] {
 
 /** THE PRIVATE PAGES. A page added under these stays private; removing one from here needs a reason. */
 const PRIVATE_PAGES = [
-  "/dashboard", "/dashboard/properties", "/dashboard/properties/1",
   "/ask/reports", "/ask/reports/1", "/ask/settings",
+  "/dashboard", "/dashboard/properties", "/dashboard/properties/1",
   "/dashboard/reports", "/dashboard/reports/1", "/dashboard/settings", "/onboarding",
 ];
 /** In neither list on purpose: it answers "not found" by itself unless this is the local preview. */
