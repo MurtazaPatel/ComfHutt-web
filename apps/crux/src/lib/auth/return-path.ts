@@ -9,6 +9,8 @@ import { gradeHref } from "@/config/ask";
 export const RETURN_PARAM = "return_to";
 /** The chat, where everything someone kept is. The old dashboard while the chat switch is off. */
 export const DEFAULT_RETURN = gradeHref("/dashboard");
+/** The page Google sends people back to. */
+export const GOOGLE_RETURN = "/signin/google";
 
 const MAX_LENGTH = 300;
 /** Returning to one of these would loop. */
@@ -44,7 +46,7 @@ export function returnPathFrom(search: string, origin = typeof window === "undef
 }
 
 /** Add a return path to an auth link. An unsafe path is left off. */
-export function withReturn(authPage: "/signin" | "/signup" | "/forgot-password", path: string | null): string {
+export function withReturn(authPage: "/signin" | "/signup" | "/forgot-password" | typeof GOOGLE_RETURN, path: string | null): string {
   const safe = safeReturnPath(path);
   return safe ? `${authPage}?${RETURN_PARAM}=${encodeURIComponent(safe)}` : authPage;
 }

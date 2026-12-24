@@ -13,6 +13,7 @@ import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth";
 import AuthErrorBanner from "@/components/auth/AuthErrorBanner";
 import Link from "next/link";
 import { DEFAULT_RETURN, returnPathFrom, withReturn } from "@/lib/auth/return-path";
+import { withUsername, type SignUpAttempt } from "@/lib/auth/finish-sign-up";
 import { useAuthReturn } from "@/components/auth/useAuthReturn";
 
 type Screen = "form" | "verify-email";
@@ -50,28 +51,11 @@ export default function SignUpForm() {
     return score;
   };
 
-  type SignUpResource = Awaited<ReturnType<NonNullable<typeof signUp>["create"]>>;
-
   // Drives a sign-up attempt to a real conclusion instead of blindly navigating
   // to /dashboard (which, when the sign-up isn't actually complete, was bounced
   // straight back to /signin by the auth middleware and left no user in Clerk).
-  const completeSignUp = async (attempt: SignUpResource): Promise<void> => {
-    let current = attempt;
-
-    // If the Clerk instance requires a username, satisfy it automatically. CRUX
-    // identifies users by email, so a derived username is invisible to them — but
-    // without it the sign-up can never reach "complete". Only fires when Clerk
-    // explicitly asks for it, so it's a no-op on instances that don't use usernames.
-    if (
-      current.status !== "complete" &&
-      current.missingFields?.includes("username")
-    ) {
-      const base =
-        email.trim().split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").slice(0, 20) ||
-        "crux";
-      const username = `${base}_${Math.random().toString(36).slice(2, 7)}`;
-      current = await current.update({ username });
-    }
+  const completeSignUp = async (attempt: SignUpAttempt): Promise<void> => {
+    const current = await withUsername(attempt, email);
 
     if (current.status === "complete") {
       const sessionId = current.createdSessionId;
