@@ -44,8 +44,6 @@ export const PREVIEW_AREAS: PreviewArea[] = [
       page(`/dashboard/properties/${DEMO}1`, "One property", "Try each action on the right, including Share Card.", "sign-in", "/dashboard/properties/[id]"),
       page("/dashboard/reports", "Reports", "Open one.", "sign-in"),
       page(`/dashboard/reports/${DEMO}1`, "One report", "Go back to its property.", "sign-in", "/dashboard/reports/[propertyId]"),
-      page("/dashboard/lens", "Lens", "It says it is coming soon.", "sign-in"),
-      page(`/dashboard/lens/${DEMO}1`, "Lens for one property", "Leads to the page above.", "sign-in", "/dashboard/lens/[propertyId]"),
       page("/dashboard/settings", "Settings", "Read the account details.", "sign-in"),
     ],
   },

@@ -407,7 +407,6 @@ export const en = {
     saved: "Saved",
     compare: "Compare",
     checklist: "My checklist",
-    dashboard: "Dashboard",
     signOut: "Sign out",
     signingOut: "Signing out…",
     signOutFailed: "Could not sign out. Try again",

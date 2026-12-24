@@ -363,7 +363,6 @@ export const gu: Words = {
     saved: "સેવ કરેલા",
     compare: "સરખામણી",
     checklist: "મારું ચેકલિસ્ટ",
-    dashboard: "ડેશબોર્ડ",
     signOut: "સાઇન આઉટ",
     signingOut: "સાઇન આઉટ થાય છે…",
     signOutFailed: "સાઇન આઉટ થયું નહીં. ફરી પ્રયત્ન કરો",

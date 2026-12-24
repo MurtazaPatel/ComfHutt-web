@@ -6,7 +6,6 @@ import { UserButton } from "@clerk/nextjs";
 import {
   House,
   Building2,
-  MessageSquare,
   MessagesSquare,
   FileText,
   Settings,
@@ -25,11 +24,10 @@ interface NavItem {
 /** The chat, where a project is checked. It exists only while its switch is on. */
 const CHAT_ITEM: NavItem[] = ASK_CHAT_ENABLED ? [{ href: CHAT_HOME, label: "Ask CRUX", icon: MessagesSquare }] : [];
 
-/** The four destinations of the dashboard itself. */
+/** The destinations of the dashboard itself. */
 const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Home", icon: House },
   { href: "/dashboard/properties", label: "Properties", icon: Building2 },
-  { href: "/dashboard/lens", label: "Lens", icon: MessageSquare },
   { href: "/dashboard/reports", label: "Reports", icon: FileText },
 ];
 
@@ -146,7 +144,7 @@ export function Sidebar() {
         Mobile bottom bar. `pb-safe` was a class this Tailwind v4 setup never
         defined (no plugin, no `@utility`), so the bar sat under the home indicator
         on iOS — real safe-area padding instead. Tiles flex rather than taking a
-        fixed 56px so seven of them still fit at 360px without a horizontal scroll.
+        fixed 56px so six of them still fit at 360px without a horizontal scroll.
       */}
       <nav
         aria-label="Dashboard"

@@ -1,3 +1,5 @@
+import { gradeHref } from "@/config/ask";
+
 /**
  * Where to send someone after they sign in.
  *
@@ -5,7 +7,8 @@
  * anything that a browser could read as another site falls back to the usual page.
  */
 export const RETURN_PARAM = "return_to";
-export const DEFAULT_RETURN = "/dashboard";
+/** The chat, where everything someone kept is. The old dashboard while the chat switch is off. */
+export const DEFAULT_RETURN = gradeHref("/dashboard");
 
 const MAX_LENGTH = 300;
 /** Returning to one of these would loop. */

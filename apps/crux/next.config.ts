@@ -25,6 +25,22 @@ function gujaratiPages() {
   return ["/ask", "/ask/:view(saved|compare|checklist)", "/p/:id(\\d{1,10})"].flatMap((source) => readers.map((reader) => ({ source, destination: `/gu${source.replace(/\(.*\)/, "")}`, ...reader })));
 }
 
+/**
+ * Where the old dashboard addresses lead. With the chat switch on, everything is in the chat. With it off the dashboard is
+ * as it was, and only Lens is gone. The page someone arrives at does its own check of who they are.
+ */
+function oldDashboard() {
+  const to = (source: string, destination: string) => ({ source, destination, permanent: false });
+  if (process.env.NEXT_PUBLIC_CRUX_CHAT !== "1") return [to("/dashboard/lens/:path*", "/dashboard")];
+  return [
+    to("/dashboard", "/ask"),
+    to("/dashboard/properties", "/ask/saved"),
+    // Lens could name a project of the public list, or one of the old service that the chat does not know.
+    to("/dashboard/lens/:id(\\d{1,10})", "/p/:id"),
+    to("/dashboard/lens/:path*", "/ask"),
+  ];
+}
+
 const nextConfig: NextConfig = {
   env: { NEXT_PUBLIC_ACCOUNT_COOKIE: accountCookie() },
   /* config options here */
@@ -35,6 +51,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      ...oldDashboard(),
       // The Gujarati pages have no address of their own.
       { source: '/gu/:path*', destination: '/:path*', permanent: false },
       // Catalog-only launch: legacy anonymous on-demand scoring is not a public entry point.

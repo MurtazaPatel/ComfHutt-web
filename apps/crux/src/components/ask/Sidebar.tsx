@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type MouseEvent } from "react";
-import { Bookmark, ChevronDown, Columns3, LayoutDashboard, ListChecks, LogOut, PanelLeftClose, SquarePen, X } from "lucide-react";
+import { Bookmark, ChevronDown, Columns3, ListChecks, LogOut, PanelLeftClose, SquarePen, X } from "lucide-react";
 import type { VisitProject } from "@/lib/ask/visit";
 import type { KeptData } from "@/lib/ask/kept";
 import { CHAT_HOME } from "@/config/ask";
@@ -139,9 +139,6 @@ function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHre
               {count > 0 && <span className="text-[12px] text-crux-text-secondary">{count}</span>}
             </button>
           ))}
-          {/* A full page load: the dashboard needs the sign-in service around it, and the server checks the account on the way. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          {viewer === "in" && <a href="/dashboard" className={ROW}><LayoutDashboard aria-hidden size={18} className="shrink-0" />{t.menu.dashboard}</a>}
           {signOut && <SignOut signOut={signOut} />}
           {viewer === "out" && (
             <div className="ask-in px-3 pb-2 pt-1">
