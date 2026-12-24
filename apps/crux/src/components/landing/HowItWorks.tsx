@@ -9,7 +9,7 @@ const STEPS = [
   },
   {
     title: "Read the answer and its limits",
-    body: "See a letter grade when the records support one, or a Scorecard when they support only part of the picture. Every scored check explains why and names its source.",
+    body: "See a letter grade when the records support one. When they don’t, see what was checked and what is missing. Every scored check explains why and names its source.",
   },
 ];
 

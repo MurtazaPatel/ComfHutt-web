@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import ReportNotifyCard from "@/components/free-grade/ReportNotifyCard";
 
-const FREE_FEATURES = ["Letter grade or Scorecard when records support one", "Seven checks with reasons and sources", "No sign-in or quota", "Public shareable grade page"];
+const FREE_FEATURES = ["A letter grade when the records support one", "Seven checks with reasons and sources", "No sign-in or quota", "Public shareable grade page"];
 const DETAILED_FEATURES = ["Detailed findings across all seven checks", "Property facts, evidence links and record dates", "Plain-language risks, gaps and questions to ask", "A report for one property, with no subscription"];
 const VALUER_FEATURES = ["Everything in the Detailed CRUX Property Report", "A registered valuer reviews the price section", "The valuer does not change the CRUX grade", "One property, one-time report"];
 
