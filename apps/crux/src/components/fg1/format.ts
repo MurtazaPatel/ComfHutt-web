@@ -2,12 +2,11 @@ import type { CheckCode } from "../../lib/fg1/types";
 
 export const CHECK_ORDER: readonly CheckCode[] = ["L", "D", "B", "C", "X", "P", "Z"];
 
-const dateFormatter = new Intl.DateTimeFormat("en-IN", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const dateParts = { day: "numeric", month: "short", year: "numeric" } as const;
+/** A plain date ("2027-04-30") is that date everywhere. */
+const plainDate = new Intl.DateTimeFormat("en-IN", { ...dateParts, timeZone: "UTC" });
+/** A moment ("2026-11-11T18:31:18Z") is shown as the day it was in India, on every screen and share picture. */
+const indiaDate = new Intl.DateTimeFormat("en-IN", { ...dateParts, timeZone: "Asia/Kolkata" });
 
 const numberFormatter = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 0,
@@ -16,11 +15,18 @@ const numberFormatter = new Intl.NumberFormat("en-IN", {
 export function formatDate(value: string | null): string {
   if (!value) return "Not available";
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? value : dateFormatter.format(date);
+  if (Number.isNaN(date.getTime())) return value;
+  return (/^\d{4}-\d{2}-\d{2}$/.test(value) ? plainDate : indiaDate).format(date);
 }
 
 export function formatNumber(value: number): string {
   return numberFormatter.format(value);
+}
+
+/** "1,124 sq ft", or "1,124–1,380 sq ft" when the homes differ. */
+export function formatCarpet({ min, max }: { min: number; max: number }): string {
+  const [from, to] = [formatNumber(min), formatNumber(max)];
+  return `${from === to ? from : `${from}–${to}`} sq ft`;
 }
 
 export function safeHttpUrl(value: string | null): string | null {

@@ -2,6 +2,7 @@ import { ImageResponse } from "next/og";
 import { ASK_CHAT_ENABLED } from "@/config/ask";
 import { isTrial, TRIAL_NOTE } from "@/lib/ask/trial";
 import { fetchPublicGrade } from "@/lib/fg1-server";
+import { gradedOn, recordsRead, scoredCount } from "@/lib/fg1/result";
 
 export const runtime = "edge";
 export const revalidate = 3600;
@@ -29,7 +30,7 @@ export default async function ProjectOpengraphImage({ params }: { params: Promis
   const payload = "payload" in result ? result.payload : null;
   const name = payload?.project.name || "Project Preview";
   const place = [payload?.project.area, payload?.project.district].filter(Boolean).join(", ") || "Ahmedabad";
-  const scored = payload?.checks.filter((check) => check.state === "scored").length ?? 0;
+  const scored = payload ? scoredCount(payload) : 0;
   // A picture travels without the page around it, so a trial letter is left out of it.
   const trial = ASK_CHAT_ENABLED && isTrial(id) && result.kind === "graded";
   const letter = !trial && result.kind === "graded" && payload?.display_mode === "lettered" ? payload.grade_letter : null;
@@ -37,9 +38,8 @@ export default async function ProjectOpengraphImage({ params }: { params: Promis
   const summary = trial ? `${TRIAL_NOTE} Open CRUX to read the records behind it.` : payload?.overall.summary || (result.kind === "suppressed"
     ? "Temporarily unavailable while the records are reviewed."
     : result.kind === "unavailable" ? "Open CRUX to try this grade again." : "Not enough checked records for a public grade yet.");
-  const checked = payload?.records_checked_at
-    ? new Date(payload.records_checked_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" })
-    : null;
+  // Both dates, named apart. A project with no grade was read but not graded.
+  const checked = payload ? [result.kind === "graded" ? gradedOn(payload) : null, recordsRead(payload)].filter(Boolean).join(" · ") : null;
 
   return new ImageResponse(
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#FAFAFA", padding: "54px 64px" }}>
@@ -53,7 +53,7 @@ export default async function ProjectOpengraphImage({ params }: { params: Promis
           <div style={{ display: "flex", fontSize: 43, lineHeight: 1.14, fontWeight: 750, color: INK }}>{clip(name, 58)}</div>
           <div style={{ display: "flex", marginTop: 13, fontSize: 24, color: MUTED }}>{clip(place, 64)}</div>
           <div style={{ display: "flex", marginTop: 26, fontSize: 23, lineHeight: 1.4, color: MUTED }}>{clip(summary, 145)}</div>
-          {checked && <div style={{ display: "flex", marginTop: 22, fontSize: 19, color: MUTED }}>Records last checked {checked}</div>}
+          {checked && <div style={{ display: "flex", marginTop: 22, fontSize: 19, color: MUTED }}>{checked}</div>}
         </div>
 
         <div style={{ display: "flex", width: 260, height: 260, borderRadius: "50%", alignItems: "center", justifyContent: "center", flexDirection: "column", background: letter ? TINT : "#FFFFFF", border: `12px solid ${letter ? GREEN : BORDER}` }}>

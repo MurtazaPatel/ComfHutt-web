@@ -1,14 +1,18 @@
 import type {
+  BuyerNeed,
+  BuyerNote,
   CheckCode,
   DisplayMode,
   GradeBand,
   GradePayload,
+  HelpfulPaper,
   PublicEvent,
   PublicEventName,
   PublicIndex,
   PublicIndexRow,
   PublicStats,
   ShowcaseTag,
+  StartingPoint,
 } from "./types";
 
 export interface CityCount {
@@ -238,6 +242,43 @@ function validPayloadShape(value: unknown): value is Record<string, unknown> {
   return true;
 }
 
+const NEEDS: ReadonlySet<string> = new Set(["living", "renting", "investing", "booking_soon"]);
+const words = (value: unknown, max: number): string | null => (isString(value) && value.trim() && value.length <= max ? value.trim() : null);
+const checkId = (value: unknown): CheckCode | null => (isString(value) && CHECK_CODES.has(value as CheckCode) ? value as CheckCode : null);
+const listOf = <T>(value: unknown, max: number, read: (item: Record<string, unknown>) => T | null): T[] =>
+  (Array.isArray(value) ? value : []).flatMap((item) => (isRecord(item) ? read(item) ?? [] : [])).slice(0, max);
+
+/**
+ * The three guidance lists. They sit beside the grade, so one bad line is left out and never costs the
+ * reader the grade itself.
+ */
+function parseGuidance(value: Record<string, unknown>): Pick<GradePayload, "starting_points" | "buyer_notes" | "helpful_papers"> {
+  const lists: Pick<GradePayload, "starting_points" | "buyer_notes" | "helpful_papers"> = {};
+  if (value.starting_points !== undefined) {
+    lists.starting_points = listOf<StartingPoint>(value.starting_points, 5, (item) => {
+      const [id, check, saw, why, ask] = [words(item.id, 80), checkId(item.check_id), words(item.saw, 420), words(item.why, 400), words(item.ask_crux, 300)];
+      const { tone, strength } = item;
+      if (!id || !check || !saw || !why || !ask || (tone !== "look_closer" && tone !== "reassuring") || (strength !== 1 && strength !== 2 && strength !== 3)) return null;
+      const suits = Array.isArray(item.suits) ? item.suits.filter((need): need is BuyerNeed => isString(need) && NEEDS.has(need)) : [];
+      return { id, check_id: check, tone, strength, saw, why, ask_crux: ask, ask_builder: words(item.ask_builder, 400), suits };
+    });
+  }
+  if (value.buyer_notes !== undefined) {
+    lists.buyer_notes = listOf<BuyerNote>(value.buyer_notes, 12, (item) => {
+      const [id, label, text, source, check] = [words(item.id, 80), words(item.label, 120), words(item.text, 600), words(item.source, 200), checkId(item.check_id)];
+      return id && label && text && source && check ? { id, label, text, source, as_of: words(item.as_of, 40), check_id: check } : null;
+    });
+  }
+  if (value.helpful_papers !== undefined) {
+    lists.helpful_papers = listOf<HelpfulPaper>(value.helpful_papers, 12, (item) => {
+      const paper = words(item.paper, 200);
+      const helps = Array.isArray(item.helps) ? item.helps.flatMap((id) => checkId(id) ?? []) : [];
+      return paper && helps.length > 0 ? { paper, helps } : null;
+    });
+  }
+  return lists;
+}
+
 /**
  * Validate the public payload. The real contracts-2.1.3 fixture predates the two
  * display fields; only those missing fields are derived, never scores or checks.
@@ -248,7 +289,7 @@ export function parseGradePayload(value: unknown): GradePayload {
     ...check,
     state: check.state ?? check.status,
   })) as unknown as GradePayload["checks"];
-  const payload = { ...(value as unknown as GradePayload), checks };
+  const payload = { ...(value as unknown as GradePayload), checks, ...parseGuidance(value) };
   const storedMode = value.display_mode as DisplayMode | undefined;
   const legacy = payload.contracts_version === "2.1.3" && storedMode === undefined && value.grade_letter === undefined;
   if (!legacy && (storedMode === undefined || value.grade_letter === undefined)) {
@@ -315,7 +356,9 @@ function parseIndexRow(value: unknown): PublicIndexRow {
     !Array.isArray(value.t) ||
     !value.t.every((tag) => isString(tag) && SHOWCASE_TAGS.has(tag as ShowcaseTag)) ||
     !isNumber(value.w) ||
-    value.w < 0
+    value.w < 0 ||
+    (value.ga !== undefined && value.ga !== null && !isDateString(value.ga)) ||
+    (value.ra !== undefined && value.ra !== null && !isDateString(value.ra))
   ) {
     throw new TypeError("Invalid public index row");
   }

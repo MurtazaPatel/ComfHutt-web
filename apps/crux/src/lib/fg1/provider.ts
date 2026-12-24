@@ -81,6 +81,8 @@ export class Fg1DataProvider {
     this.onOffline = options.onOffline;
   }
 
+  private readonly indexListeners = new Set<() => void>();
+
   get isOffline(): boolean {
     return this.offline;
   }
@@ -158,12 +160,31 @@ export class Fg1DataProvider {
         nowMs: this.now(),
       });
       this.readSucceeded();
+      this.noteGrade(grade);
       return this.result(grade, "api");
     } catch (error) {
       this.readFailed(error);
       if (this.offline) return this.fromSnapshot((snapshot) => snapshot.getGrade(projectId, this.now()));
       throw error;
     }
+  }
+
+  /**
+   * The list is kept for an hour, a grade is read fresh. When a project has been graded again since the list
+   * was read, its row follows the grade, so the list and the page never show two different results.
+   */
+  private noteGrade({ payload }: GradeResponse): void {
+    const index = this.cachedIndex;
+    const row = index?.rows.find((item) => item.id === payload.project.project_id);
+    if (!index || !row || (row.g === payload.grade_letter && row.m === payload.display_mode && (row.ga === undefined || row.ga === payload.graded_at))) return;
+    this.cachedIndex = { ...index, rows: index.rows.map((item) => (item === row ? { ...row, g: payload.grade_letter, m: payload.display_mode, ...(row.ga === undefined ? {} : { ga: payload.graded_at, ra: payload.records_checked_at }) } : item)) };
+    this.indexListeners.forEach((listener) => listener());
+  }
+
+  /** Called when a row in the list has changed under someone's eyes. */
+  onIndexChange(listener: () => void): () => void {
+    this.indexListeners.add(listener);
+    return () => this.indexListeners.delete(listener);
   }
 
   async getStats(): Promise<ProviderResult<PublicStats>> {

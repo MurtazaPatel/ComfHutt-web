@@ -1,19 +1,19 @@
-"use client";
-
-import { ChevronDown, ExternalLink, FileCheck2 } from "lucide-react";
+import { ExternalLink, FileCheck2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
 import type { ReactNode } from "react";
 import type { CheckCode, GradePayload, PayloadCheck } from "../../lib/fg1/types";
 import {
   CHECK_ORDER,
-  confidenceExplanation,
   confidenceLabel,
+  formatCarpet,
   formatDate,
   formatNumber,
   safeHttpUrl,
 } from "./format";
+import { CheckList } from "./CheckList";
 import NotGradedView from "./NotGradedView";
+import { AskAbout } from "@/components/ask/AskAbout";
+import { gradedOn, recordsRead } from "@/lib/fg1/result";
 import { gradeBand } from "@/lib/grade";
 import type { NotifySubmit } from "./NotifyForm";
 
@@ -26,13 +26,9 @@ export interface GradeViewProps {
   disclaimerHref?: string;
   /** Optional share actions placed beside the summary. */
   actions?: ReactNode;
+  /** Shown between the result and its facts, such as where to start. */
+  afterSummary?: ReactNode;
   className?: string;
-}
-
-function stateLabel(check: PayloadCheck): string {
-  if (check.state === "scored") return "Scored";
-  if (check.state === "coming_soon") return "Coming soon";
-  return "Not assessed";
 }
 
 function FactRow({ label, children }: { label: string; children: ReactNode }) {
@@ -48,106 +44,22 @@ function Pillar({
   name,
   score,
   checksScored,
+  projectId,
 }: {
+  projectId: string;
   name: string;
   score: number | null;
   checksScored: number;
 }) {
   return (
-    <div className="border-t border-crux-border pt-4">
+    <div className="group/ask relative border-t border-crux-border pt-4">
+      <AskAbout label={score === null ? `${name}, not assessed` : `${name}, ${Math.round(score)} of 100`} about={{ type: "item", name }} projectId={projectId} className="absolute right-0 top-1 -mr-3 hover:bg-crux-green-tint max-sm:static max-sm:-ml-3 max-sm:mr-0 max-sm:justify-start" />
       <p className="t-eyebrow text-crux-text-secondary">{name}</p>
       <p className="mt-2 text-lg font-semibold text-crux-text-primary">
         {score === null ? "Not assessed" : <span className="t-num">{Math.round(score)}/100</span>}
       </p>
       <p className="mt-1 text-xs text-crux-text-secondary">{checksScored} {checksScored === 1 ? "check" : "checks"} scored</p>
     </div>
-  );
-}
-
-function CheckCard({
-  check,
-  expanded,
-  onToggle,
-}: {
-  check: PayloadCheck;
-  expanded: boolean;
-  onToggle: () => void;
-}) {
-  const contentId = `check-${check.check_id}-details`;
-  return (
-    <li>
-      <button
-        type="button"
-        className="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-        aria-expanded={expanded}
-        aria-controls={contentId}
-        aria-label={`${check.check_id} ${check.name}: ${stateLabel(check)}`}
-        onClick={onToggle}
-      >
-        <span className="t-num flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-control)] bg-crux-bg-secondary text-sm text-crux-text-primary">
-          {check.check_id}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="font-semibold text-crux-text-primary">{check.name}</span>
-            <span className="text-xs text-crux-text-secondary">{stateLabel(check)}</span>
-          </span>
-          <span className="mt-1 block text-sm leading-6 text-crux-text-secondary">{check.headline}</span>
-        </span>
-        {check.state === "scored" && check.score !== null && (
-          <span className="t-num shrink-0 text-sm font-semibold text-crux-text-primary">{Math.round(check.score)}</span>
-        )}
-        <ChevronDown
-          className={`mt-1 h-5 w-5 shrink-0 text-crux-text-secondary transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
-          aria-hidden="true"
-        />
-      </button>
-      {expanded && (
-        <div id={contentId} className="bg-crux-bg-secondary px-5 py-5 sm:px-6">
-          <h3 className="text-sm font-semibold text-crux-text-primary">Why this result</h3>
-          <p className="mt-2 max-w-[68ch] text-sm leading-6 text-crux-text-secondary">
-            {check.reason ?? check.headline}
-          </p>
-          <div className="mt-4 border-t border-crux-border pt-4">
-            <p className="text-sm font-medium text-crux-text-primary">{confidenceLabel(check.confidence)}</p>
-            <p className="mt-1 max-w-[65ch] text-xs leading-5 text-crux-text-secondary">{confidenceExplanation}</p>
-          </div>
-          <div className="mt-4">
-            <h4 className="text-sm font-semibold text-crux-text-primary">Sources</h4>
-            {check.sources.length > 0 ? (
-              <ul className="mt-2 space-y-4">
-                {check.sources.map((source) => {
-                  const href = safeHttpUrl(source.url);
-                  return (
-                    <li key={`${source.name}-${source.as_of ?? "unknown"}`} className="text-sm leading-6">
-                      <p className="text-crux-text-secondary">{source.credit}</p>
-                      {href ? (
-                        <a
-                          href={href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-1 inline-flex min-h-11 items-center gap-2 font-medium text-crux-green-dark underline underline-offset-4"
-                        >
-                          {source.name} <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                          <span className="sr-only"> (opens in a new tab)</span>
-                        </a>
-                      ) : (
-                        <p className="mt-1 text-crux-text-primary">{source.name}</p>
-                      )}
-                      {source.as_of && (
-                        <p className="text-xs text-crux-text-secondary">Data as of {formatDate(source.as_of)}</p>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <p className="mt-2 text-sm text-crux-text-secondary">No source links were included for this check.</p>
-            )}
-          </div>
-        </div>
-      )}
-    </li>
   );
 }
 
@@ -159,10 +71,9 @@ export function GradeView({
   methodologyHref = "/methodology",
   disclaimerHref = "/disclaimer",
   actions,
+  afterSummary,
   className = "",
 }: GradeViewProps) {
-  const [expandedChecks, setExpandedChecks] = useState<ReadonlySet<CheckCode>>(new Set());
-
   if (payload.display_mode === "not_graded") {
     return (
       <NotGradedView
@@ -186,19 +97,6 @@ export function GradeView({
   const location = [project.area, project.district].filter(Boolean).join(", ");
   const reraHref = safeHttpUrl(facts?.rera_source_url ?? null);
 
-  const toggleCheck = (checkId: CheckCode) => {
-    setExpandedChecks((current) => {
-      const next = new Set(current);
-      if (next.has(checkId)) {
-        next.delete(checkId);
-      } else {
-        next.add(checkId);
-        onCheckExpanded?.(checkId);
-      }
-      return next;
-    });
-  };
-
   const reraTiming = (() => {
     if (facts?.months_to_rera_date === null || facts?.months_to_rera_date === undefined) {
       return null;
@@ -210,7 +108,7 @@ export function GradeView({
   })();
 
   return (
-    <article className={`bg-crux-bg-primary text-crux-text-primary ${className}`}>
+    <article data-ask="" data-ask-project={project.project_id} className={`bg-crux-bg-primary text-crux-text-primary ${className}`}>
       <header className="surface-panel overflow-hidden">
         <div className="bg-crux-green-tint p-5 sm:p-7">
           <div className="flex flex-wrap items-center gap-3">
@@ -223,7 +121,8 @@ export function GradeView({
           </p>
 
           <div className="mt-6 flex flex-wrap items-end justify-between gap-5">
-            <div>
+            <div className="group/ask">
+              <div className="flex flex-wrap items-center gap-x-3">
               {payload.display_mode === "scorecard" ? (
                 <p className="text-2xl font-semibold tracking-tight text-crux-green-deep">
                   Scorecard, {scoredCount} of 7 checks
@@ -233,6 +132,8 @@ export function GradeView({
                   {payload.grade_letter ?? "Grade unavailable"}
                 </p>
               )}
+              <AskAbout label={payload.display_mode === "lettered" && payload.grade_letter ? `CRUX Grade ${payload.grade_letter} for ${project.name}` : `Scorecard, ${scoredCount} of 7 checks, for ${project.name}`} about={{ type: "item", name: "CRUX Grade" }} projectId={project.project_id} />
+              </div>
               <p className="t-eyebrow mt-3 text-crux-green-deep">
                 {payload.overall.output_level} result
               </p>
@@ -241,17 +142,20 @@ export function GradeView({
           </div>
           <p className="mt-5 max-w-[62ch] text-base leading-7 text-crux-green-deep">{payload.overall.summary}</p>
           <p className="mt-3 text-sm text-crux-green-deep">{confidenceLabel(payload.overall.confidence)}</p>
-          <p className="mt-4 text-sm font-medium text-crux-green-deep">
-            Records last checked {formatDate(payload.records_checked_at)}
+          <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-crux-green-deep">
+            <span>{gradedOn(payload)}</span>
+            <span>{recordsRead(payload)}</span>
           </p>
         </div>
         <div className="grid grid-cols-2 gap-5 p-5 sm:p-7">
           <Pillar
+            projectId={project.project_id}
             name="Safety"
             score={payload.pillars.safety.score}
             checksScored={payload.pillars.safety.checks_scored}
           />
           <Pillar
+            projectId={project.project_id}
             name="Worth"
             score={payload.pillars.worth.score}
             checksScored={payload.pillars.worth.checks_scored}
@@ -259,6 +163,8 @@ export function GradeView({
         </div>
         {actions && <div className="border-t border-crux-border p-5 sm:p-7">{actions}</div>}
       </header>
+
+      {afterSummary}
 
       <section className="surface-card mt-5 p-5 sm:p-7" aria-labelledby="property-facts">
         <h2 id="property-facts" className="text-xl font-semibold">
@@ -302,9 +208,9 @@ export function GradeView({
                   facts?.booked_share != null ? ` (${Math.round(facts.booked_share * 100)}% booked)` : ""
                 }`}
           </FactRow>
-          <FactRow label="Carpet-area range">
+          <FactRow label="Carpet area">
             {facts?.unit_carpet_sqft
-              ? `${formatNumber(facts.unit_carpet_sqft.min)}–${formatNumber(facts.unit_carpet_sqft.max)} sq ft`
+              ? formatCarpet(facts.unit_carpet_sqft)
               : "Not available"}
           </FactRow>
           <FactRow label="Recorded price">
@@ -358,16 +264,7 @@ export function GradeView({
           </h2>
           <p className="mt-2 text-sm leading-6 text-crux-text-secondary">Tap a check to read its reason, evidence confidence and sources.</p>
         </div>
-        <ol className="surface-card divide-y divide-crux-border overflow-hidden">
-          {orderedChecks.map((check) => (
-            <CheckCard
-              key={check.check_id}
-              check={check}
-              expanded={expandedChecks.has(check.check_id)}
-              onToggle={() => toggleCheck(check.check_id)}
-            />
-          ))}
-        </ol>
+        <CheckList checks={orderedChecks} projectId={project.project_id} onCheckExpanded={onCheckExpanded} />
       </section>
 
       <section className="surface-card mt-5 p-5 sm:p-7" aria-labelledby="could-not-check">

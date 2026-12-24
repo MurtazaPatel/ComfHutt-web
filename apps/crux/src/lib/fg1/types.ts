@@ -75,6 +75,9 @@ export interface GradePayload {
     as_of: string | null;
   } | null;
   scorecard_standard?: { met: boolean; failed: string[] };
+  starting_points?: StartingPoint[];
+  buyer_notes?: BuyerNote[];
+  helpful_papers?: HelpfulPaper[];
   not_graded_reason: string | null;
   overall: {
     band: GradeBand | null;
@@ -97,6 +100,37 @@ export interface GradePayload {
 }
 
 /** Compact row from GET /api/cgm21/public/index. */
+export type BuyerNeed = "living" | "renting" | "investing" | "booking_soon";
+
+/** One place to begin, built by the grading code from filed figures. A question, never a verdict. */
+export interface StartingPoint {
+  id: string;
+  check_id: CheckCode;
+  tone: "look_closer" | "reassuring";
+  strength: 1 | 2 | 3;
+  saw: string;
+  why: string;
+  ask_crux: string;
+  ask_builder: string | null;
+  suits: BuyerNeed[];
+}
+
+/** A condition printed on an approved plan. */
+export interface BuyerNote {
+  id: string;
+  label: string;
+  text: string;
+  source: string;
+  as_of: string | null;
+  check_id: CheckCode;
+}
+
+/** A paper that could improve the grade. */
+export interface HelpfulPaper {
+  paper: string;
+  helps: CheckCode[];
+}
+
 export interface PublicIndexRow {
   id: string;
   n: string;
@@ -108,6 +142,9 @@ export interface PublicIndexRow {
   m: DisplayMode;
   t: ShowcaseTag[];
   w: number;
+  /** When it was graded, and when its records were last read. Older lists carry neither. */
+  ga?: string | null;
+  ra?: string | null;
 }
 
 export interface PublicIndex {
