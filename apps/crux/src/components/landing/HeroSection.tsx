@@ -3,7 +3,7 @@
 import { useRef, useSyncExternalStore } from "react";
 import { motion, MotionConfig, useInView, type Variants } from "framer-motion";
 import Link from "next/link";
-import { useAuth } from "@clerk/nextjs";
+import { useAccountSignature } from "@/hooks/useAccountSignature";
 import HeroBox from "@/components/landing/HeroBox";
 import { CHAT_HOME } from "@/config/ask";
 import { CGM21_CHECKS } from "@/content/cgm21";
@@ -43,7 +43,7 @@ const NAV_LINK =
 const noopSubscribe = () => () => {};
 
 export default function HeroSection() {
-  const { isSignedIn } = useAuth();
+  const isSignedIn = Boolean(useAccountSignature());
   // The card's "being read" sequence: a reading line, the verdicts filing in,
   // the grade stamping down. It plays when the card scrolls into view rather
   // than on load, because on most screens the card starts below the fold.
@@ -111,6 +111,7 @@ export default function HeroSection() {
 
             <div className="flex items-center gap-2">
               <Link
+                prefetch={false}
                 href={isSignedIn ? `${CHAT_HOME}/saved` : withReturn("/signin", CHAT_HOME)}
                 className="inline-flex min-h-11 items-center px-3 text-[14px] font-medium text-crux-text-secondary transition-colors hover:text-crux-text-primary motion-reduce:transition-none"
               >

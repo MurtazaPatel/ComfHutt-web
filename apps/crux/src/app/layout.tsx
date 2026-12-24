@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Instrument_Serif } from "next/font/google";
-import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { AskSelection } from "@/components/ask/AskSelection";
@@ -132,10 +131,9 @@ export default function RootLayout({
         className="min-h-full flex flex-col font-sans bg-background text-foreground"
         style={{ background: 'var(--color-crux-bg-primary)' }}
       >
-        <ClerkProvider>
-          {children}
-          {ASK_CHAT_ENABLED && ASK_TYPED_ENABLED && <AskSelection />}
-        </ClerkProvider>
+        {/* No sign-in service here: the pages that need it have it in their own layout, and the public ones do without. */}
+        {children}
+        {ASK_CHAT_ENABLED && ASK_TYPED_ENABLED && <AskSelection />}
         <Analytics />
         <SpeedInsights />
       </body>

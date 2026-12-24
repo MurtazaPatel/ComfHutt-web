@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useClerk } from "@clerk/nextjs";
 import { useEffect, useState, type MouseEvent } from "react";
 import { Bookmark, ChevronDown, Columns3, LayoutDashboard, ListChecks, LogOut, PanelLeftClose, SquarePen, X } from "lucide-react";
 import type { VisitProject } from "@/lib/ask/visit";
@@ -13,7 +12,7 @@ import { cn } from "@/lib/utils";
 import type { AskView, KeptView } from "./views";
 import { useDialog } from "./useDialog";
 import type { useOutcomes } from "./useOutcomes";
-import type { Viewer } from "./useKept";
+import type { Kept, Viewer } from "./useKept";
 
 const about = (t: Words) => [
   { href: "/", label: t.menu.links.home },
@@ -45,6 +44,8 @@ export interface SidebarProps {
   onView: (view: KeptView) => void;
   /** Signing in from here is not about one project, so nothing is waiting to be finished. */
   onSignIn: () => void;
+  /** Set only when someone is signed in. */
+  signOut: Kept["signOut"];
 }
 
 export function plainClick(event: MouseEvent) {
@@ -64,10 +65,8 @@ export function Wordmark() {
   );
 }
 
-/** Its own component, so the sign-in service is only asked when someone is signed in. */
-function SignOut() {
+function SignOut({ signOut }: { signOut: NonNullable<Kept["signOut"]> }) {
   const t = useWords();
-  const { signOut } = useClerk();
   const [state, setState] = useState<"ready" | "leaving" | "failed">("ready");
   return (
     <button
@@ -79,12 +78,12 @@ function SignOut() {
       }}
       className={ROW}
     >
-      <LogOut aria-hidden size={18} className="shrink-0" /><span role="status">{state === "leaving" ? t.menu.signingOut : state === "failed" ? t.menu.signOutFailed : t.menu.signOut}</span>
+      <LogOut aria-hidden size={18} className="shrink-0" /><span aria-live="polite">{state === "leaving" ? t.menu.signingOut : state === "failed" ? t.menu.signOutFailed : t.menu.signOut}</span>
     </button>
   );
 }
 
-function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHref, onNewCheck, onProject, onView, onSignIn, onHide, hideLabel, HideIcon }: SidebarProps & {
+function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHref, onNewCheck, onProject, onView, onSignIn, signOut, onHide, hideLabel, HideIcon }: SidebarProps & {
   onHide: () => void;
   hideLabel: string;
   HideIcon: typeof X;
@@ -138,12 +137,14 @@ function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHre
               {count > 0 && <span className="text-[12px] text-crux-text-secondary">{count}</span>}
             </button>
           ))}
-          {viewer === "in" && <Link href="/dashboard" className={ROW}><LayoutDashboard aria-hidden size={18} className="shrink-0" />{t.menu.dashboard}</Link>}
-          {viewer === "in" && <SignOut />}
+          {/* A full page load: the dashboard needs the sign-in service around it, and the server checks the account on the way. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          {viewer === "in" && <a href="/dashboard" className={ROW}><LayoutDashboard aria-hidden size={18} className="shrink-0" />{t.menu.dashboard}</a>}
+          {signOut && <SignOut signOut={signOut} />}
           {viewer === "out" && (
             <div className="ask-in px-3 pb-2 pt-1">
               <p className="text-[13px] leading-5 text-crux-text-secondary">{t.menu.signInWhy}</p>
-              <Link href={signInHref} onClick={onSignIn} className="btn-crux btn-crux--outline mt-3 w-full">{t.common.signIn}</Link>
+              <Link href={signInHref} prefetch={false} onClick={onSignIn} className="btn-crux btn-crux--outline mt-3 w-full">{t.common.signIn}</Link>
             </div>
           )}
         </div>

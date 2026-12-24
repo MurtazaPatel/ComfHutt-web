@@ -3,7 +3,7 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockGradePayload } from "@/lib/fg1/factories";
 
-vi.mock("@clerk/nextjs", () => ({ useAuth: () => ({ isSignedIn: false }) }));
+vi.mock("@clerk/nextjs", () => import("@/test/clerk"));
 vi.mock("next/navigation", async (original) => ({ ...(await original<typeof import("next/navigation")>()), useRouter: () => ({ push: vi.fn(), prefetch: vi.fn() }) }));
 vi.mock("@/lib/fg1/analytics", () => ({ trackEvent: vi.fn(), trackPageView: vi.fn() }));
 

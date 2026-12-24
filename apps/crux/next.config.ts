@@ -1,7 +1,17 @@
+import { createHash } from "node:crypto";
 import type { NextConfig } from "next";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
+/**
+ * The name the sign-in service gives its "signed in since" cookie on this site: a fixed ending made from the public key.
+ * Public pages read that cookie instead of loading the service (src/lib/auth/account-cookie.ts).
+ */
+function accountCookie(key = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY): string {
+  return key ? `__client_uat_${createHash("sha1").update(key).digest("base64").replaceAll("+", "-").replaceAll("/", "_").slice(0, 8)}` : "";
+}
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_ACCOUNT_COOKIE: accountCookie() },
   /* config options here */
   reactCompiler: true,
   transpilePackages: ['ogl'],
@@ -36,6 +46,8 @@ const previewConfig: NextConfig = {
       "@clerk/nextjs": "./src/preview/clerk.tsx",
       "@clerk/nextjs/legacy": "./src/preview/clerk-legacy.ts",
       "@clerk/nextjs/server": "./src/preview/clerk-server.ts",
+      // Nothing is counted in a preview. The link back to the list of pages stands in its place, on every page.
+      "@vercel/analytics/react": "./src/preview/all-pages.tsx",
     },
   },
 };

@@ -11,14 +11,14 @@ import { resetVisit } from "@/lib/ask/visit";
 import { WordsContext } from "@/lib/ask/words";
 import { en, type Words } from "@/lib/ask/words/en";
 import { LimitPanel } from "./LimitPanel";
+import { service } from "@/test/clerk";
 import AskChat from "./AskChat";
 
 /**
  * Every screen of the chat, shown in an invented language: the English texts between ⟦ and ⟧. Anything outside the
  * marks that is not from a record is a text someone wrote straight into a component, and would stay English for ever.
  */
-const auth = vi.hoisted(() => ({ current: { isLoaded: true, isSignedIn: false, userId: null as string | null } }));
-vi.mock("@clerk/nextjs", () => ({ useAuth: () => auth.current, useClerk: () => ({ signOut: vi.fn() }) }));
+vi.mock("@clerk/nextjs", () => import("@/test/clerk"));
 vi.mock("@/lib/fg1/analytics", () => ({ trackEvent: vi.fn(), trackPageView: vi.fn() }));
 let provider = createFg1DataProvider();
 vi.mock("@/lib/fg1/provider", async (original) => ({ ...(await original<typeof import("@/lib/fg1/provider")>()), getFg1DataProvider: () => provider }));
@@ -95,7 +95,7 @@ beforeEach(() => {
   window.sessionStorage.clear();
   window.localStorage.clear();
   resetVisit();
-  auth.current = { isLoaded: true, isSignedIn: false, userId: null };
+  service.reset();
   window.history.replaceState({}, "", "/ask");
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
@@ -161,7 +161,7 @@ describe("the chat in another language", () => {
   }, 20_000);
 
   it("has none on the saved, compare and checklist screens", async () => {
-    auth.current = { isLoaded: true, isSignedIn: true, userId: "user_demo" };
+    service.signedIn("user_demo");
     const store = createBrowserStore("user_demo");
     await store.save([refFrom(PAYLOAD), refFrom(WITHOUT)]);
     await store.putChecklist(refFrom(PAYLOAD), buildChecklist(shownPayload(PAYLOAD, other), other, PAYLOAD));

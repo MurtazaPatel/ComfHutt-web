@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useAuth } from "@clerk/nextjs";
 import { useEffect, useRef, useState } from "react";
 import { Building2, Dices, MapPin, Search, WifiOff } from "lucide-react";
 import {
@@ -14,6 +13,7 @@ import {
   WaitlistForm,
   type CityVote,
 } from "@/components/fg1";
+import { useAccountSignature } from "@/hooks/useAccountSignature";
 import { getFg1DataProvider, type DataSource } from "@/lib/fg1/provider";
 import { trackEvent, trackPageView } from "@/lib/fg1/analytics";
 import type { ShowcaseChipId } from "@/lib/fg1/search";
@@ -37,7 +37,7 @@ function resultMode(row: PublicIndexRow) {
 }
 
 export default function HomeExperience() {
-  const { isSignedIn } = useAuth();
+  const isSignedIn = Boolean(useAccountSignature());
   const provider = getFg1DataProvider();
   const [query, setQuery] = useState("");
   const [placeholder, setPlaceholder] = useState(0);
@@ -228,7 +228,8 @@ export default function HomeExperience() {
             <Link href="#how-it-works" className="hidden min-h-11 items-center text-[13px] font-medium text-crux-text-secondary hover:text-crux-text-primary sm:inline-flex">How it works</Link>
             <Link href="#features" className="hidden min-h-11 items-center text-[13px] font-medium text-crux-text-secondary hover:text-crux-text-primary lg:inline-flex">Seven checks</Link>
             <Link href="#pricing" className="hidden min-h-11 items-center text-[13px] font-medium text-crux-text-secondary hover:text-crux-text-primary md:inline-flex">Pricing</Link>
-            <Link href={isSignedIn ? "/dashboard" : "/signin"} className="inline-flex min-h-11 items-center px-2 text-[13px] font-medium text-crux-text-secondary hover:text-crux-text-primary">{isSignedIn ? "Dashboard" : "Sign in"}</Link>
+            {/* A full page load: the dashboard needs the sign-in service, which this page does not carry. */}
+            <a href={isSignedIn ? "/dashboard" : "/signin"} className="inline-flex min-h-11 items-center px-2 text-[13px] font-medium text-crux-text-secondary hover:text-crux-text-primary">{isSignedIn ? "Dashboard" : "Sign in"}</a>
             <Link href="#search" className="btn-crux btn-crux--sm hidden sm:inline-flex">Search catalog</Link>
           </div>
         </div>

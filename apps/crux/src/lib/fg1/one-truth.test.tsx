@@ -14,7 +14,7 @@ import type { GradePayload, PublicIndexRow } from "./types";
 
 /** One stored record is put on every screen that shows a result, and each must say the same thing. */
 
-vi.mock("@clerk/nextjs", () => ({ useAuth: () => ({ isLoaded: true, isSignedIn: false, userId: null }), useClerk: () => ({ signOut: vi.fn() }) }));
+vi.mock("@clerk/nextjs", () => import("@/test/clerk"));
 vi.mock("@/lib/fg1/analytics", () => ({ trackEvent: vi.fn(), trackPageView: vi.fn() }));
 vi.mock("next/og", () => ({ ImageResponse: class { constructor(public element: ReactElement) {} } }));
 const server = vi.hoisted(() => ({ result: null as unknown }));

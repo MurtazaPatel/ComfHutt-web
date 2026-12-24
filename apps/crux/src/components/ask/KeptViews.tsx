@@ -69,8 +69,8 @@ export function SignedOutView({ view, viewer, onSignIn }: { view: KeptView; view
           <p className="mt-4 max-w-[52ch] text-[16px] leading-7 text-crux-text-primary">{views(t)[view].out}</p>
           <Lead>{t.kept.signedOut}</Lead>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={withReturn("/signin", path)} onClick={onSignIn} className="btn-crux">{t.common.signIn}</Link>
-            <Link href={withReturn("/signup", path)} onClick={onSignIn} className="btn-crux btn-crux--outline">{t.common.createAccount}</Link>
+            <Link prefetch={false} href={withReturn("/signin", path)} onClick={onSignIn} className="btn-crux">{t.common.signIn}</Link>
+            <Link prefetch={false} href={withReturn("/signup", path)} onClick={onSignIn} className="btn-crux btn-crux--outline">{t.common.createAccount}</Link>
           </div>
         </>
       )}

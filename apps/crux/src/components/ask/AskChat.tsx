@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowDown, ArrowRight, ClipboardCheck, X } from "lucide-react";
@@ -120,6 +121,8 @@ function announcement(turn: Turn | undefined, t: Words): string {
 const last = (turns: Turn[]): Turn | undefined => turns.at(-1);
 const coarse = () => window.matchMedia("(pointer: coarse)").matches;
 
+const AccountService = dynamic(() => import("@/components/auth/AccountService"), { ssr: false });
+
 export interface AskChatProps {
   /** Set on /p/[id]: the chat opens on this project, already in the server HTML. */
   initial?: { projectId: string; result: ServerGradeResult };
@@ -161,7 +164,24 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
   const effort = useEffort();
   const outcomes = useOutcomes();
 
-  const { viewer, store, kept } = useKept();
+  // Loaded at once when what they opened or tapped waits for it, and otherwise when the page is quiet.
+  const { viewer, store, accountId, kept, signOut, service } = useKept(view !== "chat" || prompt !== null);
+  // What was chosen under one account is never carried into another.
+  const [owner, setOwner] = useState(accountId);
+  if (accountId !== null && accountId !== owner) {
+    setOwner(accountId);
+    if (owner !== null) {
+      setPicked(null);
+      setChecklistFor(null);
+    }
+  }
+  // Nothing that names what was kept stays on screen once it is not certain whose it is.
+  const [had, setHad] = useState(false);
+  if (had !== (store !== null)) {
+    setHad(store !== null);
+    if (had) setNotice(null);
+    else setPrompt(null);
+  }
   const visit = useSyncExternalStore(subscribeVisit, getVisit, getServerVisit);
 
   const shell = useRef<HTMLDivElement>(null);
@@ -575,14 +595,17 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
     onProject: openRef,
     onView: openView,
     onSignIn: clearPending,
+    signOut,
   };
 
   return (
     <AskAboutContext value={typedQuestions ? attach : null}>
     <div ref={shell} className="fixed inset-x-0 top-[var(--ask-top,0px)] z-40 flex h-[var(--ask-height,100dvh)] bg-white">
+      {/* Beside the chat, never around it: it can arrive or leave while an answer is being written. */}
+      {service && <AccountService {...service} />}
       <DockedSidebar {...sidebar} open={docked} onHide={() => setDockedOpen(false)} />
       <SidebarDrawer {...sidebar} open={drawer} onClose={() => setDrawer(false)} />
-      <SignInPrompt pending={store ? null : prompt} returnTo={here} onClose={() => { setPrompt(null); clearPending(); }} />
+      <SignInPrompt pending={viewer === "out" ? prompt : null} returnTo={here} onClose={() => { setPrompt(null); clearPending(); }} />
       <div className="relative isolate flex min-w-0 flex-1 flex-col">
         {atHome && (
           <div aria-hidden className="ask-wash -z-10">
@@ -688,7 +711,7 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
                   <div role="note" className="ask-in relative mb-2 flex items-center gap-1 rounded-[var(--radius-card)] bg-crux-green-tint py-0.5 pl-4 pr-1 text-[14px] leading-5 text-crux-green-deep">
                     <p className="min-w-0 flex-1 py-2.5">
                       {t.chat.nudge({ count: visit.projects.length })}{" "}
-                      <Link href={signInHref} onClick={() => { setPending({ action: "compare", projects: nudge }); dismissNudge(); }} className="-my-2 inline-block py-2 font-medium text-crux-green-dark underline underline-offset-4">{t.chat.nudgeSignIn}</Link>
+                      <Link href={signInHref} prefetch={false} onClick={() => { setPending({ action: "compare", projects: nudge }); dismissNudge(); }} className="-my-2 inline-block py-2 font-medium text-crux-green-dark underline underline-offset-4">{t.chat.nudgeSignIn}</Link>
                     </p>
                     <button type="button" onClick={dismissNudge} aria-label={t.common.dismiss} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-white/60 focus-visible:rounded-full"><X aria-hidden size={16} /></button>
                   </div>

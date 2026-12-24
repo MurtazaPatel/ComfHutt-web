@@ -7,10 +7,19 @@ const listeners = new Set<() => void>();
 
 const read = () => document.cookie.split("; ").find((item) => item.startsWith(`${PREVIEW_COOKIE}=`))?.slice(PREVIEW_COOKIE.length + 1) ?? "";
 
+export const readPreviewAccount = () => parseAccount(read());
+
+/** The real service leaves this cookie, and public pages read it instead of loading the service. */
+export function syncPreviewCookie(): void {
+  const has = /(?:^|; )__client_uat=[1-9]/.test(document.cookie);
+  if (has !== Boolean(readPreviewAccount())) document.cookie = `__client_uat=${has ? 0 : Math.floor(Date.now() / 1000)}; Path=/; SameSite=Lax`;
+}
+
 export function setPreviewAccount(kind: PreviewAccount | null): void {
   document.cookie = kind
     ? `${PREVIEW_COOKIE}=${kind === "new" ? `new-${Date.now()}` : kind}; Path=/; Max-Age=86400; SameSite=Lax`
     : `${PREVIEW_COOKIE}=; Path=/; Max-Age=0; SameSite=Lax`;
+  document.cookie = `__client_uat=${kind ? Math.floor(Date.now() / 1000) : 0}; Path=/; SameSite=Lax`;
   listeners.forEach((listener) => listener());
 }
 

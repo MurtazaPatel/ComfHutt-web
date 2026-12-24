@@ -1,3 +1,4 @@
+import { ClerkProvider } from "@clerk/nextjs";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import DashboardFeedback from "@/components/free-grade/DashboardFeedback";
 
@@ -6,5 +7,5 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <><DashboardShell>{children}</DashboardShell><DashboardFeedback /></>;
+  return <ClerkProvider><DashboardShell>{children}</DashboardShell><DashboardFeedback /></ClerkProvider>;
 }

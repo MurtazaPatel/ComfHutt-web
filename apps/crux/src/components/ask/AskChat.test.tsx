@@ -9,12 +9,10 @@ import { handOff } from "@/lib/ask/handoff";
 import { createBrowserStore } from "@/lib/ask/kept";
 import { peekPending } from "@/lib/ask/pending";
 import { resetVisit } from "@/lib/ask/visit";
+import { service } from "@/test/clerk";
 import AskChat, { homeChips } from "./AskChat";
 
-const SIGNED_OUT = { isLoaded: true, isSignedIn: false, userId: null as string | null };
-const SIGNED_IN = { isLoaded: true, isSignedIn: true, userId: "user_demo" as string | null };
-const auth = vi.hoisted(() => ({ current: { isLoaded: true, isSignedIn: false, userId: null as string | null } }));
-vi.mock("@clerk/nextjs", () => ({ useAuth: () => auth.current, useClerk: () => ({ signOut: vi.fn() }) }));
+vi.mock("@clerk/nextjs", () => import("@/test/clerk"));
 vi.mock("@/lib/fg1/analytics", () => ({ trackEvent: vi.fn(), trackPageView: vi.fn() }));
 
 let provider = createFg1DataProvider();
@@ -67,7 +65,7 @@ beforeEach(() => {
   window.sessionStorage.clear();
   window.localStorage.clear();
   resetVisit();
-  auth.current = SIGNED_OUT;
+  service.reset();
   window.history.replaceState({}, "", "/ask");
 });
 
@@ -218,7 +216,7 @@ describe("the journey around the chat", () => {
     const view = render(<AskChat initial={initial} />);
     await userEvent.click(screen.getByRole("button", { name: /^Save/ }));
     view.unmount();
-    auth.current = SIGNED_IN;
+    service.signedIn("user_demo");
     const back = render(<AskChat initial={initial} />);
     expect(await screen.findByText("Saved DEMO Heights Phase 1 on this device.")).toBeInTheDocument();
     expect(createBrowserStore("user_demo").get().projects.map((project) => project.id)).toEqual(["1"]);
@@ -241,7 +239,7 @@ describe("the journey around the chat", () => {
   });
 
   it("does not suggest signing in to someone already signed in", async () => {
-    auth.current = SIGNED_IN;
+    service.signedIn("user_demo");
     render(<AskChat initial={initial} />);
     await openSecond();
     expect(screen.queryByRole("note")).toBeNull();
@@ -249,7 +247,7 @@ describe("the journey around the chat", () => {
   });
 
   it("compares saved projects, says which are not scored and names no winner", async () => {
-    auth.current = SIGNED_IN;
+    service.signedIn("user_demo");
     await createBrowserStore("user_demo").save([ref("1"), ref("4")]);
     render(<AskChat initialView="compare" />);
     const table = await screen.findByRole("table");
@@ -260,7 +258,7 @@ describe("the journey around the chat", () => {
   });
 
   it("keeps ticks and notes on a checklist, and shows the progress", async () => {
-    auth.current = SIGNED_IN;
+    service.signedIn("user_demo");
     render(<AskChat initial={initial} />);
     await userEvent.click(screen.getByRole("button", { name: /^Checklist/ }));
     expect(await screen.findByRole("heading", { name: "My checklist" })).toBeInTheDocument();
@@ -281,10 +279,10 @@ describe("the journey around the chat", () => {
   });
 
   it("goes back from a kept screen to the same grade", async () => {
-    auth.current = SIGNED_IN;
+    service.signedIn("user_demo");
     window.history.replaceState({}, "", "/p/1");
     render(<AskChat initial={initial} />);
-    await userEvent.click(within(screen.getByRole("complementary")).getByRole("button", { name: /^Saved/ }));
+    await userEvent.click(await within(screen.getByRole("complementary")).findByRole("button", { name: /^Saved/ }, { timeout: 4000 }));
     expect(window.location.pathname).toBe("/ask/saved");
     act(() => window.history.back());
     expect(await screen.findByTestId("grade-letter")).toHaveTextContent("B+");

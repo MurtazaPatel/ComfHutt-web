@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useSignIn } from "@clerk/nextjs/legacy";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@clerk/nextjs";
+import { clearSigningIn, markSigningIn } from "@/lib/auth/account-cookie";
 import { DEFAULT_RETURN, returnPathFrom } from "@/lib/auth/return-path";
 import { Loader2 } from "lucide-react";
 
@@ -28,12 +29,14 @@ export default function SocialAuth() {
 
       const target = `${window.location.origin}${returnPathFrom(window.location.search) ?? DEFAULT_RETURN}`;
 
+      markSigningIn(); // The page they come back to loads the sign-in service only if it knows to expect them.
       await signIn?.authenticateWithRedirect({
         strategy: strategy as "oauth_google",
         redirectUrl: target,
         redirectUrlComplete: target,
       });
     } catch {
+      clearSigningIn();
       setLoadingProvider(null);
     }
   };

@@ -11,7 +11,7 @@ import { needChoice } from "@/lib/ask/starts";
 import { resetVisit } from "@/lib/ask/visit";
 import AskChat from "./AskChat";
 
-vi.mock("@clerk/nextjs", () => ({ useAuth: () => ({ isLoaded: true, isSignedIn: false, userId: null }), useClerk: () => ({ signOut: vi.fn() }) }));
+vi.mock("@clerk/nextjs", () => import("@/test/clerk"));
 vi.mock("@/lib/fg1/analytics", () => ({ trackEvent: vi.fn(), trackPageView: vi.fn() }));
 
 let provider = createFg1DataProvider();

@@ -25,8 +25,8 @@ export function SignInPrompt({ pending, returnTo, onClose }: { pending: Pending 
           <p className="mt-3 text-[15px] leading-6 text-crux-text-secondary">{t.signIn.comeBack}</p>
           <p className="mt-3 text-[14px] leading-6 text-crux-text-secondary">{t.signIn.device}</p>
           <div className="mt-6 flex flex-col gap-2">
-            <Link href={withReturn("/signin", returnTo)} onClick={remember} className="btn-crux min-h-12">{t.common.signIn}</Link>
-            <Link href={withReturn("/signup", returnTo)} onClick={remember} className="btn-crux btn-crux--outline min-h-12">{t.common.createAccount}</Link>
+            <Link prefetch={false} href={withReturn("/signin", returnTo)} onClick={remember} className="btn-crux min-h-12">{t.common.signIn}</Link>
+            <Link prefetch={false} href={withReturn("/signup", returnTo)} onClick={remember} className="btn-crux btn-crux--outline min-h-12">{t.common.createAccount}</Link>
             <button type="button" onClick={() => dialog.ref.current?.close()} className="min-h-11 rounded-full text-[14px] font-medium text-crux-text-secondary hover:text-crux-text-primary">{t.signIn.notNow}</button>
           </div>
         </div>

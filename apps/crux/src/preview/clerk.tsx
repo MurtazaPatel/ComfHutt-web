@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useCallback, useMemo, type ReactNode } from "react";
-import { setPreviewAccount, usePreviewAccount } from "./session";
+import { readPreviewAccount, setPreviewAccount, usePreviewAccount } from "./session";
 
 /**
  * Stands in for "@clerk/nextjs" in the local preview only (see next.config.ts). It covers the parts this
@@ -20,7 +19,23 @@ export function useAuth() {
   return useMemo(() => ({ isLoaded: account !== undefined, isSignedIn: Boolean(id), userId: id, getToken, signOut }), [account, id, getToken]);
 }
 
-export const useClerk = () => ({ signOut });
+/** The one account of the preview, in the shape the app reads it from the real service. */
+export function useClerk() {
+  const account = usePreviewAccount();
+  return useMemo(() => {
+    const read = (): Client => {
+      const now = readPreviewAccount();
+      return { sessions: now ? [{ id: now.id, status: "active", user: { id: now.id } }] : [], lastActiveSessionId: now?.id ?? null, reload: async () => read() };
+    };
+    return { signOut, loaded: account !== undefined, client: account === undefined ? undefined : read() };
+  }, [account]);
+}
+
+interface Client {
+  sessions: { id: string; status: string; user: { id: string } }[];
+  lastActiveSessionId: string | null;
+  reload: () => Promise<Client>;
+}
 
 export function UserButton() {
   return (
@@ -30,14 +45,6 @@ export function UserButton() {
   );
 }
 
-export function ClerkProvider({ children }: { children: ReactNode }) {
-  const account = usePreviewAccount();
-  return (
-    <>
-      {children}
-      <Link href="/preview-map" className="fixed right-0 top-20 z-[60] rounded-l-lg border border-r-0 border-crux-border bg-white px-1 py-3 text-[11px] font-medium leading-4 max-sm:px-0 max-sm:text-[10px] text-crux-text-secondary shadow-[var(--shadow-premium-sm)] [writing-mode:vertical-rl] hover:text-crux-green-dark print:hidden">
-        {account ? "All pages, signed in" : "All pages"}
-      </Link>
-    </>
-  );
+export function ClerkProvider({ children }: { children?: ReactNode }) {
+  return <>{children}</>;
 }

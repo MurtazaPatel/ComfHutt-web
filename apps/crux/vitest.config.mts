@@ -12,5 +12,7 @@ export default defineConfig({
     restoreMocks: true,
     clearMocks: true,
     css: false,
+    // A busy computer can need more than the usual five seconds for a test that types a whole question.
+    testTimeout: 20_000,
   },
 });

@@ -49,7 +49,7 @@ export function ChatHeader({ sidebarOpen, onOpenSidebar, onOpenDrawer, onHome, o
           </Link>
         )}
         {signInHref && (
-          <Link href={signInHref} onClick={onSignIn} className={cn("min-h-11 items-center px-3 text-[14px] font-medium text-crux-green-dark", showNewCheck ? "hidden sm:inline-flex" : "inline-flex", sidebarOpen && "lg:hidden")}>
+          <Link href={signInHref} prefetch={false} onClick={onSignIn} className={cn("min-h-11 items-center px-3 text-[14px] font-medium text-crux-green-dark", showNewCheck ? "hidden sm:inline-flex" : "inline-flex", sidebarOpen && "lg:hidden")}>
             {t.common.signIn}
           </Link>
         )}
