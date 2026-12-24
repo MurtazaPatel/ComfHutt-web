@@ -1,8 +1,9 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { ASK_CHAT_ENABLED } from "@/config/ask";
+import { isPrivatePath } from "@/lib/auth/routes";
 
-const isPublicRoute = createRouteMatcher([
+export const isPublicRoute = createRouteMatcher([
   "/",
   "/signin(.*)",
   "/signup(.*)",
@@ -61,7 +62,9 @@ export default clerkMiddleware(
     if (fg1Route && !siteLive) {
       return NextResponse.rewrite(new URL("/preview-paused", request.url));
     }
-    if (!isPublicRoute(request)) {
+    // A private page asks for sign-in. An address that is on neither list has no page: it goes on to the
+    // not-found page, signed in or not. routes.test.ts keeps the two lists complete.
+    if (!isPublicRoute(request) && isPrivatePath(pathname)) {
       await auth.protect();
     }
   },
