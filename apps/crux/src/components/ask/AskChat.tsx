@@ -739,11 +739,12 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
           </div>}
 
           {atHome && (
+            // Nothing here fades in: it is on the page when the page arrives, and a fade would hold it back.
             <div className="mx-auto min-h-[44svh] w-full shrink-0 max-w-[768px] px-4 pb-10 pt-4 sm:px-6">
               {matches === null ? (
                 <div className="flex min-h-11 flex-wrap justify-center gap-2">
                   {chips.map((chip) => (
-                    <button key={"row" in chip ? chip.row.id : "area" in chip ? chip.area : chip.showcase} type="button" onClick={() => void onChip(chip)} className={cn(CHIP, "ask-in")}>{chipText(chip, t)}</button>
+                    <button key={"row" in chip ? chip.row.id : "area" in chip ? chip.area : chip.showcase} type="button" onClick={() => void onChip(chip)} className={CHIP}>{chipText(chip, t)}</button>
                   ))}
                 </div>
               ) : matches.length > 0 ? (
@@ -754,14 +755,14 @@ export default function AskChat({ initial, initialView, typedQuestions = false, 
               {typedQuestions && matches === null && !indexDown && claimable.length > 0 && (
                 <div className="mx-auto mt-6 max-w-[640px]">
                   {claiming ? <ClaimBox projects={claimable} onCheck={actions.onCheckClaims} className="ask-in" /> : (
-                    <button type="button" onClick={() => setClaiming(true)} className="ask-in flex min-h-14 w-full touch-manipulation items-center gap-3.5 rounded-[var(--radius-panel)] border border-crux-border bg-white px-5 py-3 text-left transition-colors duration-150 hover:border-crux-green-mid hover:bg-crux-green-tint motion-reduce:transition-none">
+                    <button type="button" onClick={() => setClaiming(true)} className="flex min-h-14 w-full touch-manipulation items-center gap-3.5 rounded-[var(--radius-panel)] border border-crux-border bg-white px-5 py-3 text-left transition-colors duration-150 hover:border-crux-green-mid hover:bg-crux-green-tint motion-reduce:transition-none">
                       <ClipboardCheck aria-hidden size={20} className="shrink-0 text-crux-green-dark" />
                       <span className="min-w-0 flex-1 text-[15px] leading-6 text-crux-text-primary"><strong className="font-semibold">{t.home.claimTitle}</strong> {t.home.claimBody}</span>
                       <ArrowRight aria-hidden size={18} className="shrink-0 text-crux-green-dark" />
                     </button>
                   )}
                   {starts.length > 0 && (
-                    <section aria-labelledby="home-starts" className="ask-in mt-7">
+                    <section aria-labelledby="home-starts" className="mt-7">
                       <h2 id="home-starts" className="text-[15px] font-semibold text-crux-text-primary">{t.home.startsTitle}</h2>
                       <ul className="mt-3 space-y-3">
                         {starts.map(({ projectId, projectName, point }) => (

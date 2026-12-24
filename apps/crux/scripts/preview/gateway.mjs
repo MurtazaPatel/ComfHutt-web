@@ -3,7 +3,7 @@
 //   /api/crux/*          invented data for the signed-in pages.
 // AGENT=stub answers questions without the chat server, for testing.
 import http from "node:http";
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { invented } from "./invented.mjs";
 import { stubAnswer } from "./stub-agent.mjs";
@@ -21,10 +21,13 @@ const asLive = (payload) => (payload.display_mode !== "scorecard" ? payload : {
   not_graded_reason: payload.not_graded_reason ?? "Not enough checked records yet for a letter grade.",
 });
 
+/** An empty file named <id>.hidden hides a project, as the live server does while its records are reviewed. */
+const isHidden = (id) => Boolean(DATA) && existsSync(join(DATA, `${id}.hidden`));
+
 /** Read again each time, so replaced files show without a restart. */
 function readPayloads() {
   if (!DATA) return [];
-  return readdirSync(DATA).filter((name) => /^\d+\.json$/.test(name)).flatMap((name) => {
+  return readdirSync(DATA).filter((name) => /^\d+\.json$/.test(name) && !isHidden(name.slice(0, -5))).flatMap((name) => {
     try {
       const item = JSON.parse(readFileSync(join(DATA, name), "utf8"));
       return [asLive(item.payload ?? item)];
@@ -44,6 +47,8 @@ function stored(path) {
     return [200, { generated_at: new Date().toISOString(), scorecard_live: false, records_checked_at_max: null, count: rows.length, rows }];
   }
   if (path === "/waitlist/cities") return [200, []];
+  const asked = /^\/grade\/(\d+)$/.exec(path)?.[1];
+  if (asked && isHidden(asked)) return [404, { status: "not_graded_yet", reason_code: "temporarily_unavailable", error: { code: "not_graded", message: "Temporarily unavailable." } }];
   const payload = payloads.find((item) => path === `/grade/${item.project.project_id}`);
   if (payload?.display_mode === "not_graded") return [404, { status: "not_graded_yet", display_mode: "not_graded", reason_code: "not_enough_records", error: { code: "not_graded", message: "Not graded yet." }, payload }];
   if (payload) return [200, { status: "graded", display_mode: payload.display_mode, payload }];
