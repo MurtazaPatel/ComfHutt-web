@@ -15,6 +15,8 @@ export NEXT_PUBLIC_CRUX_CHAT=1 NEXT_PUBLIC_CRUX_CHAT_TYPED=1 NEXT_PUBLIC_CGM21_A
 export NEXT_PUBLIC_API_URL="http://127.0.0.1:$GATEWAY_PORT/api"
 node scripts/preview/gateway.mjs &
 GATEWAY=$!
-trap 'kill $GATEWAY 2>/dev/null' EXIT
+node_modules/.bin/next dev --port "$PORT" --hostname localhost &
+SITE=$!
+trap 'trap - EXIT INT TERM; kill $SITE $GATEWAY 2>/dev/null; wait 2>/dev/null' EXIT INT TERM
 echo "Preview: $PREVIEW_SITE/preview-map"
-node_modules/.bin/next dev --port "$PORT" --hostname localhost
+wait $SITE

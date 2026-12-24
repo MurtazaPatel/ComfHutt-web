@@ -1,5 +1,5 @@
 // A stand-in for the answering service, following the same contract. No model: it repeats stored check lines.
-// Words that start with # force one case: #slow #drop #limit #off #decline #unavailable #hostile #long #silent
+// Words that start with # force one case: #slow #drop #limit #daily #busy #off #decline #unavailable #hostile #long #silent #last #talk
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const sourceOf = (check, payload) => (check.sources.length ? check.sources : [{ name: "CRUX stored grade", as_of: payload.graded_at, url: null }])
@@ -11,13 +11,22 @@ export async function stubAnswer({ body, payloads, response, headers }) {
   const flag = (name) => text.includes(`#${name}`);
   if ((!text.trim() && !quote?.text) || text.length > 600 || (quote?.text ?? "").length > 600) return void response.writeHead(400, headers).end("{}");
   if (flag("off")) return void response.writeHead(404, headers).end("{}");
+  const refuse = (code) => void response.writeHead(429, { ...headers, "retry-after": "120" }).end(JSON.stringify({ error: { code } }));
+  if (flag("daily")) return refuse("daily_limit");
+  if (flag("busy")) return refuse("busy");
   if (flag("limit")) return void response.writeHead(429, { ...headers, "retry-after": "120" }).end("{}");
   response.writeHead(200, { ...headers, "content-type": "text/event-stream", "cache-control": "no-store" });
   let open = true;
   response.on("close", () => { open = false; });
   const send = (event, data) => { if (open) response.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); };
-  const done = (outcome, notice, project = null) => { send("done", { outcome, thread: `stub.${Date.now()}`, project_id: project, notice }); response.end(); };
+  const done = (outcome, notice, project = null) => { send("done", { outcome, thread: `stub.${Date.now()}`, project_id: project, notice, ...(flag("last") ? { allowance: { left: 2 } } : {}) }); response.end(); };
   if (flag("silent")) return;
+
+  if (body.mode === "check_claims") return claims({ text, payload: payloads.find(({ project }) => project.project_id === body.project_id), send, done, open: () => open });
+  if (flag("talk") || /^(hi|hello|namaste)\b/i.test(text)) {
+    send("statement", { kind: "talk", label: null, text: "Hello. Which project are you looking at, or would you like to start with one CRUX has graded?", project_id: null, sources: [] });
+    return done("answered", null, body.project_id ?? null);
+  }
 
   const words = `${text} ${quote?.text ?? ""}`.toLowerCase();
   const named = payloads.filter(({ project }) => project.name.toLowerCase().split(" ").some((word) => word.length > 3 && words.includes(word)));
@@ -55,4 +64,23 @@ export async function stubAnswer({ body, payloads, response, headers }) {
   send("statement", { kind: "general", label: null, text: "A completion date on a register is what the builder filed. The agreement you sign can carry a different one.", project_id: null, sources: [] });
   send("follow_ups", { items: ["What should I ask the builder?", "Which checks are not finished?", "Compare it with Paradise Exotica"] });
   done("answered", null, about.at(-1).project.project_id);
+}
+
+/** Invented comparisons: fixed lines against the stored completion date, to show each result once. */
+async function claims({ text, payload, send, done }) {
+  if (!payload) return done("unavailable", null);
+  const { project } = payload;
+  send("status", { text: "Reading the message" });
+  await wait(700);
+  send("status", { text: `Opening ${project.name}` });
+  await wait(700);
+  const claim = async (item) => { send("claim", { filed: null, source: null, as_of: null, note: null, ask_builder: null, ...item }); await wait(350); };
+  const records = { source: "GujRERA public records", as_of: payload.records_checked_at.slice(0, 10) };
+  await claim({ id: "1", said: "Possession by December 2026", result: "differs", filed: `RERA completion date: ${project.rera_completion_date}`, ...records, note: "The filed date can change if the builder asks for more time.", ask_builder: "Which possession date will the agreement carry, and why is it different from the RERA filing?" });
+  await claim({ id: "2", said: `${project.total_units} homes in the project`, result: "matches", filed: `${project.total_units} units`, ...records });
+  await claim({ id: "3", said: "No legal cases at all", result: "partly_checked", filed: "No confirmed cases in the courts searched so far", source: "Stored legal check", as_of: payload.graded_at.slice(0, 10), note: "Not searched yet: district courts, Supreme Court.", ask_builder: "Will you give a signed list of all cases on this land and this project?" });
+  await claim({ id: "4", said: "Metro station in 5 minutes", result: "not_on_record", ask_builder: "Which station is it, and is it open today?" });
+  await claim({ id: "5", said: "Best investment in the city", result: "cannot_check" });
+  done("answered", null, project.project_id);
+  void text;
 }

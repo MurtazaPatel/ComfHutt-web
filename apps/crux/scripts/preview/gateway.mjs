@@ -39,7 +39,7 @@ function stored(path) {
   if (path === "/index") {
     const rows = payloads.map(({ project, ...payload }) => ({
       id: project.project_id, n: project.name, b: project.promoter_name, a: project.area, d: project.district,
-      s: project.gujrera_status, g: payload.grade_letter, m: payload.display_mode, t: payload.showcase_tags, w: 1,
+      s: project.gujrera_status, g: payload.grade_letter, m: payload.display_mode, t: payload.showcase_tags, w: 1, ga: payload.graded_at, ra: payload.records_checked_at,
     }));
     return [200, { generated_at: new Date().toISOString(), scorecard_live: false, records_checked_at_max: null, count: rows.length, rows }];
   }
@@ -91,6 +91,8 @@ http.createServer(async (request, response) => {
   if (path === "/ask" && process.env.AGENT === "stub") return void stubAnswer({ body: parsed(), payloads: readPayloads(), response, headers });
   // Emails, feedback and page events typed into a preview are accepted and thrown away.
   if (request.method === "POST" && path !== "/ask") return json(200, path === "/events" ? { ok: true, accepted: 0, dropped: 0 } : { ok: true });
+
+  if (process.env.AGENT === "stub") return json(...stored(path));
 
   const upstream = http.request(new URL(url.pathname + url.search, AGENT_URL), {
     method: request.method,

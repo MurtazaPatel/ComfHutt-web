@@ -16,16 +16,16 @@ export const CARD_TOKEN = "preview-card";
 const property = (id) => PROPERTIES.find((item) => item.id === id) ?? added.get(id) ?? null;
 
 function score(item) {
-  const module = (code, value, verdict, assessed = true) => ({ code, score: value, confidence: assessed ? 0.7 : 0.1, coverage: assessed ? 0.8 : 0, verdict, not_assessed: !assessed, evidence_refs: [{ ref: "test", source: "gujrera:form3", tier: "T1", observed_at: ago(20) }] });
+  const oneCheck = (code, value, verdict, assessed = true) => ({ code, score: value, confidence: assessed ? 0.7 : 0.1, coverage: assessed ? 0.8 : 0, verdict, not_assessed: !assessed, evidence_refs: [{ ref: "test", source: "gujrera:form3", tier: "T1", observed_at: ago(20) }] });
   return {
     id: `score-${item.id}`, property_id: item.id, intent_profile: "balanced", lifecycle_stage: "under_construction", macro_cycle: "growth",
     score_composite: item.score, score_breakdown: {}, data_sources_used: ["TEST GujRERA record", "TEST tribunal record"], confidence_score: 0.7,
     crux_version: "TEST", methodology_hash: "test", degraded: false, clarifications_requested: [], weight_adjustments: [],
     created_at: ago(item.days), ttl_expires_at: ago(-30), grade: item.grade, cohort: null, cohort_percentile: null, gates_applied: [], legal_summary: null,
     module_scores: [
-      module("L", 80, "TEST: no matching case in the invented record."), module("D", 74, "TEST: progress is close to the filed schedule."),
-      module("T", 82, "TEST: 5 of 5 invented projects finished."), module("F", 70, "TEST: invented finance filing on record."),
-      module("C", 61, "TEST: the latest invented filing is late."), module("X", 77, "TEST: daily needs within 1 km."), module("P", 0, "TEST: not enough invented prices.", false),
+      oneCheck("L", 80, "TEST: no matching case in the invented record."), oneCheck("D", 74, "TEST: progress is close to the filed schedule."),
+      oneCheck("T", 82, "TEST: 5 of 5 invented projects finished."), oneCheck("F", 70, "TEST: invented finance filing on record."),
+      oneCheck("C", 61, "TEST: the latest invented filing is late."), oneCheck("X", 77, "TEST: daily needs within 1 km."), oneCheck("P", 0, "TEST: not enough invented prices.", false),
     ],
     price_assessed: false, freshness: "fresh",
   };
