@@ -423,6 +423,57 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* ── Landing hero (components/landing): the chat's wash, held to the first screen ── */
+.hero-wash {
+  inset: 0 0 auto;
+  height: max(100svh, 760px);
+}
+.hero-pointer {
+  position: absolute;
+  left: -260px;
+  top: -260px;
+  width: 520px;
+  height: 520px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color-crux-green-bright) 20%, transparent), transparent);
+  will-change: transform, opacity;
+}
+/* The menu has no edge: its blur fades out below the links instead of ending in a line. */
+.hero-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -28px;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.4) 60%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  mask-image: linear-gradient(to bottom, #000 60%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 60%, transparent);
+}
+/* Ink that turns to forest green towards its foot. On load one band of light crosses it once: the record being read. */
+.hero-line {
+  padding: 0.04em 0.08em 0.18em;
+  color: var(--color-crux-ink);
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .hero-line {
+    background:
+      linear-gradient(100deg, transparent 43%, var(--color-crux-green) 50%, transparent 57%) 100% 0 / 260% 100% no-repeat,
+      linear-gradient(172deg, var(--color-crux-ink) 38%, var(--color-crux-green-dark) 96%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: rise 0.75s var(--ease-crux) both, heroRead 2.4s 0.5s cubic-bezier(0.45, 0, 0.2, 1) both;
+  }
+}
+@keyframes heroRead {
+  from { background-position: 100% 0, 0 0; }
+  to   { background-position: 0% 0, 0 0; }
+}
+.hero-box form {
+  box-shadow: var(--shadow-premium-lg);
+}
+
 /* The page is the surface in a chat, so the grade's own cards sit flat on it. */
 .ask-thread .surface-panel,
 .ask-thread .surface-card {
@@ -679,6 +730,7 @@
   .ask-prompt::backdrop,
   .ask-in,
   .ask-wait,
+  .hero-line,
   .ask-light,
   .ask-glow::before {
     animation: none;

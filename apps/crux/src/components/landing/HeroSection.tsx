@@ -9,7 +9,7 @@ import { CHAT_HOME } from "@/config/ask";
 import { CGM21_CHECKS } from "@/content/cgm21";
 import { withReturn } from "@/lib/auth/return-path";
 import ScrollProgress from "@/components/motion/ScrollProgress";
-import SurveyCrosshair from "@/components/motion/SurveyCrosshair";
+import HeroLight from "@/components/landing/HeroLight";
 
 /**
  * An illustration of the grade surface, labelled as one.
@@ -65,25 +65,13 @@ export default function HeroSection() {
       <ScrollProgress />
       <section
         id="hero"
-        className="crux-frame crux-frame--bare relative w-full bg-background flex flex-col overflow-hidden"
+        className="relative isolate flex w-full flex-col overflow-hidden bg-background"
         style={{ minHeight: "100svh" }}
       >
-        {/* Plot grid — the parcel lattice of a survey sheet, lit from above. */}
-        <div aria-hidden className="absolute inset-0 pointer-events-none">
-          <div
-            className="absolute inset-x-0 top-0 h-[70%]"
-            style={{
-              background:
-                "radial-gradient(ellipse 60% 55% at 50% 0%, var(--color-crux-green-tint) 0%, transparent 70%)",
-            }}
-          />
-          <div className="crux-plot" />
-        </div>
-        {/* Listens on the section, so it tracks the cursor from behind the content. */}
-        <SurveyCrosshair />
+        <HeroLight />
 
         {/* Navbar */}
-        <nav className="sticky top-0 z-50 w-full border-b border-crux-line bg-crux-bg-primary/75 backdrop-blur-xl">
+        <nav className="hero-nav sticky top-0 z-50 w-full">
           <div className="crux-container flex items-center justify-between py-3">
             <Link
               href="/"
@@ -136,68 +124,23 @@ export default function HeroSection() {
           </div>
         </nav>
 
-        {/* Hero content */}
-        {/* The entrance runs in CSS so the headline — the LCP element — paints
-            with the first frame instead of waiting on hydration. */}
-        <div className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-4 pt-14 pb-12">
-          {/* Coverage badge — states the area plainly instead of claiming a first. */}
-          <div className="anim">
-            <div className="inline-flex items-center gap-2.5 pl-3 pr-4 py-1.5 rounded-full border border-crux-border bg-white shadow-[var(--shadow-premium-sm)]">
-              <span aria-hidden className="relative flex w-1.5 h-1.5">
-                <span className="absolute inset-0 rounded-full bg-crux-green opacity-60 motion-safe:animate-ping" />
-                <span className="relative w-1.5 h-1.5 rounded-full bg-crux-green-mid" />
-              </span>
-              <span className="t-eyebrow text-crux-text-secondary">
-                Ahmedabad
-              </span>
-            </div>
-          </div>
-
-          {/* Headline — founder-approved line (2026-11-09). "CRUX" carries the
-              wordmark treatment so the brand reads inside the sentence. */}
-          {/* Transform only — no fade — so the text is painted from the first
-              frame and stays the LCP element. */}
+        {/* One line, one moment, one box. The headline is the approved brand line. */}
+        <div className="relative z-20 flex flex-1 flex-col items-center justify-center px-4 pb-16 pt-14 text-center sm:pb-20 sm:pt-20">
+          {/* Moves without a fade, so the text is painted from the first frame and stays the LCP element. */}
           <h1
-            className="mt-8 text-center font-extrabold text-crux-text-primary text-balance"
-            style={{
-              fontSize: "clamp(36px, 8vw, 88px)",
-              lineHeight: 0.96,
-              letterSpacing: "-0.045em",
-            }}
+            className="hero-line anim-rise max-w-[11ch] text-balance font-semibold sm:max-w-[16ch]"
+            style={{ fontSize: "clamp(44px, 7.6vw, 100px)", lineHeight: 1, letterSpacing: "-0.06em" }}
           >
-            <span className="anim-rise inline-block">
-              The{" "}
-              {/* green-dark, not green: #10B981 on white measures 2.54:1, which fails
-                  even the 3.0 large-text threshold. #047857 is 5.87:1. */}
-              <span className="text-crux-green-dark" style={{ letterSpacing: "-0.06em" }}>
-                CRUX
-              </span>{" "}
-              of any property, in minutes
-            </span>
+            The CRUX of any property, in minutes
           </h1>
 
-          <p
-            className="anim t-lead mt-6 text-center text-crux-text-secondary max-w-[600px] mx-auto"
-            style={{ animationDelay: "0.08s" }}
-          >
-            Name a RERA-registered project in Ahmedabad. CRUX shows what its public
-            records say across seven checks, what they leave out, and the source
-            beside each answer.
+          <p className="anim mt-6 text-[17px] leading-7 text-crux-green-deep sm:mt-7 sm:text-[20px]" style={{ animationDelay: "0.08s" }}>
+            Check an Ahmedabad project before you pay the token.
           </p>
 
-          <div
-            className="anim relative z-20 mt-9 w-full"
-            style={{ animationDelay: "0.16s" }}
-          >
+          <div className="anim relative z-20 mt-9 w-full sm:mt-10" style={{ animationDelay: "0.16s" }}>
             <HeroBox />
           </div>
-
-          <p
-            className="anim mt-4 text-[12px] sm:text-[13px] text-crux-text-muted text-center"
-            style={{ animationDelay: "0.22s" }}
-          >
-            Free, no sign-in. Builders never pay for a grade.
-          </p>
         </div>
 
         {/* Illustration of the grade surface */}
