@@ -257,7 +257,7 @@ export const en = {
     /** Only when the person used up their own, and the service gave no words for it. */
     title: "You have used today’s free questions.",
     /** The same when it was not their doing. */
-    titleOthers: "The AI is resting for now.",
+    titleOthers: "AI answers are paused for now.",
     perDay: ({ count }: { count: number }) => `You get ${count} free AI questions a day.`,
     stillFree: "Every grade, all seven checks and the places to start are still free, with no limit and no sign-in.",
     ready: "Ready answers, also free",
