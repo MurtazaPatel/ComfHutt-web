@@ -36,7 +36,7 @@ export function clean<T extends Sent>(event: T | null, path = window.location.pa
   for (const key of PATHS) if (typeof properties[key] === "string" && !mayWatch(properties[key])) properties[key] = "/other";
   // Heatmap points are listed under the full address they were made on.
   const points = properties.$heatmap_data;
-  if (points && typeof points === "object") properties.$heatmap_data = Object.fromEntries(Object.entries(points).map(([url, list]) => [cleanUrl(url), list]).filter(([url]) => !String(url).endsWith("/other")));
+  if (points && typeof points === "object") properties.$heatmap_data = Object.fromEntries(Object.entries(points).map(([url, list]) => [cleanUrl(url), list]).filter(([url]) => { const at = String(url); return at.startsWith(`${window.location.origin}/`) && !at.endsWith("/other"); }));
   // What the tool would keep about a person goes too: no name, account or first visit.
   return { ...event, properties, $set: undefined, $set_once: undefined };
 }

@@ -18,7 +18,7 @@ async function ask(path: string, init?: RequestInit): Promise<{ status: number; 
 }
 
 export interface Loaded<T> { data: T | null; error: ApiError | null; loading: boolean; reload: () => void }
-/** Reads an address, and again when it changes or every `every` ms while the page is in view. The last answer stays on screen meanwhile. */
+/** Reads an address, and again when it changes or every `every` ms while the page is in view. The last answer of the same address stays on screen meanwhile. */
 export function useApi<T>(path: string | null, every?: number): Loaded<T> {
   const [state, setState] = useState<{ path: string | null; data: T | null; error: ApiError | null; loading: boolean }>({ path, data: null, error: null, loading: true });
   const [turn, setTurn] = useState(0);
@@ -41,7 +41,9 @@ export function useApi<T>(path: string | null, every?: number): Loaded<T> {
     const timer = every ? setInterval(() => { if (!document.hidden) void run(); }, every) : undefined;
     return () => { stop.abort(); clearInterval(timer); };
   }, [path, every, turn]);
-  return { data: state.data, error: state.error, loading: state.loading || state.path !== path, reload };
+  // While another address is on its way its numbers are not known: the old ones would stand under the new title.
+  const mine = state.path === path;
+  return { data: mine ? state.data : null, error: mine ? state.error : null, loading: !mine || state.loading, reload };
 }
 
 /**

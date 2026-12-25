@@ -1,4 +1,5 @@
-import { publicApiEndpoint } from "@/lib/fg1/api";
+/** Beside the account pages of the server, not under the public grade API. */
+const address = () => `${process.env.NEXT_PUBLIC_API_URL}/crux/live`;
 
 /** The staff's notice bar. Off unless NEXT_PUBLIC_CRUX_LIVE is 1, so a site whose server does not know this address asks nothing. */
 export const LIVE_ENABLED = process.env.NEXT_PUBLIC_CRUX_LIVE === "1";
@@ -9,7 +10,7 @@ const isText = (v: unknown): v is string => typeof v === "string" && v.length <=
 /** The notice that holds now, null when there is none, undefined when the server gave no usable answer (then nothing changes on screen). */
 export async function readNotice(signal?: AbortSignal, get: typeof fetch = fetch): Promise<SiteNotice | null | undefined> {
   try {
-    const r = await get(publicApiEndpoint("/api/crux/live"), { signal, credentials: "omit", cache: "no-store" });
+    const r = await get(address(), { signal, credentials: "omit", cache: "no-store" });
     if (!r.ok) return undefined;
     const { notice } = (await r.json()) as { notice?: SiteNotice | null };
     if (!notice) return null;

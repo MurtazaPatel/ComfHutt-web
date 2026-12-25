@@ -17,10 +17,11 @@ const WORDS = {
 /** Asks once, on a page that would be looked at. Both answers are the same size and one tap. */
 export default function Behaviour() {
   const path = usePathname();
-  const choice = useSyncExternalStore(watchChoice, readChoice, () => "no" as const), language = useSyncExternalStore(subscribeLanguage, activeTag, () => "en" as const);
+  const choice = useSyncExternalStore(watchChoice, readChoice, () => "unknown" as const), language = useSyncExternalStore(subscribeLanguage, activeTag, () => "en" as const);
   useEffect(() => {
     if (choice === "yes") void startWatching().catch(() => {}); // Blocked or no connection: then nothing is seen, and nothing breaks.
-    else stopWatching();
+    // Until the browser is asked the answer is not known. Stopping then would forget the yes of an earlier page.
+    else if (choice !== "unknown") stopWatching();
   }, [choice]);
   useEffect(() => { pageChanged(path); }, [path]);
   if (choice !== null || !mayWatch(path)) return null;

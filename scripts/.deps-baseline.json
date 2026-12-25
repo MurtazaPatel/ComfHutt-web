@@ -13,6 +13,7 @@
     "framer-motion",
     "lucide-react",
     "next",
+    "posthog-js",
     "react",
     "react-dom",
     "react-icons",
