@@ -174,7 +174,7 @@ export const privacyDoc: LegalDoc = {
             "AI model providers, for the specific purpose of generating the explanation or answer you requested.",
           ),
           rich(
-            "mapping and public-data providers used in the nightly grade computation, including Google Maps, Google Air Quality and Overture Maps. Public free-grade visits do not send these providers your name, email, account details or a per-visitor request.",
+            "mapping and public-data providers used to compute grades, including Google Maps. Public free-grade visits do not send these providers your name, email, account details or a per-visitor request.",
           ),
         ),
         para(
@@ -190,7 +190,7 @@ export const privacyDoc: LegalDoc = {
           "We store personal data on servers located in India wherever the service supports it, and otherwise with reputable providers subject to contractual protections. Some processing may occur outside India; we will not transfer personal data to any territory restricted by the Central Government.",
         ),
         para(
-          "Public map and neighbourhood data is processed in the nightly computation and only the resulting counts and measurements appear on a grade. Visitor searches run against our cached public project index; they are not sent as per-keystroke requests to a mapping provider.",
+          "Public map and neighbourhood data is processed when a grade is computed, and only the resulting counts and measurements appear on a grade. Visitor searches run against our cached public project index; they are not sent as per-keystroke requests to a mapping provider.",
         ),
         para("We keep personal data only as long as the purpose requires:"),
         bullets(

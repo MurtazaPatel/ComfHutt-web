@@ -4,8 +4,8 @@ const STEPS = [
     body: "Search by project, builder or area. No account and no quota for the free Preview.",
   },
   {
-    title: "We replay the nightly checks",
-    body: "CRUX reads stored GujRERA filings and other cited public records during its nightly run. The short grading view shows the real checks found for that project; it does not contact government sites while you wait.",
+    title: "We show the stored checks",
+    body: "CRUX has already read the project’s GujRERA filings and other public records. The short grading view shows the real checks found; it does not contact government sites while you wait. Every grade shows the date its records were read.",
   },
   {
     title: "Read the answer and its limits",

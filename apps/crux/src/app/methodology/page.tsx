@@ -38,7 +38,7 @@ export default function MethodologyPage() {
             <span className="crux-chip">CRUX Free Grade · CGM-2.1</span>
             <h1 className="t-h2 mt-6">The method behind the grade</h1>
             <p className="t-lead mt-5 max-w-[62ch] text-crux-text-secondary">
-              CRUX applies the same deterministic rules to stored public records, then shows the result and its limits. The nightly grading view replays that stored work; it does not contact government sites when you open a project.
+              CRUX applies the same deterministic rules to stored public records, then shows the result and its limits. The grading view replays that stored work; it does not contact government sites when you open a project.
             </p>
           </div>
         </section>
@@ -86,10 +86,9 @@ export default function MethodologyPage() {
           <div className="crux-container max-w-4xl">
             <h2 id="sources" className="t-h2">Records and their limits</h2>
             <ul className="mt-7 space-y-4 text-[15px] leading-relaxed text-crux-text-secondary">
-              <li><strong className="text-crux-text-primary">GujRERA public records:</strong> registrations, certified filings, quarterly progress, inventory, declared prices and complaint records.</li>
-              <li><strong className="text-crux-text-primary">Public legal items:</strong> GujRERA complaints and CIN-matched IBBI insolvency records, each with a source link. No name-only court match and no public banner naming an individual.</li>
-              <li><strong className="text-crux-text-primary">Map and neighbourhood data:</strong> Overture Maps, government school, hospital and transport records, and Google Places Aggregate. Google Maps is credited where used.</li>
-              <li><strong className="text-crux-text-primary">Air quality:</strong> where shown, it carries the Google credit and averaging period and has zero effect on the launch grade.</li>
+              <li><strong className="text-crux-text-primary">GujRERA public records:</strong> registrations, certified filings, quarterly progress, inventory and declared prices.</li>
+              <li><strong className="text-crux-text-primary">Public legal items:</strong> High Court judgments in a public open dataset, the RERA Appellate Tribunal’s case list and, where a grade names them, IBBI insolvency announcements. Every grade names what was not searched. No name-only court match and no public banner naming an individual.</li>
+              <li><strong className="text-crux-text-primary">Map and neighbourhood data:</strong> Google Maps counts of what is near the project, and the city’s list of town planning schemes. If a grade uses another source, it names it.</li>
             </ul>
             <p className="mt-6 text-[14px] leading-relaxed text-crux-text-secondary">Records can be missing, stale, mis-indexed or wrong. Source dates and coverage limits belong to the grade, not to fine print elsewhere.</p>
           </div>

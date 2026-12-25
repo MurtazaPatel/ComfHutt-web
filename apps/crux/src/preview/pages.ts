@@ -12,7 +12,7 @@ const page = (href: string, name: string, tryThis: string, access: Access = "ope
 export const PREVIEW_AREAS: PreviewArea[] = [
   {
     title: "The four launch projects",
-    note: "Real stored results, still marked as test data.",
+    note: "Real stored results, shown as final once you approve the four grades.",
     pages: LAUNCH_PROJECTS.map(({ id, label }) => page(`/p/${id}`, label, "Open “Where to start” and tap a question. Select any words, press Ask CRUX and write what you want to know. Paste a builder’s message under “Check what they told you”.", "open", "/p/[id]")),
   },
   {

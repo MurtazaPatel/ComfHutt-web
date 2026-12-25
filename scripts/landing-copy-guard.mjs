@@ -82,7 +82,8 @@ const RULES = [
   [/\b5,996\b|\b37,870\b|\b8,288\b|\b2,810\b/, "frozen corpus number; counts come live from /crux/stats/landing"],
   [/\b(51|38)\s?%/, "frozen percentage from a corpus that no longer exists"],
   // Only the "next" line may name these courts: "High Court and Supreme Court records are next."
-  [/^(?!.*\bare next\b).*\b(High Court|Supreme Court)\b/, "CRUX does not search these courts yet; name them only in a 'next' line"],
+  // One exception, evidenced by the four launch grades: the credit of the open dataset they read, by its exact name and licence.
+  [/^(?!.*\bare next\b).*(\bSupreme Court\b|(?<!\bIndian )\bHigh Court\b|\bHigh Court\b(?! Judgments open dataset \(CC-BY-4\.0))/, "CRUX does not search these courts yet; name them only in a 'next' line, or credit the open dataset by its exact name"],
   [/\b(Surat|Vadodara|Rajkot)\b/, "not covered yet; coverage copy names Ahmedabad (config/legal.ts is not scanned)"],
 
   // ── Vocabulary bans ────────────────────────────────────────────────────────

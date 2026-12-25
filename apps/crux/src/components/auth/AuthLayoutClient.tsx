@@ -154,7 +154,7 @@ export default function AuthLayoutClient({ children, variant }: AuthLayoutClient
           <div className="anim max-w-[420px]" style={{ animationDelay: "0.2s" }}>
             <p className="text-[15px] leading-relaxed text-crux-ink-muted">
               {isSignIn
-                ? "CRUX grades Ahmedabad projects on the public record — GujRERA filings, the RERA Appellate Tribunal and IBBI insolvency records — and shows you the filing behind every finding."
+                ? "CRUX grades Ahmedabad projects on public records, shows the source behind every finding, and says what was not searched."
                 : ASK_CHAT_ENABLED
                   ? "Name a project in Ahmedabad. CRUX shows what its public records say across seven checks, what they leave out, and the source for each."
                   : "Name a project in Ahmedabad. CRUX reads its GujRERA filings, the RERA Appellate Tribunal and IBBI insolvency records, then gives you one grade, A+ to D, with the evidence for it."}

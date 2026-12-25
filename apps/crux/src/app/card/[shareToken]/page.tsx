@@ -254,8 +254,8 @@ function Verdict({ card, expired }: { card: ShareCard; expired: boolean }) {
           Check a property yourself
         </h2>
         <p className="mb-4 text-[13px] text-crux-text-secondary">
-          CRUX reads Gujarat&rsquo;s public record — GujRERA filings, the RERA Appellate
-          Tribunal and IBBI insolvency records — and gives you the grade with the filing behind it.
+          CRUX reads public records about a project, shows the source behind every finding, and
+          says what was not searched.
         </p>
         <Link
           href={gradeHref("/signup")}

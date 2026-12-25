@@ -19,7 +19,7 @@ import HeroLight from "@/components/landing/HeroLight";
  * and one is left unscored because that is what a real record often looks like.
  */
 const EXAMPLE_VERDICTS: Record<(typeof CGM21_CHECKS)[number]["code"], string> = {
-  L: "2 complaints on record",
+  L: "Some courts not searched",
   D: "On its filed pace",
   B: "5 of 6 finished",
   C: "Filings current",

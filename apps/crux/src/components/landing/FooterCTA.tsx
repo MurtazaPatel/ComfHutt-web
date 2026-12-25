@@ -75,7 +75,7 @@ export default function FooterCTA({ methodologyVersion, methodologyHash }: Foote
         <section aria-labelledby="data-credits" className="mt-8 border-t border-crux-line pt-6">
           <h2 id="data-credits" className="t-eyebrow text-crux-text-muted">Data credits</h2>
           <p className="mt-3 max-w-[95ch] text-[12px] leading-relaxed text-crux-text-muted">
-            Source: GujRERA public records · GujRERA complaint records · CIN-matched IBBI insolvency records · Includes data from Google Maps · Google Air Quality · Overture Maps · Government school, hospital and public-transport records. Each grade names the sources actually used for that project.
+            Source: GujRERA public records · RERA Appellate Tribunal case list · Indian High Court Judgments open dataset (CC-BY-4.0, AWS Open Data) · IBBI public announcements · City list of town planning schemes · Includes data from Google Maps. Each grade names the sources actually used for that project.
           </p>
           {methodologyVersion && methodologyHash && (
             <p className="mt-3 font-mono text-[11px] text-crux-text-muted">Method {methodologyVersion} · {methodologyHash}</p>
