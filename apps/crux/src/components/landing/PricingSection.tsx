@@ -31,7 +31,7 @@ export default function PricingSection() {
 
           <article className="surface-card flex flex-col rounded-[var(--radius-panel)] p-6 md:p-7">
             <p className="t-eyebrow text-crux-text-muted">Coming soon</p><h3 className="t-h3 mt-3">Detailed CRUX Property Report</h3>
-            <p className="mt-5 text-[42px] font-extrabold leading-none">₹5,000</p><p className="mt-2 text-[13px] text-crux-text-muted">One-time · one property</p>
+            <p className="mt-5 text-[42px] font-extrabold leading-none">₹4,999</p><p className="mt-2 text-[13px] text-crux-text-muted">One-time · one property</p>
             <div className="flex-1"><Features items={DETAILED_FEATURES} /></div>
             <Link href="/#report-notify" className="btn-crux btn-crux--outline btn-crux--block mt-7 min-h-12">Notify me when it launches</Link>
           </article>
