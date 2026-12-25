@@ -1,7 +1,9 @@
 // Website and server together, in a real browser: the preview (start.sh) with AGENT_URL and ACCOUNT_URL set to the
 // backend's scripts/buyer-agent/joined.ts. No real model, account or project.
-//   NODE_PATH=$(npm root -g) node scripts/preview/fit-check.cjs <folder for pictures> [phone|desktop]
+//   NODE_PATH=$(npm root -g) node scripts/preview/fit-check.cjs <folder for pictures> [phone|desktop|waiting]
+// `waiting` (server at SPEED=1) times one question at each level, side by side, and lists what the screen says meanwhile.
 // Playwright is not a package of this repository; it is taken from the machine. Exits with 1 when a check fails.
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- only `require` finds the machine's own Playwright (NODE_PATH)
 const { chromium } = require("playwright");
 
 const SITE = process.env.PREVIEW_SITE || "http://crux.localhost:4601";
@@ -34,14 +36,14 @@ async function ask(page, question, name) {
   const began = Date.now();
   await box.press("Enter");
   await page.waitForFunction((count) => document.querySelectorAll("ol[data-ask] > li").length > count, before);
-  await lastTurn(page).locator('[data-testid="waiting"], [data-testid="working-line"], h3, p.break-words').first().waitFor();
+  await lastTurn(page).locator('[data-testid="waiting"], [data-testid="working-line"], [aria-relevant="additions"] p.break-words').first().waitFor();
   const sign = Date.now() - began;
-  await lastTurn(page).locator("p.break-words").first().waitFor({ timeout: 30_000 });
-  const words = Date.now() - began;
+  await lastTurn(page).locator('[aria-relevant="additions"] p.break-words').first().waitFor({ timeout: 30_000 });
+  const firstLine = Date.now() - began;
   await lastTurn(page).getByRole("button", { name: /^(Copy|કૉપિ|કોપિ|નકલ)/ }).first().waitFor({ timeout: 60_000 });
   const end = Date.now() - began;
   const seen = await lastTurn(page).evaluate((turn) => ({ headings: [...turn.querySelectorAll("h3")].map((x) => x.textContent), words: turn.innerText.split(/\s+/).length, tables: turn.querySelectorAll("table").length, steps: turn.querySelectorAll("ol.list-decimal > li").length, bullets: turn.querySelectorAll("ul.list-disc > li").length, web: turn.querySelectorAll('a[rel~="nofollow"]').length, text: turn.innerText }));
-  rows.push({ name, sign, words, end, ...seen, text: undefined });
+  rows.push({ name, sign, firstLine, end, ...seen, text: undefined });
   const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   check(wide <= 0, `${name}: the page is ${wide}px too wide`);
   check(!/could not be read|part of this answer/i.test(seen.text), `${name}: says that a part is missing`);
@@ -136,13 +138,53 @@ async function languages(browser, size) {
   await other.context().close();
 }
 
+/** What someone sees while they wait, looked at four times a second. */
+async function waiting(browser) {
+  const levels = ["instant", "medium", "high"];
+  const all = await Promise.all(levels.map(async (level) => {
+    const page = await open(browser, "phone", null);
+    await page.goto(`${SITE}/p/901`, { waitUntil: "load", timeout: 60_000 });
+    await setEffort(page, level);
+    const box = page.locator("textarea[name=message]");
+    await box.fill("Will this be ready in time for my family?");
+    const before = await page.locator("ol[data-ask] > li").count();
+    return { page, box, level, before };
+  }));
+  await Promise.all(all.map(async ({ page, box, level, before }) => {
+    const began = Date.now(), at = () => ((Date.now() - began) / 1000).toFixed(1);
+    const said = [];
+    let first = null, second = null, end = null, still = 0, longest = 0, seen = "";
+    await box.press("Enter");
+    while (!end && Date.now() - began < 100_000) {
+      const now = await page.evaluate((count) => {
+        const turns = document.querySelectorAll("ol[data-ask] > li"), turn = turns.length > count ? turns[turns.length - 1] : null;
+        return turn && { lines: turn.querySelectorAll('[aria-relevant="additions"] p.break-words').length, row: turn.querySelector('[data-testid="working-line"], [data-testid="waiting"]')?.textContent ?? "", done: [...turn.querySelectorAll("button")].some((x) => x.textContent === "Copy") };
+      }, before);
+      if (now) {
+        if (now.row && now.row !== said.at(-1)?.replace(/^\S+ /, "")) said.push(`${at()}s ${now.row}`);
+        if (now.lines > 0) first ??= at();
+        if (now.lines > 1) second ??= at();
+        if (now.done) end = at();
+        const state = `${now.lines}${now.row}`;
+        if (state !== seen) { longest = Math.max(longest, still ? Date.now() - still : 0); still = Date.now(); seen = state; }
+      }
+      if (level === "high" && said.length && !end && Math.abs(Date.now() - began - 15_000) < 140) await page.screenshot({ path: `${folder}/phone-high-after-15s.png` });
+      await page.waitForTimeout(250);
+    }
+    check(first !== null && first < 2, `${level}: the first words took ${first}s`);
+    check(end !== null, `${level}: it did not end`);
+    console.log(`${level}: first line ${first}s, first line by the AI ${second}s, whole answer ${end}s, longest time with nothing new on screen ${(longest / 1000).toFixed(1)}s\n   ${said.join("\n   ")}`);
+  }));
+}
+
 (async () => {
   const browser = await chromium.launch({ args: ["--host-resolver-rules=MAP crux.localhost 127.0.0.1", "--no-proxy-server"] });
-  for (const size of Object.keys(SIZES).filter((name) => !only || name === only)) {
+  if (only === "waiting") await waiting(browser);
+  else for (const size of Object.keys(SIZES).filter((name) => !only || name === only)) {
     for (const [name, run] of Object.entries({ guest, member, languages })) await run(browser, size).catch((error) => check(false, `${size} ${name}: ${error.message.slice(0, 260)}`));
   }
   await browser.close();
-  console.table(rows.map(({ headings, text: _text, ...row }) => ({ ...row, headings: headings.length })));
+  if (rows.length) console.table(rows.map(({ headings, text: _text, ...row }) => ({ ...row, headings: headings.length })));
   console.log(failures.length ? `${failures.length} checks failed` : "All checks passed");
   process.exit(failures.length ? 1 : 0);
 })();
