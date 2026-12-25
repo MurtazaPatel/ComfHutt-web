@@ -17,7 +17,7 @@ import {
 
 export const privacyDoc: LegalDoc = {
   title: "Privacy Policy",
-  lastUpdated: "25 December 2026", // Set to the day this text goes live.
+  lastUpdated: "26 December 2026", // Set to the day this text goes live.
   summary:
     "What personal data CRUX collects, why, who it is shared with, how long it is kept, and the rights you can exercise under the Digital Personal Data Protection Act, 2023.",
   intro: [
@@ -63,6 +63,27 @@ export const privacyDoc: LegalDoc = {
                 "To compare the claims with public records. If you are signed in, the message is kept in your chat. We may also learn from such messages what buyers are told. Before that, we remove phone numbers, email addresses, links and the names we can find, and a person checks the rest",
               ),
               rich("Your consent"),
+            ],
+            [
+              rich("About you: your answers to our short questions, such as who the home is for, your budget range and what worries you"),
+              rich(
+                "To fit the order, depth and examples of CRUX's answers to you. Every question can be skipped. Your answers never change a grade and never hide a finding",
+              ),
+              rich("Your consent, given by answering"),
+            ],
+            [
+              rich("Short notes CRUX makes from your chats, such as a date you have in mind or something you must have"),
+              rich(
+                "So that you do not have to repeat yourself. Only if you are signed in and memory is on. CRUX can also look in your own earlier chats to answer you. These notes can include what you ask for in a home, such as vastu, a temple or other place of worship nearby, a vegetarian society or a hospital nearby. Some of these can hint at your religion or health. We do not write down or guess your religion, caste, illness or politics, and we remove phone numbers, email addresses and the names we can find",
+              ),
+              rich("Your consent. You can see, delete or switch this off in Settings"),
+            ],
+            [
+              rich("The same answers and notes, without your name, to improve CRUX"),
+              rich(
+                "To understand what home buyers need. Only if you tick the separate box, which is empty at first. We report on groups of 10 or more people, never on one person",
+              ),
+              rich("Your separate consent, which you can withdraw in Settings"),
             ],
             [
               rich("Checklists, ticks and notes you write"),
@@ -123,6 +144,20 @@ export const privacyDoc: LegalDoc = {
               rich("Our legitimate use in measuring and operating the public service"),
             ],
             [
+              rich("Numbers about each question to the assistant: the time, how long the answer took, what it cost, the language, the project and a subject from a fixed list"),
+              rich(
+                "To keep the assistant fast, correct and affordable. These numbers do not hold your words, your account or anything else that says who asked",
+              ),
+              rich("Our legitimate use in operating the service"),
+            ],
+            [
+              rich("What our staff can see about your account"),
+              rich(
+                "To help you when you ask us, or to look into a fault. A few authorised staff can see whether you have an account, since when, on which plan, how many projects, checklists and chats it holds and when the last chat was. They cannot read your chats, answers or notes there. Each look is recorded with its reason",
+              ),
+              rich("Our legitimate use in operating a secure service, as permitted under the Act"),
+            ],
+            [
               rich("Documents and statements you send us in a dispute"),
               rich("To review and decide the dispute"),
               rich("Your consent"),
@@ -171,7 +206,10 @@ export const privacyDoc: LegalDoc = {
           rich("our email provider;"),
           rich("our error-monitoring provider, which receives technical details of a fault;"),
           rich(
-            "AI model providers, for the specific purpose of generating the explanation or answer you requested.",
+            "AI model providers (today Microsoft Azure), to write the answer you requested. They receive your question, the chat so far and, if you are signed in and memory is on, your answers about you, CRUX's notes and parts of your earlier chats. They may process this outside India;",
+          ),
+          rich(
+            "Microsoft's web search, when an answer uses the internet. It receives a search text about the project, area or topic, not your message, name, budget or contact details;",
           ),
           rich(
             "mapping and public-data providers used to compute grades, including Google Maps. Public free-grade visits do not send these providers your name, email, account details or a per-visitor request.",
@@ -203,6 +241,13 @@ export const privacyDoc: LegalDoc = {
           rich(
             "Saved projects, checklists, notes and chats: until you delete them or close your account. When you delete your account, we delete them too. Deleting a chat also deletes any message you pasted into it.",
           ),
+          rich(
+            "Your answers about you and CRUX's notes: until you delete them or your account. Switching memory off stops CRUX using them and adding to them; it does not delete them. If you withdraw the separate consent to improve CRUX, we stop using them for that; group reports already made stay as they are.",
+          ),
+          rich(
+            "Numbers about questions: they cannot be traced to a person, so they are kept as service statistics.",
+          ),
+          rich("The record of staff looking up an account: kept as a security record."),
           rich("Dispute records: 3 years from the decision."),
           rich("Security and access logs: at least 1 year, as required under the DPDP Rules."),
           rich(
