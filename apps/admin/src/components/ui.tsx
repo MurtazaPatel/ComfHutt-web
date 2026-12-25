@@ -33,7 +33,7 @@ export const Stat = ({ label, value, note }: { label: string; value: ReactNode; 
   <div className="min-w-0 px-4 py-3.5"><p className="text-[13px] text-text-2">{label}</p><p className="mt-0.5 text-[24px] font-semibold tracking-[-0.02em]">{value}</p>{note && <p className="text-[12px] text-text-3">{note}</p>}</div>
 );
 /** A row of numbers in one frame, divided by lines. */
-export const Stats = ({ children }: { children: ReactNode }) => <div className="card grid grid-cols-2 gap-px overflow-hidden bg-line *:bg-white md:grid-cols-3 lg:grid-cols-4">{children}</div>;
+export const Stats = ({ children }: { children: ReactNode }) => <div className="card grid grid-cols-2 overflow-hidden *:shadow-[1px_1px_0_0_var(--color-line)] md:grid-cols-3 lg:grid-cols-4">{children}</div>;
 
 export function Choice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void }) {
   const id = useId();
