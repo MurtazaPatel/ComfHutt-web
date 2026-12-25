@@ -239,7 +239,7 @@ describe("a typed question", () => {
       const first = await line(0);
       await first.send("done", { ...DONE, visitor: null, allowance: today(7), limited, notice: null });
       const panel = await screen.findByRole("region", { name: "Free questions for today" });
-      expect(panel).toHaveTextContent("The AI is resting for now.");
+      expect(panel).toHaveTextContent("AI answers are paused for now.");
       expect(document.body).not.toHaveTextContent(/you have used|you get|questions left/i);
     });
 

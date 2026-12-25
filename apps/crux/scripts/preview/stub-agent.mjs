@@ -8,7 +8,7 @@ const DAY_MS = 86_400_000, INDIA_MS = 19_800_000;
 const midnight = () => new Date((Math.floor((Date.now() + INDIA_MS) / DAY_MS) + 1) * DAY_MS - INDIA_MS).toISOString();
 const WHY = {
   visitor: { en: "Your free AI questions for today are used up. They come back at midnight, India time. Until then I can still answer from the record.", gu: "આજના તમારા મફત AI પ્રશ્નો વપરાઈ ગયા છે. તે રાત્રે 12 વાગ્યે ફરી મળશે. ત્યાં સુધી હું રેકોર્ડમાંથી જવાબ આપી શકું છું." },
-  connection: { en: "Many AI questions came from this internet connection today, so the AI is resting for it until midnight, India time. I can still answer from the record.", gu: "આજે આ ઇન્ટરનેટ કનેક્શન પરથી ઘણા AI પ્રશ્નો આવ્યા છે, એટલે તેના માટે AI રાત્રે 12 વાગ્યા સુધી આરામમાં છે. હું હજી રેકોર્ડમાંથી જવાબ આપી શકું છું." },
+  connection: { en: "Many AI questions came from this internet connection today, so AI answers are paused for it until midnight, India time. I can still answer from the record.", gu: "આજે આ ઇન્ટરનેટ કનેક્શન પરથી ઘણા AI પ્રશ્નો આવ્યા છે, એટલે તેના માટે AI જવાબો રાત્રે 12 વાગ્યા સુધી બંધ છે. હું હજી રેકોર્ડમાંથી જવાબ આપી શકું છું." },
   everyone: { en: "Today’s free AI answers are used up for everyone. They come back at midnight, India time. I can still answer from the record.", gu: "આજના મફત AI જવાબ બધા માટે વપરાઈ ગયા છે. તે રાત્રે 12 વાગ્યે ફરી મળશે. હું હજી રેકોર્ડમાંથી જવાબ આપી શકું છું." },
 };
 

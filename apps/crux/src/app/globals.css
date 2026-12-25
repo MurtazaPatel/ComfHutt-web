@@ -831,3 +831,58 @@
 .animate-shimmer {
   animation: shimmer 2s infinite linear;
 }
+
+/* From one page to another (PageChange.tsx). The same pixels in both pictures add up to themselves, so a header or a
+   sidebar that both pages have does not flicker. */
+::view-transition { pointer-events: none; }
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+  animation-timing-function: ease-out;
+}
+/* Only for a page that takes longer than a moment. */
+.page-wait {
+  position: fixed;
+  top: 50%;
+  left: var(--page-wait-at, 50%);
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 4.5rem;
+  height: 4.5rem;
+  margin: -2.25rem 0 0 -2.25rem;
+  border: 1px solid var(--color-crux-border);
+  border-radius: var(--radius-card);
+  background: linear-gradient(160deg, white 40%, var(--color-crux-green-tint));
+  color: var(--color-crux-green-dark);
+  pointer-events: none;
+  animation: pageWait 0.18s ease-out 0.2s both;
+}
+@keyframes pageWait {
+  from { opacity: 0; }
+}
+.page-wait-mark {
+  position: relative;
+  overflow: hidden;
+  -webkit-mask: url("/comfhutt-mark.svg") center / contain no-repeat;
+  mask: url("/comfhutt-mark.svg") center / contain no-repeat;
+}
+/* The light passes through the mark once, and again only when the wait is long. */
+.page-wait-mark i {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, var(--color-crux-green) 40%, var(--color-crux-mint) 50%, var(--color-crux-green) 60%, transparent 80%);
+  transform: translateX(-100%);
+  animation: pageWaitLight 3.2s ease-in-out 0.3s infinite;
+}
+@keyframes pageWaitLight {
+  35%, 100% { transform: translateX(100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; }
+  .page-wait { animation-duration: 1ms; }
+  .page-wait-mark i { animation: none; }
+}
