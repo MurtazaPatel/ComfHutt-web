@@ -108,7 +108,7 @@ describe("a typed question", () => {
     await first.send("statement", { ...record("DEMO land."), section: "record", format: "bullet" });
     const part = screen.getByRole("heading", { name: "What the record shows" });
     expect(within(part.parentElement!).getAllByRole("listitem")).toHaveLength(2);
-    await first.send("statement", { ...plain, text: "DEMO reading.", section: "for_you" });
+    await first.send("statement", { ...plain, text: "DEMO reading.", section: "record" });
     expect(screen.getByText("(CRUX’s reading)")).toBeInTheDocument();
     await first.send("table", { section: "compare", columns: ["Check", "DEMO Heights", "DEMO Park"], rows: [["Units", "120", ""]], sources: [{ name: "DEMO register", dated: "2026-11-04", url: null }] });
     const table = within(screen.getByRole("region", { name: "Side by side" })).getByRole("table");

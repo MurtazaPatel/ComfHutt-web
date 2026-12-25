@@ -35,9 +35,9 @@ export const PREVIEW_AREAS: PreviewArea[] = [
     pages: [
       page("/signin", "Sign in", "Sign in as demo@example.com. A signed-in visitor is sent on."),
       page("/signin/google", "Back from Google", "Opened by itself, it leads to the sign-in page, as after a cancel at Google."),
-      page("/signup", "Create an account", "Finish it and you reach the three first questions."),
+      page("/signup", "Create an account", "Finish it and the five first questions open in the chat."),
       page("/forgot-password", "Reset a password", "Go through both steps."),
-      page("/onboarding", "Three first questions", "Use “New account” above first, then answer them.", "sign-in"),
+      page("/onboarding", "First questions", "It leads to the chat. After “New account” above, the five questions open there.", "sign-in"),
     ],
   },
   {

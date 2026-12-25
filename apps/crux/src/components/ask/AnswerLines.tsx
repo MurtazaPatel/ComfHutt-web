@@ -93,8 +93,8 @@ function WebLink({ source }: { source: WebSource }) {
   );
 }
 
-/** Parts that give the reader something to do or to ask. They state no finding, so their lines carry no mark. */
-export const ACTS: ReadonlySet<string> = new Set(["ask_builder", "papers", "next"]);
+/** Parts about the reader, or that give them something to do or to ask. One note under the answer speaks for all their lines. */
+export const ACTS: ReadonlySet<string> = new Set(["for_you", "ask_builder", "papers", "next"]);
 
 function Statement({ statement, all, pace, apart }: { statement: AgentStatement; all: AnswerSource[]; pace: Pace | null; apart: boolean }) {
   const t = useWords();

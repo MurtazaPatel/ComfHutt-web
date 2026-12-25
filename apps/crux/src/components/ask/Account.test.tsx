@@ -155,7 +155,7 @@ describe("the sign-in service beside the chat", () => {
     let writer!: ReadableStreamDefaultController<Uint8Array>;
     const send = vi.fn(async () => new Response(new ReadableStream<Uint8Array>({ start: (controller) => { writer = controller; } }), { headers: { "content-type": "text/event-stream" } }));
     const keep = globalThis.fetch;
-    vi.stubGlobal("fetch", (url: string, init: RequestInit) => (/\/crux\/(?:kept|chats)/.test(url) ? keep(url, init) : (send as unknown as typeof fetch)(url, init)));
+    vi.stubGlobal("fetch", (url: string, init: RequestInit) => (/\/crux\/(?:kept|chats|about-me)/.test(url) ? keep(url, init) : (send as unknown as typeof fetch)(url, init)));
     vi.stubEnv("NEXT_PUBLIC_API_URL", "/api");
     const event = (name: string, data: unknown) => act(async () => { writer.enqueue(new TextEncoder().encode(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`)); await new Promise((resolve) => setTimeout(resolve, 0)); });
     const line = (text: string) => ({ kind: "general", label: null, text, project_id: null, sources: [] });

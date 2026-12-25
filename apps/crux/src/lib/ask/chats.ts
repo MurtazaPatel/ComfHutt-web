@@ -212,7 +212,9 @@ function createStore(accountId: string): ChatStore & { close: () => void } {
       return true;
     },
     removeAll: async () => {
-      const { ok } = await change("DELETE", "");
+      const answer = await change("DELETE", "");
+      // As above: a second try can find nothing left.
+      const ok = answer.ok || answer.gone;
       if (ok) set({ rows: [], next: null, total: 0 });
       return ok;
     },

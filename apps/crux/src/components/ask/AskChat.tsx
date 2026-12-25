@@ -25,7 +25,7 @@ import type { KeptStore } from "@/lib/ask/kept";
 import { clearPending, setPending, takePending, type KeepAction, type Pending } from "@/lib/ask/pending";
 import { refFrom, type ProjectRef } from "@/lib/ask/project-ref";
 import { receiveQuotes, type Quote } from "@/lib/ask/quote";
-import { homeStarts, leadAndRest, shownPoint, type HomeStart } from "@/lib/ask/starts";
+import { homeStarts, leadAndRest, needChoice, shownPoint, type HomeStart } from "@/lib/ask/starts";
 import { dismissNudge, forgetVisit, getServerVisit, getVisit, recordProject, subscribeVisit } from "@/lib/ask/visit";
 import { useWords } from "@/lib/ask/words";
 import type { Words } from "@/lib/ask/words/en";
@@ -55,6 +55,7 @@ import { ChatOpening, NotSavedNote, OldNote } from "./SavedChat";
 import { LeaveWarning } from "./LeaveWarning";
 import { SignInPrompt } from "./SignInPrompt";
 import { Tone, useNeed } from "./StartingPoints";
+import { useAbout } from "./useAbout";
 import { useAskThread, type Turn } from "./useAskThread";
 import { SavingContext, useChats } from "./useChats";
 import { useGrades } from "./useGrades";
@@ -137,6 +138,9 @@ function announcement(turn: Turn | undefined, t: Words): string {
 const last = (turns: Turn[]): Turn | undefined => turns.at(-1);
 const coarse = () => window.matchMedia("(pointer: coarse)").matches;
 
+/** Only for someone signed in, so nobody else downloads them. */
+const AboutQuestions = dynamic(() => import("./AboutQuestions").then(({ AboutQuestions }) => AboutQuestions), { ssr: false });
+const AboutInvite = dynamic(() => import("./AboutInvite").then(({ AboutInvite }) => AboutInvite), { ssr: false });
 const AccountService = dynamic(() => import("@/components/auth/AccountService"), { ssr: false });
 /** Only in the browser and only once an account is confirmed, so nothing of it is ever in the page the server sends. */
 const AccountViews = dynamic(() => import("@/components/settings/AccountViews"), { ssr: false });
@@ -238,6 +242,7 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
   }, []);
   const thread = useAskThread({ initial, onProject, live: typedQuestions, chats: settled });
   const { turns, openId, subject, busy, focus, loadProject, settle } = thread;
+  const { store: aboutStore, about: aboutMe, showing, show } = useAbout(accountId, view === "chat" && !busy && prompt === null && text === "" && quote === null);
   const atHome = view === "chat" && !(inChat && turns.length > 0);
   const chatting = view === "chat" && !atHome;
   const lastReply = last(turns);
@@ -326,6 +331,7 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
     setQuote(null);
     setPicked(null);
     setChecklistFor(null);
+    needChoice.set(null);
     setChatRow(null);
     setInChat(false);
     if (view === "chat") window.history.replaceState({}, "", CHAT_HOME);
@@ -741,6 +747,8 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
   // The full label wraps on a small phone, so the box shows a shorter one.
   const chatPlaceholder = typedQuestions ? t.box.messageShort : t.box.searchShort;
 
+  const invitation = aboutStore && aboutMe && showing === "invitation" && <AboutInvite store={aboutStore} onOpen={() => show("questions")} onClose={() => show(null)} className={chatting ? "mb-2" : "absolute inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 mx-auto max-w-[640px] border border-crux-border shadow-[var(--shadow-premium-md)]"} />;
+
   const sidebar: SidebarProps = {
     view, viewer, kept, outcomes, signInHref, visit: visit.projects,
     openId: chatting ? projectId : undefined,
@@ -778,12 +786,20 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
           const ok = await chats?.remove(row.id) ?? false;
           if (ok) {
             setChatRow(null);
+            void aboutStore?.refresh(); // What was learned from it is deleted with it.
             if (row.id === thread.chatId || row.id === opening) newCheck();
             setNotice({ text: t.chats.removed });
           }
           return ok;
         }}
       />
+      {aboutStore && aboutMe && showing === "questions" && (
+        <AboutQuestions store={aboutStore} about={aboutMe} onClose={(how) => {
+          // Closed without a word is not a no: the small line stays, once.
+          show(how === "closed" ? "invitation" : null);
+          if (how === "saved") setNotice({ text: t.about.saved, action: { label: t.about.see, run: () => openView("settings") } });
+        }} />
+      )}
       <LeaveWarning unsent={losing} onStay={() => setLosing(null)} onLeave={() => { setLosing(null); void leave?.({ redirectUrl: CHAT_HOME }, true); }} />
       <div className="relative isolate flex min-w-0 flex-1 flex-col">
         {atHome && (
@@ -826,6 +842,8 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
           )}
         </div>
 
+        {/* Over the page and not in it, so nothing on it moves when this comes. */}
+        {atHome && invitation}
         <main className={cn("flex min-h-0 flex-1 flex-col", atHome && "overflow-y-auto overscroll-contain")}>
           {view !== "chat" ? (
             store === null ? <SignedOutView view={view} path={here} viewer={viewer} onSignIn={clearPending} />
@@ -843,7 +861,7 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
                   signOut={leave}
                   chats={chats}
                   chatList={chatList}
-                  onChatsRemoved={() => { thread.reset(); setNotice({ text: t.chats.removedAll }); }}
+                  onChatsRemoved={() => { void aboutStore?.refresh(); thread.reset(); setNotice({ text: t.chats.removedAll }); }}
                   onForgetVisits={forgetVisits}
                   onLanguage={onLanguage}
                 />
@@ -917,6 +935,7 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
                     <button type="button" onClick={dismissNudge} aria-label={t.common.dismiss} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-white/60 focus-visible:rounded-full"><X aria-hidden size={16} /></button>
                   </div>
                 )}
+                {invitation}
                 {changedHere && (
                   <div role="note" className="ask-in relative mb-2 flex items-start gap-1 rounded-[var(--radius-card)] bg-crux-green-tint py-0.5 pl-4 pr-1">
                     <WhatChanged before={changedHere.before} payload={changedHere.payload} changes={changedHere.changes} className="max-h-[28svh] min-w-0 flex-1 overflow-y-auto py-2.5" />

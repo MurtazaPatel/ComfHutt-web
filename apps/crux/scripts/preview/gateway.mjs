@@ -6,6 +6,7 @@ import http from "node:http";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { invented } from "./invented.mjs";
+import { createAbout } from "./about.mjs";
 import { createChats } from "./chats.mjs";
 import { createKept } from "./kept.mjs";
 import { stubAnswer } from "./stub-agent.mjs";
@@ -62,6 +63,12 @@ const chats = createChats((id) => {
   const payload = readPayloads().find(({ project }) => project.project_id === id);
   return payload ? { name: payload.project.name, gradeId: payload.methodology.grade_id, gradedAt: payload.graded_at } : null;
 });
+
+/** What CRUX knows about the invented accounts. A new one starts with nothing, the demo one with two notes. */
+const about = createAbout((token) => (token.startsWith("preview_new") ? [] : [
+  { type: "must_have", text: "TEST Wants covered parking for two cars", at: new Date(Date.now() - 86_400_000).toISOString() },
+  { type: "timing", text: "TEST Children change school in June", at: new Date(Date.now() - 3 * 86_400_000).toISOString() },
+]));
 
 function stored(path) {
   const payloads = readPayloads();
@@ -128,6 +135,12 @@ http.createServer(async (request, response) => {
       // For looking at the other states: KEPT=missing answers as a server without the tables.
       if (process.env.KEPT === "missing") return json(503, { success: false, error: { code: "KEPT_UNAVAILABLE", message: "TEST", status: 503 } });
       const answer = kept({ method: request.method, path: path.slice("/kept".length).replace(/\/$/, ""), query: url.searchParams, token, body: parsed() });
+      return json(answer.status, answer.body);
+    }
+    if (/^\/about-me(\/|$)/.test(path)) {
+      // ABOUT=missing answers as a server that does not have it yet.
+      if (process.env.ABOUT === "missing") return json(503, { error: { code: "ABOUT_UNAVAILABLE", message: "TEST" } });
+      const answer = about({ method: request.method, path: path.slice("/about-me".length).replace(/\/$/, ""), token, body: parsed() });
       return json(answer.status, answer.body);
     }
     if (/^\/chats(\/|$)/.test(path)) {

@@ -66,7 +66,7 @@ export function DeleteQuestion({ title, body, onDelete, onKeep }: { title: strin
     <div role="group" aria-labelledby={id}>
       <h2 id={id} className="t-h3 break-words text-crux-text-primary">{title}</h2>
       <p className="mt-3 text-[15px] leading-6 text-crux-text-secondary">{body}</p>
-      {state === "failed" && <p role="alert" className="mt-3 text-[15px] leading-6 text-crux-text-primary">{t.chats.failed}</p>}
+      {state === "failed" && <p role="alert" className="mt-3 text-[15px] leading-6 text-crux-text-primary">{t.chats.removeFailed}</p>}
       <div className="mt-6 flex flex-col gap-2">
         <button type="button" autoFocus onClick={onKeep} className="btn-crux min-h-12">{t.chats.keep}</button>
         <button type="button" disabled={state === "busy"} onClick={() => { setState("busy"); void onDelete().then((ok) => { if (!ok) setState("failed"); }); }} className={QUIET}>{t.chats.removeYes}</button>

@@ -6,7 +6,7 @@ import { useSyncExternalStore } from "react";
  * service itself knows, and the cookie. Another tab changes the last two and not the first.
  */
 interface Client {
-  sessions: { id: string; status: string; user: { id: string }; getToken: () => Promise<string> }[];
+  sessions: { id: string; status: string; user: { id: string; createdAt: Date }; getToken: () => Promise<string> }[];
   lastActiveSessionId: string | null;
   reload: () => Promise<Client>;
 }
@@ -15,7 +15,7 @@ let snapshot: { loaded: boolean; client: Client | undefined };
 const listeners = new Set<() => void>();
 
 const client = (id: string | null): Client => ({
-  sessions: id ? [{ id: `session_${id}`, status: "active", user: { id }, getToken: async () => id }] : [], lastActiveSessionId: id && `session_${id}`,
+  sessions: id ? [{ id: `session_${id}`, status: "active", user: { id, createdAt: new Date(id.startsWith("new_") ? Date.now() : 0) }, getToken: async () => id }] : [], lastActiveSessionId: id && `session_${id}`,
   reload: async () => { memory = truth; publish(); return client(memory); },
 });
 function publish() {
