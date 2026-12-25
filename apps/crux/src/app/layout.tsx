@@ -6,6 +6,10 @@ import { PageChange } from "@/components/PageChange";
 import { AskSelection } from "@/components/ask/AskSelection";
 import { ASK_CHAT_ENABLED, ASK_TYPED_ENABLED } from "@/config/ask";
 import { Analytics } from '@vercel/analytics/react';
+import NoticeBar from "@/components/site/NoticeBar";
+import Behaviour from "@/components/site/Behaviour";
+import { LIVE_ENABLED } from "@/lib/live/notice";
+import { BEHAVIOUR_ENABLED } from "@/lib/behaviour/rules";
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
 const inter = Inter({
@@ -137,6 +141,8 @@ export default function RootLayout({
         {/* No sign-in service here: the pages that need it have it in their own layout, and the public ones do without. */}
         {children}
         <PageChange />
+        {LIVE_ENABLED && <NoticeBar />}
+        {BEHAVIOUR_ENABLED && <Behaviour />}
         {ASK_CHAT_ENABLED && ASK_TYPED_ENABLED && <AskSelection />}
         <Analytics />
         <SpeedInsights />

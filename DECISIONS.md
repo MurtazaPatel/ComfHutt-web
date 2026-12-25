@@ -102,3 +102,7 @@ Context: GCP project `comfhutt-backend` suspended 2026-09-21; see `GCP_DEPENDENC
 ## Google sign-in asks before it says no — 2026-12-25
 
 **Decided by:** Session 2 of the next version (plan approved by the founder). `/signin/google` and the email sign-up ask the sign-in service who is signed in before any message that an account is missing. A failure to open a session is not a failure to have one. Why and evidence: `docs/next/SIGNIN-REPORT.md`.
+
+## Staff site and behaviour tool — 2026-12-25
+
+**Decided by:** Session 2 of the next version (plan approved by the founder). `apps/admin` is a site of its own, so public pages carry no staff code; its browser code talks only to its own `/api`, which passes the person's token to the server. Screens only hide, the server decides. The behaviour tool sends only events and properties named in `apps/crux/src/lib/behaviour/rules.ts`, only after a yes. Both are off. Everything else: `docs/next/ADMIN-REPORT.md`.
