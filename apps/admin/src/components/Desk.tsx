@@ -31,13 +31,13 @@ export default function Desk({ children }: { children: ReactNode }) {
     <nav aria-label="Screens"><ul className="space-y-0.5">{mine.map(([href, name]) => <li key={href}><Link href={href} onClick={() => setOpen(false)} aria-current={href === path ? "page" : undefined}
       className={`flex min-h-11 items-center rounded-control px-3 text-[14px] ${href === path ? "bg-ink-line font-semibold text-ink-text" : "text-ink-muted hover:text-ink-text"}`}>{name}</Link></li>)}</ul></nav>
   );
-  const who = <div className="border-t border-ink-line pt-3 text-[13px] text-ink-muted"><p className="break-all">{email}</p><p className="capitalize">{role}</p><button type="button" onClick={leave} className="min-h-11 underline underline-offset-4">Sign out</button></div>;
+  const who = <div className="border-t border-ink-line pt-3 text-[12px] text-ink-muted"><p className="[overflow-wrap:anywhere]">{email}</p><p className="capitalize">{role}</p><button type="button" onClick={leave} className="min-h-11 underline underline-offset-4">Sign out</button></div>;
   return (
     <MeContext value={me.data}>
-      <div className="min-h-dvh md:grid md:grid-cols-[232px_1fr]">
+      <div className="min-h-dvh md:grid md:grid-cols-[240px_1fr]">
         <aside className="bg-ink text-ink-text md:sticky md:top-0 md:h-dvh">
           <div className="flex items-center justify-between px-4 py-3 md:px-6 md:pt-7"><p className="text-[20px] font-extrabold tracking-[-0.02em]">CRUX <span className="text-[13px] font-medium tracking-normal text-ink-muted">staff</span></p>
-            <button type="button" className="min-h-11 text-[14px] font-semibold md:hidden" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>{open ? "Close" : here?.[1] ?? "Menu"}</button></div>
+            <button type="button" className="min-h-11 rounded-control border border-ink-line px-4 text-[14px] font-semibold md:hidden" aria-expanded={open} aria-controls="menu" onClick={() => setOpen(!open)}>{open ? "Close" : "Menu"}</button></div>
           <div id="menu" className={`${open ? "block" : "hidden"} px-3 pb-4 md:flex md:h-[calc(100dvh-76px)] md:flex-col md:justify-between md:overflow-y-auto md:pt-3`}>{menu}<div className="mt-3 px-3">{who}</div></div>
         </aside>
         {/* Somebody without the first screen lands on their own first one. */}

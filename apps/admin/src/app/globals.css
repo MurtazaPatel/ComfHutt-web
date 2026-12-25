@@ -44,7 +44,8 @@ body { background: var(--color-page); color: var(--color-text); font-family: var
   .table { width: 100%; font-size: 14px; text-align: left; }
   .table th { padding: 10px 16px; font-size: 12px; font-weight: 600; color: var(--color-text-2); border-bottom: 1px solid var(--color-line); white-space: nowrap; }
   .table td { padding: 10px 16px; border-bottom: 1px solid var(--color-soft); vertical-align: top; }
-  .table tr:last-child td { border-bottom: 0; }
+  .table tbody th { font-size: 14px; font-weight: 500; color: var(--color-text); white-space: normal; border-bottom-color: var(--color-soft); vertical-align: top; }
+  .table tbody tr:last-child :is(td, th) { border-bottom: 0; }
   .table .r { text-align: right; font-variant-numeric: tabular-nums; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

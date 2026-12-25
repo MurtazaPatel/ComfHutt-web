@@ -16,7 +16,7 @@ export const Page = ({ title, lead, tools, children }: { title: string; lead?: s
 export const Section = ({ title, note, tools, children, flush = false }: { title: string; note?: string; tools?: ReactNode; children: ReactNode; /** For tables, which bring their own space. */ flush?: boolean }) => (
   <section className="card min-w-0 overflow-hidden">
     <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4"><div><h2 className="text-[16px] font-semibold tracking-[-0.01em]">{title}</h2>{note && <p className="mt-0.5 max-w-[70ch] text-[13px] text-text-2">{note}</p>}</div>{tools}</div>
-    <div className={flush ? "mt-2 overflow-x-auto" : "p-4"}>{children}</div>
+    <div className={flush ? "relative mt-2 overflow-x-auto" : "p-4"}>{children}</div>
   </section>
 );
 export const Say = ({ tone = "plain", children }: { tone?: "plain" | "problem" | "watch"; children: ReactNode }) => (

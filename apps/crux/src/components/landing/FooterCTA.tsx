@@ -1,6 +1,8 @@
 import { ASK_CHAT_ENABLED, gradeHref } from "@/config/ask";
 import Link from "next/link";
 import { LEGAL } from "@/config/legal";
+import { BehaviourLink } from "@/components/site/Behaviour";
+import { BEHAVIOUR_ENABLED } from "@/lib/behaviour/rules";
 import FooterMark from "@/components/landing/FooterMark";
 
 interface FooterCTAProps {
@@ -44,6 +46,7 @@ export default function FooterCTA({ methodologyVersion, methodologyHash }: Foote
                 <li><Link className={LINK_CLASS} href="/terms">Terms of Use</Link></li>
                 <li><Link className={LINK_CLASS} href="/privacy">Privacy Policy</Link></li>
                 <li><Link className={LINK_CLASS} href="/dispute">Dispute a grade</Link></li>
+                {BEHAVIOUR_ENABLED && <li><BehaviourLink className={LINK_CLASS} /></li>}
               </ul>
             </div>
             <div className="col-span-2 sm:col-span-1">

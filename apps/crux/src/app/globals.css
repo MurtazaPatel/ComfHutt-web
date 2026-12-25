@@ -486,6 +486,10 @@
   --font-gujarati: var(--font-inter), "Noto Sans Gujarati", "Gujarati Sangam MN", "Kohinoor Gujarati", "Nirmala UI", "Shruti", "CRUX Gujarati", sans-serif;
   font-family: var(--font-gujarati);
 }
+/* The staff's notice bar (components/site/NoticeBar.tsx) takes its height from the page below it. */
+:root[data-notice] body { padding-top: var(--site-notice, 0px); }
+:root[data-notice] .hero-nav { top: var(--site-notice, 0px); }
+:root[data-notice] .ask-shell { top: calc(var(--ask-top, 0px) + var(--site-notice, 0px)); height: calc(var(--ask-height, 100dvh) - var(--site-notice, 0px)); }
 .ask-shell[lang="gu"],
 .ask-shell[lang="gu"] :is([class*="leading-4"], [class*="leading-5"], [class*="leading-6"], [class*="text-xs"], [class*="text-sm"], [class*="text-base"], [class*="text-lg"]) {
   line-height: 1.6;

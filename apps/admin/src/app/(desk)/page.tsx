@@ -1,17 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, DayBars, DAYS, Page, Say, Section, Show, Stat, Stats } from "@/components/ui";
+import { Alerts, type Alert } from "@/components/Alerts";
+import { Choice, DayBars, DAYS, Page, Section, Show, Stat, Stats } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { count, percent, usd } from "@/lib/words";
 
 interface Day { day: string; visitors: number; grade_viewers: number; questions: number; failed: number; sign_ups: number; saves: number; usd?: number }
-export interface Alert { id: string; level: "act" | "watch"; text: string }
 interface Overview { days: Day[]; before: Day[]; now: { visitors_hour: number; questions_hour: number; failed_hour: number; chat_on: boolean }; money: { today: number; limit: number } | null; alerts: Alert[] }
 
 const sum = (rows: Day[], key: keyof Day) => rows.reduce((s, r) => s + Number(r[key] ?? 0), 0);
-export const Alerts = ({ alerts }: { alerts: Alert[] }) => (alerts.length === 0 ? <Say>Nothing needs you right now.</Say>
-  : <ul className="space-y-2" aria-label="What needs attention">{alerts.map((a) => <li key={a.id}><Say tone={a.level === "act" ? "problem" : "watch"}><strong>{a.level === "act" ? "Act now." : "Watch."}</strong> {a.text}</Say></li>)}</ul>);
 
 export default function OverviewPage() {
   const [days, setDays] = useState<number>(7), overview = useApi<Overview>(`/overview?days=${days}`, 60_000);
