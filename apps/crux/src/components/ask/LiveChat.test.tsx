@@ -98,6 +98,33 @@ describe("a typed question", () => {
     expect((await line(1)).body).toMatchObject({ message: "DEMO next?", thread: "t1" });
   });
 
+  it("sets a long answer out in parts while it is being written, each line with what it rests on", async () => {
+    open();
+    await say("Is the work late?");
+    const first = await line(0);
+    const plain = { kind: "view", label: null, project_id: null, sources: [] };
+    await first.send("statement", { ...record("DEMO first line."), section: "answer", format: "text" });
+    await first.send("statement", { ...record("DEMO pace."), section: "record", format: "bullet" });
+    await first.send("statement", { ...record("DEMO land."), section: "record", format: "bullet" });
+    const part = screen.getByRole("heading", { name: "What the record shows" });
+    expect(within(part.parentElement!).getAllByRole("listitem")).toHaveLength(2);
+    await first.send("statement", { ...plain, text: "DEMO reading.", section: "record" });
+    expect(screen.getByText("(CRUX’s reading)")).toBeInTheDocument();
+    await first.send("table", { section: "compare", columns: ["Check", "DEMO Heights", "DEMO Park"], rows: [["Units", "120", ""]], sources: [{ name: "DEMO register", dated: "2026-11-04", url: null }] });
+    const table = within(screen.getByRole("region", { name: "Side by side" })).getByRole("table");
+    expect(within(table).getByRole("rowheader", { name: "Units" })).toBeInTheDocument();
+    expect(within(table).getByRole("cell", { name: "Not given" })).toBeInTheDocument();
+    await first.send("statement", { ...plain, text: "DEMO ask this.", section: "ask_builder", format: "step" });
+    await first.send("statement", { ...plain, kind: "web", text: "DEMO news.", section: "web", format: "bullet", sources: [{ type: "web", title: "DEMO page", url: "https://www.example.com/a", site: "example.com", seen_at: "2026-12-25" }, { type: "web", title: "DEMO bad", url: "javascript:alert(1)" }] });
+    const link = screen.getByRole("link", { name: /example\.com: DEMO page\. Seen on 25 Dec 2026/ });
+    expect(link).toHaveAttribute("href", "https://www.example.com/a");
+    expect(link.getAttribute("rel")).toMatch(/noopener.*nofollow/);
+    expect(screen.queryByText(/DEMO bad/)).toBeNull();
+    expect(screen.getByRole("heading", { name: "From the internet, not part of the CRUX grade" })).toBeInTheDocument();
+    await first.send("done", DONE);
+    expect(screen.getByText(/Lines without a number are general information/)).toBeInTheDocument();
+  });
+
   it("answers a question typed on the landing page, even when React mounts the page twice", async () => {
     window.history.replaceState({}, "", "/ask");
     handOff({ text: "What is DEMO FSI?", top: 100 });

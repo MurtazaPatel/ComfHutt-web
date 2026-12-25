@@ -62,7 +62,7 @@ export default function AccountViews({ view, reportId, accountId, signOut, chats
   return (
     <div ref={screen} className="h-full min-h-0">
       {view === "settings"
-        ? <SettingsView person={person.state} onRetry={person.retry} signOut={signOut} chats={chats} chatList={chatList} onChatsRemoved={onChatsRemoved} onForgetVisits={onForgetVisits} onLanguage={onLanguage} />
+        ? <SettingsView accountId={accountId} person={person.state} onRetry={person.retry} signOut={signOut} chats={chats} chatList={chatList} onChatsRemoved={onChatsRemoved} onForgetVisits={onForgetVisits} onLanguage={onLanguage} />
         : <ReportsView older={older.state} onRetry={older.retry} reportId={reportId} rows={rows} onReport={onReport} onSearch={onSearch} onSaved={onSaved} onCheck={onCheck} />}
     </div>
   );

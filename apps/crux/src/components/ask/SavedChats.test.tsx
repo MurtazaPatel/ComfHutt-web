@@ -166,6 +166,21 @@ describe("opening a chat", () => {
     expect(within(await listed()).getAllByRole("button", { name: /^DEMO/ })).toHaveLength(1);
   });
 
+  it("keeps the parts, the list, the table and the page from the internet", async () => {
+    seed("user_a", ONE, { at: past(1), question: "DEMO is it on time?", lines: [
+      { ...line("DEMO short."), section: "answer", format: "text" }, { ...line("DEMO one."), section: "record", format: "bullet" },
+      { section: "compare", columns: ["Check", "DEMO Heights"], rows: [["Units", "120"]], sources: [] },
+      { kind: "web", label: null, section: "web", format: "bullet", text: "DEMO news.", project_id: null, sources: [{ type: "web", title: "DEMO page", url: "https://example.com/a", site: "example.com", seen_at: "2026-12-25" }] },
+    ] });
+    service.signedIn("user_a");
+    window.history.replaceState({}, "", `/ask/chats/${ONE}`);
+    render(<AskChat typedQuestions initialView="chats" initialChat={ONE} />);
+    expect(await screen.findByRole("heading", { name: "What the record shows" }, slow)).toBeInTheDocument();
+    expect(within(screen.getByRole("table")).getByRole("cell", { name: "120" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /example\.com/ })).toHaveAttribute("href", "https://example.com/a");
+    expect(screen.queryByText(/could not be shown/)).toBeNull();
+  });
+
   it("opens from its own address, and goes back to it without reading it twice", async () => {
     twoOld();
     service.signedIn("user_a");

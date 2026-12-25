@@ -5,6 +5,8 @@ import { askAgent, eventReader, readEvent, type AgentEvent } from "./agent";
 const ASK = { message: "DEMO question", projectId: "1", thread: "sealed-token", lang: "en" as const };
 const line = (name: string, data: unknown) => `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`;
 const DONE = line("done", { outcome: "answered", thread: "next-token", project_id: "1", notice: null, visitor: "sealed.pass", allowance: { left: 2, per_day: 10, uses: { instant: 1, medium: 1, high: 2 }, resets_at: "2126-12-24T18:30:00.000Z" }, limited: null });
+/** A line of the older form: no part, no list, no page from the internet. */
+const PLAIN = { section: null, format: "text", web: [], table: null };
 const bytes = (text: string) => new TextEncoder().encode(text);
 
 function stream(parts: (string | Uint8Array)[], end = true): Response {
@@ -40,7 +42,7 @@ describe("asking the answering service", () => {
     fetchMock.mockResolvedValue(stream([DONE]));
     await ask({ effort: "medium" });
     const [url, init] = fetchMock.mock.calls[0]!;
-    expect(url).toBe("/api/cgm21/public/ask");
+    expect(url).toBe("/api/cgm21/public/ask?v=2");
     expect(init).toMatchObject({ method: "POST", credentials: "omit", cache: "no-store" });
     expect(JSON.parse(String(init?.body))).toEqual({ message: "DEMO question", project_id: "1", thread: "sealed-token", lang: "en" });
     fetchMock.mockResolvedValue(stream([DONE]));
@@ -55,19 +57,37 @@ describe("asking the answering service", () => {
     const { events, done } = await ask();
     expect(events).toEqual([
       { type: "status", text: "Reading the land check" },
-      { type: "statement", statement: { kind: "record", label: null, text: "ગુજરાત ₹4,423", projectId: "1", sources: [{ name: "DEMO register", dated: "4 Nov 2026", url: "https://example.com/a" }] } },
+      { type: "statement", statement: { kind: "record", label: null, text: "ગુજરાત ₹4,423", projectId: "1", ...PLAIN, sources: [{ name: "DEMO register", dated: "4 Nov 2026", url: "https://example.com/a" }] } },
     ]);
     expect(done).toEqual({ outcome: "answered", thread: "next-token", projectId: "1", notice: null, visitor: "sealed.pass", allowance: { left: 2, perDay: 10, uses: { instant: 1, medium: 1, high: 2 }, resetsAt: "2126-12-24T18:30:00.000Z" }, limited: null, kept: null, unread: false });
   });
 
   it("keeps nothing unsafe: no script links, no reversed text, no unknown event", () => {
     const good = { kind: "record", label: null, text: "a\u202Eb\u0000c", project_id: "../x", sources: [{ name: "DEMO", dated: null, url: "javascript:alert(1)" }] };
-    expect(readEvent("statement", JSON.stringify(good), en)).toEqual({ type: "statement", statement: { kind: "record", label: null, text: "abc", projectId: null, sources: [{ name: "DEMO", dated: "", url: null }] } });
-    expect(readEvent("statement", JSON.stringify({ ...good, kind: "html" }), en)).toBeNull();
+    expect(readEvent("statement", JSON.stringify(good), en)).toEqual({ type: "statement", statement: { kind: "record", label: null, text: "abc", projectId: null, ...PLAIN, sources: [{ name: "DEMO", dated: "", url: null }] } });
+    // A kind, a part or a form this page does not know: the words are shown, as plain text.
+    expect(readEvent("statement", JSON.stringify({ ...good, kind: "html", section: "constructor", format: "h1" }), en)).toMatchObject({ statement: { kind: "talk", text: "abc", section: null, format: "text" } });
     expect(readEvent("claim", JSON.stringify({ said: "DEMO", result: "constructor" }), en)).toBeNull();
     expect(readEvent("claim", JSON.stringify({ said: "DEMO", result: "matches", filed: null }), en)).toBeNull();
     expect(readEvent("surprise", "{}", en)).toBeNull();
     expect(readEvent("status", "not json", en)).toBeNull();
+  });
+
+  it("reads the parts of a longer answer, and a page from the internet only over https and by its own address", () => {
+    const read = (data: object) => readEvent("statement", JSON.stringify({ kind: "view", label: null, text: "DEMO", project_id: null, sources: [], ...data }), en);
+    expect(read({ section: "expert", format: "bullet" })).toMatchObject({ statement: { kind: "view", section: "expert", format: "bullet" } });
+    const page = { type: "web", title: "DEMO page", url: "https://www.example.com/a", site: "gujrera.gujarat.gov.in", seen_at: "2026-12-25T06:30:00.000Z" };
+    expect(read({ kind: "web", section: "record", sources: [page, { ...page, url: "http://example.com" }, { ...page, url: "javascript:alert(1)" }, { ...page, url: "https://bank.example@evil.example/" }] })).toMatchObject({
+      statement: { kind: "web", section: "web", sources: [], web: [{ title: "DEMO page", url: "https://www.example.com/a", site: "example.com", seenAt: "25 Dec 2026" }] },
+    });
+  });
+
+  it("takes a table whole or not at all", async () => {
+    const good = { section: "compare", columns: ["Check", "DEMO A", "DEMO B"], rows: [["Units", 120, "2026-11-04"], ["Parking", "", "Yes"]], sources: [] };
+    expect(readEvent("table", JSON.stringify(good), en)).toMatchObject({ type: "statement", statement: { section: "compare", table: { columns: good.columns, rows: [["Units", "120", "4 Nov 2026"], ["Parking", "", "Yes"]] } } });
+    for (const over of [{ columns: ["Check"] }, { rows: [] }, { rows: [["Units", "1"]] }, { rows: "x" }]) expect(readEvent("table", JSON.stringify({ ...good, ...over }), en)).toBeNull();
+    fetchMock.mockResolvedValue(stream([line("table", { ...good, rows: [["Units"]] }), DONE]));
+    expect((await ask()).done.unread).toBe(true);
   });
 
   it("reads the count of today whole or not at all, and what each next question takes", () => {

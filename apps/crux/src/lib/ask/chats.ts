@@ -1,5 +1,5 @@
 import { accountToken } from "@/lib/auth/account-token";
-import { readClaim, readKept, readStatement, type AgentClaim, type AgentStatement, type KeptAnswer } from "./agent";
+import { readClaim, readKept, readLine, type AgentClaim, type AgentStatement, type KeptAnswer } from "./agent";
 import { QUESTION_IDS, type QuestionId } from "./answers";
 import type { Effort } from "./effort";
 import type { LanguageTag } from "./language";
@@ -100,7 +100,7 @@ function readTurn(value: unknown, words: Words): OldTurn[] {
     ready: mode === "ready" ? { key: key === "open" ? key : QUESTION_IDS.find((id) => id === key) ?? null, projectId: typeof about === "string" ? about : "" } : null,
     effort: turn.effort === "instant" || turn.effort === "high" ? turn.effort : "medium",
     question: text(turn.question) ?? "", quote: text(turn.quote), notice: text(turn.notice),
-    statements: list(turn.lines).flatMap((line) => readStatement(fields(line), words) ?? []),
+    statements: list(turn.lines).flatMap((line) => readLine(fields(line), words) ?? []),
     claims: list(turn.claims).flatMap((claim) => readClaim(fields(claim), words) ?? []),
     withheld: turn.withheld === true,
     projects: list(turn.projects).flatMap((item) => readProject(item).map((project) => {
@@ -191,7 +191,8 @@ function createStore(accountId: string): ChatStore & { close: () => void } {
       return true;
     },
     read: async (id, words) => {
-      const answer = await call(accountId, "GET", `/${id}`);
+      // v=2 asks for the answer parts of each saved line. An older server ignores it.
+      const answer = await call(accountId, "GET", `/${id}?v=2`);
       if (closed) return { ok: false, gone: false };
       if (!answer.ok) { if (answer.gone) without(id); return answer; }
       const [row] = readRow(answer.value);
@@ -212,7 +213,9 @@ function createStore(accountId: string): ChatStore & { close: () => void } {
       return true;
     },
     removeAll: async () => {
-      const { ok } = await change("DELETE", "");
+      const answer = await change("DELETE", "");
+      // As above: a second try can find nothing left.
+      const ok = answer.ok || answer.gone;
       if (ok) set({ rows: [], next: null, total: 0 });
       return ok;
     },

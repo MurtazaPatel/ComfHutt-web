@@ -1,3 +1,6 @@
+import { ANSWER_WORDS } from "./answer-words";
+import { WISH_WORDS } from "./wish-words";
+
 /**
  * EVERY word the chat and its project card say, in English.
  *
@@ -150,9 +153,9 @@ export const en = {
   effort: {
     title: "Effort",
     current: ({ level }: { level: string }) => `Effort: ${level}`,
-    instant: { label: "Instant", about: "Quick facts" },
-    medium: { label: "Medium", about: "Balanced" },
-    high: { label: "High", about: "Looks deeper, takes longer" },
+    instant: { label: "Instant", about: "A short answer in a few lines" },
+    medium: { label: "Medium", about: "The answer, the reasons and what to do next" },
+    high: { label: "High", about: "A full investigation, with the questions and papers to ask for. About a minute" },
   },
   focus: {
     choose: "Choose a project",
@@ -205,12 +208,14 @@ export const en = {
   answer: {
     asking: "Asking CRUX",
     takingLonger: ({ step }: { step: string }) => `${step}. This is taking longer than usual`,
+    /** On the deepest level, where a wait is no fault. */
+    fullAnswer: ({ step }: { step: string }) => `${step}. A full answer takes about a minute`,
     stillWriting: "Still writing",
     lookedAt: ({ count }: { count: number }) => `Looked at ${count} ${count === 1 ? "record" : "records"}`,
     whatItDid: "What CRUX did",
     recordsUsed: "Records used in this answer",
-    general: "General information, not from CRUX records",
-    sourceMissing: "(source not given)",
+    ...ANSWER_WORDS.en,
+    webSeen: ({ date }: { date: string }) => `Seen on ${date}.`,
     stopped: "Stopped here.",
     stoppedEarly: "Stopped before an answer arrived.",
     unavailable: "CRUX could not give a checked answer to this just now.",
@@ -234,6 +239,7 @@ export const en = {
   /** The text of an answer when it is copied. */
   copied: {
     general: ({ text }: { text: string }) => `${text} (general information)`,
+    view: ({ text }: { text: string }) => `${text} (CRUX’s reading, not a record)`,
     told: ({ said }: { said: string }) => `You were told: ${said}`,
     filed: ({ filed, source }: { filed: string | null; source: string | null }) => `The filing says: ${filed ?? "not in our records"}${source ? ` (${source})` : ""}`,
     sources: ({ sources }: { sources: string }) => `Sources: ${sources}`,
@@ -773,7 +779,9 @@ export const en = {
     saveName: "Save name",
     remove: "Delete chat",
     removeTitle: "Delete this chat?",
-    removeBody: "It is deleted from your account, on every device. It cannot be brought back.",
+    removeBody: "It is deleted from your account, on every device, with anything CRUX noted from it. It cannot be brought back.",
+    /** A deletion can stop half way, so nothing is said about what is left. */
+    removeFailed: "That did not work. Please try again.",
     removeYes: "Delete",
     keep: "Keep it",
     removed: "The chat is deleted.",
@@ -803,8 +811,74 @@ export const en = {
     settingOff: "Chats you saved before stay until you delete them.",
     removeAll: "Delete all my chats",
     removeAllTitle: "Delete all your chats?",
-    removeAllBody: "They are deleted from your account, on every device. They cannot be brought back.",
+    removeAllBody: "They are deleted from your account, on every device, with everything CRUX noted from them. They cannot be brought back.",
     removedAll: "All your chats are deleted.",
+  },
+
+  // ---------------------------------------------------------------- What someone tells CRUX about themselves
+  about: {
+    title: "What CRUX knows about you",
+    place: ({ at, of }: { at: number; of: number }) => `Question ${at} of ${of}`,
+    skipAll: "Skip all",
+    skipRest: "Skip the rest",
+    skip: "Skip",
+    back: "Back",
+    next: "Next",
+    done: "Done",
+    close: "Close",
+    lead: "Five taps, about a minute. CRUX then starts with what matters to you.",
+    upTo: ({ count }: { count: number }) => `Choose up to ${count}.`,
+    use: "CRUX uses this, and short notes from your saved chats, to fit its answers to you. It never changes a grade or hides a finding. See, change or delete it in Settings.",
+    share: "Also use my answers and home wishes, without my name, to make CRUX better.",
+    shareHow: "Only counted together with other people’s, in groups of 10 or more.",
+    failed: "That could not be saved. Please try again.",
+    saved: "Saved. CRUX will start with what matters to you.",
+    see: "See or change",
+    /** The questions. The keys are fixed with the server. */
+    questions: {
+      who_for: {
+        ask: "Who is this home for?", short: "The home is for",
+        choices: { couple: "Me and my partner", family: "Family with children", parents: "With my parents", rent_out: "To rent out", invest: "An investment" },
+      },
+      late_hurts: {
+        ask: "If the home came a year late, what would hurt most?", short: "If it came late",
+        choices: { rent_emi: "Paying rent and EMI together", school: "Children’s school", family_plan: "A family plan", not_much: "Not much", need_ready: "I need a ready home" },
+      },
+      walk_away: {
+        ask: "What would make you walk away from a home you love?", short: "I would walk away for",
+        choices: { papers: "Unclear papers", late_builder: "A builder’s late projects", hidden_costs: "Hidden costs", quality: "Poor building quality", area: "The area" },
+      },
+      stage: {
+        ask: "Where are you today?", short: "Where I am today",
+        choices: { looking: "Just looking", visited: "Visited some", chosen: "Chosen one", token: "Token paid", agreement: "Agreement soon" },
+      },
+      budget: {
+        ask: "What do you want to stay under?", short: "I want to stay under",
+        choices: { "40l": "40 lakh", "70l": "70 lakh", "1cr": "1 crore", "2cr": "2 crore", more: "More than that", not_sure: "Not sure yet" },
+      },
+    },
+    invite: "Five taps help CRUX start with what matters to you.",
+    inviteOpen: "Answer them",
+    memory: "Use this in my answers",
+    memoryBody: "CRUX uses your answers below, and short notes from your chats, to answer in a way that fits you. It may note what you want in a home, such as a pooja room or a hospital nearby. It never notes your religion, caste, community, health or politics.",
+    memoryOff: "It is off: nothing here is used and nothing new is noted. What is listed stays until you delete it.",
+    yourAnswers: "Your answers",
+    notAnswered: "Not answered",
+    answer: "Answer",
+    change: "Change",
+    changeOne: ({ what }: { what: string }) => `Change: ${what}`,
+    removeOne: ({ what }: { what: string }) => `Delete: ${what}`,
+    notes: "Notes from your chats",
+    noNotes: "None yet.",
+    /** Before the project and the date of a note. */
+    kinds: {
+      who_lives: "Who will live there", need: "What the home is for", budget_band: "Budget", loan: "Loan", timing: "Timing", stage: "Where you are", worry: "A worry",
+      must_have: "Must have", dealbreaker: "Would stop you", project_interest: "A project you looked at", told_by_builder: "Told to you by a builder or broker, not checked", home_wish: "A wish for the home",
+    },
+    wishes: WISH_WORDS.en,
+    removeAll: "Delete all of this",
+    removeAllTitle: "Delete all your answers and notes?",
+    removeAllBody: "They are deleted from your account, on every device. They cannot be brought back. Your chats stay.",
   },
 };
 

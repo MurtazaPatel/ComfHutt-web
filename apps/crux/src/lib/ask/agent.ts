@@ -2,6 +2,7 @@ import { publicApiEndpoint } from "@/lib/fg1/api";
 import type { BuyerNeed, CheckCode } from "@/lib/fg1/types";
 import { formatDate, safeHttpUrl } from "@/components/fg1/format";
 import { isPass, type Allowance, type Limited } from "./allowance";
+import { formatOf, MAX_COLUMNS, MAX_ROWS, sectionOf, webAddress, type AnswerTable, type Line, type WebSource } from "./answer-format";
 import type { AnswerSource } from "./answers";
 import type { Effort } from "./effort";
 import type { LanguageTag } from "./language";
@@ -40,13 +41,16 @@ export interface AgentRequest {
  */
 export type KeptAnswer = { saved: true; chatId: string; turnId: string } | { saved: false; reason: "signed_out" | "off" | "full" | "long" | "failed" | "late" };
 
-export interface AgentStatement {
-  /** `record` rests on a stored record; with no sources, the page says that none was given. `general` is common knowledge. `talk` is a greeting or a question back. */
-  kind: "record" | "general" | "talk";
+/**
+ * One line of an answer, or one table. `record` rests on a stored record; with no sources, the page says that none was
+ * given. `general` is common knowledge. `view` is an expert's reading of the record. `web` was found on the internet.
+ * `talk` is a greeting or a question back, and anything of a kind this page does not know.
+ */
+export interface AgentStatement extends Line {
   label: string | null;
+  /** Empty for a table. */
   text: string;
-  projectId: string | null;
-  sources: AnswerSource[];
+  web: WebSource[];
 }
 
 export type ClaimResult = "matches" | "differs" | "partly_checked" | "not_on_record" | "cannot_check";
@@ -107,7 +111,7 @@ const LONGEST_MS = 180_000;
 const MAX_BYTES = 512_000;
 const MAX_ITEMS = 120;
 /** Events that carry part of an answer. A new kind of event we do not know yet is no loss to the reader. */
-const KNOWN = new Set(["statement", "claim", "done"]);
+const KNOWN = new Set(["statement", "table", "claim", "done"]);
 
 /** Control characters, and the ones that can make text read in a false order. Joiners stay: Gujarati and Hindi need them. */
 const UNSAFE = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
@@ -123,15 +127,42 @@ const projectId = (value: unknown): string | null => (typeof value === "string" 
 /** A bare date is written the way every other date on the page is. */
 const dated = (value: string, language: Words): string => value.replace(/\b\d{4}-\d{2}-\d{2}(?:T[\d:.]+Z)?\b/g, (date) => formatDate(date, language));
 
+const list = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+const readSources = (value: unknown, language: Words): AnswerSource[] => list(value).slice(0, 6).flatMap((item): AnswerSource[] => {
+  const name = isFields(item) ? words(item.name, 200) : null;
+  return name && isFields(item) ? [{ name, dated: dated(words(item.dated, 80) ?? "", language), url: safeHttpUrl(words(item.url, 600)) }] : [];
+});
+const readWeb = (value: unknown, language: Words): WebSource[] => list(value).slice(0, 4).flatMap((item): WebSource[] => {
+  const address = isFields(item) ? webAddress(words(item.url, 2000)) : null;
+  if (!address || !isFields(item)) return [];
+  const seen = words(item.seen_at, 40);
+  return [{ ...address, title: words(item.title, 200) ?? address.site, seenAt: seen && !Number.isNaN(Date.parse(seen)) ? formatDate(seen, language) : null }];
+});
+
 export function readStatement(data: Fields, language: Words): AgentStatement | null {
   const text = words(data.text, 2000);
-  if (!text || (data.kind !== "record" && data.kind !== "general" && data.kind !== "talk")) return null;
-  const sources = (Array.isArray(data.sources) ? data.sources : []).slice(0, 6).flatMap((item: unknown): AnswerSource[] => {
-    const name = isFields(item) ? words(item.name, 200) : null;
-    return name && isFields(item) ? [{ name, dated: dated(words(item.dated, 80) ?? "", language), url: safeHttpUrl(words(item.url, 600)) }] : [];
-  });
-  return { kind: data.kind, label: words(data.label, 120), text, projectId: projectId(data.project_id), sources };
+  if (!text || typeof data.kind !== "string") return null;
+  const kind = data.kind === "record" || data.kind === "general" || data.kind === "view" || data.kind === "web" ? data.kind : "talk";
+  const web = kind === "web";
+  return {
+    kind, label: words(data.label, 120), text, projectId: projectId(data.project_id),
+    // What comes from the internet stands under its own heading, whatever part it was sent for.
+    section: web ? "web" : sectionOf(data.section), format: formatOf(data.format),
+    sources: web ? [] : readSources(data.sources, language), web: web ? readWeb(data.sources, language) : [], table: null,
+  };
 }
+
+/** The whole table or none of it: a row with a cell missing would put a fact under the wrong name. */
+export function readTable(data: Fields, language: Words): AgentStatement | null {
+  const cells = (value: unknown): string[] => list(value).map((cell) => dated(words(typeof cell === "number" ? String(cell) : cell, 300) ?? "", language));
+  const columns = cells(data.columns);
+  const rows = list(data.rows).map(cells);
+  if (columns.length < 2 || columns.length > MAX_COLUMNS || rows.length === 0 || rows.length > MAX_ROWS || rows.some((row) => row.length !== columns.length)) return null;
+  const table: AnswerTable = { columns, rows };
+  return { kind: "record", label: null, text: "", projectId: null, section: sectionOf(data.section) ?? "compare", format: "text", sources: readSources(data.sources, language), web: [], table };
+}
+/** A saved chat keeps its tables among its lines, each at its place. */
+export const readLine = (data: Fields, language: Words): AgentStatement | null => ("columns" in data ? readTable(data, language) : readStatement(data, language));
 
 const RESULTS: Record<string, ClaimResult> = {
   matches: "matches", differs: "differs", partly_checked: "partly_checked", not_on_record: "not_on_record", cannot_check: "cannot_check",
@@ -182,6 +213,10 @@ export function readEvent(name: string, raw: string, language: Words): AgentEven
     }
     case "statement": {
       const statement = readStatement(data, language);
+      return statement && { type: "statement", statement };
+    }
+    case "table": {
+      const statement = readTable(data, language);
       return statement && { type: "statement", statement };
     }
     case "claim": {
@@ -266,7 +301,8 @@ export async function askAgent(request: AgentRequest, options: { signal: AbortSi
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   try {
     const { quote, need, mode, effort, lang, visitor, replaces, token } = request;
-    const response = await fetch(publicApiEndpoint("/ask"), {
+    // v=2 asks for the answer parts: views, tables and internet lines. An older server ignores it.
+    const response = await fetch(publicApiEndpoint("/ask?v=2"), {
       method: "POST",
       headers: { "content-type": "application/json", accept: "text/event-stream", ...(token ? { authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({

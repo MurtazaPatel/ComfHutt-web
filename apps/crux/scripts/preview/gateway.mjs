@@ -2,10 +2,13 @@
 //   /api/cgm21/public/*  the chat and grade server (AGENT_URL). If it is down, stored grades come from PREVIEW_DATA.
 //   /api/crux/*          invented data for the signed-in pages.
 // AGENT=stub answers questions without the chat server, for testing.
+// ACCOUNT_URL=<the same server, started by the backend's scripts/buyer-agent/joined.ts> keeps chats, about-me and saved
+// lists on that real server instead of in memory, and signs each question in with one of its test tokens.
 import http from "node:http";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { invented } from "./invented.mjs";
+import { createAbout } from "./about.mjs";
 import { createChats } from "./chats.mjs";
 import { createKept } from "./kept.mjs";
 import { stubAnswer } from "./stub-agent.mjs";
@@ -13,6 +16,7 @@ import { stubAnswer } from "./stub-agent.mjs";
 const PORT = Number(process.env.GATEWAY_PORT || 4602);
 const SITE = process.env.PREVIEW_SITE || "http://crux.localhost:4601";
 const AGENT_URL = new URL(process.env.AGENT_URL || "http://127.0.0.1:4597");
+const ACCOUNT_URL = process.env.ACCOUNT_URL ? new URL(process.env.ACCOUNT_URL) : null;
 const DATA = process.env.PREVIEW_DATA;
 const WORDS = process.env.PREVIEW_WORDS;
 const PUBLIC = "/api/cgm21/public";
@@ -63,6 +67,14 @@ const chats = createChats((id) => {
   return payload ? { name: payload.project.name, gradeId: payload.methodology.grade_id, gradedAt: payload.graded_at } : null;
 });
 
+/** What CRUX knows about the invented accounts. A new one starts with nothing, the demo one with two notes. */
+const about = createAbout((token) => (token.startsWith("preview_new") ? [] : [
+  { type: "must_have", text: "TEST Wants covered parking for two cars", at: new Date(Date.now() - 86_400_000).toISOString() },
+  { type: "timing", text: "TEST Children change school in June", at: new Date(Date.now() - 3 * 86_400_000).toISOString() },
+  { type: "home_wish", wish: "pooja_room", text: "wants a pooja or prayer room", at: new Date(Date.now() - 4 * 86_400_000).toISOString() },
+  { type: "told_by_builder", text: "TEST Possession in 6 months", at: new Date(Date.now() - 5 * 86_400_000).toISOString() },
+]));
+
 function stored(path) {
   const payloads = readPayloads();
   if (path === "/index") {
@@ -99,6 +111,21 @@ function addOldChats(token) {
   chats.keep({ token, chat: two, turn: say("TEST. What do I ask before I pay the booking amount?", 30) });
 }
 
+/** The preview's token is an invented name. The real server wants a test token of its own, which lasts an hour. */
+const tokens = new Map();
+async function realBearer(authorization) {
+  const user = authorization?.replace(/^Bearer /, "").replace(/\W/g, "").slice(0, 64);
+  if (!user) return null;
+  const known = tokens.get(user);
+  if (known && known.until > Date.now()) return known.bearer;
+  const answer = await fetch(new URL(`/dev/token?user=${user}`, ACCOUNT_URL));
+  const { token } = await answer.json();
+  if (!token) throw new Error("No test token.");
+  const bearer = `Bearer ${token}`;
+  tokens.set(user, { bearer, until: Date.now() + 50 * 60_000 });
+  return bearer;
+}
+
 const readBody = (request) => new Promise((resolve) => {
   const parts = [];
   let size = 0;
@@ -124,10 +151,31 @@ http.createServer(async (request, response) => {
   if (url.pathname.startsWith("/api/crux/")) {
     const path = url.pathname.slice("/api/crux".length);
     const token = request.headers.authorization?.replace(/^Bearer /, "") || null;
+    if (ACCOUNT_URL && /^\/(chats|about-me|kept)(\/|$)/.test(path)) {
+      try {
+        const bearer = await realBearer(request.headers.authorization);
+        const answer = await fetch(new URL(url.pathname + url.search, ACCOUNT_URL), {
+          method: request.method,
+          headers: { "content-type": "application/json", ...(bearer ? { authorization: bearer } : {}) },
+          body: raw.length ? raw : undefined,
+        });
+        const body = Buffer.from(await answer.arrayBuffer());
+        const after = answer.headers.get("retry-after");
+        return void response.writeHead(answer.status, { ...headers, ...(after ? { "retry-after": after } : {}) }).end(body);
+      } catch {
+        return json(503, { success: false, error: { code: "PREVIEW", message: "The account server is not running.", status: 503 } });
+      }
+    }
     if (/^\/kept(\/|$)/.test(path)) {
       // For looking at the other states: KEPT=missing answers as a server without the tables.
       if (process.env.KEPT === "missing") return json(503, { success: false, error: { code: "KEPT_UNAVAILABLE", message: "TEST", status: 503 } });
       const answer = kept({ method: request.method, path: path.slice("/kept".length).replace(/\/$/, ""), query: url.searchParams, token, body: parsed() });
+      return json(answer.status, answer.body);
+    }
+    if (/^\/about-me(\/|$)/.test(path)) {
+      // ABOUT=missing answers as a server that does not have it yet.
+      if (process.env.ABOUT === "missing") return json(503, { error: { code: "ABOUT_UNAVAILABLE", message: "TEST" } });
+      const answer = about({ method: request.method, path: path.slice("/about-me".length).replace(/\/$/, ""), token, body: parsed() });
       return json(answer.status, answer.body);
     }
     if (/^\/chats(\/|$)/.test(path)) {
@@ -161,9 +209,14 @@ http.createServer(async (request, response) => {
   const own = () => (words ? storedWords(words, url.searchParams.get("lang")) : stored(path));
   if (process.env.AGENT === "stub") return json(...own());
 
+  let bearer = null;
+  if (ACCOUNT_URL && path === "/ask") {
+    // Without a token the question is still asked, only nothing is saved.
+    bearer = await realBearer(request.headers.authorization).catch(() => null);
+  }
   const upstream = http.request(new URL(url.pathname + url.search, AGENT_URL), {
     method: request.method,
-    headers: { accept: request.headers.accept ?? "*/*", "content-type": "application/json", "content-length": raw.length },
+    headers: { accept: request.headers.accept ?? "*/*", "content-type": "application/json", "content-length": raw.length, ...(bearer ? { authorization: bearer } : {}) },
   }, (answer) => {
     if (words && answer.statusCode === 404) { answer.resume(); return void json(...own()); }
     const keep = Object.fromEntries(["content-type", "retry-after", "cache-control"].flatMap((name) => (answer.headers[name] ? [[name, answer.headers[name]]] : [])));

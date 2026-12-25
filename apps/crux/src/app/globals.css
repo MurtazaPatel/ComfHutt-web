@@ -601,6 +601,20 @@
   border-radius: var(--radius-panel);
   box-shadow: var(--shadow-premium-lg);
 }
+/* One question on a screen: all of a phone, a panel of one height on anything wider. */
+.ask-questions {
+  width: min(calc(100vw - 2rem), 560px);
+}
+@media (max-width: 639px) {
+  .ask-questions {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+}
 .ask-prompt[open] {
   animation: askIn 0.2s var(--ease-crux) both;
 }

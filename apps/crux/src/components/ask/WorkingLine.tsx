@@ -5,10 +5,12 @@ import { ChevronDown } from "lucide-react";
 import { ComfHuttMark } from "@/components/brand/ComfHuttMark";
 import type { AnswerSource } from "@/lib/ask/answers";
 import { sourceText } from "@/lib/ask/answers";
+import type { Effort } from "@/lib/ask/effort";
 import { useWords } from "@/lib/ask/words";
 import { cn } from "@/lib/utils";
 
-const QUIET_MS = 8000;
+/** After this long on one step, the line says that this is no fault. A deeper answer may take longer before it does. */
+const QUIET_MS: Record<Effort, number> = { instant: 8000, medium: 14_000, high: 10_000 };
 const ROW = "flex min-h-11 items-center gap-2.5 text-[15px] leading-6";
 const Mark = ({ working }: { working: boolean }) => (
   <span aria-hidden className={cn("flex h-5 w-5 shrink-0 items-center justify-center text-crux-green-dark", working && "ask-mark")}><ComfHuttMark className="h-4 w-4" /></span>
@@ -18,19 +20,19 @@ const Mark = ({ working }: { working: boolean }) => (
  * What CRUX is doing right now, in the service's own words. Each step takes the place of the one before in the
  * same row, so nothing below it moves. A screen reader hears it from the page's one status region instead.
  */
-export function WorkingLine({ step }: { step: string | undefined }) {
+export function WorkingLine({ step, effort = "instant" }: { step: string | undefined; effort?: Effort }) {
   const [quietFor, setQuietFor] = useState<string | null>(null);
   const t = useWords();
   const text = step ?? t.answer.asking;
   useEffect(() => {
-    const timer = setTimeout(() => setQuietFor(text), QUIET_MS);
+    const timer = setTimeout(() => setQuietFor(text), QUIET_MS[effort]);
     return () => clearTimeout(timer);
-  }, [text]);
+  }, [text, effort]);
   const late = quietFor === text;
   return (
     <div aria-hidden className={ROW} data-testid="working-line">
       <Mark working />
-      <span key={late ? `${text} late` : text} className="ask-in min-w-0 break-words"><span className="ask-sweep">{late ? t.answer.takingLonger({ step: text }) : text}</span></span>
+      <span key={late ? `${text} late` : text} className="ask-in min-w-0 break-words"><span className="ask-sweep">{late ? (effort === "high" ? t.answer.fullAnswer : t.answer.takingLonger)({ step: text }) : text}</span></span>
     </div>
   );
 }
@@ -47,14 +49,14 @@ const PAUSE_MS = 700;
  * Under an answer that is still being written. A new step shows at once; a pause with no step says that more is
  * coming. The row keeps its height throughout, so the words above it never move and never look finished.
  */
-export function StillWorking({ step, arrived, thinking }: { step: string | null; arrived: number; thinking: boolean }) {
+export function StillWorking({ step, arrived, thinking, effort }: { step: string | null; arrived: number; thinking: boolean; effort: Effort }) {
   const t = useWords();
   const [pausedAt, setPausedAt] = useState(-1);
   useEffect(() => {
     const timer = setTimeout(() => setPausedAt(arrived), PAUSE_MS);
     return () => clearTimeout(timer);
   }, [arrived]);
-  return <div className="mt-2 min-h-11">{(step !== null || pausedAt === arrived) && (thinking ? <WorkingLine step={step ?? t.answer.stillWriting} /> : <Waiting text={t.answer.stillWriting} />)}</div>;
+  return <div className="mt-2 min-h-11">{(step !== null || pausedAt === arrived) && (thinking ? <WorkingLine step={step ?? t.answer.stillWriting} effort={effort} /> : <Waiting text={t.answer.stillWriting} />)}</div>;
 }
 
 /** The same row once the answer has begun: closed, quiet, and there for anyone who wants to see the work. */
