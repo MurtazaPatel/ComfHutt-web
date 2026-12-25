@@ -1,7 +1,7 @@
 "use client";
 
 import { useSignUp } from "@clerk/nextjs/legacy";
-import { useAuth } from "@clerk/nextjs";
+import { useAuth, useClerk } from "@clerk/nextjs";
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -14,13 +14,18 @@ import AuthErrorBanner from "@/components/auth/AuthErrorBanner";
 import Link from "next/link";
 import { DEFAULT_RETURN, returnPathFrom, withReturn } from "@/lib/auth/return-path";
 import { withUsername, type SignUpAttempt } from "@/lib/auth/finish-sign-up";
+import { askWhoIsSignedIn, openSession } from "@/lib/auth/open-session";
 import { useAuthReturn } from "@/components/auth/useAuthReturn";
+
+/** A full page load, so the session cookie is written before the server looks at who is there. */
+const goOn = () => { window.location.href = returnPathFrom(window.location.search) ?? DEFAULT_RETURN; };
 
 type Screen = "form" | "verify-email";
 
 export default function SignUpForm() {
   const { isLoaded, signUp, setActive } = useSignUp();
   const { isSignedIn } = useAuth();
+  const clerk = useClerk();
   const reduceMotion = useReducedMotion();
   const { returnTo, reason, stopped } = useAuthReturn();
 
@@ -38,7 +43,7 @@ export default function SignUpForm() {
 
   useEffect(() => {
     if (isLoaded && isSignedIn) {
-      window.location.href = returnPathFrom(window.location.search) ?? DEFAULT_RETURN;
+      goOn();
     }
   }, [isLoaded, isSignedIn]);
 
@@ -59,13 +64,8 @@ export default function SignUpForm() {
 
     if (current.status === "complete") {
       const sessionId = current.createdSessionId;
-      if (sessionId && setActive) {
-        await setActive({ session: sessionId });
-      }
-      // Full page navigation ensures the session cookie is written before the
-      // middleware runs on /dashboard.
-      window.location.href = returnPathFrom(window.location.search) ?? DEFAULT_RETURN;
-      return;
+      if (sessionId && setActive) await openSession(setActive, sessionId);
+      return goOn();
     }
 
     // Still not complete — surface exactly what Clerk is waiting on rather than
@@ -85,6 +85,16 @@ export default function SignUpForm() {
           }). Please try again${GOOGLE_SIGN_IN_ENABLED ? " or use “Continue with Google”" : ""}.`,
       variant: "error",
     });
+  };
+
+  /**
+   * A reply can be lost after the account was made. So before an error is shown the service is asked who is signed in.
+   * True when the person is on their way.
+   */
+  const alreadyIn = async (): Promise<boolean> => {
+    if (await askWhoIsSignedIn(clerk, []) !== "yes") return false;
+    goOn();
+    return true;
   };
 
   if (!isLoaded) {
@@ -129,6 +139,7 @@ export default function SignUpForm() {
         await handleEmailVerification();
       }
     } catch (err: unknown) {
+      if (await alreadyIn()) return;
       const error = err as { errors?: { message: string }[] };
       const msg =
         error?.errors?.[0]?.message ||
@@ -176,11 +187,16 @@ export default function SignUpForm() {
     setIsSubmitting(true);
 
     try {
-      const attempt = await signUp.attemptEmailAddressVerification({
-        code: code.trim(),
-      });
+      const attempt = await signUp
+        .attemptEmailAddressVerification({ code: code.trim() })
+        .catch((error: { errors?: { code?: string }[] }) => {
+          // The code was accepted before, and only the reply was lost. What is left can still be finished.
+          if (error?.errors?.[0]?.code === "verification_already_verified") return signUp.reload();
+          throw error;
+        });
       await completeSignUp(attempt);
     } catch (err: unknown) {
+      if (await alreadyIn()) return;
       const error = err as { errors?: { message: string }[] };
       setBanner({
         message:

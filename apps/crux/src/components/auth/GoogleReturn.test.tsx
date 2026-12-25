@@ -1,6 +1,6 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import GoogleReturn from "./GoogleReturn";
 import SignInForm from "./SignInForm";
 import SignUpForm from "./SignUpForm";
@@ -9,13 +9,19 @@ import { WordsContext } from "@/lib/ask/words";
 import { en } from "@/lib/ask/words/en";
 
 const callback = vi.fn();
-const attempt = { status: "missing_requirements", missingFields: [] as string[], emailAddress: "demo.person@example.com", createdSessionId: null as string | null, update: vi.fn() };
-const setActive = vi.fn(async () => {});
+const attempt = { status: "missing_requirements", missingFields: [] as string[], emailAddress: "demo.person@example.com", createdSessionId: null as string | null, update: vi.fn(), create: vi.fn(), reload: vi.fn(), prepareEmailAddressVerification: vi.fn(), attemptEmailAddressVerification: vi.fn() };
+const setActive = vi.fn<(options: { session: string }) => Promise<void>>(async () => {});
 const toGoogle = vi.fn(async (options: { redirectUrl: string; redirectUrlComplete: string }) => { void options; });
 const signIn = { authenticateWithRedirect: toGoogle };
+/** What the service itself says when it is asked who is signed in. */
+const reload = vi.fn<() => Promise<{ sessions: { status: string }[] }>>();
+const nobody = { sessions: [] }, someone = { sessions: [{ status: "active" }] };
+const clerk = { client: { reload } };
+/** The service is asked three times, about two seconds in all, before anyone reads that there is no account. */
+const asked = { timeout: 4_000 };
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
-vi.mock("@clerk/nextjs", () => ({ AuthenticateWithRedirectCallback: (props: unknown) => { callback(props); return null; }, useAuth: () => ({ isSignedIn: false }) }));
+vi.mock("@clerk/nextjs", () => ({ AuthenticateWithRedirectCallback: (props: unknown) => { callback(props); return null; }, useAuth: () => ({ isSignedIn: false }), useClerk: () => clerk }));
 vi.mock("@clerk/nextjs/legacy", () => ({ useSignUp: () => ({ isLoaded: true, signUp: attempt, setActive }), useSignIn: () => ({ isLoaded: true, signIn, setActive }) }));
 
 const at = (address: string) => window.history.replaceState(null, "", address);
@@ -28,7 +34,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   attempt.update.mockReset();
   attempt.missingFields = [];
+  setActive.mockReset().mockResolvedValue();
+  reload.mockReset().mockResolvedValue(nobody);
 });
+afterEach(() => { vi.useRealTimers(); });
 
 describe("coming back from Google", () => {
   const replace = vi.fn();
@@ -75,7 +84,7 @@ describe("coming back from Google", () => {
     attempt.missingFields = ["username"];
     attempt.update.mockRejectedValue(error);
     render(<GoogleReturn search="step=finish" />);
-    expect(await screen.findByRole("heading", { name: "Your account is not ready yet" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your account is not ready yet" }, asked)).toBeInTheDocument();
     expect(attempt.update).toHaveBeenCalledTimes(times);
     expect(replace).not.toHaveBeenCalled();
   });
@@ -83,7 +92,88 @@ describe("coming back from Google", () => {
   it("says so, with a way on, when the account cannot be finished", async () => {
     attempt.missingFields = ["phone_number"];
     render(<GoogleReturn search="step=finish&return_to=%2Fask" />);
-    expect(await screen.findByRole("link", { name: "Create an account" })).toHaveAttribute("href", "/signup?return_to=%2Fask");
+    expect(await screen.findByRole("link", { name: "Create an account" }, asked)).toHaveAttribute("href", "/signup?return_to=%2Fask");
+    expect(replace).not.toHaveBeenCalled();
+  });
+
+  const finish = async () => { vi.useFakeTimers(); render(<GoogleReturn search="step=finish&return_to=%2Fask" />); await act(() => vi.advanceTimersByTimeAsync(40_000)); };
+  const heading = () => screen.getByRole("heading").textContent;
+
+  it("goes on when the page runs again after everything was done", async () => {
+    // The sign-up is gone from memory by then: a new, empty one is in its place.
+    reload.mockResolvedValue(someone);
+    await finish();
+    expect(replace).toHaveBeenCalledExactlyOnceWith("/ask");
+    expect(attempt.update).not.toHaveBeenCalled();
+    expect(heading()).toBe("Signing you in");
+  });
+
+  it.each([["fails", () => Promise.reject(new Error("DEMO"))], ["never answers", () => new Promise<void>(() => {})]])("goes on when the account is made and opening it here %s", async (_, answer) => {
+    attempt.missingFields = ["username"];
+    attempt.update.mockResolvedValue({ status: "complete", createdSessionId: "session_demo" });
+    setActive.mockImplementation(answer);
+    await finish();
+    expect(replace).toHaveBeenCalledExactlyOnceWith("/ask");
+    expect(heading()).toBe("Signing you in");
+  });
+
+  it("goes on when the account is made and only the reply is lost", async () => {
+    attempt.missingFields = ["username"];
+    attempt.update.mockRejectedValue(new TypeError("Failed to fetch"));
+    reload.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValue(someone);
+    await finish();
+    expect(replace).toHaveBeenCalledExactlyOnceWith("/ask");
+    expect(attempt.update).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends the request again when it never arrived", async () => {
+    attempt.missingFields = ["username"];
+    attempt.update.mockRejectedValueOnce(new TypeError("Failed to fetch")).mockResolvedValue({ status: "complete", createdSessionId: "session_demo" });
+    await finish();
+    expect(replace).toHaveBeenCalledExactlyOnceWith("/ask");
+  });
+
+  it("keeps waiting on a slow network, and says nothing is wrong meanwhile", async () => {
+    vi.useFakeTimers();
+    attempt.missingFields = ["username"];
+    attempt.update.mockImplementation(() => new Promise((resolve) => { setTimeout(() => resolve({ status: "complete", createdSessionId: "session_demo" }), 25_000); }));
+    render(<GoogleReturn search="step=finish&return_to=%2Fask" />);
+    await act(() => vi.advanceTimersByTimeAsync(24_000));
+    expect(heading()).toBe("Signing you in");
+    expect(replace).not.toHaveBeenCalled();
+    await act(() => vi.advanceTimersByTimeAsync(2_000));
+    expect(replace).toHaveBeenCalledExactlyOnceWith("/ask");
+  });
+
+  it("never says that there is no account when the service cannot be reached", async () => {
+    reload.mockRejectedValue(new TypeError("Failed to fetch"));
+    await finish();
+    expect(heading()).toBe("We could not reach the sign-in service");
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+  });
+
+  it("asks for the email sign-in when the address belongs to someone already", async () => {
+    attempt.missingFields = ["username"];
+    attempt.update.mockRejectedValue({ errors: [{ code: "form_identifier_exists", meta: { paramName: "email_address" } }] });
+    await finish();
+    expect(heading()).toBe("You already have an account");
+  });
+
+  it("goes on when the service's own step has nothing left to do, as after the Back button", async () => {
+    vi.useFakeTimers();
+    reload.mockResolvedValue(someone);
+    render(<GoogleReturn search="return_to=%2Fask" />);
+    await act(() => vi.advanceTimersByTimeAsync(4_500));
+    expect(replace).toHaveBeenCalledExactlyOnceWith("/ask");
+  });
+
+  it("gives the service's own step half a minute before it says that nobody is signed in", async () => {
+    vi.useFakeTimers();
+    render(<GoogleReturn search="return_to=%2Fask" />);
+    await act(() => vi.advanceTimersByTimeAsync(30_000));
+    expect(heading()).toBe("Signing you in");
+    await act(() => vi.advanceTimersByTimeAsync(3_000));
+    expect(heading()).toBe("Your account is not ready yet");
     expect(replace).not.toHaveBeenCalled();
   });
 
@@ -97,6 +187,68 @@ describe("coming back from Google", () => {
     expect(screen.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/signin?return_to=%2Fask");
     expect(callback).not.toHaveBeenCalled();
     expect(attempt.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("making an account with an email", () => {
+  const done = { status: "complete", createdSessionId: "session_demo" };
+  const href = vi.fn();
+  beforeEach(() => {
+    at("/signup?return_to=%2Fask");
+    const { search, origin, href: here } = window.location;
+    vi.stubGlobal("location", { search, origin, get href() { return here; }, set href(to: string) { href(to); } });
+    attempt.create.mockReset().mockResolvedValue({ status: "missing_requirements" });
+    attempt.attemptEmailAddressVerification.mockReset().mockResolvedValue(done);
+    return () => { vi.unstubAllGlobals(); };
+  });
+  const fill = async () => {
+    render(<SignUpForm />);
+    await userEvent.type(screen.getByLabelText("Full name"), "Demo Person");
+    await userEvent.type(screen.getByLabelText("Email"), "demo@example.com");
+    await userEvent.type(screen.getByLabelText("Password"), "demo-only-1");
+    await userEvent.click(screen.getByRole("button", { name: "Create account" }));
+  };
+  const verify = async () => {
+    await fill();
+    await userEvent.type(await screen.findByLabelText("Verification code"), "123456");
+    await userEvent.click(screen.getByRole("button", { name: "Verify email" }));
+  };
+
+  it("goes on after the code", async () => {
+    await verify();
+    await waitFor(() => expect(href).toHaveBeenCalledExactlyOnceWith("/ask"));
+  });
+
+  it("goes on when the account is made and opening it here fails", async () => {
+    setActive.mockRejectedValue(new Error("DEMO"));
+    await verify();
+    await waitFor(() => expect(href).toHaveBeenCalledExactlyOnceWith("/ask"));
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("goes on when only the reply is lost", async () => {
+    attempt.attemptEmailAddressVerification.mockRejectedValue(new TypeError("Failed to fetch"));
+    reload.mockResolvedValue(someone);
+    await verify();
+    await waitFor(() => expect(href).toHaveBeenCalledExactlyOnceWith("/ask"));
+  });
+
+  it("finishes when the code was accepted before", async () => {
+    attempt.attemptEmailAddressVerification.mockRejectedValue({ errors: [{ code: "verification_already_verified", message: "DEMO" }] });
+    attempt.reload.mockResolvedValue({ status: "missing_requirements", missingFields: ["username"], update: async () => done });
+    await verify();
+    await waitFor(() => expect(href).toHaveBeenCalledExactlyOnceWith("/ask"));
+  });
+
+  it("shows a wrong code, and an address that is already used, as before", async () => {
+    attempt.attemptEmailAddressVerification.mockRejectedValue({ errors: [{ code: "form_code_incorrect", message: "Incorrect code" }] });
+    await verify();
+    expect(await screen.findByText("Incorrect code")).toBeInTheDocument();
+    cleanup();
+    attempt.create.mockRejectedValue({ errors: [{ code: "form_identifier_exists", message: "That email address is taken." }] });
+    await fill();
+    expect(await screen.findByText("That email address is taken.")).toBeInTheDocument();
+    expect(href).not.toHaveBeenCalled();
   });
 });
 

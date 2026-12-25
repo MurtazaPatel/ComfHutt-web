@@ -96,3 +96,9 @@ Context: GCP project `comfhutt-backend` suspended 2026-09-21; see `GCP_DEPENDENC
 - **D38 — Form 3 gate fetch: APPROVED** tonight off-peak, 5 projects × 3 GujRERA requests, usual limits; measure the wired reader on the scanned Form 3s (≥ 95 % numeric exact, 0 invented). On failure [ASK] with the misses; keep the reader wired meanwhile.
 - **D39 — Phase 1 close-out:** merge `migration/azure` → `main` in ALL repos via PRs, PRE-APPROVED when CI is green (rollback revision noted first). Report the 3 prod grades (modules, confidence, time, cost). Write `PHASE1_DONE.md`.
 - **D40 — Phase 2 order:** B1 project-first geocoding (RERA name/registration → RERA coordinates + name; Azure Maps only for plain addresses; page always shows the RERA project name) → B2 background re-crawl pilot (50 projects, off-peak, batch 0.6 req/s, combined cap 1.0, CRUXBot UA, CAPTCHA off, resumable, kill switch, CGM-used documents only, nightly vision cap $20 hard stop, nightly log; [ASK] before the full run) + B4 Azure credits tracker (daily ≥ $1 per counted service, email alert) in parallel → B3 Lens rebuild on `generate()` with tools behind a flag ([ASK] before prod). B5: ask for Mappls/Ola accounts only if plain-address rejection stays > 20 % after B1.
+
+---
+
+## Google sign-in asks before it says no — 2026-12-25
+
+**Decided by:** Session 2 of the next version (plan approved by the founder). `/signin/google` and the email sign-up ask the sign-in service who is signed in before any message that an account is missing. A failure to open a session is not a failure to have one. Why and evidence: `docs/next/SIGNIN-REPORT.md`.
