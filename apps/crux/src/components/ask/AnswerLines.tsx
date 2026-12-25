@@ -6,6 +6,7 @@ import type { AgentStatement } from "@/lib/ask/agent";
 import { layOut, type AnswerTable, type Block, type WebSource } from "@/lib/ask/answer-format";
 import { sourceText, type AnswerSource } from "@/lib/ask/answers";
 import { useWords } from "@/lib/ask/words";
+import { answerWordsFor, type AnswerWords } from "@/lib/ask/words/answer-words";
 import { cn } from "@/lib/utils";
 
 /** Words appear at a quick reading pace. */
@@ -96,8 +97,7 @@ function WebLink({ source }: { source: WebSource }) {
 /** Parts about the reader, or that give them something to do or to ask. One note under the answer speaks for all their lines. */
 export const ACTS: ReadonlySet<string> = new Set(["for_you", "ask_builder", "papers", "next"]);
 
-function Statement({ statement, all, pace, apart }: { statement: AgentStatement; all: AnswerSource[]; pace: Pace | null; apart: boolean }) {
-  const t = useWords();
+function Statement({ statement, all, pace, apart, said }: { statement: AgentStatement; all: AnswerSource[]; pace: Pace | null; apart: boolean; said: AnswerWords }) {
   const { text, kind, section, sources, web } = statement;
   // Set once, when the line arrives: it starts as the line before it finishes, never long after.
   const [from] = useState(() => pace?.(text) ?? 0);
@@ -105,25 +105,24 @@ function Statement({ statement, all, pace, apart }: { statement: AgentStatement;
   // General words set apart already have their own line above them that says so.
   const label = apart ? null : statement.label;
   // A line that rests on no record says so itself, so it is never taken for one.
-  const nature = apart || (section && ACTS.has(section)) ? null : kind === "general" ? t.answer.generalMark : kind === "view" && section !== "expert" ? t.answer.viewMark : null;
+  const nature = apart || (section && ACTS.has(section)) ? null : kind === "general" ? said.generalMark : kind === "view" && section !== "expert" ? said.viewMark : null;
   return (
     <Sourced sources={sources} all={all} delay={delay} inline>
       {label && <strong className={cn("font-semibold", pace && "ask-word")} style={pace ? { animationDelay: `${from}ms` } : undefined}>{label}: </strong>}
       <Words text={text} moving={pace !== null} from={from} />
       {nature && <span className="ml-1.5 whitespace-nowrap text-[13px] text-crux-text-secondary">({nature})</span>}
       {web.map((source) => <WebLink key={source.url} source={source} />)}
-      {(kind === "record" || kind === "web") && sources.length + web.length === 0 && <span className="ml-1.5 text-[13px] text-crux-text-secondary">{t.answer.sourceMissing}</span>}
+      {(kind === "record" || kind === "web") && sources.length + web.length === 0 && <span className="ml-1.5 text-[13px] text-crux-text-secondary">{said.sourceMissing}</span>}
     </Sourced>
   );
 }
 
 /** Wider than a phone, it moves sideways inside itself. The page never does. */
-function Table({ table }: { table: AnswerTable }) {
-  const t = useWords();
+function Table({ table, said }: { table: AnswerTable; said: AnswerWords }) {
   const [corner, ...columns] = table.columns;
   const cell = "border-b border-crux-line py-2.5 pr-4 text-left align-top";
   return (
-    <div role="region" tabIndex={0} aria-label={t.answer.sections.compare} className="overflow-x-auto overscroll-x-contain">
+    <div role="region" tabIndex={0} aria-label={said.sections.compare} className="overflow-x-auto overscroll-x-contain">
       <table className="w-full border-collapse text-[15px] leading-6">
         <thead><tr>
           <th scope="col" className={cn(cell, "sticky left-0 z-10 min-w-24 bg-white font-medium text-crux-text-secondary")}>{corner}</th>
@@ -132,7 +131,7 @@ function Table({ table }: { table: AnswerTable }) {
         <tbody>{table.rows.map(([name, ...cells], row) => (
           <tr key={row}>
             <th scope="row" className={cn(cell, "sticky left-0 z-10 min-w-24 break-words bg-white font-medium text-crux-text-secondary")}>{name}</th>
-            {cells.map((value, index) => <td key={index} className={cn(cell, "min-w-40 break-words")}>{value || <span className="text-crux-text-secondary">{t.answer.emptyCell}</span>}</td>)}
+            {cells.map((value, index) => <td key={index} className={cn(cell, "min-w-40 break-words")}>{value || <span className="text-crux-text-secondary">{said.emptyCell}</span>}</td>)}
           </tr>
         ))}</tbody>
       </table>
@@ -140,12 +139,12 @@ function Table({ table }: { table: AnswerTable }) {
   );
 }
 
-function Lines({ block, all, pace, name }: { block: Block<AgentStatement>; all: AnswerSource[]; pace: Pace | null; name: string | null }) {
+function Lines({ block, all, pace, name, said }: { block: Block<AgentStatement>; all: AnswerSource[]; pace: Pace | null; name: string | null; said: AnswerWords }) {
   // The name has just been given, so the line need not begin with it again.
   const own = (line: AgentStatement, index: number) => (index === 0 && name && line.text.startsWith(`${name}: `) ? { ...line, text: line.text.slice(name.length + 2) } : line);
   const [first] = block.lines;
-  if (first?.table) return <Sourced sources={first.sources} all={all} delay={null} inline={false}><Table table={first.table} /></Sourced>;
-  const items = block.lines.map((line, index) => ({ key: block.from + index, line: <Statement statement={own(line, index)} all={all} pace={pace} apart={block.apart} /> }));
+  if (first?.table) return <Sourced sources={first.sources} all={all} delay={null} inline={false}><Table table={first.table} said={said} /></Sourced>;
+  const items = block.lines.map((line, index) => ({ key: block.from + index, line: <Statement statement={own(line, index)} all={all} pace={pace} apart={block.apart} said={said} /> }));
   if (block.format === "bullet") return <ul className="list-disc space-y-2 pl-5 marker:text-crux-text-muted">{items.map(({ key, line }) => <li key={key} className="pl-1">{line}</li>)}</ul>;
   if (block.format === "step") return <ol start={block.start} className="list-decimal space-y-2 pl-6 marker:font-medium marker:tabular-nums marker:text-crux-text-secondary">{items.map(({ key, line }) => <li key={key} className="pl-1">{line}</li>)}</ol>;
   return <div className="space-y-3">{items.map(({ key, line }) => <div key={key}>{line}</div>)}</div>;
@@ -153,18 +152,18 @@ function Lines({ block, all, pace, name }: { block: Block<AgentStatement>; all: 
 
 /** The lines of an answer under their headings. More lines only ever add to the end. */
 export function AnswerLines({ statements, all, focus, nameOf, pace }: { statements: AgentStatement[]; all: AnswerSource[]; focus: string | null; nameOf: (id: string) => string | null; pace: Pace | null }) {
-  const t = useWords();
+  const said = answerWordsFor(statements, useWords());
   const blocks = layOut(statements, focus);
   return blocks.map((block, index) => {
     const name = block.project && nameOf(block.project);
     const Name = block.heading ? "h4" : "h3";
     return (
       <div key={block.from} className={cn(index > 0 && (block.heading ? "pt-3.5" : name ? "pt-2" : ""), block.apart && "border-l-2 border-dashed border-crux-text-muted pl-4")}>
-        {block.heading && <h3 className="mb-2 text-[17px] font-semibold leading-6">{t.answer.sections[block.heading]}</h3>}
-        {block.heading === "expert" && <p className="-mt-1 mb-2 text-[13px] leading-5 text-crux-text-secondary">{t.answer.viewNote}</p>}
+        {block.heading && <h3 className="mb-2 text-[17px] font-semibold leading-6">{said.sections[block.heading]}</h3>}
+        {block.heading === "expert" && <p className="-mt-1 mb-2 text-[13px] leading-5 text-crux-text-secondary">{said.viewNote}</p>}
         {name && <Name className="mb-1 text-[16px] font-semibold">{name}</Name>}
-        {block.apart && !blocks[index - 1]?.apart && <p className="text-[13px] font-medium leading-6 text-crux-text-secondary">{t.answer.general}</p>}
-        <Lines block={block} all={all} pace={pace} name={name} />
+        {block.apart && !blocks[index - 1]?.apart && <p className="text-[13px] font-medium leading-6 text-crux-text-secondary">{said.general}</p>}
+        <Lines block={block} all={all} pace={pace} name={name} said={said} />
       </div>
     );
   });

@@ -42,7 +42,7 @@ describe("asking the answering service", () => {
     fetchMock.mockResolvedValue(stream([DONE]));
     await ask({ effort: "medium" });
     const [url, init] = fetchMock.mock.calls[0]!;
-    expect(url).toBe("/api/cgm21/public/ask");
+    expect(url).toBe("/api/cgm21/public/ask?v=2");
     expect(init).toMatchObject({ method: "POST", credentials: "omit", cache: "no-store" });
     expect(JSON.parse(String(init?.body))).toEqual({ message: "DEMO question", project_id: "1", thread: "sealed-token", lang: "en" });
     fetchMock.mockResolvedValue(stream([DONE]));

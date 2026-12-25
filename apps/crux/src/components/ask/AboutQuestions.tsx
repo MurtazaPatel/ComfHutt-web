@@ -73,7 +73,7 @@ export function AboutQuestions({ store, about, only, onClose }: {
           <h2 ref={heading} id={title} tabIndex={-1} className="t-h3 break-words text-crux-text-primary outline-none">{words.ask}</h2>
           {step === 0 && !only && <p className="mt-2 text-[15px] leading-6 text-crux-text-secondary">{t.about.lead}</p>}
           {many && <p className="mt-2 text-[15px] leading-6 text-crux-text-secondary">{t.about.upTo({ count: MOST[key] })}</p>}
-          <div role="group" aria-labelledby={title} className={last && !only ? "mt-4 space-y-1.5" : "mt-5 space-y-2.5"}>
+          <div role="group" aria-labelledby={title} className={cn(last && !only ? "mt-4" : "mt-5", key === "budget" ? "grid grid-cols-2 gap-2" : last && !only ? "space-y-1.5" : "space-y-2.5")}>
             {QUESTIONS[key].map((choice) => {
               const on = chosen.includes(choice);
               return (

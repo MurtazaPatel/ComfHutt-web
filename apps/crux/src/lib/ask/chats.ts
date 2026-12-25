@@ -191,7 +191,8 @@ function createStore(accountId: string): ChatStore & { close: () => void } {
       return true;
     },
     read: async (id, words) => {
-      const answer = await call(accountId, "GET", `/${id}`);
+      // v=2 asks for the answer parts of each saved line. An older server ignores it.
+      const answer = await call(accountId, "GET", `/${id}?v=2`);
       if (closed) return { ok: false, gone: false };
       if (!answer.ok) { if (answer.gone) without(id); return answer; }
       const [row] = readRow(answer.value);

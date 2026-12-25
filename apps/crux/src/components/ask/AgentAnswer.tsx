@@ -10,8 +10,9 @@ import type { Effort } from "@/lib/ask/effort";
 import { closestQuestion, buildAnswer, explainCheck, questionsFor, type QuestionId } from "@/lib/ask/answers";
 import { readIntent } from "@/lib/ask/intent";
 import { isTrial } from "@/lib/ask/trial";
-import { GUJARATI_OFFER, isGujarati } from "@/lib/ask/language";
+import { GUJARATI_OFFER, isGujarati, tagOf } from "@/lib/ask/language";
 import { useWords } from "@/lib/ask/words";
+import { answerWordsFor } from "@/lib/ask/words/answer-words";
 import type { Wait, Words as Language } from "@/lib/ask/words/en";
 import type { GradePayload } from "@/lib/fg1/types";
 import { cn } from "@/lib/utils";
@@ -117,6 +118,9 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
   const [live] = useState(() => phase === "working");
   const working = phase === "working";
   const all = uniqueSources(statements);
+  // The answer may be in another language than the screen. It is marked, so it is read out and drawn rightly.
+  const said = answerWordsFor(statements, t);
+  const lang = said.lang === tagOf(t) ? undefined : said.lang;
 
   const [pace] = useState(newPace);
   /** The AI has said that it is at work. What only repeats the record is simply there. */
@@ -139,7 +143,7 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
 
       {claims.length > 0 && <ClaimsView claims={claims} finished={!working} />}
 
-      <div aria-live={live && latest ? "polite" : "off"} aria-relevant="additions" className={cn("space-y-3.5", claims.length > 0 && statements.length > 0 && "mt-6")}>
+      <div lang={lang} aria-live={live && latest ? "polite" : "off"} aria-relevant="additions" className={cn("space-y-3.5", claims.length > 0 && statements.length > 0 && "mt-6")}>
         <AnswerLines statements={statements} all={all} focus={reply.ask.project?.id ?? null} nameOf={nameOf} pace={live && latest && thinking ? pace : null} />
       </div>
 
@@ -159,7 +163,7 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
       )}
 
       {settled && reply.unread && <p className="mt-3 text-[14px] leading-6 text-crux-text-secondary">{t.answer.partMissing}</p>}
-      {settled && statements.some(({ section, sources }) => section && ACTS.has(section) && sources.length === 0) && <p className="mt-4 text-[13px] leading-5 text-crux-text-secondary">{t.answer.unnumbered}</p>}
+      {settled && statements.some(({ section, sources }) => section && ACTS.has(section) && sources.length === 0) && <p lang={lang} className="mt-4 text-[13px] leading-5 text-crux-text-secondary">{said.unnumbered}</p>}
       {settled && trial && <p className="mt-4 text-[13px] leading-5 text-crux-text-secondary">{t.trial.canChange}</p>}
 
       {settled && elsewhere.length > 0 && (

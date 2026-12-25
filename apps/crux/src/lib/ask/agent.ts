@@ -301,7 +301,8 @@ export async function askAgent(request: AgentRequest, options: { signal: AbortSi
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   try {
     const { quote, need, mode, effort, lang, visitor, replaces, token } = request;
-    const response = await fetch(publicApiEndpoint("/ask"), {
+    // v=2 asks for the answer parts: views, tables and internet lines. An older server ignores it.
+    const response = await fetch(publicApiEndpoint("/ask?v=2"), {
       method: "POST",
       headers: { "content-type": "application/json", accept: "text/event-stream", ...(token ? { authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({

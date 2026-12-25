@@ -1,3 +1,6 @@
+import { ANSWER_WORDS } from "./answer-words";
+import { WISH_WORDS } from "./wish-words";
+
 /**
  * EVERY word the chat and its project card say, in English.
  *
@@ -211,28 +214,8 @@ export const en = {
     lookedAt: ({ count }: { count: number }) => `Looked at ${count} ${count === 1 ? "record" : "records"}`,
     whatItDid: "What CRUX did",
     recordsUsed: "Records used in this answer",
-    general: "General information, not from CRUX records",
-    sourceMissing: "(source not given)",
-    /** The parts of a longer answer. The service only names the part. */
-    sections: {
-      record: "What the record shows",
-      expert: "How an expert reads it",
-      for_you: "What it means for you",
-      compare: "Side by side",
-      unknown: "Still unknown",
-      ask_builder: "Questions for the builder",
-      papers: "Papers to ask for",
-      next: "What to do next",
-      web: "From the internet, not part of the CRUX grade",
-    },
-    /** Under “How an expert reads it”. */
-    viewNote: "CRUX’s reading of the record, not a record itself.",
-    /** In brackets after a line. */
-    viewMark: "CRUX’s reading",
-    generalMark: "general information",
-    unnumbered: "Lines without a number are general information or CRUX’s reading, not records.",
+    ...ANSWER_WORDS.en,
     webSeen: ({ date }: { date: string }) => `Seen on ${date}.`,
-    emptyCell: "Not given",
     stopped: "Stopped here.",
     stoppedEarly: "Stopped before an answer arrived.",
     unavailable: "CRUX could not give a checked answer to this just now.",
@@ -845,7 +828,7 @@ export const en = {
     close: "Close",
     lead: "Five taps, about a minute. CRUX then starts with what matters to you.",
     upTo: ({ count }: { count: number }) => `Choose up to ${count}.`,
-    use: "CRUX uses your answers to choose what comes first, how much to explain and which examples fit. They never change a grade or hide a finding. It also keeps short notes from your saved chats. You can see, change, delete or switch off all of this in Settings.",
+    use: "CRUX uses this, and short notes from your saved chats, to fit its answers to you. It never changes a grade or hides a finding. See, change or delete it in Settings.",
     share: "Also use my answers and home wishes, without my name, to make CRUX better.",
     shareHow: "Only counted together with other people’s, in groups of 10 or more.",
     failed: "That could not be saved. Please try again.",
@@ -892,11 +875,7 @@ export const en = {
       who_lives: "Who will live there", need: "What the home is for", budget_band: "Budget", loan: "Loan", timing: "Timing", stage: "Where you are", worry: "A worry",
       must_have: "Must have", dealbreaker: "Would stop you", project_interest: "A project you looked at", told_by_builder: "Told to you by a builder or broker, not checked", home_wish: "A wish for the home",
     },
-    /** Something wanted in or near the home. Never what the person is, and never what a project has. */
-    wishes: {
-      vastu: "Wants a home that follows vastu", pooja_room: "Wants a pooja or prayer room", vegetarian_society: "Wants a vegetarian society", hospital_nearby: "Wants a hospital nearby", step_free: "Wants a lift or a ramp",
-      temple: "Wants a temple nearby", derasar: "Wants a derasar nearby", mosque: "Wants a mosque nearby", church: "Wants a church nearby", gurdwara: "Wants a gurdwara nearby", other: "Wants a place of worship nearby",
-    },
+    wishes: WISH_WORDS.en,
     removeAll: "Delete all of this",
     removeAllTitle: "Delete all your answers and notes?",
     removeAllBody: "They are deleted from your account, on every device. They cannot be brought back. Your chats stay.",

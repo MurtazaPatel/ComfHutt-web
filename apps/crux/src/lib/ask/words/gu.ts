@@ -3,7 +3,9 @@
  * Everyday Ahmedabad wording: words people say in English (flat, builder, agreement) are kept, in Gujarati letters.
  * The founder checks these texts. Do not reword one without telling them.
  */
+import { ANSWER_WORDS } from "./answer-words";
 import type { Wait, Words } from "./en";
+import { WISH_WORDS } from "./wish-words";
 
 const wait = (time: Wait): string => {
   if (!time) return "થોડી વારમાં ફરી પ્રયત્ન કરો.";
@@ -182,25 +184,8 @@ export const gu: Words = {
     lookedAt: ({ count }) => `${count} રેકોર્ડ જોયા`,
     whatItDid: "CRUXએ શું કર્યું",
     recordsUsed: "આ જવાબમાં વપરાયેલા રેકોર્ડ",
-    general: "સામાન્ય માહિતી, CRUXના રેકોર્ડમાંથી નહીં",
-    sourceMissing: "(સ્ત્રોત આપેલો નથી)",
-    sections: {
-      record: "રેકોર્ડ શું બતાવે છે",
-      expert: "નિષ્ણાત આને કેવી રીતે વાંચે",
-      for_you: "તમારા માટે આનો અર્થ",
-      compare: "સાથે સાથે સરખામણી",
-      unknown: "હજી શું ખબર નથી",
-      ask_builder: "બિલ્ડરને પૂછવાના પ્રશ્નો",
-      papers: "માંગવાના કાગળો",
-      next: "હવે શું કરવું",
-      web: "ઇન્ટરનેટ પરથી, CRUX ગ્રેડનો ભાગ નથી",
-    },
-    viewNote: "આ રેકોર્ડ વિશે CRUXની સમજ છે, પોતે રેકોર્ડ નથી.",
-    viewMark: "CRUXની સમજ",
-    generalMark: "સામાન્ય માહિતી",
-    unnumbered: "જે લીટીમાં નંબર નથી તે સામાન્ય માહિતી અથવા CRUXની સમજ છે, રેકોર્ડ નથી.",
+    ...ANSWER_WORDS.gu,
     webSeen: ({ date }) => `${date}ના રોજ જોયું.`,
-    emptyCell: "આપેલું નથી",
     stopped: "અહીં રોક્યું.",
     stoppedEarly: "જવાબ આવે તે પહેલાં રોકી દીધું.",
     unavailable: "CRUX હમણાં આનો ચકાસેલો જવાબ આપી શક્યું નહીં.",
@@ -776,7 +761,7 @@ export const gu: Words = {
     close: "બંધ કરો",
     lead: "પાંચ ટૅપ, લગભગ એક મિનિટ. પછી CRUX તમારા માટે જે મહત્ત્વનું છે ત્યાંથી શરૂ કરશે.",
     upTo: ({ count }) => `વધુમાં વધુ ${count} પસંદ કરો.`,
-    use: "શું પહેલાં બતાવવું, કેટલું સમજાવવું અને કયાં ઉદાહરણ આપવાં તે માટે CRUX તમારા જવાબ વાપરે છે. તેનાથી ગ્રેડ ક્યારેય બદલાતો નથી અને કોઈ તારણ છુપાવાતું નથી. તમારી સેવ થયેલી ચેટમાંથી તે ટૂંકી નોંધ પણ રાખે છે. આ બધું તમે સેટિંગ્સમાં જોઈ, બદલી, ડિલીટ કે બંધ કરી શકો છો.",
+    use: "CRUX આ અને તમારી સેવ થયેલી ચેટની ટૂંકી નોંધ વાપરીને તમને અનુકૂળ જવાબ આપે છે. તેનાથી ગ્રેડ ક્યારેય બદલાતો નથી કે કોઈ તારણ છુપાતું નથી. સેટિંગ્સમાં તે જુઓ, બદલો કે ડિલીટ કરો.",
     share: "CRUXને વધુ સારું બનાવવા મારા જવાબ અને ઘર વિશેની મારી ઇચ્છાઓ મારા નામ વગર પણ વાપરો.",
     shareHow: "ફક્ત બીજા લોકોના જવાબ સાથે ભેગા, 10 કે વધુના સમૂહમાં ગણાય છે.",
     failed: "તે સેવ થઈ શક્યું નહીં. ફરી પ્રયત્ન કરો.",
@@ -821,10 +806,7 @@ export const gu: Words = {
       who_lives: "ત્યાં કોણ રહેશે", need: "ઘર શા માટે છે", budget_band: "બજેટ", loan: "લોન", timing: "સમય", stage: "તમે ક્યાં સુધી પહોંચ્યા છો", worry: "એક ચિંતા",
       must_have: "જોઈએ જ", dealbreaker: "આનાથી તમે ના પાડો", project_interest: "તમે જોયેલો પ્રોજેક્ટ", told_by_builder: "બિલ્ડર કે બ્રોકરે તમને કહ્યું, ચકાસેલું નથી", home_wish: "ઘર વિશેની ઇચ્છા",
     },
-    wishes: {
-      vastu: "વાસ્તુ પ્રમાણેનું ઘર જોઈએ છે", pooja_room: "પૂજા કે પ્રાર્થના રૂમ જોઈએ છે", vegetarian_society: "શાકાહારી સોસાયટી જોઈએ છે", hospital_nearby: "નજીકમાં હોસ્પિટલ જોઈએ છે", step_free: "લિફ્ટ કે રૅમ્પ જોઈએ છે",
-      temple: "નજીકમાં મંદિર જોઈએ છે", derasar: "નજીકમાં દેરાસર જોઈએ છે", mosque: "નજીકમાં મસ્જિદ જોઈએ છે", church: "નજીકમાં ચર્ચ જોઈએ છે", gurdwara: "નજીકમાં ગુરુદ્વારા જોઈએ છે", other: "નજીકમાં પ્રાર્થનાનું સ્થળ જોઈએ છે",
-    },
+    wishes: WISH_WORDS.gu,
     removeAll: "આ બધું ડિલીટ કરો",
     removeAllTitle: "તમારા બધા જવાબ અને નોંધ ડિલીટ કરવા છે?",
     removeAllBody: "તે તમારા એકાઉન્ટમાંથી અને દરેક ડિવાઇસ પરથી ડિલીટ થશે. તે પાછાં નહીં મળે. તમારી ચેટ રહેશે.",

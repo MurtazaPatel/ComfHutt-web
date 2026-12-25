@@ -72,7 +72,7 @@ describe("the five questions", () => {
     await press("Visited some");
     const share = screen.getByRole("checkbox", { name: /Also use my answers and home wishes, without my name/ });
     expect(share).not.toBeChecked();
-    expect(screen.getByText(/They never change a grade or hide a finding/)).toBeInTheDocument();
+    expect(screen.getByText(/It never changes a grade or hides a finding/)).toBeInTheDocument();
     await press("70 lakh");
     expect(puts()).toEqual([]);
     await press("Done");

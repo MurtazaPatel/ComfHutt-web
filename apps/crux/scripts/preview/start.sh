@@ -5,6 +5,8 @@
 #   PREVIEW_WORDS=<folder>  the Gujarati sentences of those grades, until the chat server gives them itself
 #   AGENT_URL=<address>     the chat server, http://127.0.0.1:4597 unless set
 #   AGENT=stub              answer from the stand-in instead, to test errors
+#   ACCOUNT_URL=<address>   keep chats, about-me and saved lists on a real server: the same one as AGENT_URL, started by
+#                           the backend's scripts/buyer-agent/joined.ts. Unset, they are invented and held in memory.
 # Sign-in here is an invented account. No key, no real account, never in a production build.
 set -e
 cd "$(dirname "$0")/../.."
