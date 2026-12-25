@@ -1,0 +1,24 @@
+import type { AgentClaim, AgentStatement } from "./agent";
+import { layOut } from "./answer-format";
+import { sourceText, type AnswerSource } from "./answers";
+import type { Words } from "./words/en";
+
+/** An answer as plain text, for copying: the same parts, in the same order, saying the same about where each line comes from. */
+export function answerText({ statements, claims, ask }: { statements: AgentStatement[]; claims: AgentClaim[]; ask: { project: { id: string } | null } }, sources: AnswerSource[], nameOf: (id: string) => string | null, t: Words): string {
+  const wordsOf = ({ kind, label, text, web }: AgentStatement): string => {
+    const line = `${label ? `${label}: ` : ""}${text}`;
+    if (kind === "general") return t.copied.general({ text: line });
+    if (kind === "view") return t.copied.view({ text: line });
+    return web.length > 0 ? `${line} (${web.map(({ url }) => url).join(", ")})` : line;
+  };
+  const parts = layOut(statements, ask.project?.id ?? null).map((block) => {
+    const name = block.project && nameOf(block.project);
+    const lines = block.lines.map((line, index) => {
+      if (line.table) return [line.table.columns, ...line.table.rows.map((row) => row.map((cell) => cell || t.answer.emptyCell))].map((row) => row.join(" | ")).join("\n");
+      return `${block.format === "bullet" ? "- " : block.format === "step" ? `${block.start + index}. ` : ""}${wordsOf(line)}`;
+    });
+    return [block.heading && t.answer.sections[block.heading], name && `${name}:`, lines.join(block.format === "text" ? "\n\n" : "\n")].filter(Boolean).join("\n");
+  });
+  const told = claims.map(({ said, filed, source, asOf }) => `${t.copied.told({ said })}\n${t.copied.filed({ filed, source: source && [source, asOf].filter(Boolean).join(", ") })}`);
+  return [...told, ...parts, ...(sources.length ? [t.copied.sources({ sources: sources.map(sourceText).join("; ") })] : []), t.common.preview].join("\n\n");
+}

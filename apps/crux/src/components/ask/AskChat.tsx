@@ -242,7 +242,7 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
   const chatting = view === "chat" && !atHome;
   const lastReply = last(turns);
   const lastStage = lastReply?.reply.type === "project" ? lastReply.reply.stage : null;
-  const { scroller, lastTurn, onScroll, away, jump } = useThreadScroll({ active: chatting, lastId: lastReply?.id ?? null, openId, lastStage, writing: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working" });
+  const { scroller, lastTurn, onScroll, away, jump } = useThreadScroll({ active: chatting, lastId: lastReply?.id ?? null, openId, lastStage, writing: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working", long: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working" && lastReply.reply.statements.some(({ section }) => section !== null && section !== "answer") });
   useVisibleViewport(shell, true);
 
   useEffect(() => {

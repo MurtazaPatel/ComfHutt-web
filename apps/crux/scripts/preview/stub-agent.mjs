@@ -1,5 +1,7 @@
+import { levelAnswer } from "./stub-answers.mjs";
+
 // A stand-in for the answering service, following the same contract. No model: it repeats stored check lines.
-// Words that start with # force one case: #slow #drop #limit #daily #shared #everyone #busy #off #decline #unavailable #hostile #long #silent #last #talk #gap #record
+// Words that start with # force one case: #slow #drop #limit #daily #shared #everyone #busy #off #decline #unavailable #hostile #long #silent #last #talk #gap #record #old (an answer without parts) #fast
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const PER_DAY = 10;
@@ -29,7 +31,7 @@ export async function stubAnswer({ body, payloads, response, headers, keep = nul
   let open = true;
   response.on("close", () => { open = false; });
   const lines = [], claimed = [];
-  const send = (event, data) => { if (event === "statement") lines.push(data); if (event === "claim") claimed.push(data); if (open) response.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); };
+  const send = (event, data) => { if (event === "statement" || event === "table") lines.push(data); if (event === "claim") claimed.push(data); if (open) response.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); };
   // The pass here is only a count in plain sight. The real one is sealed.
   const before = Number(/^stub-pass\.(\d+)$/.exec(body?.visitor ?? "")?.[1] ?? 0);
   const cost = USES[body?.effort] ?? 1;
@@ -97,6 +99,11 @@ export async function stubAnswer({ body, payloads, response, headers, keep = nul
     await wait(400);
     follow(["What does carpet area mean?", "Tell me about Gharana", "What does CRUX check?"], [1, 0, 0]);
     return done("answered", null, id ?? null, true);
+  }
+  if (!flag("old") && !flag("drop") && !flag("long")) {
+    await levelAnswer({ effort: body.effort ?? "medium", payload: about[0], other: about[1] ?? payloads.find((one) => one !== about[0]), send, sourceOf, fast: flag("fast") });
+    follow(["What should I ask the builder?", "Which checks are not finished?", "Compare it with Paradise Exotica"], [0, 0, 1]);
+    return done("answered", null, about[0].project.project_id, true);
   }
   for (const payload of about.slice(0, 3)) {
     for (const item of payload.checks.filter(({ state }) => state === "scored").slice(0, flag("long") ? 7 : 3)) {

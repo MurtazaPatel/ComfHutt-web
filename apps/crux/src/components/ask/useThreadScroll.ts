@@ -25,11 +25,15 @@ export function prefersReducedMotion(): boolean {
  *   scrolled away. Scrolling up stops it until they return.
  * - A written answer starts under its question. Once it grows past the box, the page follows its end in one even
  *   motion. Scrolling up at any time stops that; the arrow, or reaching the end again, starts it.
+ * - A long answer is read from its beginning: once its first part begins, the page stays where the reader is and the
+ *   arrow leads to the end.
  * - If the newest turn, or the end of an answer being read, is out of sight below, `away` is true.
  */
-export function useThreadScroll({ active, lastId, openId, lastStage, writing }: {
+export function useThreadScroll({ active, lastId, openId, lastStage, writing, long }: {
   /** True while an answer is being written into the newest turn. */
   writing: boolean;
+  /** The answer being written has parts. It is written faster than anyone reads. */
+  long: boolean;
   active: boolean;
   lastId: number | null;
   openId: number | null;
@@ -141,6 +145,9 @@ export function useThreadScroll({ active, lastId, openId, lastStage, writing }: 
     if (writing && !isWriting.current) sticking.current = true;
     isWriting.current = writing;
   }, [writing]);
+  useIsoLayoutEffect(() => {
+    if (long) sticking.current = false;
+  }, [long]);
 
   // Coming back from another screen: return to the project that is open, not to the top of the chat.
   useIsoLayoutEffect(() => {

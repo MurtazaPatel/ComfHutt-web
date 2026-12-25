@@ -150,9 +150,9 @@ export const en = {
   effort: {
     title: "Effort",
     current: ({ level }: { level: string }) => `Effort: ${level}`,
-    instant: { label: "Instant", about: "Quick facts" },
-    medium: { label: "Medium", about: "Balanced" },
-    high: { label: "High", about: "Looks deeper, takes longer" },
+    instant: { label: "Instant", about: "A short answer in a few lines" },
+    medium: { label: "Medium", about: "The answer, the reasons and what to do next" },
+    high: { label: "High", about: "A full investigation, with the questions and papers to ask for. About a minute" },
   },
   focus: {
     choose: "Choose a project",
@@ -205,12 +205,34 @@ export const en = {
   answer: {
     asking: "Asking CRUX",
     takingLonger: ({ step }: { step: string }) => `${step}. This is taking longer than usual`,
+    /** On the deepest level, where a wait is no fault. */
+    fullAnswer: ({ step }: { step: string }) => `${step}. A full answer takes about a minute`,
     stillWriting: "Still writing",
     lookedAt: ({ count }: { count: number }) => `Looked at ${count} ${count === 1 ? "record" : "records"}`,
     whatItDid: "What CRUX did",
     recordsUsed: "Records used in this answer",
     general: "General information, not from CRUX records",
     sourceMissing: "(source not given)",
+    /** The parts of a longer answer. The service only names the part. */
+    sections: {
+      record: "What the record shows",
+      expert: "How an expert reads it",
+      for_you: "What it means for you",
+      compare: "Side by side",
+      unknown: "Still unknown",
+      ask_builder: "Questions for the builder",
+      papers: "Papers to ask for",
+      next: "What to do next",
+      web: "From the internet, not part of the CRUX grade",
+    },
+    /** Under “How an expert reads it”. */
+    viewNote: "CRUX’s reading of the record, not a record itself.",
+    /** In brackets after a line. */
+    viewMark: "CRUX’s reading",
+    generalMark: "general information",
+    unnumbered: "Lines without a number are general information or CRUX’s reading, not records.",
+    webSeen: ({ date }: { date: string }) => `Seen on ${date}.`,
+    emptyCell: "Not given",
     stopped: "Stopped here.",
     stoppedEarly: "Stopped before an answer arrived.",
     unavailable: "CRUX could not give a checked answer to this just now.",
@@ -234,6 +256,7 @@ export const en = {
   /** The text of an answer when it is copied. */
   copied: {
     general: ({ text }: { text: string }) => `${text} (general information)`,
+    view: ({ text }: { text: string }) => `${text} (CRUX’s reading, not a record)`,
     told: ({ said }: { said: string }) => `You were told: ${said}`,
     filed: ({ filed, source }: { filed: string | null; source: string | null }) => `The filing says: ${filed ?? "not in our records"}${source ? ` (${source})` : ""}`,
     sources: ({ sources }: { sources: string }) => `Sources: ${sources}`,
