@@ -78,6 +78,9 @@ export function dismissNudge(): void {
   if (getVisit().nudge === "showing") write({ ...getVisit(), nudge: "done" });
 }
 
+/** The person whose visit this was has signed out. */
+export const forgetVisit = (): void => write(EMPTY);
+
 /** For tests: forget what is held in memory, as a reload does. */
 export function resetVisit(): void {
   visit = null;

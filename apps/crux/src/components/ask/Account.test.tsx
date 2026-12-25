@@ -121,6 +121,18 @@ describe("the sign-in service beside the chat", () => {
     expect(JSON.stringify({ ...localStorage })).not.toContain("DEMO of A");
   });
 
+  it("takes the open chat, this visit and the last visits along when someone signs out in another tab", async () => {
+    service.signedIn("user_a");
+    window.history.replaceState({}, "", "/p/1");
+    render(<AskChat initial={initial} />);
+    await screen.findByRole("button", { name: "Sign out" }, { timeout: 5000 });
+    expect(localStorage.getItem("crux-last:user_a")).not.toBeNull();
+    act(() => service.elsewhere(null));
+    await waitFor(() => expect(document.body).not.toHaveTextContent("DEMO Heights"));
+    expect(Object.keys(localStorage).filter((key) => key.startsWith("crux-last:"))).toEqual([]);
+    expect(sessionStorage.getItem("crux-visit")).not.toContain("DEMO");
+  });
+
   it("warns before signing out loses a change that has not reached the account", async () => {
     service.signedIn("user_a");
     render(<AskChat initialView="saved" />);

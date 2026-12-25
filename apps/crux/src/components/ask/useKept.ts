@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { AccountServiceProps, ConfirmedAccount } from "@/components/auth/AccountService";
 import { useAccountSignature } from "@/hooks/useAccountSignature";
+import { settleVisits } from "@/lib/ask/last-visit";
 import { peekPending } from "@/lib/ask/pending";
 import { EMPTY_KEPT, NOWHERE, type KeptData, type KeptPlace, type KeptStore } from "@/lib/ask/kept";
 import { accountStore, clearOthers } from "@/lib/ask/kept-account";
@@ -72,7 +73,11 @@ export function useKept(urgent: boolean): Kept {
   const kept = useSyncExternalStore(store?.subscribe ?? noSubscribe, store?.get ?? (() => EMPTY_KEPT), () => EMPTY_KEPT);
   const place = useSyncExternalStore(store?.subscribe ?? noSubscribe, store?.place ?? (() => NOWHERE), () => NOWHERE);
   const known = signature === "" || confirmed !== null;
-  useEffect(() => { if (known) clearOthers(id); }, [known, id]);
+  useEffect(() => {
+    if (!known) return;
+    clearOthers(id);
+    settleVisits(id);
+  }, [known, id]);
   const checking = signature === null || (maybeIn && !confirmed && waitedFor !== signature);
   const signOut: ConfirmedAccount["signOut"] = async (options) => {
     setLeaving(true);

@@ -5,8 +5,8 @@ import { useId, useState, type ReactNode } from "react";
 import { ExternalLink, LogOut } from "lucide-react";
 import { Frame, Retry } from "@/components/ask/KeptViews";
 import { LanguageSwitch, type LanguageSwitchProps } from "@/components/ask/LanguageSwitch";
+import { useLeaving } from "@/components/ask/useLeaving";
 import type { Kept } from "@/components/ask/useKept";
-import { CHAT_HOME } from "@/config/ask";
 import { accountPage, type Person } from "@/lib/ask/account";
 import { useWords } from "@/lib/ask/words";
 import type { Reading } from "./useRead";
@@ -42,21 +42,8 @@ function Details({ person }: { person: Person | null }) {
 }
 
 function SignOutButton({ signOut }: { signOut: NonNullable<Kept["signOut"]> }) {
-  const t = useWords();
-  const [state, setState] = useState<"ready" | "leaving" | "failed">("ready");
-  return (
-    <button
-      type="button"
-      disabled={state === "leaving"}
-      onClick={() => {
-        setState("leaving");
-        void signOut({ redirectUrl: CHAT_HOME }).catch(() => setState("failed"));
-      }}
-      className="btn-crux btn-crux--outline"
-    >
-      <LogOut aria-hidden size={16} /><span aria-live="polite">{state === "leaving" ? t.menu.signingOut : state === "failed" ? t.menu.signOutFailed : t.menu.signOut}</span>
-    </button>
-  );
+  const { button, label } = useLeaving(signOut);
+  return <button {...button} className="btn-crux btn-crux--outline"><LogOut aria-hidden size={16} /><span aria-live="polite">{label}</span></button>;
 }
 
 export function SettingsView({ person, onRetry, signOut, onForgetVisits, onLanguage }: LanguageSwitchProps & {

@@ -9,6 +9,7 @@ import { CHAT_HOME } from "@/config/ask";
 import { useWords } from "@/lib/ask/words";
 import type { Words } from "@/lib/ask/words/en";
 import { cn } from "@/lib/utils";
+import { useLeaving } from "./useLeaving";
 import type { AskView, OwnView } from "./views";
 import { LanguageSwitch, type LanguageSwitchProps } from "./LanguageSwitch";
 import { useDialog } from "./useDialog";
@@ -69,21 +70,8 @@ export function Wordmark({ byline }: { byline?: string }) {
 }
 
 function SignOut({ signOut }: { signOut: NonNullable<Kept["signOut"]> }) {
-  const t = useWords();
-  const [state, setState] = useState<"ready" | "leaving" | "failed">("ready");
-  return (
-    <button
-      type="button"
-      disabled={state === "leaving"}
-      onClick={() => {
-        setState("leaving");
-        void signOut({ redirectUrl: CHAT_HOME }).then((left) => { if (left === false) setState("ready"); }).catch(() => setState("failed"));
-      }}
-      className={ROW}
-    >
-      <LogOut aria-hidden size={18} className="shrink-0" /><span aria-live="polite">{state === "leaving" ? t.menu.signingOut : state === "failed" ? t.menu.signOutFailed : t.menu.signOut}</span>
-    </button>
-  );
+  const { button, label } = useLeaving(signOut);
+  return <button {...button} className={ROW}><LogOut aria-hidden size={18} className="shrink-0" /><span aria-live="polite">{label}</span></button>;
 }
 
 function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHref, onNewCheck, onProject, onView, onSignIn, signOut, onLanguage, onHide, hideLabel, HideIcon }: SidebarProps & {

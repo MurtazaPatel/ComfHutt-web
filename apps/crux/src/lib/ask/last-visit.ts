@@ -8,7 +8,7 @@ import { orderPoints, needChoice } from "./starts";
  *
  * It stays on this device and is sent nowhere. It holds the project's number, the figures of its record and which
  * starting points were talked about: no name, and nothing anyone typed. It is kept apart for each account, and for
- * nobody signed in, so two people on one device never see each other's.
+ * nobody signed in, so two people on one device never see each other's. An account's own are removed when it signs out.
  */
 export interface Snapshot {
   id: string;
@@ -30,6 +30,8 @@ export interface LastVisits {
   subscribe(listener: () => void): () => void;
   remember(payload: GradePayload): void;
   discussed(id: string, pointId: string): void;
+  /** Adds visits from elsewhere on this device. The later look at a project counts. */
+  join(visits: readonly Snapshot[]): void;
   forget(): void;
 }
 
@@ -114,6 +116,11 @@ function create(key: string): LastVisits {
       const list = get();
       if (list.some((item) => item.id === id && !item.discussed.includes(pointId))) write(list.map((item) => (item.id === id ? { ...item, discussed: [...item.discussed, pointId].slice(-40) } : item)));
     },
+    join(visits) {
+      const newest = new Map<string, Snapshot>();
+      for (const item of [...get(), ...visits].sort((a, b) => a.at.localeCompare(b.at))) newest.set(item.id, item);
+      write([...newest.values()].sort((a, b) => b.at.localeCompare(a.at)).slice(0, MOST));
+    },
     forget: () => write(NONE),
   };
 }
@@ -125,6 +132,23 @@ export function lastVisitsFor(accountId: string | null): LastVisits {
   const store = stores.get(key) ?? create(key);
   stores.set(key, store);
   return store;
+}
+
+/**
+ * Called once it is known who is here. What was looked at on this device before signing in goes with the person who
+ * signed in, and what belongs to an account that is not here any more is removed.
+ */
+export function settleVisits(accountId: string | null): void {
+  const device = lastVisitsFor(null);
+  if (accountId && device.get().length > 0) {
+    lastVisitsFor(accountId).join(device.get());
+    device.forget();
+  }
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(PREFIX) && key !== `${PREFIX}device` && key !== `${PREFIX}${accountId}`) lastVisitsFor(key.slice(PREFIX.length)).forget();
+    }
+  } catch { /* Blocked storage holds nothing. */ }
 }
 
 export type Change =

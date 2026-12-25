@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowDown, ArrowRight, ClipboardCheck, X } from "lucide-react";
 import { FeedbackSheet } from "@/components/fg1";
 import { submitFeedback } from "@/components/free-grade/writes";
@@ -26,7 +26,7 @@ import { clearPending, setPending, takePending, type KeepAction, type Pending } 
 import { refFrom, type ProjectRef } from "@/lib/ask/project-ref";
 import { receiveQuotes, type Quote } from "@/lib/ask/quote";
 import { homeStarts, leadAndRest, shownPoint, type HomeStart } from "@/lib/ask/starts";
-import { dismissNudge, getServerVisit, getVisit, recordProject, subscribeVisit } from "@/lib/ask/visit";
+import { dismissNudge, forgetVisit, getServerVisit, getVisit, recordProject, subscribeVisit } from "@/lib/ask/visit";
 import { useWords } from "@/lib/ask/words";
 import type { Words } from "@/lib/ask/words/en";
 import { payloadResultShort } from "@/lib/fg1/result";
@@ -301,8 +301,28 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
     }
   }, [turns, t]);
 
+  const person = useRef<string | null>(null);
+  const clearPerson = useEffectEvent(() => {
+    thread.reset();
+    forgetVisit();
+    remembered.current.clear();
+    setSince(null);
+    setText("");
+    setQuote(null);
+    setPicked(null);
+    setChecklistFor(null);
+    setInChat(false);
+    if (view === "chat") window.history.replaceState({}, "", CHAT_HOME);
+  });
   // The last visit is read before this one takes its place, or nothing would ever look changed.
   useEffect(() => {
+    // Someone signed out, here or in another tab. What they talked about leaves with them, and is not noted as the next person's.
+    if (person.current && viewer !== "checking" && person.current !== accountId) {
+      person.current = accountId;
+      clearPerson();
+      return;
+    }
+    if (accountId) person.current = accountId;
     const visits = visitsOf(viewer, accountId);
     if (!visits) return;
     for (const { reply } of turns) {
@@ -743,7 +763,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
                   onSearch={(query) => enter(() => thread.look(query))}
                   onSaved={() => openView("saved")}
                   onCheck={newCheck}
-                  signOut={signOut}
+                  signOut={leave}
                   onForgetVisits={forgetVisits}
                   onLanguage={onLanguage}
                 />

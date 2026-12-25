@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockGradePayload } from "@/lib/fg1/factories";
 import type { ChecklistItem } from "./checklist";
-import { builtPct, changesSince, lastVisitsFor, nextStep, snapshot } from "./last-visit";
+import { builtPct, changesSince, lastVisitsFor, nextStep, settleVisits, snapshot } from "./last-visit";
 import { needChoice } from "./starts";
 
 const base = createMockGradePayload();
@@ -20,6 +20,21 @@ describe("the last visit", () => {
     expect(visits.get().map((item) => item.id)).toEqual(["5", "12", "11", "10", "9", "8", "7", "6", "4", "3"]);
     expect(localStorage.getItem(KEY)).not.toContain("private");
     expect(visits.get()).toBe(visits.get());
+  });
+
+  it("goes with the person who signs in, and leaves the device when they sign out", () => {
+    lastVisitsFor(null).remember(record("1"));
+    settleVisits("user_a");
+    expect(lastVisitsFor(null).get()).toEqual([]);
+    expect(lastVisitsFor("user_a").get().map((item) => item.id)).toEqual(["1"]);
+    settleVisits("user_b");
+    expect(lastVisitsFor("user_b").get()).toEqual([]);
+    expect(Object.keys(localStorage).filter((key) => key.startsWith("crux-last:"))).toEqual([]);
+    lastVisitsFor("user_b").remember(record("2"));
+    lastVisitsFor(null).remember(record("3"));
+    settleVisits(null);
+    expect(lastVisitsFor("user_b").get()).toEqual([]);
+    expect(lastVisitsFor(null).get().map((item) => item.id)).toEqual(["3"]);
   });
 
   it("is apart for each account, and forgetting one leaves the others", () => {
