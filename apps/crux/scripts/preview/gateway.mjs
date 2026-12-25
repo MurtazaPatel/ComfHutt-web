@@ -6,6 +6,7 @@ import http from "node:http";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { invented } from "./invented.mjs";
+import { createChats } from "./chats.mjs";
 import { createKept } from "./kept.mjs";
 import { stubAnswer } from "./stub-agent.mjs";
 
@@ -56,6 +57,12 @@ const kept = createKept((id) => {
   return project ? { name: project.name, builder: project.promoter_name, area: project.area ?? project.district } : null;
 });
 
+/** Chats of the invented accounts, with two older ones to open for the demo account. */
+const chats = createChats((id) => {
+  const payload = readPayloads().find(({ project }) => project.project_id === id);
+  return payload ? { name: payload.project.name, gradeId: payload.methodology.grade_id, gradedAt: payload.graded_at } : null;
+});
+
 function stored(path) {
   const payloads = readPayloads();
   if (path === "/index") {
@@ -72,6 +79,24 @@ function stored(path) {
   if (payload?.display_mode === "not_graded") return [404, { status: "not_graded_yet", display_mode: "not_graded", reason_code: "not_enough_records", error: { code: "not_graded", message: "Not graded yet." }, payload }];
   if (payload) return [200, { status: "graded", display_mode: payload.display_mode, payload }];
   return [404, { error: { code: "not_found", message: "This project is not in our records yet." } }];
+}
+
+/** Something to come back to: one chat from yesterday and one from last month, once for each invented account. */
+const seeded = new Set();
+function addOldChats(token) {
+  if (seeded.has(token)) return;
+  seeded.add(token);
+  const [payload] = readPayloads();
+  if (!payload) return;
+  const { project_id: id } = payload.project;
+  const line = payload.checks.find(({ state }) => state === "scored");
+  const ago = (days) => new Date(Date.now() - days * 86_400_000).toISOString();
+  const say = (question, days) => ({ mode: "ask", at: ago(days), question, projects: [id], lines: [{ kind: "record", label: line.name, text: `TEST. ${line.headline}`, project_id: id, sources: [{ name: "GujRERA public records", dated: "2026-11-04", url: null }] }] });
+  const one = `00000000-0000-4000-8000-${"1".padStart(12, "0")}`, two = `00000000-0000-4000-8000-${"2".padStart(12, "0")}`;
+  chats.keep({ token, chat: one, turn: { mode: "ready", at: ago(1), question: "", ready: { key: "open", project_id: id, grade_id: null }, projects: [id] } });
+  chats.keep({ token, chat: one, turn: say("TEST. Is the building work on time?", 1) });
+  chats.keep({ token, chat: one, turn: { mode: "ready", at: ago(1), question: "", ready: { key: "ask_builder", project_id: id, grade_id: null }, projects: [id] } });
+  chats.keep({ token, chat: two, turn: say("TEST. What do I ask before I pay the booking amount?", 30) });
 }
 
 const readBody = (request) => new Promise((resolve) => {
@@ -105,6 +130,13 @@ http.createServer(async (request, response) => {
       const answer = kept({ method: request.method, path: path.slice("/kept".length).replace(/\/$/, ""), query: url.searchParams, token, body: parsed() });
       return json(answer.status, answer.body);
     }
+    if (/^\/chats(\/|$)/.test(path)) {
+      // CHATS=missing answers as a server without the tables, as does KEPT=missing for the lists above.
+      if (process.env.CHATS === "missing") return json(503, { success: false, error: { code: "CHATS_UNAVAILABLE", message: "TEST", status: 503 } });
+      if (token) addOldChats(token);
+      const answer = chats({ method: request.method, path: path.slice("/chats".length).replace(/\/$/, ""), query: url.searchParams, token, body: parsed() });
+      return json(answer.status, answer.body);
+    }
     const result = invented({ method: request.method, path, token, body: parsed(), origin: SITE });
     if (!result) return json(404, { success: false, error: { code: "PREVIEW", message: "Not part of the preview." } });
     if (!result.stream) return json(result.status, result.body);
@@ -118,7 +150,10 @@ http.createServer(async (request, response) => {
 
   if (!url.pathname.startsWith(PUBLIC)) return json(404, { error: { code: "not_found", message: "Not part of the preview." } });
   const path = url.pathname.slice(PUBLIC.length);
-  if (path === "/ask" && process.env.AGENT === "stub") return void stubAnswer({ body: parsed(), payloads: readPayloads(), response, headers });
+  if (path === "/ask" && process.env.AGENT === "stub") return void stubAnswer({
+    body: parsed(), payloads: readPayloads(), response, headers,
+    keep: (turn) => chats.after({ ...turn, token: request.headers.authorization?.replace(/^Bearer /, "") || null }),
+  });
   // Emails, feedback and page events typed into a preview are accepted and thrown away.
   if (request.method === "POST" && path !== "/ask") return json(200, path === "/events" ? { ok: true, accepted: 0, dropped: 0 } : { ok: true });
 

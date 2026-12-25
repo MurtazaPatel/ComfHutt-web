@@ -13,7 +13,8 @@ import type { CheckCode, GradePayload, GradingStep, PayloadCheck } from "@/lib/f
  *
  * The fixed sentences come from `words`, so an answer is built again, never translated, in another language.
  */
-export type QuestionId = "why" | "on_time" | "missing" | "ask_builder";
+export const QUESTION_IDS = ["why", "on_time", "missing", "ask_builder"] as const;
+export type QuestionId = (typeof QUESTION_IDS)[number];
 
 export interface AnswerSource {
   name: string;

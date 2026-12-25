@@ -55,8 +55,8 @@ beforeEach(() => {
   } });
   vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
     const { pathname } = new URL(String(url), "http://crux.test");
-    // Saved projects are read by the chat around these screens, from their own address. They are not what is tested here.
-    if (/\/crux\/kept(?:\/|$)/.test(pathname)) return new Response("{}", { status: 503 });
+    // Saved projects and chats are read by the chat around these screens, from their own addresses. They are not what is tested here.
+    if (/\/crux\/(?:kept|chats)(?:\/|$)/.test(pathname)) return new Response("{}", { status: 503 });
     const token = new Headers(init?.headers).get("authorization")?.replace("Bearer token-", "") ?? "";
     asked.push({ path: pathname, token });
     expect(init?.cache).toBe("no-store");

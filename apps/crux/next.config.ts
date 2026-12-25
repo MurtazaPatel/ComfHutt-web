@@ -22,7 +22,7 @@ function gujaratiPages() {
     { has: [{ type: "cookie", key: LANGUAGE_COOKIE, value: "gu" }] },
     { has: [{ type: "header", key: "accept-language", value: "(?:.*[,\\s])?[gG][uU](?:[-;,].*)?" }], missing: [{ type: "cookie", key: LANGUAGE_COOKIE, value: "(?:en|gu)" }] },
   ];
-  return ["/ask", "/ask/:view(saved|compare|checklist)", "/ask/reports", "/ask/reports/:id([\\w-]{1,64})", "/ask/settings", "/p/:id(\\d{1,10})"].flatMap((source) => readers.map((reader) => ({ source, destination: `/gu${source.replace(/\(.*\)/, "")}`, ...reader })));
+  return ["/ask", "/ask/:view(saved|compare|checklist)", "/ask/reports", "/ask/reports/:id([\\w-]{1,64})", "/ask/chats/:id([\\w-]{36})", "/ask/settings", "/p/:id(\\d{1,10})"].flatMap((source) => readers.map((reader) => ({ source, destination: `/gu${source.replace(/\(.*\)/, "")}`, ...reader })));
 }
 
 /**

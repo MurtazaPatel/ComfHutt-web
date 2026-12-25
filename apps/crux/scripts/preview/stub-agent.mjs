@@ -15,7 +15,8 @@ const WHY = {
 const sourceOf = (check, payload) => (check.sources.length ? check.sources : [{ name: "CRUX stored grade", as_of: payload.graded_at, url: null }])
   .map((item) => ({ name: item.name, dated: item.as_of ? `as of ${item.as_of.slice(0, 10)}` : "date not given", url: item.url }));
 
-export async function stubAnswer({ body, payloads, response, headers }) {
+/** `keep` saves the finished answer for whoever is signed in, and says how that went. */
+export async function stubAnswer({ body, payloads, response, headers, keep = null }) {
   const text = String(body?.message ?? "");
   const quote = body?.quote ?? null;
   const flag = (name) => text.includes(`#${name}`);
@@ -27,15 +28,21 @@ export async function stubAnswer({ body, payloads, response, headers }) {
   response.writeHead(200, { ...headers, "content-type": "text/event-stream", "cache-control": "no-store" });
   let open = true;
   response.on("close", () => { open = false; });
-  const send = (event, data) => { if (open) response.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); };
+  const lines = [], claimed = [];
+  const send = (event, data) => { if (event === "statement") lines.push(data); if (event === "claim") claimed.push(data); if (open) response.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`); };
   // The pass here is only a count in plain sight. The real one is sealed.
   const before = Number(/^stub-pass\.(\d+)$/.exec(body?.visitor ?? "")?.[1] ?? 0);
   const cost = USES[body?.effort] ?? 1;
   const limited = flag("daily") || before + 1 > PER_DAY ? "visitor" : flag("shared") ? "connection" : flag("everyone") ? "everyone" : null;
   const done = (outcome, notice, project = null, ai = false) => {
     const used = flag("last") ? PER_DAY - 2 : limited === "visitor" ? PER_DAY : before + (ai ? cost : 0);
+    const kept = open && keep ? keep({ thread: body.thread, replaces: body.replaces ?? null, turn: {
+      mode: body.mode === "check_claims" ? "check_claims" : "ask", effort: body.effort ?? "medium", lang: body.lang, question: text, quote: quote?.text ?? null,
+      lines, claims: claimed, notice, projects: project ? [project] : [],
+    } }) : null;
     send("done", {
-      outcome, thread: `stub.${Date.now()}`, project_id: project, notice: ai && limited ? WHY[limited][body.lang === "gu" ? "gu" : "en"] : notice,
+      ...(kept ? { kept: kept.kept } : {}),
+      outcome, thread: kept?.thread ?? `stub.${Date.now()}`, project_id: project, notice: ai && limited ? WHY[limited][body.lang === "gu" ? "gu" : "en"] : notice,
       visitor: used > 0 ? `stub-pass.${Math.min(used, PER_DAY)}` : null,
       allowance: { left: Math.max(0, PER_DAY - used), per_day: PER_DAY, uses: USES, resets_at: midnight() }, limited: ai ? limited : null,
     });

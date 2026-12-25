@@ -36,9 +36,11 @@ import { HomeParts } from "@/components/home/HomeParts";
 import { useComeBack, visitsOf, type Seen } from "@/components/home/useComeBack";
 import { WhatChanged } from "@/components/home/WhatChanged";
 import { changesSince } from "@/lib/ask/last-visit";
+import type { ChatRow, OldChat } from "@/lib/ask/chats";
 import { AskAboutContext } from "./AskAbout";
 import { failureText } from "./AgentAnswer";
 import { ChatHeader } from "./ChatHeader";
+import { ChatOptions } from "./ChatList";
 import { ClaimBox } from "./ClaimCheck";
 import { Composer } from "./Composer";
 import { EffortMenu, useEffort } from "./EffortMenu";
@@ -49,16 +51,18 @@ import { ProjectPicker } from "./ProjectPicker";
 import { ProjectTools } from "./ProjectTools";
 import { outcome, ReplyView, type ReplyActions, type ReplyContext } from "./ReplyView";
 import { DockedSidebar, SidebarDrawer, type SidebarProps } from "./Sidebar";
+import { ChatOpening, NotSavedNote, OldNote } from "./SavedChat";
 import { LeaveWarning } from "./LeaveWarning";
 import { SignInPrompt } from "./SignInPrompt";
 import { Tone, useNeed } from "./StartingPoints";
 import { useAskThread, type Turn } from "./useAskThread";
+import { SavingContext, useChats } from "./useChats";
 import { useGrades } from "./useGrades";
 import { useKept } from "./useKept";
 import { useOutcomes } from "./useOutcomes";
 import { prefersReducedMotion, useThreadScroll } from "./useThreadScroll";
 import { useVisibleViewport } from "./useVisibleViewport";
-import { isAccountView, reportFromPath, viewFromPath, type AskView, type OwnView } from "./views";
+import { chatFromPath, chatPath, isAccountView, reportFromPath, viewFromPath, type AskView, type OwnView } from "./views";
 
 const CHIP_WORDS: Record<ShowcaseChipId, keyof Words["home"]["chips"]> = {
   top_grade: "topGrade",
@@ -108,6 +112,7 @@ function glide(element: HTMLElement | null, from: number | null) {
 /** What a screen reader hears when a reply lands. One line, not the whole card. */
 function announcement(turn: Turn | undefined, t: Words): string {
   if (!turn) return "";
+  if (turn.old) return t.chats.opened;
   const { reply } = turn;
   switch (reply.type) {
     case "project":
@@ -120,6 +125,7 @@ function announcement(turn: Turn | undefined, t: Words): string {
     case "unreachable": return t.announce.unreachable;
     case "stopped": return t.announce.stopped;
     case "pointer": return t.announce.pointer;
+    case "held": return "";
     case "agent":
       if (reply.phase === "working") return reply.statements.length + reply.claims.length > 0 && !reply.stepIsNews ? "" : reply.steps.at(-1) ?? t.answer.asking;
       if (reply.phase === "stopped") return t.announce.stopped;
@@ -142,17 +148,25 @@ export interface AskChatProps {
   initialView?: OwnView;
   /** Set on /ask/reports/<id>. */
   initialReport?: string;
+  /** Set on /ask/chats/<id>. */
+  initialChat?: string;
   /** ASK_TYPED_ENABLED. Changes only what the box invites; the grade does not depend on it. */
   typedQuestions?: boolean;
   /** Set on /ask: the names and starting points already in the server HTML. Null when they could not be read. */
   home?: HomeData | null;
 }
 
-export default function AskChat({ initial, initialView, initialReport, typedQuestions = false, home = null }: AskChatProps) {
+export default function AskChat({ initial, initialView, initialReport, initialChat, typedQuestions = false, home = null }: AskChatProps) {
   const t = useWords();
   const provider = getFg1DataProvider();
   const [view, setView] = useState<AskView>(initialView ?? "chat");
   const [reportId, setReportId] = useState<string | null>(initialReport ?? null);
+  /** The saved chat being opened, while `view` is "chats". */
+  const [opening, setOpening] = useState<string | null>(initialChat ?? null);
+  /** The chat whose name or deletion is being decided. */
+  const [chatRow, setChatRow] = useState<ChatRow | null>(null);
+  /** Something was asked here, so who is there is found out at once: the answer may belong in their account. */
+  const [talked, setTalked] = useState(false);
   const [inChat, setInChat] = useState(Boolean(initial));
   const [text, setText] = useState("");
   const [matches, setMatches] = useState<PublicIndexRow[] | null>(null);
@@ -182,7 +196,8 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
   const outcomes = useOutcomes();
 
   // Loaded at once when what they opened or tapped waits for it, and otherwise when the page is quiet.
-  const { viewer, store, accountId, kept, place, signOut, service } = useKept(view !== "chat" || prompt !== null);
+  const { viewer, store, accountId, kept, place, signOut, service } = useKept(view !== "chat" || prompt !== null || talked);
+  const { store: chats, list: chatList, saving, settled } = useChats(viewer, accountId);
   // What was chosen under one account is never carried into another.
   const [owner, setOwner] = useState(accountId);
   if (accountId !== null && accountId !== owner) {
@@ -221,7 +236,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
       window.history.replaceState({ askChat: true }, "", `/p/${projectId}`);
     }
   }, []);
-  const thread = useAskThread({ initial, onProject, live: typedQuestions });
+  const thread = useAskThread({ initial, onProject, live: typedQuestions, chats: settled });
   const { turns, openId, subject, busy, focus, loadProject, settle } = thread;
   const atHome = view === "chat" && !(inChat && turns.length > 0);
   const chatting = view === "chat" && !atHome;
@@ -241,7 +256,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
   useEffect(() => {
     if (initial?.result.kind !== "unavailable" || recovering.current) return;
     recovering.current = true;
-    void loadProject(1, initial.projectId, "");
+    void loadProject(1, initial.projectId, "", false);
   }, [initial, loadProject]);
 
   useEffect(() => {
@@ -311,6 +326,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
     setQuote(null);
     setPicked(null);
     setChecklistFor(null);
+    setChatRow(null);
     setInChat(false);
     if (view === "chat") window.history.replaceState({}, "", CHAT_HOME);
   });
@@ -340,19 +356,24 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
   const comeBack = useComeBack({ active: atHome, viewer, accountId, kept });
 
   // Back and forward move between the first screen, the chat and the kept screens. All stay in memory.
+  const onPopState = useEffectEvent((event: PopStateEvent) => {
+    const saved = chatFromPath(window.location.pathname);
+    // The saved chat of that address is still here.
+    const here = saved !== null && saved === thread.chatId && turns.length > 0;
+    const next = here ? "chat" : viewFromPath(window.location.pathname);
+    if (!next) return; // Leaving the chat. The page that is arriving takes over.
+    setOpening(saved);
+    const chat = next === "chat" && (here || Boolean(event.state?.askChat) || window.location.pathname.startsWith("/p/"));
+    if (!chat) settle();
+    setView(next);
+    setReportId(reportFromPath(window.location.pathname));
+    if (next === "chat") setInChat(chat);
+  });
   useEffect(() => {
-    const onPopState = (event: PopStateEvent) => {
-      const next = viewFromPath(window.location.pathname);
-      if (!next) return; // Leaving the chat. The page that is arriving takes over.
-      const chat = next === "chat" && (Boolean(event.state?.askChat) || window.location.pathname.startsWith("/p/"));
-      if (!chat) settle();
-      setView(next);
-      setReportId(reportFromPath(window.location.pathname));
-      if (next === "chat") setInChat(chat);
-    };
-    window.addEventListener("popstate", onPopState);
-    return () => window.removeEventListener("popstate", onPopState);
-  }, [settle]);
+    const listener = (event: PopStateEvent) => onPopState(event);
+    window.addEventListener("popstate", listener);
+    return () => window.removeEventListener("popstate", listener);
+  }, []);
 
   // The box glides from the middle to the bottom instead of jumping.
   useIsoLayoutEffect(() => {
@@ -376,6 +397,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
 
   /** Every way into the chat goes through here. */
   function enter(action: () => void, focusInput = false, from?: number, keepText = false) {
+    setTalked(true);
     if (!chatting) {
       dockTop.current = from ?? dock.current?.getBoundingClientRect().top ?? null;
       window.history.pushState({ askChat: true }, "", CHAT_HOME);
@@ -437,6 +459,34 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
     } catch {
       if (sequence === lookup.current) setIndexDown(true);
     }
+  }
+
+  /** A chat from the account takes the place of the one on screen, which is in the account too if it can be. */
+  function openChat(id: string) {
+    settle();
+    setNotice(null);
+    setEditing(null);
+    setQuote(null);
+    if (id === thread.chatId && turns.length > 0) {
+      if (window.location.pathname !== chatPath(id)) window.history.pushState({ askChat: true }, "", chatPath(id));
+      setView("chat");
+      setInChat(true);
+      return;
+    }
+    // Going back must lead to the chat that was here, or to the start, and never to another chat under its address.
+    if (chatting) window.history.replaceState(thread.chatId ? { askChat: true } : {}, "", thread.chatId ? chatPath(thread.chatId) : CHAT_HOME);
+    window.history.pushState({}, "", chatPath(id));
+    setText("");
+    setOpening(id);
+    setView("chats");
+  }
+  function onChatOpened(chat: OldChat, grades: ReadonlyMap<string, GradePayload>) {
+    thread.openChat(chat, grades);
+    window.history.replaceState({ askChat: true }, "", chatPath(chat.row.id));
+    setOpening(null);
+    setView("chat");
+    setInChat(true);
+    requestAnimationFrame(() => scroller.current?.focus({ preventScroll: true }));
   }
 
   function onSend() {
@@ -513,7 +563,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
       return;
     }
     if (!chatting) window.history.pushState({ askChat: true }, "", `/p/${project.id}`);
-    else window.history.replaceState({ askChat: true }, "", `/p/${project.id}`);
+    else if (!chatFromPath(window.location.pathname)) window.history.replaceState({ askChat: true }, "", `/p/${project.id}`);
     setView("chat");
     setInChat(true);
     thread.reopen(turn.id);
@@ -671,7 +721,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
   const openReply = turns.find((turn) => turn.id === openId)?.reply;
   const showsHeading = openReply?.type === "project" && openReply.stage !== "loading" && openReply.stage !== "grading";
   const projectId = subject?.project.project_id;
-  const here = view !== "chat" ? `${CHAT_HOME}/${view}${reportId ? `/${reportId}` : ""}` : chatting && projectId ? `/p/${projectId}` : CHAT_HOME;
+  const here = view === "chats" && opening ? chatPath(opening) : view !== "chat" ? `${CHAT_HOME}/${view}${reportId ? `/${reportId}` : ""}` : chatting && projectId ? `/p/${projectId}` : CHAT_HOME;
   const signInHref = withReturn("/signin", here);
   const claimable = listed.length > 0
     ? LAUNCH_PROJECTS.flatMap(({ id }) => { const row = listed.find((item) => item.id === id); return row ? [{ id, name: row.n }] : []; })
@@ -692,6 +742,11 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
   const sidebar: SidebarProps = {
     view, viewer, kept, outcomes, signInHref, visit: visit.projects,
     openId: chatting ? projectId : undefined,
+    chats: viewer === "in" && chatList.status === "ready" ? chatList : null,
+    openChatId: view === "chats" ? opening : chatting ? thread.chatId : null,
+    onChat: openChat,
+    onChatOptions: setChatRow,
+    onMoreChats: async () => await chats?.more() ?? false,
     onNewCheck: newCheck,
     onProject: openRef,
     onView: (next) => openView(next),
@@ -702,12 +757,31 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
 
   return (
     <AskAboutContext value={typedQuestions ? attach : null}>
+    <SavingContext value={saving}>
     <div ref={shell} lang={t.language.tag} className="ask-shell fixed inset-x-0 top-[var(--ask-top,0px)] z-40 flex h-[var(--ask-height,100dvh)] bg-white">
       {/* Beside the chat, never around it: it can arrive or leave while an answer is being written. */}
       {service && <AccountService {...service} />}
       <DockedSidebar {...sidebar} open={docked} onHide={() => setDockedOpen(false)} />
       <SidebarDrawer {...sidebar} open={drawer} onClose={() => setDrawer(false)} />
       <SignInPrompt pending={viewer === "out" ? prompt : null} returnTo={here} onClose={() => { setPrompt(null); clearPending(); }} />
+      <ChatOptions
+        row={store ? chatRow : null}
+        onClose={() => setChatRow(null)}
+        onRename={async (row, title) => {
+          const ok = await chats?.rename(row.id, title) ?? false;
+          if (ok) setChatRow(null);
+          return ok;
+        }}
+        onRemove={async (row) => {
+          const ok = await chats?.remove(row.id) ?? false;
+          if (ok) {
+            setChatRow(null);
+            if (row.id === thread.chatId || row.id === opening) newCheck();
+            setNotice({ text: t.chats.removed });
+          }
+          return ok;
+        }}
+      />
       <LeaveWarning unsent={losing} onStay={() => setLosing(null)} onLeave={() => { setLosing(null); void leave?.({ redirectUrl: CHAT_HOME }, true); }} />
       <div className="relative isolate flex min-w-0 flex-1 flex-col">
         {atHome && (
@@ -730,7 +804,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
           onLanguage={onLanguage}
         >
           <FeedbackSheet
-            page={here}
+            page={view === "chats" ? `${CHAT_HOME}/chats` : here}
             projectId={projectId}
             isGrading={lastStage === "grading" && playing}
             triggerWrapperClassName="contents"
@@ -753,6 +827,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
         <main className={cn("flex min-h-0 flex-1 flex-col", atHome && "overflow-y-auto overscroll-contain")}>
           {view !== "chat" ? (
             store === null ? <SignedOutView view={view} path={here} viewer={viewer} onSignIn={clearPending} />
+              : view === "chats" ? (chats && opening && <ChatOpening key={`${accountId}:${opening}`} store={chats} id={opening} onOpened={onChatOpened} onNew={newCheck} />)
               : isAccountView(view) ? (accountId && (
                 <AccountViews
                   key={accountId}
@@ -764,6 +839,9 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
                   onSaved={() => openView("saved")}
                   onCheck={newCheck}
                   signOut={leave}
+                  chats={chats}
+                  chatList={chatList}
+                  onChatsRemoved={() => { thread.reset(); setNotice({ text: t.chats.removedAll }); }}
                   onForgetVisits={forgetVisits}
                   onLanguage={onLanguage}
                 />
@@ -798,7 +876,9 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
                       )}
                       <div className="min-w-0 break-words">
                         <span className="sr-only">{t.chat.crux} </span>
+                        {turn.old && <OldNote old={turn.old} held={turn.reply.type === "held"} />}
                         <ReplyView turn={turn} open={turn.id === openId} hasSubject={subject !== null} context={{ ...context, latest: turn === lastReply }} actions={actions} />
+                        <NotSavedNote kept={turn.kept} onNew={newCheck} />
                       </div>
                       {turn === lastReply && turn.reply.type !== "project" && <span data-end="" aria-hidden className="block h-px" />}
                     </li>
@@ -883,7 +963,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
                 placeholder={quote ? t.box.aboutQuote : chatting ? chatPlaceholder : t.home.boxLabel}
               />
             </div>
-            {chatting && <p className="mt-2 text-center text-[12px] leading-4 text-crux-text-secondary [@media(max-height:500px)]:hidden">{t.box.notSaved}</p>}
+            {chatting && <p className="mt-2 text-center text-[12px] leading-4 text-crux-text-secondary [@media(max-height:500px)]:hidden">{saving === "yes" && typedQuestions ? t.chats.box : saving === "unknown" ? t.chats.boxUnknown : t.box.notSaved}</p>}
           </div>}
 
           {atHome && (
@@ -964,6 +1044,7 @@ export default function AskChat({ initial, initialView, initialReport, typedQues
         </p>
       </div>
     </div>
+    </SavingContext>
     </AskAboutContext>
   );
 }

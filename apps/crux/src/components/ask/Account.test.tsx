@@ -155,7 +155,7 @@ describe("the sign-in service beside the chat", () => {
     let writer!: ReadableStreamDefaultController<Uint8Array>;
     const send = vi.fn(async () => new Response(new ReadableStream<Uint8Array>({ start: (controller) => { writer = controller; } }), { headers: { "content-type": "text/event-stream" } }));
     const keep = globalThis.fetch;
-    vi.stubGlobal("fetch", (url: string, init: RequestInit) => (url.includes("/crux/kept") ? keep(url, init) : (send as unknown as typeof fetch)(url, init)));
+    vi.stubGlobal("fetch", (url: string, init: RequestInit) => (/\/crux\/(?:kept|chats)/.test(url) ? keep(url, init) : (send as unknown as typeof fetch)(url, init)));
     vi.stubEnv("NEXT_PUBLIC_API_URL", "/api");
     const event = (name: string, data: unknown) => act(async () => { writer.enqueue(new TextEncoder().encode(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`)); await new Promise((resolve) => setTimeout(resolve, 0)); });
     const line = (text: string) => ({ kind: "general", label: null, text, project_id: null, sources: [] });
@@ -166,7 +166,8 @@ describe("the sign-in service beside the chat", () => {
     render(<AskChat typedQuestions initial={initial} />);
     const box = screen.getByRole("textbox", { name: /Ask/ });
     await userEvent.type(box, "Is the work late?{Enter}");
-    await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+    // It waits a moment to learn whose question it is, and then goes out all the same.
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(1), { timeout: 4000 });
     await event("statement", line("DEMO first line."));
     await userEvent.type(box, "half a thought");
     const answer = written("DEMO first line.");

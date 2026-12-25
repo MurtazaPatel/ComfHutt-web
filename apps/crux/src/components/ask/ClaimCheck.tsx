@@ -1,11 +1,12 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useContext, useId, useState } from "react";
 import { Check, CircleDashed, CircleHelp, GitCompareArrows, Minus } from "lucide-react";
 import type { AgentClaim, ClaimResult } from "@/lib/ask/agent";
 import { useWords } from "@/lib/ask/words";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "./CopyButton";
+import { SavingContext } from "./useChats";
 
 /** The words carry the result. The shape beside them only helps the eye. */
 const RESULT_ICON: Record<ClaimResult, typeof Check> = {
@@ -19,7 +20,7 @@ const RESULT_ICON: Record<ClaimResult, typeof Check> = {
 /** A forwarded message is longer than a question, so this box holds more than the one below. */
 const MAX_CLAIM_TEXT = 2000;
 
-/** Paste what you were told. One box, one button; the text goes to be checked and is kept nowhere. */
+/** Paste what you were told. One box, one button. The line beside the button says what becomes of the text. */
 export function ClaimBox({ projects, onCheck, titleTag: Title = "h2", className }: {
   /** One project: it is about that one. Several: the reader picks. */
   projects: { id: string; name: string }[];
@@ -32,6 +33,8 @@ export function ClaimBox({ projects, onCheck, titleTag: Title = "h2", className 
   const [text, setText] = useState("");
   const [picked, setPicked] = useState<string | null>(projects.length === 1 ? projects[0]!.id : null);
   const project = projects.find((item) => item.id === picked);
+  const saving = useContext(SavingContext);
+  const privacy = saving === "yes" ? t.chats.pasted : saving === "no" ? t.claims.privacy : t.chats.pastedUnknown;
   const ready = text.trim().length > 0 && project !== undefined;
   return (
     <section aria-labelledby={`${id}-title`} className={cn("rounded-[var(--radius-panel)] border border-crux-border bg-crux-bg-primary p-5 sm:p-6", className)}>
@@ -64,7 +67,7 @@ export function ClaimBox({ projects, onCheck, titleTag: Title = "h2", className 
         />
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
           <button type="submit" disabled={!ready} className="btn-crux">{t.claims.submit}</button>
-          <p id={`${id}-note`} className="min-w-0 flex-1 basis-56 text-[13px] leading-5 text-crux-text-secondary">{t.claims.privacy}{text.length >= MAX_CLAIM_TEXT && ` ${t.claims.full({ count: MAX_CLAIM_TEXT })}`}</p>
+          <p id={`${id}-note`} className="min-w-0 flex-1 basis-56 text-[13px] leading-5 text-crux-text-secondary">{privacy}{text.length >= MAX_CLAIM_TEXT && ` ${t.claims.full({ count: MAX_CLAIM_TEXT })}`}</p>
         </div>
       </form>
     </section>

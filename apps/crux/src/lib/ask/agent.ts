@@ -28,7 +28,17 @@ export interface AgentRequest {
   lang: LanguageTag;
   /** The service's own count of today's questions, as it came. */
   visitor?: string | null;
+  /** The saved answer this one takes the place of. Known only where answers are saved. */
+  replaces?: string | null;
+  /** The session key of whoever is signed in, for this service only. Without one the question is asked all the same. */
+  token?: string | null;
 }
+
+/**
+ * What became of the answer in the person's saved chats. off: they switched saving off. full: no room for another
+ * chat. long: no room in this one. late: not known yet.
+ */
+export type KeptAnswer = { saved: true; chatId: string; turnId: string } | { saved: false; reason: "signed_out" | "off" | "full" | "long" | "failed" | "late" };
 
 export interface AgentStatement {
   /** `record` rests on a stored record; with no sources, the page says that none was given. `general` is common knowledge. `talk` is a greeting or a question back. */
@@ -61,6 +71,8 @@ export interface AgentDone {
   allowance: Allowance | null;
   /** Set when the question needed the AI and could not have it. What the record says was still given. */
   limited: Limited | null;
+  /** Null when the service says nothing about saving. */
+  kept: KeptAnswer | null;
 }
 
 /** A question to ask next, and how many free questions it takes at the level just used. None when the record answers it. */
@@ -111,7 +123,7 @@ const projectId = (value: unknown): string | null => (typeof value === "string" 
 /** A bare date is written the way every other date on the page is. */
 const dated = (value: string, language: Words): string => value.replace(/\b\d{4}-\d{2}-\d{2}(?:T[\d:.]+Z)?\b/g, (date) => formatDate(date, language));
 
-function readStatement(data: Fields, language: Words): AgentStatement | null {
+export function readStatement(data: Fields, language: Words): AgentStatement | null {
   const text = words(data.text, 2000);
   if (!text || (data.kind !== "record" && data.kind !== "general" && data.kind !== "talk")) return null;
   const sources = (Array.isArray(data.sources) ? data.sources : []).slice(0, 6).flatMap((item: unknown): AnswerSource[] => {
@@ -125,7 +137,7 @@ const RESULTS: Record<string, ClaimResult> = {
   matches: "matches", differs: "differs", partly_checked: "partly_checked", not_on_record: "not_on_record", cannot_check: "cannot_check",
 };
 
-function readClaim(data: Fields, language: Words): AgentClaim | null {
+export function readClaim(data: Fields, language: Words): AgentClaim | null {
   const said = words(data.said, 400);
   const result = typeof data.result === "string" && Object.hasOwn(RESULTS, data.result) ? RESULTS[data.result]! : null;
   if (!said || !result) return null;
@@ -136,6 +148,15 @@ function readClaim(data: Fields, language: Words): AgentClaim | null {
   // "Matches" and "differs" compare two things. Without the filed one there is nothing to compare.
   if ((result === "matches" || result === "differs") && !filed) return null;
   return { id: words(data.id, 80) ?? said, said, result, filed, source, asOf: asOf && dated(asOf, language), note: words(data.note, 600), askBuilder: words(data.ask_builder, 400) };
+}
+
+const UNSAVED = ["signed_out", "off", "full", "long", "failed", "late"] as const;
+export function readKept(value: unknown): KeptAnswer | null {
+  if (!isFields(value)) return null;
+  const { saved, chat_id: chatId, turn_id: turnId, reason } = value;
+  if (saved === true) return typeof chatId === "string" && typeof turnId === "string" ? { saved, chatId, turnId } : null;
+  const known = UNSAVED.find((item) => item === reason);
+  return saved === false && known ? { saved, reason: known } : null;
 }
 
 const count = (value: unknown, least = 0): number | null => (typeof value === "number" && Number.isInteger(value) && value >= least && value <= 10_000 ? value : null);
@@ -188,6 +209,7 @@ export function readEvent(name: string, raw: string, language: Words): AgentEven
           visitor: typeof data.visitor === "string" && isPass(data.visitor) ? data.visitor : null,
           allowance: readAllowance(data.allowance),
           limited: limited === "visitor" || limited === "connection" || limited === "everyone" ? limited : null,
+          kept: readKept(data.kept),
         },
       };
     }
@@ -243,16 +265,17 @@ export async function askAgent(request: AgentRequest, options: { signal: AbortSi
   let started = false;
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   try {
-    const { quote, need, mode, effort, lang, visitor } = request;
+    const { quote, need, mode, effort, lang, visitor, replaces, token } = request;
     const response = await fetch(publicApiEndpoint("/ask"), {
       method: "POST",
-      headers: { "content-type": "application/json", accept: "text/event-stream" },
+      headers: { "content-type": "application/json", accept: "text/event-stream", ...(token ? { authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({
         message: request.message,
         project_id: request.projectId,
         thread: request.thread,
         lang,
         ...(visitor ? { visitor } : {}),
+        ...(replaces ? { replaces } : {}),
         ...(quote ? { quote: { text: quote.text, about: quote.about, project_id: quote.projectId } } : {}),
         ...(need ? { need } : {}),
         ...(mode === "check_claims" ? { mode } : {}),

@@ -11,6 +11,8 @@ type Page = { default: (props: { params: Promise<{ id: string }> }) => Promise<R
 const PAGES: [string, string, () => Promise<unknown>][] = [
   ["Reports", "/ask/reports", () => import("@/app/ask/reports/page")],
   ["one result", `/ask/reports/${ID}`, () => import("@/app/ask/reports/[id]/page")],
+  ["one chat", `/ask/chats/${ID}`, () => import("@/app/ask/chats/[id]/page")],
+  ["one chat in Gujarati", `/ask/chats/${ID}`, () => import("@/app/gu/ask/chats/[id]/page")],
   ["Settings", "/ask/settings", () => import("@/app/ask/settings/page")],
   ["Reports in Gujarati", "/ask/reports", () => import("@/app/gu/ask/reports/page")],
   ["one result in Gujarati", `/ask/reports/${ID}`, () => import("@/app/gu/ask/reports/[id]/page")],

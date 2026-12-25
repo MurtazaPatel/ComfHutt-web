@@ -23,6 +23,7 @@ export const PREVIEW_AREAS: PreviewArea[] = [
       page("/ask/saved", "Saved projects", "Save a project from its grade first. Signed out, it explains itself.", "both", "/ask/[view]"),
       page("/ask/compare", "Compare", "Save two projects, then set them side by side.", "both", "/ask/[view]"),
       page("/ask/checklist", "My checklist", "Tick a question, add a note, reload the page.", "both", "/ask/[view]"),
+      page(`/ask/chats/${DEMO}1`, "One saved chat", "Read the old answers with their dates, then ask something more.", "sign-in", "/ask/chats/[id]"),
       page("/ask/reports", "Reports", "Open an older result, then go back. Every one is invented.", "sign-in"),
       page(`/ask/reports/${DEMO}1`, "One older result", "Read the date and the older method note.", "sign-in", "/ask/reports/[id]"),
       page("/ask/settings", "Settings", "Change the language, open the privacy policy, sign out.", "sign-in"),

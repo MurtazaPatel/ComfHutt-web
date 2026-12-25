@@ -231,6 +231,8 @@ export function ReplyView({ turn, open, hasSubject, context, actions }: { turn: 
           )}
         </>
       );
+    case "held":
+      return <Text><p>{t.chats[reply.why]}</p></Text>;
     case "searching":
       return <Waiting>{t.find.looking({ query: reply.query })}</Waiting>;
     case "choose":

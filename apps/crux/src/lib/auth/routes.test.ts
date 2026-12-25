@@ -31,13 +31,13 @@ function appAddresses(): string[] {
 
 /** THE PRIVATE PAGES. A page added under these stays private; removing one from here needs a reason. */
 const PRIVATE_PAGES = [
-  "/ask/reports", "/ask/reports/1", "/ask/settings",
+  "/ask/chats/1", "/ask/reports", "/ask/reports/1", "/ask/settings",
   "/dashboard", "/dashboard/properties", "/dashboard/properties/1",
   "/dashboard/reports", "/dashboard/reports/1", "/dashboard/settings", "/onboarding",
 ];
 /** In neither list on purpose: it answers "not found" by itself unless this is the local preview. */
 // The Gujarati pages are only ever shown at the address of their English twin, which is the one checked here.
-const HIDES_ITSELF = ["/preview-map", "/gu/ask", "/gu/ask/1", "/gu/ask/reports", "/gu/ask/reports/1", "/gu/ask/settings", "/gu/p/1"];
+const HIDES_ITSELF = ["/preview-map", "/gu/ask", "/gu/ask/1", "/gu/ask/chats/1", "/gu/ask/reports", "/gu/ask/reports/1", "/gu/ask/settings", "/gu/p/1"];
 
 describe("which pages ask for sign-in", () => {
   beforeEach(() => {
@@ -59,7 +59,7 @@ describe("which pages ask for sign-in", () => {
   });
 
   it("closes Reports and Settings, and no other address of the chat", async () => {
-    for (const path of ["/ask/reports", "/ask/reports/", "/ask/reports/00000000-0000-4000-8000-000000000001", "/ask/settings", "/ASK/Settings", "/ask/%73ettings", "//ask/reports"]) expect(await asks(path), path).toBe(true);
+    for (const path of ["/ask/reports", "/ask/reports/", "/ask/reports/00000000-0000-4000-8000-000000000001", "/ask/settings", "/ask/chats", "/ask/chats/00000000-0000-4000-8000-000000000001", "/ASK/Settings", "/ask/%73ettings", "//ask/reports"]) expect(await asks(path), path).toBe(true);
     for (const path of ["/ask", "/ask/", "/ask/saved", "/ask/compare", "/ask/checklist", "/ask/report", "/ask/nope", "/p/19180", "/", "/signin", "/signin/google", "/methodology"]) expect(await asks(path), path).toBe(false);
   });
 

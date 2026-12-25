@@ -262,8 +262,8 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
       {settled && (began || !limited) && (
         <div className="-ml-3 mt-3 flex flex-wrap items-center">
           {began && <CopyButton text={plainText(reply, all, nameOf, t)} label={t.answer.copy} />}
-          {latest && failure?.kind !== "refused" && <button type="button" onClick={() => actions.onRetry(turn)} className={QUIET_ACTION}><RotateCw aria-hidden size={15} />{t.common.tryAgain}</button>}
-          {latest && reply.ask.mode === "ask" && <button type="button" onClick={() => actions.onEdit(turn)} className={QUIET_ACTION}><Pencil aria-hidden size={15} />{t.answer.edit}</button>}
+          {latest && !turn.old && failure?.kind !== "refused" && <button type="button" onClick={() => actions.onRetry(turn)} className={QUIET_ACTION}><RotateCw aria-hidden size={15} />{t.common.tryAgain}</button>}
+          {latest && !turn.old && reply.ask.mode === "ask" && <button type="button" onClick={() => actions.onEdit(turn)} className={QUIET_ACTION}><Pencil aria-hidden size={15} />{t.answer.edit}</button>}
         </div>
       )}
 

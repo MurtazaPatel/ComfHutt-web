@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useEffect, useState, type MouseEvent } from "react";
 import { Bookmark, ChevronDown, Columns3, FileText, ListChecks, LogOut, PanelLeftClose, Settings, SquarePen, X } from "lucide-react";
 import type { VisitProject } from "@/lib/ask/visit";
+import type { ChatList as Chats, ChatRow } from "@/lib/ask/chats";
 import type { KeptData } from "@/lib/ask/kept";
 import { CHAT_HOME } from "@/config/ask";
 import { useWords } from "@/lib/ask/words";
 import type { Words } from "@/lib/ask/words/en";
 import { cn } from "@/lib/utils";
 import { useLeaving } from "./useLeaving";
+import { ChatList } from "./ChatList";
 import type { AskView, OwnView } from "./views";
 import { LanguageSwitch, type LanguageSwitchProps } from "./LanguageSwitch";
 import { useDialog } from "./useDialog";
@@ -40,6 +42,12 @@ export interface SidebarProps {
   outcomes: ReturnType<typeof useOutcomes>;
   /** The project on screen, marked in the list. */
   openId?: string;
+  /** The chats in the account, once they are read. Null: no list is shown. */
+  chats: Chats | null;
+  openChatId: string | null;
+  onChat: (id: string) => void;
+  onChatOptions: (row: ChatRow) => void;
+  onMoreChats: () => Promise<boolean>;
   signInHref: string;
   onNewCheck: () => void;
   onProject: (project: VisitProject) => void;
@@ -74,7 +82,7 @@ function SignOut({ signOut }: { signOut: NonNullable<Kept["signOut"]> }) {
   return <button {...button} className={ROW}><LogOut aria-hidden size={18} className="shrink-0" /><span aria-live="polite">{label}</span></button>;
 }
 
-function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHref, onNewCheck, onProject, onView, onSignIn, signOut, onLanguage, onHide, hideLabel, HideIcon }: SidebarProps & {
+function SidebarContent({ view, viewer, visit, kept, outcomes, openId, chats, openChatId, onChat, onChatOptions, onMoreChats, signInHref, onNewCheck, onProject, onView, onSignIn, signOut, onLanguage, onHide, hideLabel, HideIcon }: SidebarProps & {
   onHide: () => void;
   hideLabel: string;
   HideIcon: typeof X;
@@ -119,6 +127,7 @@ function SidebarContent({ view, viewer, visit, kept, outcomes, openId, signInHre
                 ))}
               </ul>
             )}
+          {chats && <ChatList list={chats} openId={openChatId} rowClassName={ROW} onOpen={onChat} onOptions={onChatOptions} onMore={onMoreChats} />}
         </div>
 
         {/* One height for both, so the list above never moves when the sign-in check finishes. */}
@@ -203,6 +212,8 @@ export function SidebarDrawer({ open, onClose, ...props }: SidebarProps & { open
           onNewCheck={after(props.onNewCheck)}
           onProject={after(props.onProject)}
           onView={after(props.onView)}
+          onChat={after(props.onChat)}
+          onChatOptions={after(props.onChatOptions)}
           onHide={() => dialog.ref.current?.close()}
           hideLabel={t.menu.closeMenu}
           HideIcon={X}
