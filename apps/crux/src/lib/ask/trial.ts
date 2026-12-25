@@ -1,15 +1,14 @@
-import { LAUNCH_PROJECTS } from "@/config/launch-projects";
 import type { GradePayload } from "@/lib/fg1/types";
 import type { Words } from "./words/en";
 
 /**
- * Projects whose stored letter and Land score are still trial figures.
+ * Projects whose stored letter and Land score are still trial figures, by GujRERA project id.
  *
  * Nothing stored says so, so it is said here: wherever the chat shows one of these results it is marked as
- * test data. No figure is changed, added or hidden. Take a project off this list only when its grade has
- * been approved as final.
+ * test data. No figure is changed, added or hidden. Empty since the four launch grades were approved as
+ * final; put a project here if its grade is shown before it is approved.
  */
-const TRIAL: ReadonlySet<string> = new Set<string>(LAUNCH_PROJECTS.map((project) => project.id));
+const TRIAL: ReadonlySet<string> = new Set<string>();
 
 export const isTrial = (projectId: string): boolean => TRIAL.has(projectId);
 

@@ -33,7 +33,7 @@ const other = marked(en) as Words;
 
 const base = createMockGradePayload();
 const step = (check_id: "D" | "L", status: "warn" | "missing") => ({ check_id, label: `DEMO step ${check_id}`, finding: `DEMO finding ${check_id}`, status });
-// A trial project, so the marks on test figures are checked as well.
+// A launch project: its grade is final, so nothing on the page may call it test data.
 const PAYLOAD = {
   ...base,
   project: { ...base.project, project_id: "19180", name: "DEMO Heights", promoter_name: null },
@@ -120,7 +120,7 @@ describe("the chat in another language", () => {
     await press(/⟦Reassuring|Question for the builder/);
     await press(/^⟦L /);
     for (const question of Object.values(en.questions)) await press(text(question));
-    expect(document.body).toHaveTextContent("⟦Test data, not a final grade.⟧");
+    expect(document.body).not.toHaveTextContent("Test data");
     expect(leftInEnglish()).toEqual([]);
     await press(new RegExp(en.tools.save), 0);
     expect(leftInEnglish()).toEqual([]);
