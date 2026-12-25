@@ -3,41 +3,29 @@
 import { useRef, useSyncExternalStore } from "react";
 import { motion, MotionConfig, useInView, type Variants } from "framer-motion";
 import Link from "next/link";
-import ChatInput from "@/components/ChatInput";
-import ProofStrip from "@/components/landing/ProofStrip";
-import type { LandingStats } from "@/lib/landing-stats";
+import { useAccountSignature } from "@/hooks/useAccountSignature";
+import HeroBox from "@/components/landing/HeroBox";
+import { CHAT_HOME } from "@/config/ask";
+import { CGM21_CHECKS } from "@/content/cgm21";
+import { withReturn } from "@/lib/auth/return-path";
 import ScrollProgress from "@/components/motion/ScrollProgress";
-import SurveyCrosshair from "@/components/motion/SurveyCrosshair";
-import { MODULE_ORDER, MODULE_LABEL } from "@/lib/grade";
-
-/**
- * The source list that used to sit here has moved to SevenChecks — it belongs
- * with "what we check", not with the headline, and moving it made room for the
- * proof strip the ticker used to occupy.
- */
-
-interface HeroSectionProps {
-  /** Live corpus counters. Null when the stats endpoint did not answer: the strip is then hidden. */
-  stats: LandingStats | null;
-}
+import HeroLight from "@/components/landing/HeroLight";
 
 /**
  * An illustration of the grade surface, labelled as one.
  *
  * Every figure below is invented, which is why the frame says so twice: a badge
- * in the chrome and a line under the card. The old mockup showed a 0–100 number
- * as the headline, plus a fair value, a gross yield and an environmental-risk row,
- * as though they were output from a real report — three of those four are not
- * products CRUX has, and none of the numbers came from anywhere.
+ * in the chrome and a line under the card. The checks are the seven CRUX runs today,
+ * and one is left unscored because that is what a real record often looks like.
  */
-const EXAMPLE_VERDICTS: Record<string, string> = {
-  L: "2 cases found",
+const EXAMPLE_VERDICTS: Record<(typeof CGM21_CHECKS)[number]["code"], string> = {
+  L: "Some courts not searched",
   D: "On its filed pace",
-  T: "6 projects registered",
-  F: "Filings current",
-  C: "Registration valid",
-  X: "Mapped",
-  P: "Not assessed",
+  B: "5 of 6 finished",
+  C: "Filings current",
+  X: "Daily needs within 1 km",
+  P: "Close to similar projects",
+  Z: "Not scored",
 };
 
 const mockupVariants: Variants = {
@@ -54,7 +42,8 @@ const NAV_LINK =
 
 const noopSubscribe = () => () => {};
 
-export default function HeroSection({ stats }: HeroSectionProps) {
+export default function HeroSection() {
+  const isSignedIn = Boolean(useAccountSignature());
   // The card's "being read" sequence: a reading line, the verdicts filing in,
   // the grade stamping down. It plays when the card scrolls into view rather
   // than on load, because on most screens the card starts below the fold.
@@ -76,25 +65,13 @@ export default function HeroSection({ stats }: HeroSectionProps) {
       <ScrollProgress />
       <section
         id="hero"
-        className="crux-frame crux-frame--bare relative w-full bg-background flex flex-col overflow-hidden"
+        className="relative isolate flex w-full flex-col overflow-hidden bg-background"
         style={{ minHeight: "100svh" }}
       >
-        {/* Plot grid — the parcel lattice of a survey sheet, lit from above. */}
-        <div aria-hidden className="absolute inset-0 pointer-events-none">
-          <div
-            className="absolute inset-x-0 top-0 h-[70%]"
-            style={{
-              background:
-                "radial-gradient(ellipse 60% 55% at 50% 0%, var(--color-crux-green-tint) 0%, transparent 70%)",
-            }}
-          />
-          <div className="crux-plot" />
-        </div>
-        {/* Listens on the section, so it tracks the cursor from behind the content. */}
-        <SurveyCrosshair />
+        <HeroLight />
 
         {/* Navbar */}
-        <nav className="sticky top-0 z-50 w-full border-b border-crux-line bg-crux-bg-primary/75 backdrop-blur-xl">
+        <nav className="hero-nav sticky top-0 z-50 w-full">
           <div className="crux-container flex items-center justify-between py-3">
             <Link
               href="/"
@@ -120,7 +97,7 @@ export default function HeroSection({ stats }: HeroSectionProps) {
               </span>
             </Link>
 
-            <div className="hidden md:flex items-center gap-8">
+            <div className="hidden lg:flex items-center gap-8">
               <a href="#how-it-works" className={NAV_LINK}>
                 How it works
               </a>
@@ -132,87 +109,38 @@ export default function HeroSection({ stats }: HeroSectionProps) {
               </a>
             </div>
 
-            {/* Anonymous grading entry point — no signup for the first three. */}
-            <Link
-              href="/score"
-              className="btn-crux btn-crux--sm"
-            >
-              Grade a project
-            </Link>
+            <div className="flex items-center gap-2">
+              <Link
+                prefetch={false}
+                href={isSignedIn ? `${CHAT_HOME}/saved` : withReturn("/signin", CHAT_HOME)}
+                className="inline-flex min-h-11 items-center px-3 text-[14px] font-medium text-crux-text-secondary transition-colors hover:text-crux-text-primary motion-reduce:transition-none"
+              >
+                {isSignedIn ? "Saved projects" : "Sign in"}
+              </Link>
+              {/* On a phone the same button is already in view under the box. */}
+              <Link href={CHAT_HOME} className="btn-crux btn-crux--outline btn-crux--sm hidden! min-h-11! sm:inline-flex!">
+                Grade a project
+              </Link>
+            </div>
           </div>
         </nav>
 
-        {/* Hero content */}
-        {/* The entrance runs in CSS so the headline — the LCP element — paints
-            with the first frame instead of waiting on hydration. */}
-        <div className="relative z-10 flex-1 flex flex-col items-center justify-center text-center px-4 pt-14 pb-12">
-          {/* Coverage badge — states the area plainly instead of claiming a first. */}
-          <div className="anim">
-            <div className="inline-flex items-center gap-2.5 pl-3 pr-4 py-1.5 rounded-full border border-crux-border bg-white shadow-[var(--shadow-premium-sm)]">
-              <span aria-hidden className="relative flex w-1.5 h-1.5">
-                <span className="absolute inset-0 rounded-full bg-crux-green opacity-60 motion-safe:animate-ping" />
-                <span className="relative w-1.5 h-1.5 rounded-full bg-crux-green-mid" />
-              </span>
-              <span className="t-eyebrow text-crux-text-secondary">
-                Ahmedabad
-              </span>
-            </div>
-          </div>
-
-          {/* Headline — founder-approved line (2026-11-09). "CRUX" carries the
-              wordmark treatment so the brand reads inside the sentence. */}
-          {/* Transform only — no fade — so the text is painted from the first
-              frame and stays the LCP element. */}
+        {/* One line, one moment, one box. The headline is the approved brand line. */}
+        <div className="relative z-20 flex flex-1 flex-col items-center justify-center px-4 pb-16 pt-14 text-center sm:pb-20 sm:pt-20">
+          {/* Moves without a fade, so the text is painted from the first frame and stays the LCP element. */}
           <h1
-            className="mt-8 text-center font-extrabold text-crux-text-primary text-balance"
-            style={{
-              fontSize: "clamp(36px, 8vw, 88px)",
-              lineHeight: 0.96,
-              letterSpacing: "-0.045em",
-            }}
+            className="hero-line anim-rise max-w-[11ch] text-balance font-semibold sm:max-w-[16ch]"
+            style={{ fontSize: "clamp(44px, 7.6vw, 100px)", lineHeight: 1, letterSpacing: "-0.06em" }}
           >
-            <span className="anim-rise inline-block">
-              The{" "}
-              {/* green-dark, not green: #10B981 on white measures 2.54:1, which fails
-                  even the 3.0 large-text threshold. #047857 is 5.87:1. */}
-              <span className="text-crux-green-dark" style={{ letterSpacing: "-0.06em" }}>
-                CRUX
-              </span>{" "}
-              of any property, in minutes
-            </span>
+            The CRUX of any property, in minutes
           </h1>
 
-          <p
-            className="anim t-lead mt-6 text-center text-crux-text-secondary max-w-[600px] mx-auto"
-            style={{ animationDelay: "0.08s" }}
-          >
-            CRUX grades RERA-registered projects in Ahmedabad, with more of Gujarat
-            coming. A+ to D, from the builder&rsquo;s own certified filings and
-            public records. Free for every buyer.
+          <p className="anim mt-6 text-[17px] leading-7 text-crux-green-deep sm:mt-7 sm:text-[20px]" style={{ animationDelay: "0.08s" }}>
+            Check an Ahmedabad project before you pay the token.
           </p>
 
-          <div
-            className="anim mt-9 w-full max-w-[580px] mx-auto"
-            style={{ animationDelay: "0.16s" }}
-          >
-            <ChatInput size="large" />
-          </div>
-
-          <p
-            className="anim mt-4 text-[12px] sm:text-[13px] text-crux-text-muted text-center"
-            style={{ animationDelay: "0.22s" }}
-          >
-            {/* The district names that used to end this line were a five-district
-                claim nothing in the database supported. The count in the eyebrow is
-                queried; a hardcoded list of names was not. */}
-            No signup for your first 3 grades
-            <span aria-hidden className="mx-1.5 text-crux-green-mid">·</span> Method published
-            <span aria-hidden className="mx-1.5 text-crux-green-mid">·</span> Ahmedabad first
-          </p>
-
-          {/* Proof strip — four corpus counters, replacing the source marquee. */}
-          <div className="anim mt-14 w-full" style={{ animationDelay: "0.3s" }}>
-            <ProofStrip stats={stats} />
+          <div className="anim relative z-20 mt-9 w-full sm:mt-10" style={{ animationDelay: "0.16s" }}>
+            <HeroBox />
           </div>
         </div>
 
@@ -250,7 +178,7 @@ export default function HeroSection({ stats }: HeroSectionProps) {
                 />
               )}
               <div className="grid gap-5 sm:grid-cols-[auto_1fr] sm:items-start sm:gap-7">
-                {/* Letter first, composite second and smaller. */}
+                {/* Letter first, then how much of the record stands behind it. */}
                 <div className="flex items-center gap-4 sm:flex-col sm:items-start">
                   <div
                     className={`${phase === "play" ? "anim-stamp" : armed} flex h-24 w-24 items-center justify-center rounded-[var(--radius-card)] border border-crux-green/30 bg-crux-green-tint shadow-[var(--shadow-premium-sm)] motion-reduce:opacity-100`}
@@ -262,16 +190,14 @@ export default function HeroSection({ stats }: HeroSectionProps) {
                   </div>
                   <div>
                     <p className="text-[12px] text-crux-text-secondary">
-                      Composite 72
-                      <span className="text-crux-text-muted">/100</span>
+                      6 of 7 checks scored
                     </p>
-                    <p className="text-[12px] text-crux-text-muted">Confidence: medium</p>
                   </div>
                 </div>
 
-                {/* The seven modules, named from the engine's own table. */}
+                {/* The seven modules, named as the seven checks below name them. */}
                 <ul className="grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-crux-border bg-crux-border md:grid-cols-2">
-                  {MODULE_ORDER.map((code, i) => (
+                  {CGM21_CHECKS.map(({ code, name }, i) => (
                     <li
                       key={code}
                       className="crux-row flex items-center justify-between gap-3 bg-white px-3.5 py-2.5 md:last:col-span-2"
@@ -286,7 +212,7 @@ export default function HeroSection({ stats }: HeroSectionProps) {
                         {/* Wraps rather than truncates: a module name cut to "Develo…" on a
                             320px screen tells the reader nothing. */}
                         <span className="text-[11px] leading-tight text-crux-text-secondary">
-                          {MODULE_LABEL[code]}
+                          {name}
                         </span>
                       </span>
                       {/* The verdicts file in behind the reading line. */}

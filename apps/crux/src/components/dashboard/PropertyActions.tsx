@@ -135,12 +135,6 @@ export function PropertyActions({
 
   const actions: ActionItem[] = [
     {
-      key: "lens",
-      label: "Lens Chat",
-      icon: MessageSquare,
-      action: () => router.push("/dashboard/lens"),
-    },
-    {
       key: "report",
       label: "Full Report",
       icon: FileText,

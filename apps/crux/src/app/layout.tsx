@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Instrument_Serif } from "next/font/google";
-import { ClerkProvider } from "@clerk/nextjs";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { PageChange } from "@/components/PageChange";
+import { AskSelection } from "@/components/ask/AskSelection";
+import { ASK_CHAT_ENABLED, ASK_TYPED_ENABLED } from "@/config/ask";
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
@@ -36,7 +38,7 @@ const SITE_URL = "https://crux.comfhutt.com";
 // specific coverage statement.
 const SITE_TITLE = "The CRUX of any property, in minutes";
 const SITE_DESCRIPTION =
-  "CRUX grades RERA-registered projects in Ahmedabad, with more of Gujarat coming. A+ to D, from certified filings and public records. Free for buyers. Published method.";
+  "CRUX Preview: free letter grades or Scorecards for RERA-registered projects in Ahmedabad, from stored public filings with named sources. No sign-in.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -56,7 +58,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: SITE_URL,
-    siteName: "CRUX by ComfHutt",
+    siteName: "CRUX Preview by ComfHutt",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     locale: "en_IN",
@@ -112,6 +114,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // A new page starts at its top at once. Without this it slides there, because in-page links scroll smoothly.
+      data-scroll-behavior="smooth"
       className={cn(
         "h-full antialiased",
         inter.variable,
@@ -130,9 +134,10 @@ export default function RootLayout({
         className="min-h-full flex flex-col font-sans bg-background text-foreground"
         style={{ background: 'var(--color-crux-bg-primary)' }}
       >
-        <ClerkProvider>
-          {children}
-        </ClerkProvider>
+        {/* No sign-in service here: the pages that need it have it in their own layout, and the public ones do without. */}
+        {children}
+        <PageChange />
+        {ASK_CHAT_ENABLED && ASK_TYPED_ENABLED && <AskSelection />}
         <Analytics />
         <SpeedInsights />
       </body>

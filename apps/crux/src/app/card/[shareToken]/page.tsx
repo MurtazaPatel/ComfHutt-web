@@ -1,3 +1,4 @@
+import { gradeHref } from "@/config/ask";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, CircleAlert, CircleCheck, LinkIcon } from "lucide-react";
@@ -55,7 +56,7 @@ function Shell({ children }: { children: React.ReactNode }) {
             CRUX
           </Link>
           <Link
-            href="/signup"
+            href={gradeHref("/signup")}
             className="inline-flex items-center gap-1.5 rounded-full bg-crux-green px-4 py-2 text-sm font-semibold text-crux-ink transition-colors hover:bg-crux-green-bright focus-visible:ring-2 focus-visible:ring-crux-green focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none"
           >
             Grade a property free
@@ -88,7 +89,7 @@ function Message({ title, body }: { title: string; body: string }) {
         <h1 className="mb-2 text-xl font-semibold text-crux-text-primary">{title}</h1>
         <p className="mx-auto mb-6 max-w-[42ch] text-sm text-crux-text-secondary">{body}</p>
         <Link
-          href="/"
+          href={gradeHref("/")}
           className="inline-flex items-center gap-2 rounded-xl bg-crux-green px-5 py-2.5 text-sm font-semibold text-crux-ink transition-colors hover:bg-crux-green-bright focus-visible:ring-2 focus-visible:ring-crux-green focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none"
         >
           Grade a property yourself
@@ -253,11 +254,11 @@ function Verdict({ card, expired }: { card: ShareCard; expired: boolean }) {
           Check a property yourself
         </h2>
         <p className="mb-4 text-[13px] text-crux-text-secondary">
-          CRUX reads Gujarat&rsquo;s public record — GujRERA filings, the RERA Appellate
-          Tribunal and IBBI insolvency records — and gives you the grade with the filing behind it.
+          CRUX reads public records about a project, shows the source behind every finding, and
+          says what was not searched.
         </p>
         <Link
-          href="/signup"
+          href={gradeHref("/signup")}
           className="inline-flex items-center gap-2 rounded-xl bg-crux-green px-5 py-2.5 text-sm font-semibold text-crux-ink transition-colors hover:bg-crux-green-bright focus-visible:ring-2 focus-visible:ring-crux-green focus-visible:ring-offset-2 focus-visible:outline-none motion-reduce:transition-none"
         >
           Get started free

@@ -60,3 +60,6 @@ apps/main/.git_old/
 
 # Claude Code local dirs (skills, worktrees) — never track (were broken submodules)
 .claude/
+
+# The local preview builds beside a normal dev server (apps/crux/scripts/preview)
+.next-preview/

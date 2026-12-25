@@ -1,10 +1,8 @@
 /**
- * Sign-in methods offered on /signin and /signup.
+ * Sign-in methods offered on /signin, /signup and in the chat's small sign-in window.
  *
- * Google sign-in is OFF by default (founder decision D7, 2026-10-11). Its OAuth client
- * lived in the Google Cloud project that was suspended on 2026-09-21, so the button led
- * to a dead end. Email-code sign-in is unaffected. To bring Google back once a working
- * OAuth client exists, set NEXT_PUBLIC_GOOGLE_SIGN_IN_ENABLED=true in Vercel and redeploy
- * (NEXT_PUBLIC_ values are inlined at build time).
+ * Google sign-in is ON by default since 2026-12-24: the founder has the Google account back (it was off before, D7).
+ * To turn it off quickly, set NEXT_PUBLIC_GOOGLE_SIGN_IN_ENABLED=false in Vercel and redeploy (NEXT_PUBLIC_ values
+ * are inlined at build time). Signing in by email does not depend on it.
  */
-export const GOOGLE_SIGN_IN_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN_ENABLED === "true";
+export const GOOGLE_SIGN_IN_ENABLED = process.env.NEXT_PUBLIC_GOOGLE_SIGN_IN_ENABLED !== "false";

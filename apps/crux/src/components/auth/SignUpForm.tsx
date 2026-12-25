@@ -12,6 +12,9 @@ import AuthDivider from "@/components/auth/AuthDivider";
 import { GOOGLE_SIGN_IN_ENABLED } from "@/config/auth";
 import AuthErrorBanner from "@/components/auth/AuthErrorBanner";
 import Link from "next/link";
+import { DEFAULT_RETURN, returnPathFrom, withReturn } from "@/lib/auth/return-path";
+import { withUsername, type SignUpAttempt } from "@/lib/auth/finish-sign-up";
+import { useAuthReturn } from "@/components/auth/useAuthReturn";
 
 type Screen = "form" | "verify-email";
 
@@ -19,6 +22,7 @@ export default function SignUpForm() {
   const { isLoaded, signUp, setActive } = useSignUp();
   const { isSignedIn } = useAuth();
   const reduceMotion = useReducedMotion();
+  const { returnTo, reason, stopped } = useAuthReturn();
 
   const [screen, setScreen] = useState<Screen>("form");
   const [name, setName] = useState("");
@@ -34,7 +38,7 @@ export default function SignUpForm() {
 
   useEffect(() => {
     if (isLoaded && isSignedIn) {
-      window.location.href = "/dashboard";
+      window.location.href = returnPathFrom(window.location.search) ?? DEFAULT_RETURN;
     }
   }, [isLoaded, isSignedIn]);
 
@@ -47,28 +51,11 @@ export default function SignUpForm() {
     return score;
   };
 
-  type SignUpResource = Awaited<ReturnType<NonNullable<typeof signUp>["create"]>>;
-
   // Drives a sign-up attempt to a real conclusion instead of blindly navigating
   // to /dashboard (which, when the sign-up isn't actually complete, was bounced
   // straight back to /signin by the auth middleware and left no user in Clerk).
-  const completeSignUp = async (attempt: SignUpResource): Promise<void> => {
-    let current = attempt;
-
-    // If the Clerk instance requires a username, satisfy it automatically. CRUX
-    // identifies users by email, so a derived username is invisible to them — but
-    // without it the sign-up can never reach "complete". Only fires when Clerk
-    // explicitly asks for it, so it's a no-op on instances that don't use usernames.
-    if (
-      current.status !== "complete" &&
-      current.missingFields?.includes("username")
-    ) {
-      const base =
-        email.trim().split("@")[0].replace(/[^a-zA-Z0-9_]/g, "").slice(0, 20) ||
-        "crux";
-      const username = `${base}_${Math.random().toString(36).slice(2, 7)}`;
-      current = await current.update({ username });
-    }
+  const completeSignUp = async (attempt: SignUpAttempt): Promise<void> => {
+    const current = await withUsername(attempt, email);
 
     if (current.status === "complete") {
       const sessionId = current.createdSessionId;
@@ -77,7 +64,7 @@ export default function SignUpForm() {
       }
       // Full page navigation ensures the session cookie is written before the
       // middleware runs on /dashboard.
-      window.location.href = "/dashboard";
+      window.location.href = returnPathFrom(window.location.search) ?? DEFAULT_RETURN;
       return;
     }
 
@@ -309,7 +296,9 @@ export default function SignUpForm() {
           Create your account
         </h1>
         <p className="text-[15px] leading-[1.55] text-[var(--color-crux-text-secondary)] mt-2.5 break-words">
-          Unlimited grades, free — no card, no builder pays for a rating
+          {reason
+            ? `${reason.replace("Sign in", "Create an account")}. You’ll come straight back.`
+            : "Unlimited grades, free — no card, no builder pays for a rating"}
         </p>
       </div>
 
@@ -371,8 +360,8 @@ export default function SignUpForm() {
           )}
         </div>
 
-        {banner && (
-          <AuthErrorBanner message={banner.message} variant={banner.variant} />
+        {(banner ?? stopped) && (
+          <AuthErrorBanner message={banner?.message ?? stopped ?? ""} variant={banner?.variant ?? "error"} />
         )}
 
         <button
@@ -391,7 +380,7 @@ export default function SignUpForm() {
         </button>
       </form>
 
-      {/* Google sign-in is off by default — see config/auth.ts (D7). */}
+      {/* Google can be turned off in config/auth.ts. */}
       {GOOGLE_SIGN_IN_ENABLED && (
         <>
           <AuthDivider />
@@ -402,7 +391,7 @@ export default function SignUpForm() {
       <p className="text-center text-[14px] text-[var(--color-crux-text-secondary)] mt-6">
         Already have an account?{" "}
         <Link
-          href="/signin"
+          href={withReturn("/signin", returnTo)}
           className="text-[var(--color-crux-green-dark)] font-medium underline-offset-4 hover:underline"
         >
           Sign in

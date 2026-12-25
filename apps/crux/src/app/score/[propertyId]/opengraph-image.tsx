@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
@@ -67,11 +68,7 @@ export default async function ScoreOpengraphImage({
   const headline = rawName && !isUuid ? truncate(rawName, 62) : property?.city || "Property report";
 
   const gradedOn = peekRes?.data?.created_at
-    ? new Date(peekRes.data.created_at).toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      })
+    ? formatDate(peekRes.data.created_at)
     : null;
 
   return new ImageResponse(

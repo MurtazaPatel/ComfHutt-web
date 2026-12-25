@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { ASK_CHAT_ENABLED } from "@/config/ask";
+import { CGM21_CHECKS } from "@/content/cgm21";
 import { FileText, Gavel, Landmark, MapPin } from "lucide-react";
 
 interface AuthLayoutClientProps {
@@ -18,7 +20,7 @@ interface AuthLayoutClientProps {
  * same overclaim in a more prominent place. What CRUX grades is a real, checkable
  * list; where it reads from belongs on a report, next to the finding it supports.
  */
-const MODULES = [
+const PRESENT_MODULES = [
   "Legal standing",
   "Delivery execution",
   "Developer trust",
@@ -27,6 +29,9 @@ const MODULES = [
   "Location",
   "Price fairness",
 ] as const;
+
+/** With the chat on, the panel names the same seven checks as the grade it leads back to. */
+const MODULES: readonly string[] = ASK_CHAT_ENABLED ? CGM21_CHECKS.map((check) => check.name) : PRESENT_MODULES;
 
 /**
  * Facts, not marketing numbers.
@@ -43,7 +48,10 @@ const FACTS = [
   { icon: Landmark, value: "Ahmedabad", label: "Coverage today" },
   { icon: FileText, value: "7", label: "Modules graded" },
   { icon: Gavel, value: "A+ – D", label: "Grade scale" },
-  { icon: MapPin, value: "3 free", label: "No account needed" },
+  // The chat has no limit of three.
+  ASK_CHAT_ENABLED
+    ? { icon: MapPin, value: "Free", label: "Grades need no account" }
+    : { icon: MapPin, value: "3 free", label: "No account needed" },
 ] as const;
 
 export default function AuthLayoutClient({ children, variant }: AuthLayoutClientProps) {
@@ -123,7 +131,7 @@ export default function AuthLayoutClient({ children, variant }: AuthLayoutClient
               style={{ fontSize: "clamp(30px, 3.4vw, 48px)" }}
             >
               {isSignIn
-                ? "Welcome back. Your research is where you left it."
+                ? ASK_CHAT_ENABLED ? "Welcome back. Let’s get you to your project." : "Welcome back. Your research is where you left it."
                 : "Know what the record says before you pay a rupee."}
             </p>
           </div>
@@ -146,8 +154,10 @@ export default function AuthLayoutClient({ children, variant }: AuthLayoutClient
           <div className="anim max-w-[420px]" style={{ animationDelay: "0.2s" }}>
             <p className="text-[15px] leading-relaxed text-crux-ink-muted">
               {isSignIn
-                ? "CRUX grades Ahmedabad projects on the public record — GujRERA filings, the RERA Appellate Tribunal and IBBI insolvency records — and shows you the filing behind every finding."
-                : "Name a project in Ahmedabad. CRUX reads its GujRERA filings, the RERA Appellate Tribunal and IBBI insolvency records, then gives you one grade, A+ to D, with the evidence for it."}
+                ? "CRUX grades Ahmedabad projects on public records, shows the source behind every finding, and says what was not searched."
+                : ASK_CHAT_ENABLED
+                  ? "Name a project in Ahmedabad. CRUX shows what its public records say across seven checks, what they leave out, and the source for each."
+                  : "Name a project in Ahmedabad. CRUX reads its GujRERA filings, the RERA Appellate Tribunal and IBBI insolvency records, then gives you one grade, A+ to D, with the evidence for it."}
             </p>
           </div>
         </div>

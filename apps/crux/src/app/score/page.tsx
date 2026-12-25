@@ -10,6 +10,7 @@ import { WelcomeHeader } from "@/components/dashboard/WelcomeHeader";
 import { HowItWorks } from "@/components/dashboard/HowItWorks";
 import { GradeGuide } from "@/components/dashboard/GradeGuide";
 import { apiFetch } from "@/lib/api";
+import { DEFAULT_RETURN } from "@/lib/auth/return-path";
 
 interface QuotaResponse {
   success: boolean;
@@ -46,7 +47,7 @@ export default function AnonymousStartPage() {
   // Signed-in visitors get the real dashboard instead.
   useEffect(() => {
     if (isLoaded && isSignedIn) {
-      router.replace("/dashboard");
+      router.replace(DEFAULT_RETURN);
     }
   }, [isLoaded, isSignedIn, router]);
 

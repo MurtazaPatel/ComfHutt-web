@@ -7,6 +7,7 @@ import { useCruxUser } from "@/hooks/useCruxUser";
 import { useApiFetch } from "@/lib/api";
 import { Loader2, Check, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DEFAULT_RETURN } from "@/lib/auth/return-path";
 
 /**
  * Three questions, each of which has to be answerable honestly.
@@ -72,7 +73,7 @@ export default function OnboardingPage() {
 
   useEffect(() => {
     if (isLoaded && !userLoading && isSignedIn && user && !user.isNewUser) {
-      router.replace("/dashboard");
+      router.replace(DEFAULT_RETURN);
     }
   }, [isLoaded, userLoading, isSignedIn, user, router]);
 
@@ -106,7 +107,7 @@ export default function OnboardingPage() {
         // dashboard either way. The server still reports isNewUser, so the shell
         // may route back here once; that is better than a dead end.
       }
-      router.push("/dashboard");
+      router.push(DEFAULT_RETURN);
     },
     [apiFetch, isSubmitting, router],
   );

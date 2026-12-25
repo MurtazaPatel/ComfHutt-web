@@ -1,0 +1,364 @@
+import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { StrictMode } from "react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createMockGradePayload, createMockGradeResponse, createMockIndexRow, createMockPublicIndex } from "@/lib/fg1/factories";
+import { createFg1DataProvider } from "@/lib/fg1/provider";
+import { currentPass, reloadAllowance } from "@/lib/ask/allowance";
+import { effortChoice } from "@/lib/ask/effort";
+import { handOff } from "@/lib/ask/handoff";
+import { makeQuote, offerQuote } from "@/lib/ask/quote";
+import { needChoice } from "@/lib/ask/starts";
+import { resetVisit } from "@/lib/ask/visit";
+import AskChat from "./AskChat";
+
+vi.mock("@clerk/nextjs", () => import("@/test/clerk"));
+vi.mock("@/lib/fg1/analytics", () => ({ trackEvent: vi.fn(), trackPageView: vi.fn() }));
+
+let provider = createFg1DataProvider();
+vi.mock("@/lib/fg1/provider", async (original) => ({ ...(await original<typeof import("@/lib/fg1/provider")>()), getFg1DataProvider: () => provider }));
+
+const base = createMockGradePayload();
+const POINTS = [
+  { id: "a", check_id: "D" as const, tone: "look_closer" as const, strength: 3 as const, saw: "DEMO pace is behind", why: "DEMO why", ask_crux: "DEMO question?", ask_builder: "DEMO for the builder?", suits: ["living" as const] },
+  { id: "b", check_id: "P" as const, tone: "reassuring" as const, strength: 1 as const, saw: "DEMO price is close", why: "DEMO why", ask_crux: "DEMO price?", ask_builder: null, suits: ["investing" as const] },
+];
+const PAYLOAD = { ...base, project: { ...base.project, project_id: "1", name: "DEMO Heights" }, starting_points: POINTS };
+const initial = { projectId: "1", result: { kind: "graded" as const, payload: PAYLOAD } };
+
+/** One request to the answering service, written to by hand. */
+interface Line { body: Record<string, unknown>; signal: AbortSignal; send: (name: string, data: unknown) => Promise<void>; end: () => Promise<void> }
+let lines: Line[] = [];
+let answer: Response | null = null;
+const record = (text: string) => ({ kind: "record", label: "Delivery", text, project_id: "1", sources: [{ name: "DEMO register", dated: "2026-11-04", url: null }] });
+const DONE = { outcome: "answered", thread: "t1", project_id: "1", notice: null };
+
+const fetchMock = vi.fn<typeof fetch>(async (_url, init) => {
+  if (answer) return answer.clone();
+  let writer!: ReadableStreamDefaultController<Uint8Array>;
+  const stream = new ReadableStream<Uint8Array>({ start: (controller) => { writer = controller; } });
+  const signal = init!.signal!;
+  signal.addEventListener("abort", () => { try { writer.error(new DOMException("stopped", "AbortError")); } catch { /* already over */ } });
+  lines.push({
+    body: JSON.parse(String(init!.body)) as Record<string, unknown>, signal,
+    send: (name, data) => act(async () => { writer.enqueue(new TextEncoder().encode(`event: ${name}\ndata: ${JSON.stringify(data)}\n\n`)); await new Promise((resolve) => setTimeout(resolve, 0)); }),
+    end: () => act(async () => { try { writer.close(); } catch { /* already over */ } await new Promise((resolve) => setTimeout(resolve, 0)); }),
+  });
+  return new Response(stream, { headers: { "content-type": "text/event-stream" } });
+});
+
+const box = () => screen.getByRole("textbox", { name: /Ask/ });
+const say = (text: string) => userEvent.type(box(), `${text}{Enter}`);
+const line = async (index: number): Promise<Line> => { await waitFor(() => expect(lines[index]).toBeDefined()); return lines[index]!; };
+const open = () => render(<AskChat typedQuestions initial={initial} />);
+
+beforeEach(() => {
+  lines = [];
+  answer = null;
+  fetchMock.mockClear();
+  vi.stubGlobal("fetch", fetchMock);
+  vi.stubEnv("NEXT_PUBLIC_API_URL", "/api");
+  provider = createFg1DataProvider({
+    fixtureMode: false,
+    api: {
+      getIndex: async () => createMockPublicIndex([createMockIndexRow({ id: "1", n: "DEMO Heights", t: [] })]),
+      getGrade: async () => createMockGradeResponse(PAYLOAD),
+      getStats: async () => { throw new Error("unused"); },
+      getCityCounts: async () => [],
+    },
+  });
+  window.sessionStorage.clear();
+  window.localStorage.clear();
+  reloadAllowance();
+  resetVisit();
+  needChoice.forget();
+  effortChoice.forget();
+  window.history.replaceState({}, "", "/p/1");
+});
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+describe("a typed question", () => {
+  it("shows each line as it arrives, marks general words, and passes the sealed token on", async () => {
+    open();
+    await say("Is the work late?");
+    const first = await line(0);
+    expect(first.body).toEqual({ message: "Is the work late?", project_id: "1", thread: null, lang: "en" });
+    await first.send("status", { text: "Reading the delivery check…" });
+    expect(screen.getAllByText("Reading the delivery check").length).toBeGreaterThan(0);
+    await first.send("statement", record("DEMO work is at 40 percent."));
+    // On the page before the answer has finished: nothing is held back for a movement.
+    expect(screen.getByText((_text, node) => node?.tagName === "P" && node.textContent?.startsWith("Delivery: DEMO work is at 40 percent.") === true)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Stop" })).toBeInTheDocument();
+    await first.send("statement", { kind: "general", label: null, text: "DEMO meaning of a word.", project_id: null, sources: [] });
+    expect(screen.getByText("General information, not from CRUX records")).toBeInTheDocument();
+    await first.send("follow_ups", { items: ["DEMO next?"] });
+    await first.send("done", DONE);
+    expect(await screen.findByRole("button", { name: /Looked at 1 record/ })).toBeInTheDocument();
+    await userEvent.click(within(screen.getByRole("list", { name: "Ask next" })).getByRole("button", { name: "DEMO next?" }));
+    expect((await line(1)).body).toMatchObject({ message: "DEMO next?", thread: "t1" });
+  });
+
+  it("answers a question typed on the landing page, even when React mounts the page twice", async () => {
+    window.history.replaceState({}, "", "/ask");
+    handOff({ text: "What is DEMO FSI?", top: 100 });
+    render(<StrictMode><AskChat typedQuestions /></StrictMode>);
+    const first = await line(0);
+    expect(first.body).toMatchObject({ message: "What is DEMO FSI?" });
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(first.signal.aborted).toBe(false);
+    expect(lines).toHaveLength(1);
+    await first.send("statement", { kind: "general", label: null, text: "DEMO meaning.", project_id: null, sources: [] });
+    await first.send("done", { ...DONE, project_id: null });
+    expect(document.body).toHaveTextContent("DEMO meaning.");
+    expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
+  });
+
+  it("ends the work on the server when the page is really left", async () => {
+    const view = open();
+    await say("Is the work late?");
+    const first = await line(0);
+    view.unmount();
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 20)); });
+    expect(first.signal.aborted).toBe(true);
+  });
+
+  it("never looks finished while more is being written", async () => {
+    open();
+    await say("Is the work late?");
+    const first = await line(0);
+    await first.send("statement", record("DEMO first line."));
+    // The service goes quiet after its first line. A line says it is still at work.
+    expect(await screen.findByText("Still writing", {}, { timeout: 2500 })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Copy" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Looked at/ })).toBeNull();
+    await first.send("done", DONE);
+    expect(screen.queryByText("Still writing")).toBeNull();
+    expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
+  });
+
+  it("sends once however fast Enter is pressed, and never an empty message", async () => {
+    open();
+    await userEvent.type(box(), "{Enter}   {Enter}");
+    expect(fetchMock).not.toHaveBeenCalled();
+    await userEvent.clear(box());
+    await userEvent.type(box(), "Is it late?{Enter}{Enter}{Enter}");
+    await line(0);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops at once and keeps what had arrived", async () => {
+    open();
+    await say("Is the work late?");
+    const first = await line(0);
+    await first.send("statement", record("DEMO kept line."));
+    await userEvent.click(screen.getByRole("button", { name: "Stop" }));
+    expect(first.signal.aborted).toBe(true);
+    expect(screen.getByText("Stopped here.")).toBeInTheDocument();
+    expect(document.body).toHaveTextContent("DEMO kept line.");
+  });
+
+  it("keeps a cut-off answer, says it was cut off, and asks again from the same point", async () => {
+    open();
+    await say("Is the work late?");
+    const first = await line(0);
+    await first.send("statement", record("DEMO half."));
+    await first.end();
+    expect(await screen.findByText(/^The answer was cut off here/, { selector: "p.ask-in" })).toBeInTheDocument();
+    expect(document.body).toHaveTextContent("DEMO half.");
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect((await line(1)).body).toMatchObject({ message: "Is the work late?", thread: null });
+  });
+
+  it("changes the last question in place, without its old answer in the conversation", async () => {
+    open();
+    await say("First DEMO question?");
+    const first = await line(0);
+    await first.send("statement", record("DEMO old answer."));
+    await first.send("done", DONE);
+    await userEvent.click(await screen.findByRole("button", { name: "Edit question" }));
+    expect(box()).toHaveValue("First DEMO question?");
+    await userEvent.clear(box());
+    await say("Second DEMO question?");
+    expect((await line(1)).body).toMatchObject({ message: "Second DEMO question?", thread: null });
+    expect(document.body).not.toHaveTextContent("DEMO old answer.");
+    expect(document.body).not.toHaveTextContent("First DEMO question?");
+  });
+
+  it("sends the chosen effort, and keeps it for the visit", async () => {
+    open();
+    await userEvent.click(screen.getByRole("button", { name: "Effort: Medium" }));
+    const menu = screen.getByRole("menu", { name: "Effort" });
+    expect(within(menu).getByRole("menuitemradio", { name: /Medium/ })).toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    expect(screen.getByRole("button", { name: "Effort: High" })).toHaveFocus();
+    await say("Is the work late?");
+    expect((await line(0)).body).toMatchObject({ effort: "high" });
+    effortChoice.forget();
+    expect(effortChoice.get()).toBe("high");
+  });
+
+  it.each([
+    [404, {}, /Typed questions are not available right now/],
+    [429, { error: { code: "rate_limited" } }, /That was a lot of questions/],
+    [503, { error: { code: "busy" } }, /answering as many people as it can/],
+    [500, {}, /answering as many people as it can/],
+  ])("offers ready answers when the service says %s, and guesses nothing", async (status, body, words) => {
+    answer = new Response(JSON.stringify(body), { status });
+    open();
+    await say("Is the work late?");
+    expect(await screen.findByText(words, { selector: "p.ask-in" })).toBeInTheDocument();
+    expect(screen.getByText("These answers are ready now:")).toBeInTheDocument();
+    expect(screen.getByTestId("grade-letter")).toHaveTextContent("B+");
+  });
+
+  describe("when today's free questions run out", () => {
+    const today = (left: number) => ({ left, per_day: 10, uses: { instant: 1, medium: 1, high: 2 }, resets_at: new Date(Date.now() + 3_600_000).toISOString() });
+    const items = { items: ["DEMO from the record?", "DEMO needs the AI?"], uses_question: [0, 1] };
+
+    it("keeps the answer from the record, says why under it, and sells nothing", async () => {
+      open();
+      await say("Is the work late?");
+      const first = await line(0);
+      await first.send("statement", record("DEMO from the record."));
+      await first.send("follow_ups", items);
+      await first.send("done", { ...DONE, visitor: "demo-pass", allowance: today(0), limited: "visitor", notice: "DEMO limit reason" });
+      const panel = await screen.findByRole("region", { name: "Free questions for today" });
+      expect(document.body).toHaveTextContent("DEMO from the record.");
+      // Once for the eye. The other is the page's one status region, for a screen reader.
+      expect(screen.getAllByText("DEMO limit reason").filter((one) => !one.closest("[role=status], .sr-only"))).toHaveLength(1);
+      expect(panel).toHaveTextContent("You get 10 free AI questions a day.");
+      expect(panel).toHaveTextContent("still free");
+      expect(panel).not.toHaveTextContent(/₹|buy|pack/i);
+      expect(screen.getByRole("button", { name: "DEMO from the record?" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /DEMO needs the AI/ })).toBeNull();
+    });
+
+    it.each(["connection", "everyone"])("never puts it down to this person when the reason is %s", async (limited) => {
+      open();
+      await say("Is the work late?");
+      const first = await line(0);
+      await first.send("done", { ...DONE, visitor: null, allowance: today(7), limited, notice: null });
+      const panel = await screen.findByRole("region", { name: "Free questions for today" });
+      expect(panel).toHaveTextContent("AI answers are paused for now.");
+      expect(document.body).not.toHaveTextContent(/you have used|you get|questions left/i);
+    });
+
+    it("sends the pass back with the next question and nowhere else, and drops it when the day is over", async () => {
+      open();
+      await say("Is the work late?");
+      let next = await line(0);
+      expect(next.body).not.toHaveProperty("visitor");
+      await next.send("done", { ...DONE, visitor: null, allowance: today(10), limited: null });
+      expect(localStorage.getItem("crux-pass")).toBeNull();
+      await say("And the land?");
+      next = await line(1);
+      await next.send("done", { ...DONE, visitor: "demo-pass", allowance: today(9), limited: null });
+      reloadAllowance();
+      await say("And the price?");
+      next = await line(2);
+      expect(next.body).toMatchObject({ visitor: "demo-pass" });
+      await next.send("done", { ...DONE, visitor: "demo-pass", allowance: today(8), limited: null });
+      expect(currentPass(Date.now() + 3_700_000)).toBeNull();
+      expect(localStorage.getItem("crux-pass")).toBeNull();
+    });
+
+    it("says quietly which next question takes one, and follows the level", async () => {
+      open();
+      await say("Is the work late?");
+      const first = await line(0);
+      await first.send("statement", record("DEMO line."));
+      await first.send("follow_ups", items);
+      await first.send("done", { ...DONE, visitor: "demo-pass", allowance: today(2), limited: null });
+      expect(await screen.findByRole("button", { name: "DEMO needs the AI? Uses 1 free question" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "DEMO from the record?" })).toBeInTheDocument();
+      expect(document.body).toHaveTextContent("2 free questions left today. Free questions return at");
+      act(() => effortChoice.set("high"));
+      expect(screen.getByRole("button", { name: /Uses 2 free questions/ })).toBeInTheDocument();
+    });
+  });
+
+  it("shines only while the service says it is working", async () => {
+    const { container } = open();
+    await say("Is the work late?");
+    const first = await line(0);
+    expect(screen.queryByTestId("working-line")).toBeNull();
+    await first.send("statement", record("DEMO from the record."));
+    expect(container.querySelector(".ask-sweep, .ask-word")).toBeNull();
+    await first.send("status", { text: "DEMO thinking" });
+    expect(screen.getByTestId("working-line")).toHaveTextContent("DEMO thinking");
+    await first.send("done", DONE);
+    expect(container.querySelector(".ask-sweep")).toBeNull();
+  });
+
+  it("shows what the service writes as plain text only", async () => {
+    const { container } = open();
+    await say("Is the work late?");
+    const first = await line(0);
+    await first.send("statement", { ...record("<img src=x onerror=alert(1)> [DEMO](https://evil.example)"), sources: [{ name: "DEMO", dated: null, url: "javascript:alert(1)" }] });
+    expect(container.querySelector("img[src='x']")).toBeNull();
+    expect(container.querySelector("a[href*='evil'], a[href^='javascript']")).toBeNull();
+    expect(document.body).toHaveTextContent("<img src=x onerror=alert(1)>");
+  });
+});
+
+describe("Ask CRUX about something on the page", () => {
+  it("attaches the words, keeps what was typed, sends nothing, then sends both together", async () => {
+    open();
+    await userEvent.type(box(), "What is this?");
+    act(() => { offerQuote(makeQuote("DEMO  selected\nwords", { type: "check", check_id: "D" }, "1")!); });
+    expect(await screen.findByText("DEMO selected words")).toBeInTheDocument();
+    expect(box()).toHaveValue("What is this?");
+    await waitFor(() => expect(box()).toHaveFocus());
+    expect(fetchMock).not.toHaveBeenCalled();
+    // A second selection takes the place of the first.
+    act(() => { offerQuote(makeQuote("DEMO other words", { type: "text" }, "1")!); });
+    expect(screen.queryByText("DEMO selected words")).toBeNull();
+    await userEvent.keyboard("{Enter}");
+    expect((await line(0)).body).toMatchObject({ message: "What is this?", quote: { text: "DEMO other words", about: { type: "text" }, project_id: "1" } });
+  });
+
+  it("waits for a question before it can be sent, and lets the words be taken off", async () => {
+    open();
+    act(() => { offerQuote(makeQuote("DEMO words")!); });
+    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+    await userEvent.keyboard("{Enter}");
+    expect(fetchMock).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: /Remove/ }));
+    expect(screen.queryByText("DEMO words")).toBeNull();
+  });
+});
+
+describe("where to start", () => {
+  it("shows the stored points, reorders them for the reader, and asks with one tap", async () => {
+    open();
+    const section = document.querySelector<HTMLElement>("#where-to-start")!;
+    const order = () => within(section).getAllByText(/^DEMO (pace|price) is/).map((node) => node.textContent);
+    expect(order()).toEqual(["DEMO pace is behind", "DEMO price is close"]);
+    expect(section).toHaveTextContent("Worth a closer look");
+    expect(section).toHaveTextContent("Reassuring");
+    await userEvent.click(within(section).getByRole("button", { name: "Investing" }));
+    expect(order()).toEqual(["DEMO price is close", "DEMO pace is behind"]);
+    await userEvent.click(within(section).getByRole("button", { name: /DEMO question\?/ }));
+    expect((await line(0)).body).toMatchObject({ message: "DEMO question?", project_id: "1", need: "investing" });
+  });
+});
+
+describe("check what they told you", () => {
+  it("puts each claim beside the filing, in words, and ends with questions to take along", async () => {
+    open();
+    const section = screen.getByRole("region", { name: "Check what they told you" });
+    await userEvent.type(within(section).getByRole("textbox", { name: "What you were told" }), "DEMO claims");
+    await userEvent.click(within(section).getByRole("button", { name: "Check against the filing" }));
+    const first = await line(0);
+    expect(first.body).toMatchObject({ message: "DEMO claims", project_id: "1", mode: "check_claims" });
+    await first.send("claim", { id: "1", said: "DEMO ready soon", result: "differs", filed: "DEMO date 2029-04-30", source: "DEMO register", as_of: "2026-11-04", note: null, ask_builder: "DEMO which date?" });
+    await first.send("claim", { id: "2", said: "DEMO no cases", result: "partly_checked", filed: "DEMO some courts", source: null, as_of: null, note: null, ask_builder: null });
+    await first.send("done", DONE);
+    expect(await screen.findByText("Different from the filing")).toBeInTheDocument();
+    expect(screen.getByText("Only partly checked")).toBeInTheDocument();
+    expect(document.body).toHaveTextContent("as of 4 Nov 2026");
+    expect(within(screen.getByRole("region", { name: "Questions for the site visit" })).getByText("DEMO which date?")).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/\b(lied|lying|false|misleading)\b/i);
+    expect(JSON.stringify({ ...window.sessionStorage, ...window.localStorage })).not.toContain("DEMO claims");
+  });
+});

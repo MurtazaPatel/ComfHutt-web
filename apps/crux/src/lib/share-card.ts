@@ -71,6 +71,7 @@ export async function fetchShareCard(shareToken: string): Promise<ShareCardResul
       // expired card would keep being served from the edge as though it were live.
       next: { revalidate: 300 },
       headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(8000),
     });
   } catch {
     return { status: "unavailable" };

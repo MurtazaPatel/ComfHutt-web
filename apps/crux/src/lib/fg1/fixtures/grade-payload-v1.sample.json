@@ -1,0 +1,2510 @@
+{
+  "generated_at": "2026-12-04T18:30:00.000Z",
+  "note": "Real GujRERA corpus projects (stored records as of the bundle dates), real CGM-2.1 engine runs. Offline: no legal store (L not scored), no map feed (X coming soon).",
+  "payloads": [
+    {
+      "payload_version": 1,
+      "contracts_version": "2.1.3",
+      "project": {
+        "project_id": "833",
+        "gujrera_entity_id": 833,
+        "rera_registration": "PR/GJ/AHMEDABAD/AHMADABAD CITY/AUDA/CAA00314/031017",
+        "name": "Shivalik Shilp",
+        "promoter_name": null,
+        "project_type": "Commercial",
+        "gujrera_status": "Ongoing",
+        "district": "Ahmedabad",
+        "area": "Ahmedabad City",
+        "rera_completion_date": "2019-07-30",
+        "total_units": null,
+        "lat": 23.027127677735866,
+        "lng": 72.5070871159478
+      },
+      "public_status": "not_graded_yet",
+      "not_graded_reason": "Not enough checked records yet for a letter grade (missing: location, recent filing or delivered, legal coverage 0 40).",
+      "overall": {
+        "band": null,
+        "score": null,
+        "output_level": "partial",
+        "summary": "Partial report: 1 of 7 checks scored so far; not enough checked records yet for a letter grade.",
+        "confidence": 0
+      },
+      "pillars": {
+        "safety": {
+          "score": null,
+          "checks_scored": 1
+        },
+        "worth": {
+          "score": null,
+          "checks_scored": 0
+        }
+      },
+      "checks": [
+        {
+          "check_id": "L",
+          "name": "Legal record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Court search not complete yet",
+          "reason": "No stored court search covers this builder yet, so we do not score it.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-03"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "D",
+          "name": "Construction and delivery",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Not enough progress data to judge delivery",
+          "reason": "The filings do not give enough progress or money data to judge delivery.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-03"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "B",
+          "name": "Builder track record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Not scored yet",
+          "reason": "Not scored yet: Cohort average for the builder prior is not available yet",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-03"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "C",
+          "name": "Paperwork and filings",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 56,
+          "headline": "Some key papers are not on the GujRERA record",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-03"
+            }
+          ],
+          "confidence": 0.68
+        },
+        {
+          "check_id": "X",
+          "name": "Neighbourhood",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Neighbourhood check coming soon",
+          "reason": "Map data for nearby places is being added.",
+          "sources": [],
+          "confidence": 0
+        },
+        {
+          "check_id": "P",
+          "name": "Price",
+          "pillar": "worth",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "No recent public price to compare",
+          "reason": "The builder has not filed a price on GujRERA in the last 24 months.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-03"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "Z",
+          "name": "Land potential",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Land potential check coming soon",
+          "reason": "Land and zoning records are being added.",
+          "sources": [],
+          "confidence": 0
+        }
+      ],
+      "records_checked_at": "2026-11-03T20:00:59.031Z",
+      "graded_at": "2026-12-04T18:30:00.000Z",
+      "grading_steps": [
+        {
+          "check_id": "records",
+          "label": "Reading GujRERA records",
+          "finding": "6 quarterly filings found",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Checking the registration",
+          "finding": "registered 2017-10-03, RERA completion date 2019-07-30",
+          "status": "ok"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking quarterly filings",
+          "finding": "latest quarter not filed by its due date",
+          "status": "warn"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking project papers",
+          "finding": "3 of 5 key papers on record",
+          "status": "warn"
+        },
+        {
+          "check_id": "D",
+          "label": "Comparing progress with the RERA date",
+          "finding": "100% built, 88 months past the RERA date",
+          "status": "warn"
+        },
+        {
+          "check_id": "D",
+          "label": "Checking money spent on construction",
+          "finding": "cost figures not on record",
+          "status": "missing"
+        },
+        {
+          "check_id": "records",
+          "label": "Counting units booked",
+          "finding": "unit table not on record",
+          "status": "missing"
+        },
+        {
+          "check_id": "B",
+          "label": "Looking up the builder’s record",
+          "finding": "12 GujRERA projects, 5 completed, 0 delayed",
+          "status": "ok"
+        },
+        {
+          "check_id": "L",
+          "label": "Checking court records",
+          "finding": "court search for this builder not stored yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "L",
+          "label": "Searching High Court records",
+          "finding": "High Court portal search not available yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "P",
+          "label": "Comparing price with nearby projects",
+          "finding": "no recent public price filed",
+          "status": "missing"
+        },
+        {
+          "check_id": "X",
+          "label": "Counting daily needs within 1 km",
+          "finding": "map data coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "Z",
+          "label": "Checking land and zoning",
+          "finding": "coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "records",
+          "label": "Cross-checking records against each other",
+          "finding": "no conflicts found between records",
+          "status": "ok"
+        }
+      ],
+      "showcase_tags": [
+        "behind_schedule",
+        "missed_filings",
+        "experienced_builder"
+      ],
+      "attribution": "Source: GujRERA public records",
+      "methodology": {
+        "version": "CGM-2.1.0",
+        "hash": "6883ef57b04e1e86a4193d43fc6416bd64e15c2797073edf8b514ada500cf396",
+        "grade_id": "357def6f-7625-5387-8507-1ded5bdba305"
+      }
+    },
+    {
+      "payload_version": 1,
+      "contracts_version": "2.1.3",
+      "project": {
+        "project_id": "24513",
+        "gujrera_entity_id": 24513,
+        "rera_registration": "PR/GJ/AHMEDABAD/DASKROI/Ahmedabad Municipal Corporation/RAA14498/111224/311227",
+        "name": "VEDANT VILAASA",
+        "promoter_name": null,
+        "project_type": "Residential/Group Housing",
+        "gujrera_status": "Ongoing",
+        "district": "Ahmedabad",
+        "area": "Daskroi",
+        "rera_completion_date": "2028-04-30",
+        "total_units": 18,
+        "lat": 23.004327928513316,
+        "lng": 72.67483315474611
+      },
+      "public_status": "not_graded_yet",
+      "not_graded_reason": "Not enough checked records yet for a letter grade (missing: location, legal coverage 0 40).",
+      "overall": {
+        "band": null,
+        "score": null,
+        "output_level": "partial",
+        "summary": "Partial report: 3 of 7 checks scored so far; not enough checked records yet for a letter grade.",
+        "confidence": 0
+      },
+      "pillars": {
+        "safety": {
+          "score": null,
+          "checks_scored": 2
+        },
+        "worth": {
+          "score": null,
+          "checks_scored": 1
+        }
+      },
+      "checks": [
+        {
+          "check_id": "L",
+          "name": "Legal record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Court search not complete yet",
+          "reason": "No stored court search covers this builder yet, so we do not score it.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-13"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "D",
+          "name": "Construction and delivery",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 68,
+          "headline": "Construction progress compared with the RERA completion date",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-13"
+            }
+          ],
+          "confidence": 0.62
+        },
+        {
+          "check_id": "B",
+          "name": "Builder track record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "No past projects on record to judge this builder",
+          "reason": "This builder has no earlier GujRERA projects we can judge yet.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-13"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "C",
+          "name": "Paperwork and filings",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 56,
+          "headline": "Key papers and filings checked on GujRERA; some items could not be read",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-13"
+            }
+          ],
+          "confidence": 0.71
+        },
+        {
+          "check_id": "X",
+          "name": "Neighbourhood",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Neighbourhood check coming soon",
+          "reason": "Map data for nearby places is being added.",
+          "sources": [],
+          "confidence": 0
+        },
+        {
+          "check_id": "P",
+          "name": "Price",
+          "pillar": "worth",
+          "state": "scored",
+          "score": 49,
+          "headline": "Declared price is above the fair range of nearby projects",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-13"
+            }
+          ],
+          "confidence": 0.4
+        },
+        {
+          "check_id": "Z",
+          "name": "Land potential",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Land potential check coming soon",
+          "reason": "Land and zoning records are being added.",
+          "sources": [],
+          "confidence": 0
+        }
+      ],
+      "records_checked_at": "2026-11-13T19:14:15.286Z",
+      "graded_at": "2026-12-04T18:30:00.000Z",
+      "grading_steps": [
+        {
+          "check_id": "records",
+          "label": "Reading GujRERA records",
+          "finding": "11 quarterly filings found",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Checking the registration",
+          "finding": "registered 2024-12-11, RERA completion date 2028-04-30",
+          "status": "ok"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking quarterly filings",
+          "finding": "latest quarterly filing was on time",
+          "status": "ok"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking project papers",
+          "finding": "4 of 5 key papers on record",
+          "status": "warn"
+        },
+        {
+          "check_id": "D",
+          "label": "Comparing progress with the RERA date",
+          "finding": "83% built, 17 months left to the RERA date",
+          "status": "ok"
+        },
+        {
+          "check_id": "D",
+          "label": "Checking money spent on construction",
+          "finding": "₹16.0 cr of ₹23.5 cr estimated cost spent (68%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Counting units booked",
+          "finding": "15 of 18 units booked (83%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "B",
+          "label": "Looking up the builder’s record",
+          "finding": "builder profile not on record",
+          "status": "missing"
+        },
+        {
+          "check_id": "L",
+          "label": "Checking court records",
+          "finding": "court search for this builder not stored yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "L",
+          "label": "Searching High Court records",
+          "finding": "High Court portal search not available yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "P",
+          "label": "Comparing price with nearby projects",
+          "finding": "₹6,534/sq ft declared; above the fair range of nearby projects",
+          "status": "warn"
+        },
+        {
+          "check_id": "X",
+          "label": "Counting daily needs within 1 km",
+          "finding": "map data coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "Z",
+          "label": "Checking land and zoning",
+          "finding": "coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "records",
+          "label": "Cross-checking records against each other",
+          "finding": "no conflicts found between records",
+          "status": "ok"
+        }
+      ],
+      "showcase_tags": [
+        "on_track",
+        "priced_high",
+        "filings_up_to_date",
+        "selling_fast"
+      ],
+      "attribution": "Source: GujRERA public records",
+      "methodology": {
+        "version": "CGM-2.1.0",
+        "hash": "6883ef57b04e1e86a4193d43fc6416bd64e15c2797073edf8b514ada500cf396",
+        "grade_id": "f0a72403-338f-5c1e-8e9c-410b4c43ef0b"
+      }
+    },
+    {
+      "payload_version": 1,
+      "contracts_version": "2.1.3",
+      "project": {
+        "project_id": "6406",
+        "gujrera_entity_id": 6406,
+        "rera_registration": "PR/GJ/AHMEDABAD/DHOLKA/Others/MAA03235/A1M/251122",
+        "name": "ROYAL CITY",
+        "promoter_name": null,
+        "project_type": "Mixed Development",
+        "gujrera_status": "Completed",
+        "district": "Ahmedabad",
+        "area": "Dholka",
+        "rera_completion_date": "2029-04-30",
+        "total_units": 542,
+        "lat": 22.736258894732956,
+        "lng": 72.45562724563354
+      },
+      "public_status": "not_graded_yet",
+      "not_graded_reason": "Not enough checked records yet for a letter grade (missing: location, legal coverage 0 40).",
+      "overall": {
+        "band": null,
+        "score": null,
+        "output_level": "partial",
+        "summary": "Partial report: 2 of 7 checks scored so far; not enough checked records yet for a letter grade.",
+        "confidence": 0
+      },
+      "pillars": {
+        "safety": {
+          "score": null,
+          "checks_scored": 1
+        },
+        "worth": {
+          "score": null,
+          "checks_scored": 1
+        }
+      },
+      "checks": [
+        {
+          "check_id": "L",
+          "name": "Legal record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Court search not complete yet",
+          "reason": "No stored court search covers this builder yet, so we do not score it.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-10-30"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "D",
+          "name": "Construction and delivery",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Already completed, so the delivery-risk check does not apply",
+          "reason": "The project is marked Completed on GujRERA.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-10-30"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "B",
+          "name": "Builder track record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Not scored yet",
+          "reason": "Not scored yet: Cohort average for the builder prior is not available yet",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-10-30"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "C",
+          "name": "Paperwork and filings",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 63,
+          "headline": "Some key papers are not on the GujRERA record",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-10-30"
+            }
+          ],
+          "confidence": 0.67
+        },
+        {
+          "check_id": "X",
+          "name": "Neighbourhood",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Neighbourhood check coming soon",
+          "reason": "Map data for nearby places is being added.",
+          "sources": [],
+          "confidence": 0
+        },
+        {
+          "check_id": "P",
+          "name": "Price",
+          "pillar": "worth",
+          "state": "scored",
+          "score": 50,
+          "headline": "Declared price is below the fair range of nearby projects",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-10-30"
+            }
+          ],
+          "confidence": 0.27
+        },
+        {
+          "check_id": "Z",
+          "name": "Land potential",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Land potential check coming soon",
+          "reason": "Land and zoning records are being added.",
+          "sources": [],
+          "confidence": 0
+        }
+      ],
+      "records_checked_at": "2026-10-30T17:15:47.817Z",
+      "graded_at": "2026-12-04T18:30:00.000Z",
+      "grading_steps": [
+        {
+          "check_id": "records",
+          "label": "Reading GujRERA records",
+          "finding": "32 quarterly filings found",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Checking the registration",
+          "finding": "registered 2018-07-26, RERA completion date 2029-04-30",
+          "status": "ok"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking quarterly filings",
+          "finding": "latest quarterly filing was on time",
+          "status": "ok"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking project papers",
+          "finding": "3 of 5 key papers on record",
+          "status": "warn"
+        },
+        {
+          "check_id": "D",
+          "label": "Comparing progress with the RERA date",
+          "finding": "marked Completed on GujRERA",
+          "status": "ok"
+        },
+        {
+          "check_id": "D",
+          "label": "Checking money spent on construction",
+          "finding": "cost figures not on record",
+          "status": "missing"
+        },
+        {
+          "check_id": "records",
+          "label": "Counting units booked",
+          "finding": "172 of 542 units booked (32%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "B",
+          "label": "Looking up the builder’s record",
+          "finding": "2 GujRERA projects, 1 completed, 0 delayed",
+          "status": "ok"
+        },
+        {
+          "check_id": "L",
+          "label": "Checking court records",
+          "finding": "court search for this builder not stored yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "L",
+          "label": "Searching High Court records",
+          "finding": "High Court portal search not available yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "P",
+          "label": "Comparing price with nearby projects",
+          "finding": "₹1,918/sq ft declared; below the fair range of nearby projects",
+          "status": "ok"
+        },
+        {
+          "check_id": "X",
+          "label": "Counting daily needs within 1 km",
+          "finding": "map data coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "Z",
+          "label": "Checking land and zoning",
+          "finding": "coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "records",
+          "label": "Cross-checking records against each other",
+          "finding": "no conflicts found between records",
+          "status": "ok"
+        }
+      ],
+      "showcase_tags": [
+        "completed",
+        "good_price"
+      ],
+      "attribution": "Source: GujRERA public records",
+      "methodology": {
+        "version": "CGM-2.1.0",
+        "hash": "6883ef57b04e1e86a4193d43fc6416bd64e15c2797073edf8b514ada500cf396",
+        "grade_id": "3020a2b4-26cc-59d3-86a5-cf34524872d9"
+      }
+    },
+    {
+      "payload_version": 1,
+      "contracts_version": "2.1.3",
+      "project": {
+        "project_id": "26598",
+        "gujrera_entity_id": 26598,
+        "rera_registration": "PR/GJ/AHMEDABAD/SANAND/Ahmedabad Urban Development Authority/MAA15127/230425/310329",
+        "name": "AKSHAR ANANT",
+        "promoter_name": null,
+        "project_type": "Mixed Development",
+        "gujrera_status": "Ongoing",
+        "district": "Ahmedabad",
+        "area": "Sanand",
+        "rera_completion_date": "2029-07-31",
+        "total_units": 176,
+        "lat": 23.010549587487343,
+        "lng": 72.43536058985401
+      },
+      "public_status": "not_graded_yet",
+      "not_graded_reason": "Not enough checked records yet for a letter grade (missing: location, recent filing or delivered, legal coverage 0 40).",
+      "overall": {
+        "band": null,
+        "score": null,
+        "output_level": "partial",
+        "summary": "Partial report: 3 of 7 checks scored so far; not enough checked records yet for a letter grade.",
+        "confidence": 0
+      },
+      "pillars": {
+        "safety": {
+          "score": null,
+          "checks_scored": 2
+        },
+        "worth": {
+          "score": null,
+          "checks_scored": 1
+        }
+      },
+      "checks": [
+        {
+          "check_id": "L",
+          "name": "Legal record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Court search not complete yet",
+          "reason": "No stored court search covers this builder yet, so we do not score it.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-14"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "D",
+          "name": "Construction and delivery",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 61,
+          "headline": "Construction progress compared with the RERA completion date",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-14"
+            }
+          ],
+          "confidence": 0.64
+        },
+        {
+          "check_id": "B",
+          "name": "Builder track record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "No past projects on record to judge this builder",
+          "reason": "This builder has no earlier GujRERA projects we can judge yet.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-14"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "C",
+          "name": "Paperwork and filings",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 44,
+          "headline": "Key papers and filings checked on GujRERA; some items could not be read",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-14"
+            }
+          ],
+          "confidence": 0.71
+        },
+        {
+          "check_id": "X",
+          "name": "Neighbourhood",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Neighbourhood check coming soon",
+          "reason": "Map data for nearby places is being added.",
+          "sources": [],
+          "confidence": 0
+        },
+        {
+          "check_id": "P",
+          "name": "Price",
+          "pillar": "worth",
+          "state": "scored",
+          "score": 97,
+          "headline": "Declared price is within the fair range of nearby projects",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-14"
+            }
+          ],
+          "confidence": 0.44
+        },
+        {
+          "check_id": "Z",
+          "name": "Land potential",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Land potential check coming soon",
+          "reason": "Land and zoning records are being added.",
+          "sources": [],
+          "confidence": 0
+        }
+      ],
+      "records_checked_at": "2026-11-14T17:20:31.936Z",
+      "graded_at": "2026-12-04T18:30:00.000Z",
+      "grading_steps": [
+        {
+          "check_id": "records",
+          "label": "Reading GujRERA records",
+          "finding": "no quarterly filings found",
+          "status": "missing"
+        },
+        {
+          "check_id": "records",
+          "label": "Checking the registration",
+          "finding": "registered 2025-04-23, RERA completion date 2029-07-31",
+          "status": "ok"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking quarterly filings",
+          "finding": "no dated filing to check",
+          "status": "missing"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking project papers",
+          "finding": "4 of 5 key papers on record",
+          "status": "warn"
+        },
+        {
+          "check_id": "D",
+          "label": "Comparing progress with the RERA date",
+          "finding": "7% built, 32 months left to the RERA date",
+          "status": "ok"
+        },
+        {
+          "check_id": "D",
+          "label": "Checking money spent on construction",
+          "finding": "₹8.6 cr of ₹43.3 cr estimated cost spent (20%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Counting units booked",
+          "finding": "0 of 176 units booked (0%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "B",
+          "label": "Looking up the builder’s record",
+          "finding": "builder profile not on record",
+          "status": "missing"
+        },
+        {
+          "check_id": "L",
+          "label": "Checking court records",
+          "finding": "court search for this builder not stored yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "L",
+          "label": "Searching High Court records",
+          "finding": "High Court portal search not available yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "P",
+          "label": "Comparing price with nearby projects",
+          "finding": "₹5,716/sq ft declared; within the fair range of nearby projects",
+          "status": "ok"
+        },
+        {
+          "check_id": "X",
+          "label": "Counting daily needs within 1 km",
+          "finding": "map data coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "Z",
+          "label": "Checking land and zoning",
+          "finding": "coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "records",
+          "label": "Cross-checking records against each other",
+          "finding": "no conflicts found between records",
+          "status": "ok"
+        }
+      ],
+      "showcase_tags": [],
+      "attribution": "Source: GujRERA public records",
+      "methodology": {
+        "version": "CGM-2.1.0",
+        "hash": "6883ef57b04e1e86a4193d43fc6416bd64e15c2797073edf8b514ada500cf396",
+        "grade_id": "646a714b-13c7-562a-8662-94b4f462183c"
+      }
+    },
+    {
+      "payload_version": 1,
+      "contracts_version": "2.1.3",
+      "project": {
+        "project_id": "13253",
+        "gujrera_entity_id": 13253,
+        "rera_registration": "PR/GJ/AHMEDABAD/DHANDHUKA/Others/PAA09395/EX1/240326/311226",
+        "name": "PALM GREENS PLATINUM 2",
+        "promoter_name": null,
+        "project_type": "Plotted Development",
+        "gujrera_status": "Ongoing",
+        "district": "Ahmedabad",
+        "area": "Dhandhuka",
+        "rera_completion_date": "2027-04-30",
+        "total_units": 19,
+        "lat": 22.237352956970053,
+        "lng": 72.19288154458026
+      },
+      "public_status": "not_graded_yet",
+      "not_graded_reason": "Not enough checked records yet for a letter grade (missing: location, legal coverage 0 40).",
+      "overall": {
+        "band": null,
+        "score": null,
+        "output_level": "partial",
+        "summary": "Partial report: 2 of 7 checks scored so far; not enough checked records yet for a letter grade.",
+        "confidence": 0
+      },
+      "pillars": {
+        "safety": {
+          "score": null,
+          "checks_scored": 2
+        },
+        "worth": {
+          "score": null,
+          "checks_scored": 0
+        }
+      },
+      "checks": [
+        {
+          "check_id": "L",
+          "name": "Legal record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Court search not complete yet",
+          "reason": "No stored court search covers this builder yet, so we do not score it.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-07"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "D",
+          "name": "Construction and delivery",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 49,
+          "headline": "Construction progress compared with the RERA completion date",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-07"
+            }
+          ],
+          "confidence": 0.6
+        },
+        {
+          "check_id": "B",
+          "name": "Builder track record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "No past projects on record to judge this builder",
+          "reason": "This builder has no earlier GujRERA projects we can judge yet.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-07"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "C",
+          "name": "Paperwork and filings",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 82,
+          "headline": "Key papers and filings checked on GujRERA; some items could not be read",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-07"
+            }
+          ],
+          "confidence": 0.77
+        },
+        {
+          "check_id": "X",
+          "name": "Neighbourhood",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Neighbourhood check coming soon",
+          "reason": "Map data for nearby places is being added.",
+          "sources": [],
+          "confidence": 0
+        },
+        {
+          "check_id": "P",
+          "name": "Price",
+          "pillar": "worth",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Too few nearby projects with prices to compare",
+          "reason": "Not enough nearby projects have a recent declared price.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-07"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "Z",
+          "name": "Land potential",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Land potential check coming soon",
+          "reason": "Land and zoning records are being added.",
+          "sources": [],
+          "confidence": 0
+        }
+      ],
+      "records_checked_at": "2026-11-07T23:46:42.411Z",
+      "graded_at": "2026-12-04T18:30:00.000Z",
+      "grading_steps": [
+        {
+          "check_id": "records",
+          "label": "Reading GujRERA records",
+          "finding": "18 quarterly filings found",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Checking the registration",
+          "finding": "registered 2021-12-01, RERA completion date 2027-04-30",
+          "status": "ok"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking quarterly filings",
+          "finding": "latest quarterly filing was on time",
+          "status": "ok"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking project papers",
+          "finding": "5 of 5 key papers on record",
+          "status": "ok"
+        },
+        {
+          "check_id": "D",
+          "label": "Comparing progress with the RERA date",
+          "finding": "45% built, 5 months left to the RERA date",
+          "status": "ok"
+        },
+        {
+          "check_id": "D",
+          "label": "Checking money spent on construction",
+          "finding": "₹1.0 cr of ₹1.5 cr estimated cost spent (66%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Counting units booked",
+          "finding": "15 of 19 units booked (79%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "B",
+          "label": "Looking up the builder’s record",
+          "finding": "1 GujRERA project, 0 completed, 0 delayed",
+          "status": "ok"
+        },
+        {
+          "check_id": "L",
+          "label": "Checking court records",
+          "finding": "court search for this builder not stored yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "L",
+          "label": "Searching High Court records",
+          "finding": "High Court portal search not available yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "P",
+          "label": "Comparing price with nearby projects",
+          "finding": "too few nearby projects with prices",
+          "status": "missing"
+        },
+        {
+          "check_id": "X",
+          "label": "Counting daily needs within 1 km",
+          "finding": "map data coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "Z",
+          "label": "Checking land and zoning",
+          "finding": "coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "records",
+          "label": "Cross-checking records against each other",
+          "finding": "no conflicts found between records",
+          "status": "ok"
+        }
+      ],
+      "showcase_tags": [
+        "on_track",
+        "filings_up_to_date"
+      ],
+      "attribution": "Source: GujRERA public records",
+      "methodology": {
+        "version": "CGM-2.1.0",
+        "hash": "6883ef57b04e1e86a4193d43fc6416bd64e15c2797073edf8b514ada500cf396",
+        "grade_id": "d4e881a2-f0a6-5647-87ee-2825617c4a57"
+      }
+    },
+    {
+      "payload_version": 1,
+      "contracts_version": "2.1.3",
+      "project": {
+        "project_id": "246",
+        "gujrera_entity_id": 246,
+        "rera_registration": "PR/GJ/GANDHINAGAR/GANDHINAGAR/Others/CAA01006/131217",
+        "name": "PRAGYA",
+        "promoter_name": null,
+        "project_type": "Commercial",
+        "gujrera_status": "Ongoing",
+        "district": "Gandhinagar",
+        "area": "Gandhinagar",
+        "rera_completion_date": "2020-09-30",
+        "total_units": 170,
+        "lat": 23.16240825668331,
+        "lng": 72.68223591384424
+      },
+      "public_status": "not_graded_yet",
+      "not_graded_reason": "Not enough checked records yet for a letter grade (missing: location, recent filing or delivered, legal coverage 0 40).",
+      "overall": {
+        "band": null,
+        "score": null,
+        "output_level": "partial",
+        "summary": "Partial report: 1 of 7 checks scored so far; not enough checked records yet for a letter grade.",
+        "confidence": 0
+      },
+      "pillars": {
+        "safety": {
+          "score": null,
+          "checks_scored": 1
+        },
+        "worth": {
+          "score": null,
+          "checks_scored": 0
+        }
+      },
+      "checks": [
+        {
+          "check_id": "L",
+          "name": "Legal record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Court search not complete yet",
+          "reason": "No stored court search covers this builder yet, so we do not score it.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-10-17"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "D",
+          "name": "Construction and delivery",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 64,
+          "headline": "Construction progress compared with the RERA completion date",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-10-17"
+            }
+          ],
+          "confidence": 0.37
+        },
+        {
+          "check_id": "B",
+          "name": "Builder track record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Not scored yet",
+          "reason": "Not scored yet: Cohort average for the builder prior is not available yet",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-10-17"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "C",
+          "name": "Paperwork and filings",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Papers could not be read",
+          "reason": "The stored papers for this project could not be read.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-10-17"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "X",
+          "name": "Neighbourhood",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Neighbourhood check coming soon",
+          "reason": "Map data for nearby places is being added.",
+          "sources": [],
+          "confidence": 0
+        },
+        {
+          "check_id": "P",
+          "name": "Price",
+          "pillar": "worth",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "No recent public price to compare",
+          "reason": "The builder has not filed a price on GujRERA in the last 24 months.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-10-17"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "Z",
+          "name": "Land potential",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Land potential check coming soon",
+          "reason": "Land and zoning records are being added.",
+          "sources": [],
+          "confidence": 0
+        }
+      ],
+      "records_checked_at": "2026-10-17T18:44:19.977Z",
+      "graded_at": "2026-12-04T18:30:00.000Z",
+      "grading_steps": [
+        {
+          "check_id": "records",
+          "label": "Reading GujRERA records",
+          "finding": "9 quarterly filings found",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Checking the registration",
+          "finding": "registered 2017-12-13, RERA completion date 2020-09-30",
+          "status": "ok"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking quarterly filings",
+          "finding": "latest quarter not filed by its due date",
+          "status": "warn"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking project papers",
+          "finding": "1 of 1 key papers on record",
+          "status": "ok"
+        },
+        {
+          "check_id": "D",
+          "label": "Comparing progress with the RERA date",
+          "finding": "85% built, 74 months past the RERA date",
+          "status": "warn"
+        },
+        {
+          "check_id": "D",
+          "label": "Checking money spent on construction",
+          "finding": "₹65.0 cr of ₹65.0 cr estimated cost spent (100%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Counting units booked",
+          "finding": "0 of 170 units booked (0%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "B",
+          "label": "Looking up the builder’s record",
+          "finding": "17 GujRERA projects, 12 completed, 0 delayed",
+          "status": "ok"
+        },
+        {
+          "check_id": "L",
+          "label": "Checking court records",
+          "finding": "court search for this builder not stored yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "L",
+          "label": "Searching High Court records",
+          "finding": "High Court portal search not available yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "P",
+          "label": "Comparing price with nearby projects",
+          "finding": "no recent public price filed",
+          "status": "missing"
+        },
+        {
+          "check_id": "X",
+          "label": "Counting daily needs within 1 km",
+          "finding": "map data coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "Z",
+          "label": "Checking land and zoning",
+          "finding": "coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "records",
+          "label": "Cross-checking records against each other",
+          "finding": "no conflicts found between records",
+          "status": "ok"
+        }
+      ],
+      "showcase_tags": [
+        "behind_schedule",
+        "missed_filings",
+        "experienced_builder"
+      ],
+      "attribution": "Source: GujRERA public records",
+      "methodology": {
+        "version": "CGM-2.1.0",
+        "hash": "6883ef57b04e1e86a4193d43fc6416bd64e15c2797073edf8b514ada500cf396",
+        "grade_id": "c0e7028f-2aa0-5d0e-89c5-672176535a80"
+      }
+    },
+    {
+      "payload_version": 1,
+      "contracts_version": "2.1.3",
+      "project": {
+        "project_id": "5994",
+        "gujrera_entity_id": 5994,
+        "rera_registration": "PR/GJ/BHARUCH/BHARUCH/Others/MAA02640/100518",
+        "name": "SHIVALIK HEIGHTS",
+        "promoter_name": null,
+        "project_type": "Mixed Development",
+        "gujrera_status": "Ongoing",
+        "district": "Bharuch",
+        "area": "Bharuch",
+        "rera_completion_date": "2023-09-30",
+        "total_units": 422,
+        "lat": 21.728595311131468,
+        "lng": 73.0444571252707
+      },
+      "public_status": "not_graded_yet",
+      "not_graded_reason": "Not enough checked records yet for a letter grade (missing: location, recent filing or delivered, legal coverage 0 40).",
+      "overall": {
+        "band": null,
+        "score": null,
+        "output_level": "partial",
+        "summary": "Partial report: 1 of 7 checks scored so far; not enough checked records yet for a letter grade.",
+        "confidence": 0
+      },
+      "pillars": {
+        "safety": {
+          "score": null,
+          "checks_scored": 1
+        },
+        "worth": {
+          "score": null,
+          "checks_scored": 0
+        }
+      },
+      "checks": [
+        {
+          "check_id": "L",
+          "name": "Legal record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Court search not complete yet",
+          "reason": "No stored court search covers this builder yet, so we do not score it.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-10-17"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "D",
+          "name": "Construction and delivery",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Not enough progress data to judge delivery",
+          "reason": "The filings do not give enough progress or money data to judge delivery.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-10-17"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "B",
+          "name": "Builder track record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "No past projects on record to judge this builder",
+          "reason": "This builder has no earlier GujRERA projects we can judge yet.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-10-17"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "C",
+          "name": "Paperwork and filings",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 63,
+          "headline": "Some key papers are not on the GujRERA record",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-10-17"
+            }
+          ],
+          "confidence": 0.64
+        },
+        {
+          "check_id": "X",
+          "name": "Neighbourhood",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Neighbourhood check coming soon",
+          "reason": "Map data for nearby places is being added.",
+          "sources": [],
+          "confidence": 0
+        },
+        {
+          "check_id": "P",
+          "name": "Price",
+          "pillar": "worth",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "No recent public price to compare",
+          "reason": "The builder has not filed a price on GujRERA in the last 24 months.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-10-17"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "Z",
+          "name": "Land potential",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Land potential check coming soon",
+          "reason": "Land and zoning records are being added.",
+          "sources": [],
+          "confidence": 0
+        }
+      ],
+      "records_checked_at": "2026-10-17T20:04:05.000Z",
+      "graded_at": "2026-12-04T18:30:00.000Z",
+      "grading_steps": [
+        {
+          "check_id": "records",
+          "label": "Reading GujRERA records",
+          "finding": "22 quarterly filings found",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Checking the registration",
+          "finding": "registered 2018-05-10, RERA completion date 2023-09-30",
+          "status": "ok"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking quarterly filings",
+          "finding": "latest quarter not filed by its due date",
+          "status": "warn"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking project papers",
+          "finding": "4 of 5 key papers on record",
+          "status": "warn"
+        },
+        {
+          "check_id": "D",
+          "label": "Comparing progress with the RERA date",
+          "finding": "94% built, 38 months past the RERA date",
+          "status": "warn"
+        },
+        {
+          "check_id": "D",
+          "label": "Checking money spent on construction",
+          "finding": "cost figures not on record",
+          "status": "missing"
+        },
+        {
+          "check_id": "records",
+          "label": "Counting units booked",
+          "finding": "422 of 422 units booked (100%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "B",
+          "label": "Looking up the builder’s record",
+          "finding": "1 GujRERA project, 0 completed, 0 delayed",
+          "status": "ok"
+        },
+        {
+          "check_id": "L",
+          "label": "Checking court records",
+          "finding": "court search for this builder not stored yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "L",
+          "label": "Searching High Court records",
+          "finding": "High Court portal search not available yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "P",
+          "label": "Comparing price with nearby projects",
+          "finding": "no recent public price filed",
+          "status": "missing"
+        },
+        {
+          "check_id": "X",
+          "label": "Counting daily needs within 1 km",
+          "finding": "map data coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "Z",
+          "label": "Checking land and zoning",
+          "finding": "coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "records",
+          "label": "Cross-checking records against each other",
+          "finding": "no conflicts found between records",
+          "status": "ok"
+        }
+      ],
+      "showcase_tags": [
+        "behind_schedule",
+        "missed_filings",
+        "selling_fast"
+      ],
+      "attribution": "Source: GujRERA public records",
+      "methodology": {
+        "version": "CGM-2.1.0",
+        "hash": "6883ef57b04e1e86a4193d43fc6416bd64e15c2797073edf8b514ada500cf396",
+        "grade_id": "cea1054f-fbf7-5dcb-8c52-b5c3b25bbe1e"
+      }
+    },
+    {
+      "payload_version": 1,
+      "contracts_version": "2.1.3",
+      "project": {
+        "project_id": "9125",
+        "gujrera_entity_id": 9125,
+        "rera_registration": "PR/GJ/AHMEDABAD/AHMEDABAD CITY/AUDA/MAA06190/171019",
+        "name": "Shreeji Sky",
+        "promoter_name": null,
+        "project_type": "Mixed Development",
+        "gujrera_status": "Ongoing",
+        "district": "Ahmedabad",
+        "area": null,
+        "rera_completion_date": "2025-06-30",
+        "total_units": 141,
+        "lat": null,
+        "lng": null
+      },
+      "public_status": "not_graded_yet",
+      "not_graded_reason": "Not enough checked records yet for a letter grade (missing: location, recent filing or delivered, legal coverage 0 40).",
+      "overall": {
+        "band": null,
+        "score": null,
+        "output_level": "partial",
+        "summary": "Partial report: 2 of 7 checks scored so far; not enough checked records yet for a letter grade.",
+        "confidence": 0
+      },
+      "pillars": {
+        "safety": {
+          "score": null,
+          "checks_scored": 2
+        },
+        "worth": {
+          "score": null,
+          "checks_scored": 0
+        }
+      },
+      "checks": [
+        {
+          "check_id": "L",
+          "name": "Legal record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Court search not complete yet",
+          "reason": "No stored court search covers this builder yet, so we do not score it.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-01"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "D",
+          "name": "Construction and delivery",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 53,
+          "headline": "Construction progress compared with the RERA completion date",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-01"
+            }
+          ],
+          "confidence": 0.52
+        },
+        {
+          "check_id": "B",
+          "name": "Builder track record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "No past projects on record to judge this builder",
+          "reason": "This builder has no earlier GujRERA projects we can judge yet.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-01"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "C",
+          "name": "Paperwork and filings",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 78,
+          "headline": "Key papers and filings checked on GujRERA; some items could not be read",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-01"
+            }
+          ],
+          "confidence": 0.75
+        },
+        {
+          "check_id": "X",
+          "name": "Neighbourhood",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Neighbourhood check coming soon",
+          "reason": "Map data for nearby places is being added.",
+          "sources": [],
+          "confidence": 0
+        },
+        {
+          "check_id": "P",
+          "name": "Price",
+          "pillar": "worth",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "No recent public price to compare",
+          "reason": "The builder has not filed a price on GujRERA in the last 24 months.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-01"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "Z",
+          "name": "Land potential",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Land potential check coming soon",
+          "reason": "Land and zoning records are being added.",
+          "sources": [],
+          "confidence": 0
+        }
+      ],
+      "records_checked_at": "2026-11-01T18:37:31.433Z",
+      "graded_at": "2026-12-04T18:30:00.000Z",
+      "grading_steps": [
+        {
+          "check_id": "records",
+          "label": "Reading GujRERA records",
+          "finding": "11 quarterly filings found",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Checking the registration",
+          "finding": "registered 2019-10-17, RERA completion date 2025-06-30",
+          "status": "ok"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking quarterly filings",
+          "finding": "latest quarter not filed by its due date",
+          "status": "warn"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking project papers",
+          "finding": "5 of 5 key papers on record",
+          "status": "ok"
+        },
+        {
+          "check_id": "D",
+          "label": "Comparing progress with the RERA date",
+          "finding": "100% built, 17 months past the RERA date",
+          "status": "warn"
+        },
+        {
+          "check_id": "D",
+          "label": "Checking money spent on construction",
+          "finding": "₹15.4 cr of ₹17.3 cr estimated cost spent (89%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Counting units booked",
+          "finding": "69 of 141 units booked (49%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "B",
+          "label": "Looking up the builder’s record",
+          "finding": "1 GujRERA project, 0 completed, 0 delayed",
+          "status": "ok"
+        },
+        {
+          "check_id": "L",
+          "label": "Checking court records",
+          "finding": "court search for this builder not stored yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "L",
+          "label": "Searching High Court records",
+          "finding": "High Court portal search not available yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "P",
+          "label": "Comparing price with nearby projects",
+          "finding": "no recent public price filed",
+          "status": "missing"
+        },
+        {
+          "check_id": "X",
+          "label": "Counting daily needs within 1 km",
+          "finding": "map data coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "Z",
+          "label": "Checking land and zoning",
+          "finding": "coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "records",
+          "label": "Cross-checking records against each other",
+          "finding": "no conflicts found between records",
+          "status": "ok"
+        }
+      ],
+      "showcase_tags": [
+        "behind_schedule",
+        "missed_filings"
+      ],
+      "attribution": "Source: GujRERA public records",
+      "methodology": {
+        "version": "CGM-2.1.0",
+        "hash": "6883ef57b04e1e86a4193d43fc6416bd64e15c2797073edf8b514ada500cf396",
+        "grade_id": "9ab22c21-df30-5824-8cee-aa896aff2c4e"
+      }
+    },
+    {
+      "payload_version": 1,
+      "contracts_version": "2.1.3",
+      "project": {
+        "project_id": "9352",
+        "gujrera_entity_id": 9352,
+        "rera_registration": "PR/GJ/AHMEDABAD/VIRAMGAM/Others/RAA06464/131219",
+        "name": "MADHURAM RESIDENCY",
+        "promoter_name": null,
+        "project_type": "Residential/Group Housing",
+        "gujrera_status": "Ongoing",
+        "district": "Ahmedabad",
+        "area": "Viramgam",
+        "rera_completion_date": "2026-06-30",
+        "total_units": 124,
+        "lat": 23.149194033505125,
+        "lng": 72.05231143422257
+      },
+      "public_status": "not_graded_yet",
+      "not_graded_reason": "Not enough checked records yet for a letter grade (missing: location, legal coverage 0 40).",
+      "overall": {
+        "band": null,
+        "score": null,
+        "output_level": "partial",
+        "summary": "Partial report: 3 of 7 checks scored so far; not enough checked records yet for a letter grade.",
+        "confidence": 0
+      },
+      "pillars": {
+        "safety": {
+          "score": null,
+          "checks_scored": 2
+        },
+        "worth": {
+          "score": null,
+          "checks_scored": 1
+        }
+      },
+      "checks": [
+        {
+          "check_id": "L",
+          "name": "Legal record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Court search not complete yet",
+          "reason": "No stored court search covers this builder yet, so we do not score it.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-01"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "D",
+          "name": "Construction and delivery",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 87,
+          "headline": "Construction progress compared with the RERA completion date",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-01"
+            }
+          ],
+          "confidence": 0.46
+        },
+        {
+          "check_id": "B",
+          "name": "Builder track record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Not scored yet",
+          "reason": "Not scored yet: Cohort average for the builder prior is not available yet",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-01"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "C",
+          "name": "Paperwork and filings",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 78,
+          "headline": "Key papers and filings checked on GujRERA; some items could not be read",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-01"
+            }
+          ],
+          "confidence": 0.75
+        },
+        {
+          "check_id": "X",
+          "name": "Neighbourhood",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Neighbourhood check coming soon",
+          "reason": "Map data for nearby places is being added.",
+          "sources": [],
+          "confidence": 0
+        },
+        {
+          "check_id": "P",
+          "name": "Price",
+          "pillar": "worth",
+          "state": "scored",
+          "score": 55,
+          "headline": "Declared price is below the fair range of nearby projects",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-01"
+            }
+          ],
+          "confidence": 0.18
+        },
+        {
+          "check_id": "Z",
+          "name": "Land potential",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Land potential check coming soon",
+          "reason": "Land and zoning records are being added.",
+          "sources": [],
+          "confidence": 0
+        }
+      ],
+      "records_checked_at": "2026-11-01T19:06:14.760Z",
+      "graded_at": "2026-12-04T18:30:00.000Z",
+      "grading_steps": [
+        {
+          "check_id": "records",
+          "label": "Reading GujRERA records",
+          "finding": "25 quarterly filings found",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Checking the registration",
+          "finding": "registered 2019-12-13, RERA completion date 2026-06-30",
+          "status": "ok"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking quarterly filings",
+          "finding": "latest quarter not filed by its due date",
+          "status": "warn"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking project papers",
+          "finding": "5 of 5 key papers on record",
+          "status": "ok"
+        },
+        {
+          "check_id": "D",
+          "label": "Comparing progress with the RERA date",
+          "finding": "100% built, 5 months past the RERA date",
+          "status": "warn"
+        },
+        {
+          "check_id": "D",
+          "label": "Checking money spent on construction",
+          "finding": "₹18.7 cr of ₹18.7 cr estimated cost spent (100%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Counting units booked",
+          "finding": "110 of 124 units booked (89%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "B",
+          "label": "Looking up the builder’s record",
+          "finding": "2 GujRERA projects, 1 completed, 0 delayed",
+          "status": "ok"
+        },
+        {
+          "check_id": "L",
+          "label": "Checking court records",
+          "finding": "court search for this builder not stored yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "L",
+          "label": "Searching High Court records",
+          "finding": "High Court portal search not available yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "P",
+          "label": "Comparing price with nearby projects",
+          "finding": "₹1,643/sq ft declared; below the fair range of nearby projects",
+          "status": "ok"
+        },
+        {
+          "check_id": "X",
+          "label": "Counting daily needs within 1 km",
+          "finding": "map data coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "Z",
+          "label": "Checking land and zoning",
+          "finding": "coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "records",
+          "label": "Cross-checking records against each other",
+          "finding": "no conflicts found between records",
+          "status": "ok"
+        }
+      ],
+      "showcase_tags": [
+        "behind_schedule",
+        "good_price",
+        "missed_filings",
+        "selling_fast"
+      ],
+      "attribution": "Source: GujRERA public records",
+      "methodology": {
+        "version": "CGM-2.1.0",
+        "hash": "6883ef57b04e1e86a4193d43fc6416bd64e15c2797073edf8b514ada500cf396",
+        "grade_id": "623a113c-6fee-5177-8f7f-13d0f5dfa6dd"
+      }
+    },
+    {
+      "payload_version": 1,
+      "contracts_version": "2.1.3",
+      "project": {
+        "project_id": "10154",
+        "gujrera_entity_id": 10154,
+        "rera_registration": "PR/GJ/AHMEDABAD/KALOL/Ahmedabad Urban Development Authority/CAA07125/A1C/290524/300625",
+        "name": "SIMANDHAR AVENUE",
+        "promoter_name": null,
+        "project_type": "Commercial",
+        "gujrera_status": "Ongoing",
+        "district": "Ahmedabad",
+        "area": "Kalol",
+        "rera_completion_date": "2025-06-30",
+        "total_units": 82,
+        "lat": 23.09959831260639,
+        "lng": 72.48279382564247
+      },
+      "public_status": "not_graded_yet",
+      "not_graded_reason": "Not enough checked records yet for a letter grade (missing: location, recent filing or delivered, legal coverage 0 40).",
+      "overall": {
+        "band": null,
+        "score": null,
+        "output_level": "partial",
+        "summary": "Partial report: 2 of 7 checks scored so far; not enough checked records yet for a letter grade.",
+        "confidence": 0
+      },
+      "pillars": {
+        "safety": {
+          "score": null,
+          "checks_scored": 2
+        },
+        "worth": {
+          "score": null,
+          "checks_scored": 0
+        }
+      },
+      "checks": [
+        {
+          "check_id": "L",
+          "name": "Legal record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "Court search not complete yet",
+          "reason": "No stored court search covers this builder yet, so we do not score it.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-01"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "D",
+          "name": "Construction and delivery",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 51,
+          "headline": "Construction progress compared with the RERA completion date",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-01"
+            }
+          ],
+          "confidence": 0.52
+        },
+        {
+          "check_id": "B",
+          "name": "Builder track record",
+          "pillar": "safety",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "No past projects on record to judge this builder",
+          "reason": "This builder has no earlier GujRERA projects we can judge yet.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-01"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "C",
+          "name": "Paperwork and filings",
+          "pillar": "safety",
+          "state": "scored",
+          "score": 37,
+          "headline": "Some key papers are not on the GujRERA record",
+          "reason": null,
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-01"
+            }
+          ],
+          "confidence": 0.67
+        },
+        {
+          "check_id": "X",
+          "name": "Neighbourhood",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Neighbourhood check coming soon",
+          "reason": "Map data for nearby places is being added.",
+          "sources": [],
+          "confidence": 0
+        },
+        {
+          "check_id": "P",
+          "name": "Price",
+          "pillar": "worth",
+          "state": "not_assessed",
+          "score": null,
+          "headline": "No recent public price to compare",
+          "reason": "The builder has not filed a price on GujRERA in the last 24 months.",
+          "sources": [
+            {
+              "name": "GujRERA public records",
+              "credit": "Source: GujRERA public records",
+              "url": null,
+              "as_of": "2026-11-01"
+            }
+          ],
+          "confidence": 0
+        },
+        {
+          "check_id": "Z",
+          "name": "Land potential",
+          "pillar": "worth",
+          "state": "coming_soon",
+          "score": null,
+          "headline": "Land potential check coming soon",
+          "reason": "Land and zoning records are being added.",
+          "sources": [],
+          "confidence": 0
+        }
+      ],
+      "records_checked_at": "2026-11-01T21:14:26.502Z",
+      "graded_at": "2026-12-04T18:30:00.000Z",
+      "grading_steps": [
+        {
+          "check_id": "records",
+          "label": "Reading GujRERA records",
+          "finding": "15 quarterly filings found",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Checking the registration",
+          "finding": "registered 2020-06-12, RERA completion date 2025-06-30",
+          "status": "ok"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking quarterly filings",
+          "finding": "latest quarter not filed by its due date",
+          "status": "warn"
+        },
+        {
+          "check_id": "C",
+          "label": "Checking project papers",
+          "finding": "3 of 5 key papers on record",
+          "status": "warn"
+        },
+        {
+          "check_id": "D",
+          "label": "Comparing progress with the RERA date",
+          "finding": "100% built, 17 months past the RERA date",
+          "status": "warn"
+        },
+        {
+          "check_id": "D",
+          "label": "Checking money spent on construction",
+          "finding": "₹10.1 cr of ₹10.1 cr estimated cost spent (100%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "records",
+          "label": "Counting units booked",
+          "finding": "33 of 82 units booked (40%)",
+          "status": "ok"
+        },
+        {
+          "check_id": "B",
+          "label": "Looking up the builder’s record",
+          "finding": "1 GujRERA project, 0 completed, 0 delayed",
+          "status": "ok"
+        },
+        {
+          "check_id": "L",
+          "label": "Checking court records",
+          "finding": "court search for this builder not stored yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "L",
+          "label": "Searching High Court records",
+          "finding": "High Court portal search not available yet",
+          "status": "missing"
+        },
+        {
+          "check_id": "P",
+          "label": "Comparing price with nearby projects",
+          "finding": "no recent public price filed",
+          "status": "missing"
+        },
+        {
+          "check_id": "X",
+          "label": "Counting daily needs within 1 km",
+          "finding": "map data coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "Z",
+          "label": "Checking land and zoning",
+          "finding": "coming soon",
+          "status": "missing"
+        },
+        {
+          "check_id": "records",
+          "label": "Cross-checking records against each other",
+          "finding": "no conflicts found between records",
+          "status": "ok"
+        }
+      ],
+      "showcase_tags": [
+        "behind_schedule",
+        "missed_filings"
+      ],
+      "attribution": "Source: GujRERA public records",
+      "methodology": {
+        "version": "CGM-2.1.0",
+        "hash": "6883ef57b04e1e86a4193d43fc6416bd64e15c2797073edf8b514ada500cf396",
+        "grade_id": "2d266111-8b0b-5b8e-8846-afd75fa531ed"
+      }
+    }
+  ]
+}

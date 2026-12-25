@@ -1,6 +1,9 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
+import { ASK_CHAT_ENABLED } from "@/config/ask";
+import { isPrivatePath } from "@/lib/auth/routes";
 
-const isPublicRoute = createRouteMatcher([
+export const isPublicRoute = createRouteMatcher([
   "/",
   "/signin(.*)",
   "/signup(.*)",
@@ -40,11 +43,32 @@ const isPublicRoute = createRouteMatcher([
   // Shared grade cards and their opengraph-image: a share link has to open for
   // someone with no account, and link-preview crawlers cannot sign in.
   "/card(.*)",
+  // FG1 public grades, QR entry and the rollback page: no account or quota (D-18).
+  "/p/(.*)",
+  "/e",
+  "/preview-paused",
+  "/contact",
+  // Called by our backend with its own secret; there is no signed-in person.
+  "/api/purge",
+  // The chat needs no account. Its Saved, Compare and Checklist screens explain themselves to someone
+  // signed out, and hold nothing on the server to protect. Off with the chat switch.
+  ...(ASK_CHAT_ENABLED ? ["/ask", "/ask/(.*)"] : []),
 ]);
 
 export default clerkMiddleware(
   async (auth, request) => {
-    if (!isPublicRoute(request)) {
+    const { pathname } = request.nextUrl;
+    const chatRoute = ASK_CHAT_ENABLED && (pathname === "/ask" || pathname.startsWith("/ask/"));
+    const fg1Route = pathname === "/" || pathname.startsWith("/p/") || chatRoute;
+    const siteLive = process.env.FG1_SITE_LIVE === "1" || (process.env.NODE_ENV === "development" && process.env.FG1_SITE_LIVE !== "0");
+    if (fg1Route && !siteLive) {
+      return NextResponse.rewrite(new URL("/preview-paused", request.url));
+    }
+    // A private page asks for sign-in. An address that is on neither list has no page: it goes on to the
+    // not-found page, signed in or not. routes.test.ts keeps the two lists complete.
+    // The private list comes first: /ask/reports and /ask/settings lie under an address that is otherwise public.
+    // Our own backend calls /api/purge with a secret, so exactly that address stays open.
+    if (isPrivatePath(pathname) && pathname !== "/api/purge") {
       await auth.protect();
     }
   },

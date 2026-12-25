@@ -10,7 +10,6 @@
 import type { LegalDoc } from "./types";
 import { bullets, callout, link, para, rich, strong, table } from "./types";
 import {
-  EFFECTIVE_DATE_LABEL,
   GRIEVANCE_EMAIL,
   GRIEVANCE_OFFICER_NAME,
   REGISTERED_ADDRESS_TEXT,
@@ -18,7 +17,7 @@ import {
 
 export const privacyDoc: LegalDoc = {
   title: "Privacy Policy",
-  lastUpdated: EFFECTIVE_DATE_LABEL,
+  lastUpdated: "25 December 2026", // Set to the day this text goes live.
   summary:
     "What personal data CRUX collects, why, who it is shared with, how long it is kept, and the rights you can exercise under the Digital Personal Data Protection Act, 2023.",
   intro: [
@@ -52,8 +51,24 @@ export const privacyDoc: LegalDoc = {
               rich("Your consent"),
             ],
             [
-              rich("Questions you ask our AI assistant"),
-              rich("To answer them, and to diagnose and improve the assistant"),
+              rich("Your chats with CRUX: what you type and the answers you see"),
+              rich(
+                "To answer you. If you are signed in, also to keep your chats in your account so you can open them on any device, and to diagnose and improve the assistant. You can switch saving off in Settings",
+              ),
+              rich("Your consent"),
+            ],
+            [
+              rich("Messages from a builder or broker that you paste to be checked"),
+              rich(
+                "To compare the claims with public records. If you are signed in, the message is kept in your chat. We may also learn from such messages what buyers are told. Before that, we remove phone numbers, email addresses, links and the names we can find, and a person checks the rest",
+              ),
+              rich("Your consent"),
+            ],
+            [
+              rich("Checklists, ticks and notes you write"),
+              rich(
+                "To keep them in your account on all your devices. We do not use your notes for anything else",
+              ),
               rich("Your consent"),
             ],
             [
@@ -87,6 +102,27 @@ export const privacyDoc: LegalDoc = {
               ),
             ],
             [
+              rich("City waitlist, project or full-report notification email"),
+              rich(
+                "To record your vote and provide only the launch or availability notification you asked for. We do not display, export, sell or add this address to a marketing list",
+              ),
+              rich("Your explicit consent, given by ticking the box under the email field"),
+            ],
+            [
+              rich("Feedback, and an optional email"),
+              rich(
+                "To understand and review your feedback, including a report that a grade looks wrong. If you leave an email, we may use it only to respond about that feedback",
+              ),
+              rich("Your consent for the optional email; feedback without an email is anonymous"),
+            ],
+            [
+              rich("Free Preview usage events"),
+              rich(
+                "To count searches, grade views, shares and feature use. These events contain a random tab identifier, page or project and time, but no IP address, account id, email or search text",
+              ),
+              rich("Our legitimate use in measuring and operating the public service"),
+            ],
+            [
               rich("Documents and statements you send us in a dispute"),
               rich("To review and decide the dispute"),
               rich("Your consent"),
@@ -114,7 +150,10 @@ export const privacyDoc: LegalDoc = {
       heading: "3. Cookies and analytics",
       blocks: [
         para(
-          "We use cookies that are necessary for the site to work and to keep you signed in, and privacy-respecting analytics to count visits and understand which pages are used. We do not use advertising cookies and we do not run cross-site advertising trackers. You can control cookies through your browser; blocking necessary cookies will break sign-in.",
+          "We use cookies that are necessary for the site to work and to keep you signed in. Vercel Analytics counts pageviews. Our own Free Preview events are append-only and contain no IP address, user id, email or search text; a random identifier lasts only for the browser tab and is not kept on your device across days. We do not use advertising cookies, cross-site advertising trackers or a third-party behavioural analytics tool. You can control cookies through your browser; blocking necessary cookies will break sign-in.",
+        ),
+        para(
+          "Some things are kept in your browser: your language choice, the projects you looked at last and what they showed, and a one-day pass that counts your free AI questions. The pass is sent to us with each question. It holds a random number and a count, not your name. If you are not signed in, we do not store your chats on our servers. If you are signed in, your browser also holds a copy of your saved projects, checklists and notes. When you sign out, we remove that copy and what you looked at from the browser. Changes that have not reached your account yet stay there until they do.",
         ),
       ],
     },
@@ -130,11 +169,12 @@ export const privacyDoc: LegalDoc = {
           rich("our authentication provider;"),
           rich("our payment gateway;"),
           rich("our email provider;"),
+          rich("our error-monitoring provider, which receives technical details of a fault;"),
           rich(
             "AI model providers, for the specific purpose of generating the explanation or answer you requested.",
           ),
           rich(
-            "a mapping provider (Microsoft Azure Maps), which receives the address or project name you enter, and the map coordinates of graded projects, to place them on a map and measure distances to transit and amenities. It does not receive your name, email or account details.",
+            "mapping and public-data providers used to compute grades, including Google Maps. Public free-grade visits do not send these providers your name, email, account details or a per-visitor request.",
           ),
         ),
         para(
@@ -150,7 +190,7 @@ export const privacyDoc: LegalDoc = {
           "We store personal data on servers located in India wherever the service supports it, and otherwise with reputable providers subject to contractual protections. Some processing may occur outside India; we will not transfer personal data to any territory restricted by the Central Government.",
         ),
         para(
-          "Address lookups and location measurements are processed by Microsoft Azure Maps in the European Union (North Europe region), because the service is not offered from India. They contain the address you typed, not your identity. Results are cached by us in India wherever the service supports it.",
+          "Public map and neighbourhood data is processed when a grade is computed, and only the resulting counts and measurements appear on a grade. Visitor searches run against our cached public project index; they are not sent as per-keystroke requests to a mapping provider.",
         ),
         para("We keep personal data only as long as the purpose requires:"),
         bullets(
@@ -160,8 +200,17 @@ export const privacyDoc: LegalDoc = {
           rich(
             "Grading history and reports: while your account is open. Purchased reports are retained for 3 years so you can retrieve what you paid for.",
           ),
+          rich(
+            "Saved projects, checklists, notes and chats: until you delete them or close your account. When you delete your account, we delete them too. Deleting a chat also deletes any message you pasted into it.",
+          ),
           rich("Dispute records: 3 years from the decision."),
           rich("Security and access logs: at least 1 year, as required under the DPDP Rules."),
+          rich(
+            "Waitlist and notification emails: until the requested notification is complete, you withdraw consent, or you ask us to erase the record, whichever comes first. Feedback email: only while we review and respond to that feedback.",
+          ),
+          rich(
+            "Free Preview usage events: retained as aggregate product measurements without IP address, user id, email or search text. The random tab identifier is not a login and cannot identify you by itself.",
+          ),
         ),
         para(
           "We will notify you at least 48 hours before we erase data under a retention rule.",

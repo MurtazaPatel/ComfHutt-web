@@ -125,7 +125,7 @@ Three faces, loaded in `src/app/layout.tsx`. No others.
 
 | Role | Class | Size | Weight / tracking |
 |---|---|---|---|
-| Hero headline | (inline, hero only) | 36 → 88px | 800, −0.045em, line-height 0.96 |
+| Hero headline | `.hero-line` (hero only) | 44 → 100px | 600, −0.06em, line-height 1, ink to `green-dark` |
 | Display | `.t-display` | 44 → 88px | 700, −0.045em |
 | Section headline | `.t-h2` | 32 → 56px | 700, −0.035em, line-height 1.02 |
 | Sub headline | `.t-h3` | 20 → 26px | 600, −0.02em |
@@ -269,7 +269,6 @@ Durations: 0.2s for a state change, 0.5–0.7s for a reveal.
 
 | Piece | Where | What it shows |
 |---|---|---|
-| `SurveyCrosshair` | hero | Hairlines and a lit patch of grid follow the cursor |
 | Reading sequence (`.anim-scan`, `.anim-stamp`) | hero example card | A line reads the card, verdicts file in, the grade stamps down |
 | `DotMatrix` + `CountUp` | problem cards | A percentage as a hundred marks, filling while the figure counts |
 | Step line | how it works | Drawn by scroll; each step inks in as the line reaches it |

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 
+import { ASK_CHAT_ENABLED, CHAT_HOME } from "@/config/ask";
 import { LEGAL } from "@/config/legal";
 
 const BASE_URL = "https://crux.comfhutt.com";
@@ -15,6 +16,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 1,
     },
+    ...(ASK_CHAT_ENABLED
+      ? [{ url: `${BASE_URL}${CHAT_HOME}`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.9 }]
+      : []),
     // The method. Ranked above the legal pages because it is the page the
     // product's central claim depends on — "our method is published" is only
     // true if this is reachable and indexable.
