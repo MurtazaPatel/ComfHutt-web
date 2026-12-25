@@ -845,7 +845,7 @@
 .page-wait {
   position: fixed;
   top: 50%;
-  left: var(--at);
+  left: var(--page-wait-at, 50%);
   z-index: 60;
   display: grid;
   place-items: center;

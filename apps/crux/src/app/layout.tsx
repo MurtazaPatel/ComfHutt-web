@@ -114,6 +114,8 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      // A new page starts at its top at once. Without this it slides there, because in-page links scroll smoothly.
+      data-scroll-behavior="smooth"
       className={cn(
         "h-full antialiased",
         inter.variable,
