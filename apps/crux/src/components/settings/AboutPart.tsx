@@ -56,13 +56,13 @@ export function AboutPart({ accountId }: { accountId: string }) {
       <h3 className="mt-5 text-[14px] font-medium leading-6 text-crux-text-primary">{t.about.notes}</h3>
       {value.notes.length === 0 ? <p className="mt-1 text-[14px] leading-6 text-crux-text-secondary">{t.about.noNotes}</p> : (
         <ul className="mt-1 divide-y divide-crux-line">
-          {value.notes.map(({ id, text, at, projectName }) => (
+          {value.notes.map(({ id, text, at, projectName, kind, wish }) => (
             <li key={id} className="flex min-h-14 items-center gap-2 py-1.5">
               <div className="min-w-0 flex-1">
-                <p className="break-words text-[15px] leading-6 text-crux-text-primary">{text}</p>
-                <p className="text-[13px] leading-5 text-crux-text-secondary">{[projectName, formatDate(at, t)].filter(Boolean).join(", ")}</p>
+                <p lang={wish ? undefined : "en"} className="break-words text-[15px] leading-6 text-crux-text-primary">{wish ? t.about.wishes[wish] : text}</p>
+                <p className="text-[13px] leading-5 text-crux-text-secondary">{[kind && t.about.kinds[kind], projectName, formatDate(at, t)].filter(Boolean).join(", ")}</p>
               </div>
-              <button type="button" disabled={busy} onClick={() => run(store.removeNote(id))} aria-label={t.about.removeOne({ what: text })} className={DELETE}><Trash2 aria-hidden size={16} /></button>
+              <button type="button" disabled={busy} onClick={() => run(store.removeNote(id))} aria-label={t.about.removeOne({ what: wish ? t.about.wishes[wish] : text })} className={DELETE}><Trash2 aria-hidden size={16} /></button>
             </li>
           ))}
         </ul>

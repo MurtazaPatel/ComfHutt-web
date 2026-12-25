@@ -21,7 +21,14 @@ export const MOST: Record<AboutKey, number> = { who_for: 1, late_hurts: 1, walk_
 /** Always a list here, empty when not answered. The server has one value for all but `walk_away`. */
 export type Answers = Record<AboutKey, string[]>;
 
-export interface AboutNote { id: string; text: string; at: string; projectName: string | null }
+/** What a note is about. One of a kind this page does not know is shown without its kind. */
+export const NOTE_KINDS = ["who_lives", "need", "budget_band", "loan", "timing", "stage", "worry", "must_have", "dealbreaker", "project_interest", "told_by_builder", "home_wish"] as const;
+export type NoteKind = (typeof NOTE_KINDS)[number];
+/** Something wanted in or near the home. It says nothing about who the person is, and nothing about any project. */
+export const WISHES = ["vastu", "pooja_room", "vegetarian_society", "hospital_nearby", "step_free", "temple", "derasar", "mosque", "church", "gurdwara", "other"] as const;
+export type Wish = (typeof WISHES)[number];
+/** `text` is always English. A wish comes as a code as well, and has words in every language. */
+export interface AboutNote { id: string; text: string; at: string; projectName: string | null; kind: NoteKind | null; wish: Wish | null }
 export interface About {
   answers: Answers;
   /** The questions were finished or skipped once, on any device. */
@@ -55,10 +62,12 @@ type Fields = Record<string, unknown>;
 const fields = (value: unknown): Fields => (typeof value === "object" && value !== null && !Array.isArray(value) ? value as Fields : {});
 
 function readNote(value: unknown): AboutNote[] {
-  const { id, text, at, project } = fields(value);
+  const { id, text, at, project, type, wish, place } = fields(value);
+  // For a place of worship, the second code says which.
+  const code = type !== "home_wish" ? null : wish === "place_of_worship_nearby" ? place : wish;
   const { name } = fields(project);
   return typeof id === "string" && typeof text === "string" && text.trim() && typeof at === "string"
-    ? [{ id, text: text.slice(0, 200), at, projectName: typeof name === "string" && name ? name : null }] : [];
+    ? [{ id, text: text.slice(0, 200), at, projectName: typeof name === "string" && name ? name : null, kind: NOTE_KINDS.find((item) => item === type) ?? null, wish: WISHES.find((item) => item === code) ?? null }] : [];
 }
 export function readAbout(value: unknown): About | null {
   const { about, seen, notes, memory_on: memoryOn, share_ok: shareOk } = fields(value);

@@ -70,7 +70,7 @@ describe("the five questions", () => {
     await press("Unclear papers"); await press("Hidden costs"); await press("The area");
     await press("Next");
     await press("Visited some");
-    const share = screen.getByRole("checkbox", { name: /Also use my answers, without my name/ });
+    const share = screen.getByRole("checkbox", { name: /Also use my answers and home wishes, without my name/ });
     expect(share).not.toBeChecked();
     expect(screen.getByText(/They never change a grade or hide a finding/)).toBeInTheDocument();
     await press("70 lakh");
@@ -173,6 +173,19 @@ describe("what CRUX knows about you, in Settings", () => {
     expect(about.queryByRole("button", { name: "Delete all of this" })).toBeNull();
   });
 
+  it("says a wish as something wanted in the home, and a builder's words as not checked", async () => {
+    server = (createAbout as unknown as (notes: () => object[]) => Server)(() => [
+      { type: "home_wish", wish: "place_of_worship_nearby", place: "derasar", text: "wants a derasar nearby", at: "2026-12-20T00:00:00Z" },
+      { type: "told_by_builder", text: "DEMO possession in June", at: "2026-12-19T00:00:00Z" },
+    ]);
+    service.signedIn("user_a");
+    open("settings");
+    const about = await part();
+    expect(about.getByText("Wants a derasar nearby")).toBeInTheDocument();
+    expect(about.getByText("A wish for the home, 20 Dec 2026")).toBeInTheDocument();
+    expect(about.getByText("Told to you by a builder or broker, not checked, 19 Dec 2026")).toBeInTheDocument();
+  });
+
   it("switches the memory off, says that what is stored stays, and stops ordering by it", async () => {
     server({ method: "PUT", path: "", token: "user_a", body: { about: { who_for: "invest" }, seen: true } });
     service.signedIn("user_a");
@@ -202,9 +215,10 @@ describe("what CRUX knows about you, in Settings", () => {
 describe("reading it", () => {
   it("has words for every choice in both languages, and drops a choice it does not know", () => {
     for (const words of [en, gu]) for (const key of ABOUT_KEYS) expect(Object.keys(words.about.questions[key].choices).sort()).toEqual([...QUESTIONS[key]].sort());
-    const about = readAbout({ about: { who_for: "constructor", walk_away: ["papers", "x", "area", "quality"], stage: null }, seen: true, memory_on: true, notes: [{ id: "1", text: "DEMO", at: "2026-12-20T00:00:00Z" }, { id: 2 }] });
+    const about = readAbout({ about: { who_for: "constructor", walk_away: ["papers", "x", "area", "quality"], stage: null }, seen: true, memory_on: true, notes: [{ id: "1", text: "DEMO", at: "2026-12-20T00:00:00Z", type: "gossip" }, { id: 2 }] });
     expect(about).toMatchObject({ answers: { who_for: [], walk_away: ["papers", "quality"], stage: [], budget: [] }, shareOk: false });
     expect(about?.notes).toHaveLength(1);
+    expect(about?.notes[0]).toMatchObject({ text: "DEMO", kind: null, wish: null });
     expect(readAbout({ error: {} })).toBeNull();
   });
 

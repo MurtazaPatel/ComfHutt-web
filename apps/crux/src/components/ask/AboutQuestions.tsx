@@ -73,18 +73,18 @@ export function AboutQuestions({ store, about, only, onClose }: {
           <h2 ref={heading} id={title} tabIndex={-1} className="t-h3 break-words text-crux-text-primary outline-none">{words.ask}</h2>
           {step === 0 && !only && <p className="mt-2 text-[15px] leading-6 text-crux-text-secondary">{t.about.lead}</p>}
           {many && <p className="mt-2 text-[15px] leading-6 text-crux-text-secondary">{t.about.upTo({ count: MOST[key] })}</p>}
-          <div role="group" aria-labelledby={title} className="mt-5 space-y-2.5">
+          <div role="group" aria-labelledby={title} className={last && !only ? "mt-4 space-y-1.5" : "mt-5 space-y-2.5"}>
             {QUESTIONS[key].map((choice) => {
               const on = chosen.includes(choice);
               return (
-                <button key={choice} type="button" aria-pressed={on} disabled={state === "busy"} onClick={() => choose(choice)} className={cn("flex min-h-[52px] w-full touch-manipulation items-center justify-between gap-3 rounded-[var(--radius-control)] border px-4 py-3 text-left text-[16px] leading-6 transition-colors duration-150 motion-reduce:transition-none", on ? "border-crux-green-dark bg-crux-green-tint font-medium text-crux-green-deep" : "border-crux-border bg-white text-crux-text-primary hover:border-crux-green-mid hover:bg-crux-green-tint")}>
+                <button key={choice} type="button" aria-pressed={on} disabled={state === "busy"} onClick={() => choose(choice)} className={cn("flex w-full touch-manipulation items-center justify-between gap-3 rounded-[var(--radius-control)] border px-4 text-left text-[16px] leading-6 transition-colors duration-150 motion-reduce:transition-none", last && !only ? "min-h-11 py-2" : "min-h-[52px] py-3", on ? "border-crux-green-dark bg-crux-green-tint font-medium text-crux-green-deep" : "border-crux-border bg-white text-crux-text-primary hover:border-crux-green-mid hover:bg-crux-green-tint")}>
                   {choices[choice]}{on && <Check aria-hidden size={18} className="shrink-0 text-crux-green-dark" />}
                 </button>
               );
             })}
           </div>
           {last && !only && (
-            <div className="mt-6 border-t border-crux-line pt-5">
+            <div className="mt-5 border-t border-crux-line pt-4">
               <p className="text-[14px] leading-6 text-crux-text-secondary">{t.about.use}</p>
               <label className="mt-2 flex min-h-11 cursor-pointer touch-manipulation items-start gap-3 py-2 text-[15px] leading-6 text-crux-text-primary">
                 <input type="checkbox" checked={share} onChange={(event) => setShare(event.target.checked)} className="mt-0.5 h-5 w-5 shrink-0 accent-crux-green-dark" />

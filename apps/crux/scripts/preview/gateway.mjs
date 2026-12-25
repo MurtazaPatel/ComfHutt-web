@@ -68,6 +68,8 @@ const chats = createChats((id) => {
 const about = createAbout((token) => (token.startsWith("preview_new") ? [] : [
   { type: "must_have", text: "TEST Wants covered parking for two cars", at: new Date(Date.now() - 86_400_000).toISOString() },
   { type: "timing", text: "TEST Children change school in June", at: new Date(Date.now() - 3 * 86_400_000).toISOString() },
+  { type: "home_wish", wish: "pooja_room", text: "wants a pooja or prayer room", at: new Date(Date.now() - 4 * 86_400_000).toISOString() },
+  { type: "told_by_builder", text: "TEST Possession in 6 months", at: new Date(Date.now() - 5 * 86_400_000).toISOString() },
 ]));
 
 function stored(path) {

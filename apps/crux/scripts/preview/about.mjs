@@ -11,7 +11,7 @@ const nothing = () => Object.fromEntries(Object.keys(CHOICES).map((key) => [key,
 export function createAbout(notesFor = () => []) {
   const people = new Map();
   const mine = (token) => {
-    if (!people.has(token)) people.set(token, { about: nothing(), seen: false, notes: notesFor(token).map((note) => ({ id: randomUUID(), project: null, ...note })), memory_on: true, share_ok: false });
+    if (!people.has(token)) people.set(token, { about: nothing(), seen: false, notes: notesFor(token).map((note) => ({ id: randomUUID(), project: null, wish: null, place: null, ...note })), memory_on: true, share_ok: false });
     return people.get(token);
   };
   const no = (status, code) => ({ status, body: { error: { code, message: "TEST" } } });
