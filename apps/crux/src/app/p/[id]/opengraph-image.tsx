@@ -59,16 +59,16 @@ export default async function ProjectOpengraphImage({ params }: { params: Promis
 
         <div style={{ display: "flex", width: 260, height: 260, borderRadius: "50%", alignItems: "center", justifyContent: "center", flexDirection: "column", background: letter ? TINT : "#FFFFFF", border: `12px solid ${letter ? GREEN : BORDER}` }}>
           {letter ? (
-            <>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
               <div style={{ display: "flex", fontSize: 100, lineHeight: 1, fontWeight: 800, color: FOREST }}>{letter}</div>
               <div style={{ display: "flex", marginTop: 12, fontSize: 22, color: FOREST }}>CRUX Grade</div>
-            </>
+            </div>
           ) : scorecard ? (
-            <>
+            <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
               <div style={{ display: "flex", fontSize: 66, fontWeight: 800, color: INK }}>{scored}/7</div>
               <div style={{ display: "flex", marginTop: 12, fontSize: 23, color: MUTED }}>checks scored</div>
               <div style={{ display: "flex", marginTop: 6, fontSize: 20, color: MUTED }}>Scorecard</div>
-            </>
+            </div>
           ) : (
             <div style={{ display: "flex", width: 170, textAlign: "center", fontSize: 28, lineHeight: 1.3, fontWeight: 650, color: MUTED }}>
               {trial ? "Test data" : result.kind === "not_graded" ? "Not graded yet" : "View project Preview"}
