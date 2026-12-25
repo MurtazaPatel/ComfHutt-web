@@ -481,12 +481,14 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
     setView("chats");
   }
   function onChatOpened(chat: OldChat, grades: ReadonlyMap<string, GradePayload>) {
+    // The keyboard follows from the title it was on. On a page that has just loaded it was nowhere yet, and stays there.
+    const follow = document.activeElement?.hasAttribute("data-view-title");
     thread.openChat(chat, grades);
     window.history.replaceState({ askChat: true }, "", chatPath(chat.row.id));
     setOpening(null);
     setView("chat");
     setInChat(true);
-    requestAnimationFrame(() => scroller.current?.focus({ preventScroll: true }));
+    if (follow) requestAnimationFrame(() => scroller.current?.focus({ preventScroll: true }));
   }
 
   function onSend() {

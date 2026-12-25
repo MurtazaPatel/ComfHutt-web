@@ -109,9 +109,10 @@ function SidebarContent({ view, viewer, visit, kept, outcomes, openId, chats, op
         <button type="button" onClick={onHide} aria-label={hideLabel} title={hideLabel} className={ICON_BUTTON}><HideIcon aria-hidden size={19} /></button>
       </div>
 
-      <nav aria-label={t.menu.yourChecks} className="flex min-h-0 flex-1 flex-col px-2 pt-2">
+      {/* On a short screen the lists would be left a few lines high, so all of it scrolls together. */}
+      <nav aria-label={t.menu.yourChecks} className="flex min-h-0 flex-1 flex-col px-2 pt-2 [@media(max-height:760px)]:overflow-y-auto">
         <Link href={CHAT_HOME} onClick={newCheck} className={cn(ROW, "font-medium")}><SquarePen aria-hidden size={18} />{t.menu.newCheck}</Link>
-        <div className="mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3">
+        <div className="mt-5 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-3 [@media(max-height:760px)]:flex-none [@media(max-height:760px)]:overflow-visible">
           <h2 className="px-3 text-[12px] font-medium leading-5 text-crux-text-secondary">{t.menu.thisVisit}</h2>
           {visit.length === 0
             ? <p className="mt-1 px-3 text-[13px] leading-5 text-crux-text-secondary">{t.menu.visitEmpty}</p>
