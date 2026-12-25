@@ -52,6 +52,9 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // The front page leads to CRUX (founder, 25 Dec 2026). Only the front page: account emails link to the terms and legal pages here.
+      // Temporary on purpose, so browsers do not remember it and it can be taken back.
+      { source: '/', destination: 'https://crux.comfhutt.com', permanent: false },
       {
         source: '/owner-onboarding',
         destination: '/developer-onboarding',
