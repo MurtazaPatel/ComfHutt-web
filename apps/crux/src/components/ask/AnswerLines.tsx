@@ -141,7 +141,7 @@ function Table({ table, said }: { table: AnswerTable; said: AnswerWords }) {
 
 function Lines({ block, all, pace, name, said }: { block: Block<AgentStatement>; all: AnswerSource[]; pace: Pace | null; name: string | null; said: AnswerWords }) {
   // The name has just been given, so the line need not begin with it again.
-  const own = (line: AgentStatement, index: number) => (index === 0 && name && line.text.startsWith(`${name}: `) ? { ...line, text: line.text.slice(name.length + 2) } : line);
+  const own = (line: AgentStatement, index: number) => (index === 0 && name && line.text.toLowerCase().startsWith(`${name}: `.toLowerCase()) ? { ...line, text: line.text.slice(name.length + 2) } : line);
   const [first] = block.lines;
   if (first?.table) return <Sourced sources={first.sources} all={all} delay={null} inline={false}><Table table={first.table} said={said} /></Sourced>;
   const items = block.lines.map((line, index) => ({ key: block.from + index, line: <Statement statement={own(line, index)} before={block.lines[index - 1]} all={all} pace={pace} apart={block.apart} said={said} /> }));
