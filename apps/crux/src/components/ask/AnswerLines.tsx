@@ -3,7 +3,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import type { AgentStatement } from "@/lib/ask/agent";
-import { layOut, type AnswerTable, type Block, type WebSource } from "@/lib/ask/answer-format";
+import { labelOf, layOut, type AnswerTable, type Block, type WebSource } from "@/lib/ask/answer-format";
 import { sourceText, type AnswerSource } from "@/lib/ask/answers";
 import { useWords } from "@/lib/ask/words";
 import { answerWordsFor, type AnswerWords } from "@/lib/ask/words/answer-words";
@@ -97,13 +97,13 @@ function WebLink({ source }: { source: WebSource }) {
 /** Parts about the reader, or that give them something to do or to ask. One note under the answer speaks for all their lines. */
 export const ACTS: ReadonlySet<string> = new Set(["for_you", "ask_builder", "papers", "next"]);
 
-function Statement({ statement, all, pace, apart, said }: { statement: AgentStatement; all: AnswerSource[]; pace: Pace | null; apart: boolean; said: AnswerWords }) {
+function Statement({ statement, before, all, pace, apart, said }: { statement: AgentStatement; before: AgentStatement | undefined; all: AnswerSource[]; pace: Pace | null; apart: boolean; said: AnswerWords }) {
   const { text, kind, section, sources, web } = statement;
   // Set once, when the line arrives: it starts as the line before it finishes, never long after.
   const [from] = useState(() => pace?.(text) ?? 0);
   const delay = pace ? from + wordsMs(text) : null;
   // General words set apart already have their own line above them that says so.
-  const label = apart ? null : statement.label;
+  const label = apart ? null : labelOf(statement, before);
   // A line that rests on no record says so itself, so it is never taken for one.
   const nature = apart || (section && ACTS.has(section)) ? null : kind === "general" ? said.generalMark : kind === "view" && section !== "expert" ? said.viewMark : null;
   return (
@@ -126,12 +126,12 @@ function Table({ table, said }: { table: AnswerTable; said: AnswerWords }) {
       <table className="w-full border-collapse text-[15px] leading-6">
         <thead><tr>
           <th scope="col" className={cn(cell, "sticky left-0 z-10 min-w-24 bg-white font-medium text-crux-text-secondary")}>{corner}</th>
-          {columns.map((column, index) => <th key={index} scope="col" className={cn(cell, "min-w-40 font-semibold")}>{column}</th>)}
+          {columns.map((column, index) => <th key={index} scope="col" className={cn(cell, "min-w-27 font-semibold")}>{column}</th>)}
         </tr></thead>
         <tbody>{table.rows.map(([name, ...cells], row) => (
           <tr key={row}>
             <th scope="row" className={cn(cell, "sticky left-0 z-10 min-w-24 break-words bg-white font-medium text-crux-text-secondary")}>{name}</th>
-            {cells.map((value, index) => <td key={index} className={cn(cell, "min-w-40 break-words")}>{value || <span className="text-crux-text-secondary">{said.emptyCell}</span>}</td>)}
+            {cells.map((value, index) => <td key={index} className={cn(cell, "min-w-27 break-words")}>{value || <span className="text-crux-text-secondary">{said.emptyCell}</span>}</td>)}
           </tr>
         ))}</tbody>
       </table>
@@ -144,7 +144,7 @@ function Lines({ block, all, pace, name, said }: { block: Block<AgentStatement>;
   const own = (line: AgentStatement, index: number) => (index === 0 && name && line.text.startsWith(`${name}: `) ? { ...line, text: line.text.slice(name.length + 2) } : line);
   const [first] = block.lines;
   if (first?.table) return <Sourced sources={first.sources} all={all} delay={null} inline={false}><Table table={first.table} said={said} /></Sourced>;
-  const items = block.lines.map((line, index) => ({ key: block.from + index, line: <Statement statement={own(line, index)} all={all} pace={pace} apart={block.apart} said={said} /> }));
+  const items = block.lines.map((line, index) => ({ key: block.from + index, line: <Statement statement={own(line, index)} before={block.lines[index - 1]} all={all} pace={pace} apart={block.apart} said={said} /> }));
   if (block.format === "bullet") return <ul className="list-disc space-y-2 pl-5 marker:text-crux-text-muted">{items.map(({ key, line }) => <li key={key} className="pl-1">{line}</li>)}</ul>;
   if (block.format === "step") return <ol start={block.start} className="list-decimal space-y-2 pl-6 marker:font-medium marker:tabular-nums marker:text-crux-text-secondary">{items.map(({ key, line }) => <li key={key} className="pl-1">{line}</li>)}</ol>;
   return <div className="space-y-3">{items.map(({ key, line }) => <div key={key}>{line}</div>)}</div>;

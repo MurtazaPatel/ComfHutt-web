@@ -45,6 +45,16 @@ export interface Line {
   sources: AnswerSource[];
   table: AnswerTable | null;
 }
+/**
+ * What stands in bold before a line. Under a heading it would say the same thing on every line, so there it is given
+ * once, where the check changes, and only among the records. What a line rests on is still said by its source, by the
+ * mark after it or by the note under the answer.
+ */
+export function labelOf<T extends Line & { label: string | null }>(line: T, before: T | undefined): string | null {
+  if (line.section === null) return line.label;
+  return line.kind === "record" && line.section === "record" && before?.label !== line.label ? line.label : null;
+}
+
 /** Lines that stand together. `from` is the first one's place in the answer and never changes while more arrive. */
 export interface Block<T extends Line> {
   from: number;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layOut, type Line } from "./answer-format";
+import { labelOf, layOut, type Line } from "./answer-format";
 import { answerText } from "./answer-text";
 import type { AgentStatement } from "./agent";
 import { en } from "./words/en";
@@ -32,5 +32,19 @@ describe("the layout of an answer", () => {
       said("DEMO news.", { section: "web", kind: "web", format: "bullet", web: [{ title: "x", url: "https://example.com/a", site: "example.com", seenAt: null }] }),
     ] }, [], () => null, en);
     expect(text).toBe(["DEMO first.", "How an expert reads it\n- DEMO bullet. (CRUX’s reading, not a record)", "Side by side\nCheck | A\nUnits | Not given", "Questions for the builder\n1. DEMO ask.\n2. DEMO ask two.", "From the internet, not part of the CRUX grade\n- DEMO news. (https://example.com/a)", "CRUX Preview, not a valuation."].join("\n\n"));
+  });
+});
+
+describe("the bold words before a line", () => {
+  const line = (section: "record" | "ask_builder" | "expert" | null, label: string, kind: "record" | "general" | "view" = "record") => ({ kind, section, format: "bullet" as const, projectId: null, sources: [], table: null, label });
+  it("are given once under a heading, where the check changes", () => {
+    expect(labelOf(line("record", "Price"), undefined)).toBe("Price");
+    expect(labelOf(line("record", "Price"), line("record", "Price"))).toBeNull();
+    expect(labelOf(line("record", "Papers"), line("record", "Price"))).toBe("Papers");
+  });
+  it("are left out where they say nothing new, and stay in answers without parts", () => {
+    expect(labelOf(line("ask_builder", "General knowledge", "general"), undefined)).toBeNull();
+    expect(labelOf(line("expert", "Price", "view"), undefined)).toBeNull();
+    expect(labelOf(line(null, "Price"), line(null, "Price"))).toBe("Price");
   });
 });
