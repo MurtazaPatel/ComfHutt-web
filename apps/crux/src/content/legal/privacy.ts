@@ -72,6 +72,13 @@ export const privacyDoc: LegalDoc = {
               rich("Your consent, given by answering"),
             ],
             [
+              rich("How you use the site, if you say yes: pages opened, clicks, scrolling and recordings with all text hidden"),
+              rich(
+                "To find what is confusing or slow and make CRUX easier. It never changes a grade or an answer",
+              ),
+              rich("Your consent, given by saying yes to our question"),
+            ],
+            [
               rich("Short notes CRUX makes from your chats, such as a date you have in mind or something you must have"),
               rich(
                 "So that you do not have to repeat yourself. Only if you are signed in and memory is on. CRUX can also look in your own earlier chats to answer you. These notes can include what you ask for in a home, such as vastu, a temple or other place of worship nearby, a vegetarian society or a hospital nearby. Some of these can hint at your religion or health. We do not write down or guess your religion, caste, illness or politics, and we remove phone numbers, email addresses and the names we can find",
@@ -185,7 +192,10 @@ export const privacyDoc: LegalDoc = {
       heading: "3. Cookies and analytics",
       blocks: [
         para(
-          "We use cookies that are necessary for the site to work and to keep you signed in. Vercel Analytics counts pageviews. Our own Free Preview events are append-only and contain no IP address, user id, email or search text; a random identifier lasts only for the browser tab and is not kept on your device across days. We do not use advertising cookies, cross-site advertising trackers or a third-party behavioural analytics tool. You can control cookies through your browser; blocking necessary cookies will break sign-in.",
+          "We use cookies that are necessary for the site to work and to keep you signed in. Vercel Analytics counts pageviews. Our own Free Preview events are append-only and contain no IP address, user id, email or search text; a random identifier lasts only for the browser tab and is not kept on your device across days. We do not use advertising cookies or cross-site advertising trackers. You can control cookies through your browser; blocking necessary cookies will break sign-in.",
+        ),
+        para(
+          "If you say yes, we use PostHog (EU cloud) to see how the site is used: pages opened, clicks, scrolling, and recordings of the page in which all text is hidden and the chat is an empty box. We never send it your words, chats, account or email. It sets no cookie. A random number is kept in your browser so that we can count returning visits, until you say no. It never runs on sign-in, Settings, saved projects or saved chats. If you say no, nothing is loaded. You can change your mind at any time at the foot of the home page.",
         ),
         para(
           "Some things are kept in your browser: your language choice, the projects you looked at last and what they showed, and a one-day pass that counts your free AI questions. The pass is sent to us with each question. It holds a random number and a count, not your name. If you are not signed in, we do not store your chats on our servers. If you are signed in, your browser also holds a copy of your saved projects, checklists and notes. When you sign out, we remove that copy and what you looked at from the browser. Changes that have not reached your account yet stay there until they do.",
@@ -205,6 +215,9 @@ export const privacyDoc: LegalDoc = {
           rich("our payment gateway;"),
           rich("our email provider;"),
           rich("our error-monitoring provider, which receives technical details of a fault;"),
+          rich(
+            "PostHog (EU cloud), only if you say yes to it, to show us how the site is used. Section 3 says what it receives;",
+          ),
           rich(
             "AI model providers (today Microsoft Azure), to write the answer you requested. They receive your question, the chat so far and, if you are signed in and memory is on, your answers about you, CRUX's notes and parts of your earlier chats. They may process this outside India;",
           ),
@@ -248,6 +261,9 @@ export const privacyDoc: LegalDoc = {
             "Numbers about questions: they cannot be traced to a person, so they are kept as service statistics.",
           ),
           rich("The record of staff looking up an account: kept as a security record."),
+          rich(
+            "How the site is used, seen through PostHog if you said yes: recordings for up to 30 days, page views and clicks for up to 12 months.",
+          ),
           rich("Dispute records: 3 years from the decision."),
           rich("Security and access logs: at least 1 year, as required under the DPDP Rules."),
           rich(
