@@ -68,8 +68,8 @@ export default function AuthLayoutClient({ children, variant }: AuthLayoutClient
           <span className="text-[24px] font-extrabold tracking-[-0.02em] text-crux-ink-text select-none">
             CRUX
           </span>
-          <span className="flex items-center gap-1.5">
-            <span className="text-[11px] text-crux-ink-muted">by</span>
+          <span className="flex items-baseline gap-1.5">
+            <span className="relative -top-[3.5px] text-[11px] text-crux-ink-muted">by</span>
             <Image
               src="/comfhutt-logo.svg"
               alt="ComfHutt"
@@ -101,8 +101,8 @@ export default function AuthLayoutClient({ children, variant }: AuthLayoutClient
               <span className="text-[36px] font-extrabold tracking-[-0.02em] text-crux-ink-text select-none">
                 CRUX
               </span>
-              <span className="mb-1 flex items-center gap-1.5 self-end">
-                <span className="text-[11px] text-crux-ink-muted">by</span>
+              <span className="flex items-baseline gap-1.5">
+                <span className="relative -top-[3.5px] text-[11px] text-crux-ink-muted">by</span>
                 <Image
                   src="/comfhutt-logo.svg"
                   alt="ComfHutt"

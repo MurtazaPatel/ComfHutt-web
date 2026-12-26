@@ -216,11 +216,13 @@ export default function HomeExperience() {
       <nav aria-label="Main navigation" className="border-b border-crux-line bg-crux-bg-primary/85">
         <div className="crux-container flex min-h-16 items-center justify-between gap-4">
           <Link href="/" className="flex min-h-11 items-center gap-2.5 rounded-sm text-crux-text-primary">
-            <span className="text-[21px] font-bold tracking-[-0.03em]">CRUX</span>
-            <span className="flex items-end gap-1.5 pb-0.5">
-              <span className="text-[10px] text-crux-text-muted">by</span>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/comfhutt-logo.svg" alt="ComfHutt" className="h-[13px] w-auto opacity-50" />
+            <span className="flex items-baseline gap-2.5">
+              <span className="text-[21px] font-bold tracking-[-0.03em]">CRUX</span>
+              <span className="flex items-baseline gap-1.5">
+                <span className="relative -top-[3.5px] text-[10px] text-crux-text-muted">by</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/comfhutt-logo.svg" alt="ComfHutt" className="h-[13px] w-auto opacity-50" />
+              </span>
             </span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-6">
