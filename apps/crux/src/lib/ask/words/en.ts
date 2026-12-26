@@ -290,7 +290,7 @@ export const en = {
     signInToUse: "Sign in to use it",
     leftThisMonth: ({ count }: { count: number }) => `${count} left this month`,
     /** Under the box, to someone who had chosen High. `level` is the name of the level used instead. */
-    moved: ({ level, date }: { level: string; date: string }) => `No High questions left this month. They come back on ${date}. Until then ${level} is chosen.`,
+    moved: ({ level, date }: { level: string; date: string }) => `No High questions left until ${date}. ${level} is chosen.`,
     movedSignIn: ({ level }: { level: string }) => `High is for people who are signed in. ${level} is chosen for now.`,
   },
   limit: {

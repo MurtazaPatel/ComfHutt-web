@@ -247,7 +247,7 @@ export const gu: Words = {
     noneThisMonth: ({ date }) => `આ મહિને બાકી નથી. ${date}ના રોજ ફરી મળશે`,
     signInToUse: "વાપરવા માટે સાઇન ઇન કરો",
     leftThisMonth: ({ count }) => `આ મહિને ${count} બાકી`,
-    moved: ({ level, date }) => `આ મહિને “ઊંડાણથી” પ્રશ્ન બાકી નથી. તે ${date}ના રોજ ફરી મળશે. ત્યાં સુધી “${level}” પસંદ છે.`,
+    moved: ({ level, date }) => `${date} સુધી “ઊંડાણથી” પ્રશ્ન બાકી નથી. “${level}” પસંદ છે.`,
     movedSignIn: ({ level }) => `“ઊંડાણથી” રીત સાઇન ઇન કરનારા માટે છે. હમણાં “${level}” પસંદ છે.`,
   },
   limit: {

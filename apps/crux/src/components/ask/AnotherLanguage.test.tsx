@@ -1,3 +1,4 @@
+import { asideUsage } from "@/lib/ask/usage-in-tests";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -82,7 +83,7 @@ const DONE = { outcome: "answered", thread: null, project_id: "19180", notice: n
 
 beforeEach(() => {
   replies = [];
-  vi.stubGlobal("fetch", vi.fn(async () => { const next = replies.shift(); if (!next) throw new TypeError("nothing to answer"); return typeof next === "function" ? next() : next; }));
+  vi.stubGlobal("fetch", asideUsage(vi.fn(async () => { const next = replies.shift(); if (!next) throw new TypeError("nothing to answer"); return typeof next === "function" ? next() : next; }) as typeof fetch));
   vi.stubEnv("NEXT_PUBLIC_API_URL", "/api");
   provider = createFg1DataProvider({
     fixtureMode: false,

@@ -1,3 +1,4 @@
+import { asideUsage } from "@/lib/ask/usage-in-tests";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -47,7 +48,7 @@ beforeEach(() => {
   asked = [];
   words = () => Response.json(wordsBody());
   fetchMock.mockClear();
-  vi.stubGlobal("fetch", fetchMock);
+  vi.stubGlobal("fetch", asideUsage(fetchMock));
   vi.stubEnv("NEXT_PUBLIC_API_URL", "/api");
   provider = createFg1DataProvider({
     fixtureMode: false,
