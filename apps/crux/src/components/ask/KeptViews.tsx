@@ -26,13 +26,14 @@ const CHOICE =
   "inline-flex min-h-11 max-w-full touch-manipulation items-center gap-2 rounded-[22px] border px-4 text-left text-[14px] leading-5 transition-colors duration-150 motion-reduce:transition-none";
 const CHOSEN = "border-crux-green-mid bg-crux-green-tint text-crux-green-deep";
 const NOT_CHOSEN = "border-crux-border bg-white text-crux-text-primary hover:border-crux-green-mid hover:bg-crux-green-tint";
-const views = ({ kept, mine, chats }: Words): Record<OwnView, { title: string; out: string }> => ({
+const views = ({ kept, mine, chats, usage }: Words): Record<OwnView, { title: string; out: string }> => ({
   saved: { title: kept.savedTitle, out: kept.savedSignIn },
   compare: { title: kept.compareTitle, out: kept.compareSignIn },
   checklist: { title: kept.checklistTitle, out: kept.checklistSignIn },
   reports: { title: mine.reports, out: mine.reportsSignIn },
   settings: { title: mine.settings, out: mine.settingsSignIn },
   chats: { title: chats.title, out: chats.signIn },
+  usage: { title: usage.title, out: "" }, // open to everybody
 });
 
 export function Frame({ view, wide = false, children }: { view: OwnView; wide?: boolean; children: ReactNode }) {

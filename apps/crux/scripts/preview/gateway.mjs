@@ -212,14 +212,14 @@ http.createServer(async (request, response) => {
     keep: (turn) => chats.after({ ...turn, token: request.headers.authorization?.replace(/^Bearer /, "") || null }),
   });
   // Emails, feedback and page events typed into a preview are accepted and thrown away.
-  if (request.method === "POST" && path !== "/ask") return json(200, path === "/events" ? { ok: true, accepted: 0, dropped: 0 } : { ok: true });
+  if (request.method === "POST" && path !== "/ask" && (path !== "/ask/usage" || process.env.AGENT === "stub")) return json(200, path === "/events" ? { ok: true, accepted: 0, dropped: 0 } : { ok: true });
 
   const words = /^\/ask\/words\/(\d+)$/.exec(path)?.[1];
   const own = () => (words ? storedWords(words, url.searchParams.get("lang")) : stored(path));
   if (process.env.AGENT === "stub") return json(...own());
 
   let bearer = null;
-  if (ACCOUNT_URL && path === "/ask") {
+  if (ACCOUNT_URL && (path === "/ask" || path === "/ask/usage")) {
     // Without a token the question is still asked, only nothing is saved.
     bearer = await realBearer(request.headers.authorization).catch(() => null);
   }
@@ -235,7 +235,7 @@ http.createServer(async (request, response) => {
   });
   upstream.on("error", () => {
     if (response.headersSent) return void response.destroy();
-    if (path === "/ask") return json(503, { error: { code: "unavailable", message: "The chat server is not running." } });
+    if (path.startsWith("/ask") && !words) return json(503, { error: { code: "unavailable", message: "The chat server is not running." } });
     json(...own());
   });
   response.on("close", () => upstream.destroy()); // Stop in the browser also stops the answer.

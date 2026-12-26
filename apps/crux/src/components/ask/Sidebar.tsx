@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type MouseEvent } from "react";
-import { Bookmark, ChevronDown, Columns3, FileText, ListChecks, LogOut, PanelLeftClose, Settings, SquarePen, X } from "lucide-react";
+import { useContext, useEffect, useState, type MouseEvent } from "react";
+import { Bookmark, ChevronDown, Columns3, FileText, LandPlot, ListChecks, LogOut, PanelLeftClose, Settings, SquarePen, X } from "lucide-react";
 import type { VisitProject } from "@/lib/ask/visit";
 import type { ChatList as Chats, ChatRow } from "@/lib/ask/chats";
 import type { KeptData } from "@/lib/ask/kept";
@@ -14,6 +14,7 @@ import { useLeaving } from "./useLeaving";
 import { ChatList } from "./ChatList";
 import type { AskView, OwnView } from "./views";
 import { LanguageSwitch, type LanguageSwitchProps } from "./LanguageSwitch";
+import { OpenUsage } from "./UsageLink";
 import { useDialog } from "./useDialog";
 import type { useOutcomes } from "./useOutcomes";
 import type { Kept, Viewer } from "./useKept";
@@ -130,6 +131,12 @@ function SidebarContent({ view, viewer, visit, kept, outcomes, openId, chats, op
             )}
           {chats && <ChatList list={chats} openId={openChatId} rowClassName={ROW} onOpen={onChat} onOptions={onChatOptions} onMore={onMoreChats} />}
         </div>
+
+        {useContext(OpenUsage) && (
+          <div className="shrink-0 border-t border-crux-line py-2">
+            <button type="button" onClick={() => onView("usage")} aria-current={view === "usage" ? "page" : undefined} className={ROW}><LandPlot aria-hidden size={18} className="shrink-0" /><span className="flex-1">{t.usage.title}</span></button>
+          </div>
+        )}
 
         {/* One height for both, so the list above never moves when the sign-in check finishes. */}
         <div className="flex min-h-[148px] shrink-0 flex-col justify-end border-t border-crux-line py-2">

@@ -4,12 +4,16 @@ export type KeptView = (typeof KEPT_VIEWS)[number];
 /** These read the account itself, so their pages are private and each has its own page file. */
 export const ACCOUNT_VIEWS = ["reports", "settings"] as const;
 export type AccountView = (typeof ACCOUNT_VIEWS)[number];
+/** For everybody, also without an account. */
+export const OPEN_VIEWS = ["usage"] as const;
+export type OpenView = (typeof OPEN_VIEWS)[number];
 /** `chats` is a saved chat while it is being opened. After that it is the chat itself. */
-export type OwnView = KeptView | AccountView | "chats";
+export type OwnView = KeptView | AccountView | OpenView | "chats";
 export type AskView = "chat" | OwnView;
 
 const has = <View extends string>(views: readonly View[], value: string): value is View => (views as readonly string[]).includes(value);
 export const isKeptView = (value: string): value is KeptView => has(KEPT_VIEWS, value);
+export const isOpenView = (value: string): value is OpenView => has(OPEN_VIEWS, value);
 export const isAccountView = (value: string): value is AccountView => has(ACCOUNT_VIEWS, value);
 
 /** One older result: /ask/reports/<id>. The ids are those of the old service. */
@@ -25,5 +29,5 @@ export function viewFromPath(path: string): AskView | null {
   if (reportFromPath(path)) return "reports";
   if (chatFromPath(path)) return "chats";
   const view = path.match(/^\/ask\/([^/]+)$/)?.[1];
-  return view && (isKeptView(view) || isAccountView(view)) ? view : null;
+  return view && (isKeptView(view) || isAccountView(view) || isOpenView(view)) ? view : null;
 }

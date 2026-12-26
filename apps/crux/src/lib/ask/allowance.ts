@@ -9,6 +9,9 @@ export interface Allowance {
   resetsAt: string;
 }
 
+/** High answers this month. `left` null: the service could not read it just now. `signIn`: High is only for people who are signed in. */
+export interface HighMonth { left: number | null; perMonth: number; resetsAt: string; signIn: boolean }
+
 /** Why the AI could not take part: this person's own questions, many from one shared connection, or everyone's. */
 export type Limited = "visitor" | "connection" | "everyone";
 
@@ -17,6 +20,8 @@ interface Kept { pass: string; until: string }
 
 let held: Kept | null | undefined;
 let latest: Allowance | null = null;
+/** Undefined: not told yet. Null: there is no monthly number. */
+let month: HighMonth | null | undefined;
 const listeners = new Set<() => void>();
 
 function parse(value: unknown): Kept | null {
@@ -27,8 +32,8 @@ function parse(value: unknown): Kept | null {
 export const isPass = (value: string): boolean => /^[\x21-\x7e]{1,200}$/.test(value);
 
 /**
- * The service's own count of today's questions, sealed. It goes back with the next question and nowhere else, and is
- * thrown away when the day is over. Null until the service has given one: nothing is made up here.
+ * The service's own count, sealed. It goes back to that service and nowhere else, and is thrown away when the service says it is over:
+ * with the day, or with the month once High was asked. Null until the service has given one: nothing is made up here.
  */
 export function currentPass(now = Date.now()): string | null {
   if (held === undefined) {
@@ -43,14 +48,29 @@ export function forgetPass(): void {
   try { localStorage.removeItem(KEY); } catch { /* Then it was only ever in memory. */ }
 }
 
-export function keepAllowance(pass: string | null, allowance: Allowance | null): void {
+export function keepPass(pass: string, until: string): void {
+  held = { pass, until };
+  try { localStorage.setItem(KEY, JSON.stringify(held)); } catch { /* Storage can be blocked. It then lasts as long as the page. */ }
+}
+
+/** `until` is given when the pass outlives the day. */
+export function keepAllowance(pass: string | null, allowance: Allowance | null, until: string | null = null): void {
   if (allowance) latest = allowance;
-  if (pass && allowance) {
-    held = { pass, until: allowance.resetsAt };
-    try { localStorage.setItem(KEY, JSON.stringify(held)); } catch { /* Storage can be blocked. It then lasts as long as the page. */ }
-  }
+  if (pass && allowance) keepPass(pass, until ?? allowance.resetsAt);
   listeners.forEach((listener) => listener());
 }
+
+export function keepMonth(next: HighMonth | null | undefined): void {
+  month = next;
+  listeners.forEach((listener) => listener());
+}
+
+/** Undefined once the month is over: the page has to ask again. */
+export const highMonth = {
+  get: (): HighMonth | null | undefined => (month && Date.parse(month.resetsAt) <= Date.now() ? undefined : month),
+  server: (): undefined => undefined,
+};
+export const noHighLeft = (high: HighMonth | null | undefined): boolean => high?.left === 0;
 
 /** What the service last said, while it is still the same day. */
 export const allowance = {
@@ -63,7 +83,7 @@ export const allowance = {
 };
 
 /** For tests: as after a reload. */
-export function reloadAllowance(): void { held = undefined; latest = null; }
+export function reloadAllowance(): void { held = undefined; latest = null; month = undefined; }
 
 /** The clock in India. Null at midnight, which has a word of its own. */
 export function resetClock(resetsAt: string): string | null {

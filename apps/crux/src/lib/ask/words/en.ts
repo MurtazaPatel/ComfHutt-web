@@ -155,7 +155,7 @@ export const en = {
     current: ({ level }: { level: string }) => `Effort: ${level}`,
     instant: { label: "Instant", about: "A short answer in a few lines" },
     medium: { label: "Medium", about: "The answer, the reasons and what to do next" },
-    high: { label: "High", about: "A full investigation, with the questions and papers to ask for. About a minute" },
+    high: { label: "High", about: "A full investigation, with the questions and papers to ask for. Takes one to two minutes" },
     /** Under a level that staff have switched off, in the place of what it does. */
     resting: "Resting for now",
     /** On the button while every level is switched off, and why under the list. */
@@ -218,7 +218,9 @@ export const en = {
     asking: "Asking CRUX",
     takingLonger: ({ step }: { step: string }) => `${step}. This is taking longer than usual`,
     /** On the deepest level, where a wait is no fault. */
-    fullAnswer: ({ step }: { step: string }) => `${step}. A full answer takes about a minute`,
+    fullAnswer: ({ step }: { step: string }) => `${step}. High takes one to two minutes`,
+    /** The same after two minutes. */
+    longerStill: ({ step }: { step: string }) => `${step}. This one needs a little longer than two minutes`,
     stillWriting: "Still writing",
     lookedAt: ({ count }: { count: number }) => `Looked at ${count} ${count === 1 ? "record" : "records"}`,
     whatItDid: "What CRUX did",
@@ -266,6 +268,30 @@ export const en = {
     slow: "This took too long, so CRUX stopped waiting.",
     slowPart: "The rest took too long, so CRUX stopped waiting. What had arrived is kept above.",
     refused: "CRUX could not read that question. Try shorter or simpler words.",
+  },
+  /** The page that shows how many questions are left. Every number in it comes from the service. The number stands before `today` and `month`. */
+  usage: {
+    title: "Your questions",
+    today: ({ count }: { count: number }) => `${count === 1 ? "question" : "questions"} left today`,
+    perDay: ({ count }: { count: number }) => `Out of ${count} a day.`,
+    month: ({ count }: { count: number }) => `High ${count === 1 ? "question" : "questions"} left this month`,
+    perMonth: ({ count }: { count: number }) => `Out of ${count} a month.`,
+    monthReturns: ({ date }: { date: string }) => `They come back on ${date}.`,
+    /** `high` is how many questions one High answer takes. */
+    rule: ({ high }: { high: number }) => `Only an answer the AI writes counts as a question${high > 1 ? `, and with High it counts as ${high}` : ""}. Answers straight from the records are always free.`,
+    forAccount: "High is counted for your account, on every device.",
+    reading: "Reading your count",
+    away: "CRUX could not read your count just now. You can still ask.",
+    monthAway: "Your High questions for this month could not be read just now. You can still use High.",
+    highSignIn: "High is for people who are signed in.",
+    highResting: "High is resting for now.",
+    /** In the list of levels. */
+    noneThisMonth: ({ date }: { date: string }) => `None left this month. Back on ${date}`,
+    signInToUse: "Sign in to use it",
+    leftThisMonth: ({ count }: { count: number }) => `${count} left this month`,
+    /** Under the box, to someone who had chosen High. `level` is the name of the level used instead. */
+    moved: ({ level, date }: { level: string; date: string }) => `No High questions left this month. They come back on ${date}. Until then ${level} is chosen.`,
+    movedSignIn: ({ level }: { level: string }) => `High is for people who are signed in. ${level} is chosen for now.`,
   },
   limit: {
     label: "Free questions for today",
