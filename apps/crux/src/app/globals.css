@@ -533,6 +533,20 @@
 @keyframes heroHomePlay { from { transform: translateY(70%); } }
 @keyframes heroLamp { from { opacity: 0; } }
 @keyframes heroLampPlay { from { opacity: 0; } }
+/* The pain point on the home page (components/landing/example). One movement, once; without scripts it is finished. */
+.pain-late, .pain-after { transition: opacity 0.7s 0.9s var(--ease-crux), transform 0.7s 0.9s var(--ease-crux); }
+.pain[data-play="armed"] .pain-late { opacity: 0; }
+.pain[data-play="armed"] .pain-after { transform: translateY(100%); }
+@media (orientation: landscape) {
+  .pain[data-play="armed"] .pain-after { transform: translateX(100%); }
+}
+/* Sharing the first screen: the hero gives up the height of the band below it. On a phone it keeps the whole screen. */
+.hero-shared { min-height: 100svh; }
+@media (min-width: 640px) {
+  .hero-shared { min-height: calc(100svh - 112px); }
+  .hero-shared + .pain { min-height: 112px; }
+  .hero-shared .hero-mid { padding-top: 28px; padding-bottom: 28px; }
+}
 .hero-box form {
   box-shadow: var(--shadow-premium-lg);
 }
@@ -1041,6 +1055,12 @@
   }
   .crux-frame::after {
     animation: none !important;
+  }
+  .pain-late,
+  .pain-after {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none;
   }
   .crux-dot[data-marked] {
     opacity: 1;
