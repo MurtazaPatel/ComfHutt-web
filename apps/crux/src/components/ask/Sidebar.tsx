@@ -140,7 +140,7 @@ function SidebarContent({ view, viewer, visit, kept, outcomes, openId, chats, op
         )}
 
         {/* One height for both, so the list above never moves when the sign-in check finishes. */}
-        <div className="flex min-h-[148px] shrink-0 flex-col justify-end border-t border-crux-line py-2">
+        <div className="flex min-h-[169px] shrink-0 flex-col justify-end border-t border-crux-line py-2">
           {viewer === "in" && lists.map(({ view: target, label, Icon, count }) => (
             <button key={target} type="button" onClick={() => onView(target)} aria-current={view === target ? "page" : undefined} className={ROW}>
               <Icon aria-hidden size={18} className="shrink-0" />
