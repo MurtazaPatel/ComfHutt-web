@@ -25,6 +25,7 @@ export const gu: Words = {
 
   register: {
     "Residential/Group Housing": "રહેણાંક, ગ્રુપ હાઉસિંગ (Residential/Group Housing)",
+    "Mixed Development": "રહેણાંક અને કોમર્શિયલ, બંને (Mixed Development)",
     Ongoing: "કામ ચાલુ (Ongoing)",
   },
   common: {

@@ -193,7 +193,7 @@ describe("the journey around the chat", () => {
       createMockIndexRow({ id: "19180", n: "DEMO full registered name", g: null, m: "not_graded" }),
       createMockIndexRow({ id: "13413", n: "DEMO other name", g: "B", m: "lettered" }),
     ];
-    const names = (list: typeof rows) => homeChips(list).map((chip) => ("row" in chip ? chip.label : null));
+    const names = (list: typeof rows) => homeChips(list, 0).map((chip) => ("row" in chip ? chip.label : null));
     expect(names([...rows, ...launch]).slice(0, 2)).toEqual(["Gharana", "The Grand Serenity"]);
     expect(names(rows)).not.toContain("Gharana");
   });

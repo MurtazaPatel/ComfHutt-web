@@ -752,7 +752,25 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
               <span
                 class="t-num"
               >
-                PR/GJ/AHMEDABAD/AHMEDABAD CITY/AUDA/RAA00000/010101
+                PR
+                /
+                <wbr />
+                GJ
+                /
+                <wbr />
+                AHMEDABAD
+                /
+                <wbr />
+                AHMEDABAD CITY
+                /
+                <wbr />
+                AUDA
+                /
+                <wbr />
+                RAA00000
+                /
+                <wbr />
+                010101
               </span>
               <a
                 class="mt-1 flex min-h-11 w-fit items-center gap-2 font-medium text-crux-green-dark underline underline-offset-4"
@@ -2247,7 +2265,25 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
               <span
                 class="t-num"
               >
-                PR/GJ/AHMEDABAD/AHMEDABAD CITY/AUDA/RAA00000/010101
+                PR
+                /
+                <wbr />
+                GJ
+                /
+                <wbr />
+                AHMEDABAD
+                /
+                <wbr />
+                AHMEDABAD CITY
+                /
+                <wbr />
+                AUDA
+                /
+                <wbr />
+                RAA00000
+                /
+                <wbr />
+                010101
               </span>
               <a
                 class="mt-1 flex min-h-11 w-fit items-center gap-2 font-medium text-crux-green-dark underline underline-offset-4"
