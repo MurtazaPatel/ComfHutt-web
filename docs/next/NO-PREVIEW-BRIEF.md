@@ -32,3 +32,7 @@ already speaks of finding your chats again). Check it is; if not, add it there, 
 Not to change: comments and code about link previews, the fact-sheet preview token, `src/preview/` (local tool), names of
 files, routes, functions and keys. Do not edit `components/fg1/GradingPanel.tsx` or its test: another session is
 redesigning it on `next/grading-motion`.
+
+**HOLD (26 Dec, 14:36): the founder wants to approve every line first ("first give me the line which will change and what
+you will change, then I approve, then change it"). Nothing is changed until that yes.** They also named the WhatsApp link
+picture and text.
