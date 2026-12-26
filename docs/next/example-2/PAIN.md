@@ -40,3 +40,44 @@ the answer lands in the same breath, someone would repeat it at the dinner table
 - 5, the 24 flats, is dropped: it uses the same fact as 3 and says it with more suspicion.
 
 So the three options answer the three things people feel, one each, and no two share a fact.
+
+## 3. The three options
+
+To see one: `NEXT_PUBLIC_HERO_EXAMPLE=P1` (or P2, P3) with the usual local start. Nothing set: the present card, as today.
+
+### P1. The date. Kind 1, with the hero
+- **Thought:** will I get it on time?
+- **Words (22):** The RERA completion date is 30 June 2029. Is it the date you were told? / CRUX reads it in the filings. Namuna Heights is an example.
+- **Form:** one dark green band closing the first screen, 112 px high. The date stands first; the question comes a beat later.
+- **Strong:** seen without scrolling at every computer size. Every buyer holds the other date in their head, so they finish it themselves.
+- **Weak:** the quietest of the three, and a band at the foot can be read as a notice. To make room, the space above and below the hero's content is a little tighter. On a phone it is a full screen after the hero, not with it.
+
+### P2. The sample flat. Kind 2, a screen of its own
+- **Thought:** can I trust this project?
+- **Words (16):** Everyone saw the sample flat. Who read the RERA record? CRUX did. / Namuna Heights, an example: grade B+
+- **Form:** one dark screen, three lines, from dim to white to green. "CRUX did." arrives after a pause.
+- **Strong:** the line people will repeat at home. Fewest words, and it leads straight into a grade report below it.
+- **Weak:** it says CRUX reads, not what CRUX finds. The form, big words on a dark screen, is the most familiar one.
+
+### P3. Before and after the token. Kind 2, a screen of its own. RECOMMENDED
+- **Thought:** what are they not telling me?
+- **Words (27):** Before the token: Can our flat be built yet? CRUX finds 24 of 64 flats that can't. Namuna Heights, an example. / After the token: Our flat can't be built yet.
+- **Form:** the screen is cut in two, and the cut is the payment. The same words stand level on both sides; only their order and the last mark change. The dark half slides in after the light one. On a phone, light above, dark below.
+- **Strong:** the exact pain: the same fact is a question before you pay and a problem after. It shows a real finding, not a promise, and blames nobody. The form only works for this thought.
+- **Weak:** "can't be built yet" is short for "may be built only after another plot gets its completion permission"; the report must say it in full. Two words over the guide of 25.
+
+### Why P3
+P2 is the better sentence and P1 the better place, but P3 is the only one that shows the pain and the answer at the same time.
+If it must be seen without scrolling, take P1. The grade report (R) fits under any of them; under P2 it follows most naturally.
+
+## 4. What was tried and taken away
+- P1: "Filed with RERA: 30 June 2029" (date of what?), a smaller phone block with the next section showing under it, a question that appeared together with the date.
+- P2: a white screen (it looked like one more section heading), "7 of 7 checks scored".
+- P3: halves that did not stand level, different line breaks on the two sides, small labels, a longer answer.
+
+## 5. Notes
+- Checked at 1280x720, 1280x800, 1440x900, 390x664 and 390x844, plus 320, 360, 667 (sideways), 768 and 1920 wide. Nothing of the next section shows on the first screen.
+- At 390x664 the hero itself is taller than the screen (785 px), as it is today; the piece follows whole after it.
+- Reduced motion, and a page without scripts, show the finished state.
+- The hero pictures leave out the background's faint paper grain and use 256 colours, to stay under 700 KB; faint rings in the green come from that, not from the page. The clips are untouched.
+- The three project names under the box come from a stand-in answer, not from the live service.

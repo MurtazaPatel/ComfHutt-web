@@ -535,6 +535,7 @@
 @keyframes heroLampPlay { from { opacity: 0; } }
 /* The pain point on the home page (components/landing/example). One movement, once; without scripts it is finished. */
 .pain-late, .pain-after { transition: opacity 0.7s 0.9s var(--ease-crux), transform 0.7s 0.9s var(--ease-crux); }
+.pain[data-play="armed"] :is(.pain-late, .pain-after) { transition: none; }
 .pain[data-play="armed"] .pain-late { opacity: 0; }
 .pain[data-play="armed"] .pain-after { transform: translateY(100%); }
 @media (orientation: landscape) {
@@ -546,7 +547,10 @@
   .hero-shared { min-height: calc(100svh - 112px); }
   .hero-shared + .pain { min-height: 112px; }
   .hero-shared .hero-mid { padding-top: 28px; padding-bottom: 28px; }
+  /* In view from the first paint, so the page's own start sets it off, not the scripts. */
+  .hero-shared + .pain .pain-late { opacity: 1; animation: painLate 0.7s 1.4s var(--ease-crux) both; }
 }
+@keyframes painLate { from { opacity: 0; } }
 .hero-box form {
   box-shadow: var(--shadow-premium-lg);
 }
@@ -1060,7 +1064,8 @@
   .pain-after {
     opacity: 1 !important;
     transform: none !important;
-    transition: none;
+    transition: none !important;
+    animation: none !important;
   }
   .crux-dot[data-marked] {
     opacity: 1;
