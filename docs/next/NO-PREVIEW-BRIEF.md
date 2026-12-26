@@ -33,6 +33,15 @@ Not to change: comments and code about link previews, the fact-sheet preview tok
 files, routes, functions and keys. Do not edit `components/fg1/GradingPanel.tsx` or its test: another session is
 redesigning it on `next/grading-motion`.
 
-**HOLD (26 Dec, 14:36): the founder wants to approve every line first ("first give me the line which will change and what
-you will change, then I approve, then change it"). Nothing is changed until that yes.** They also named the WhatsApp link
-picture and text.
+**Approved by the founder on 26 Dec 2026 ("yes start all") after seeing these lines.** Also approved:
+
+| Where | Now | New |
+|---|---|---|
+| Link picture, badge top right (`app/p/[id]/opengraph-image.tsx`) | CRUX PREVIEW | by ComfHutt |
+| Link picture, bottom line | Preview, not a valuation | Not a valuation (rest of the line stays) |
+| Link picture, fallback name and button | Project Preview / View project Preview | Project / View project |
+| Error, not-found, older and paused pages | CRUX Preview | CRUX |
+| Privacy, disclaimer, method pages, landing | "the public Preview", "Free Preview", "the event Preview" | "CRUX" or "free grades", whichever keeps the sentence's meaning exactly |
+
+On the legal pages only the name changes: no promise, limit or fact may change, and nothing else is rewritten. List every
+legal sentence before and after in the report.
