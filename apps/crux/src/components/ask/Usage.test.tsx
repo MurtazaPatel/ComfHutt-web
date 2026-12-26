@@ -140,13 +140,13 @@ describe("the levels when no High question is left", () => {
 });
 
 describe("the wait for a High answer", () => {
-  it("says early that High takes one to two minutes, and says so when it takes longer", () => {
+  it("says early that High takes about two minutes, and says so when it takes longer", () => {
     vi.useFakeTimers(); render(<WorkingLine step="Weighing the record" effort="high" />);
     const line = () => screen.getByTestId("working-line").textContent;
     expect(line()).toBe("Weighing the record");
-    act(() => { vi.advanceTimersByTime(5_000); }); expect(line()).toBe("Weighing the record. High takes one to two minutes");
-    act(() => { vi.advanceTimersByTime(114_000); }); expect(line()).toBe("Weighing the record. High takes one to two minutes");
+    act(() => { vi.advanceTimersByTime(5_000); }); expect(line()).toBe("Weighing the record. High takes about two minutes");
+    act(() => { vi.advanceTimersByTime(114_000); }); expect(line()).toBe("Weighing the record. High takes about two minutes");
     act(() => { vi.advanceTimersByTime(2_000); }); expect(line()).toBe("Weighing the record. This one needs a little longer than two minutes");
-    expect(en.effort.high.about).toMatch(/one to two minutes$/); expect(gu.effort.high.about).toMatch(/એકથી બે મિનિટ/);
+    expect(en.effort.high.about).toMatch(/about two minutes$/); expect(gu.effort.high.about).toMatch(/લગભગ બે મિનિટ/);
   });
 });

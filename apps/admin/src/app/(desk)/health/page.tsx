@@ -37,7 +37,7 @@ export default function HealthPage() {
       </>)}</Show>
       <Section title="Not watched yet">
         <ul className="list-disc space-y-1 pl-5 text-[14px]">
-          <li>Backups: look in Supabase until the move to Azure.</li>
+          <li>Backups: Azure makes them every day and keeps them for 35 days. Look in the Azure portal, at the database.</li>
           <li>The AI provider&apos;s own quota: look in the Azure portal.</li>
           <li>Website builds: look in Vercel.</li>
         </ul>

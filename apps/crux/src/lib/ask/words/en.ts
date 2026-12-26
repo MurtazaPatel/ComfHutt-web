@@ -155,7 +155,7 @@ export const en = {
     current: ({ level }: { level: string }) => `Effort: ${level}`,
     instant: { label: "Instant", about: "A short answer in a few lines" },
     medium: { label: "Medium", about: "The answer, the reasons and what to do next" },
-    high: { label: "High", about: "A full investigation, with the questions and papers to ask for. Takes one to two minutes" },
+    high: { label: "High", about: "A full investigation, with the questions and papers to ask for. Takes about two minutes" },
     /** Under a level that staff have switched off, in the place of what it does. */
     resting: "Resting for now",
     /** On the button while every level is switched off, and why under the list. */
@@ -218,7 +218,7 @@ export const en = {
     asking: "Asking CRUX",
     takingLonger: ({ step }: { step: string }) => `${step}. This is taking longer than usual`,
     /** On the deepest level, where a wait is no fault. */
-    fullAnswer: ({ step }: { step: string }) => `${step}. High takes one to two minutes`,
+    fullAnswer: ({ step }: { step: string }) => `${step}. High takes about two minutes`,
     /** The same after two minutes. */
     longerStill: ({ step }: { step: string }) => `${step}. This one needs a little longer than two minutes`,
     stillWriting: "Still writing",

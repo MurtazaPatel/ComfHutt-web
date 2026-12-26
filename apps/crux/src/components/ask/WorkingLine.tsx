@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 /** After this long on one step, the line says that this is no fault. A deeper answer may take longer before it does. */
 const QUIET_MS: Record<Effort, number> = { instant: 8000, medium: 14_000, high: 5_000 };
-/** High is told to take up to two minutes. Past that, the line says so. */
+/** High is told to take about two minutes (measured on 26 Dec 2026: 85 to 138 s). Past that, the line says so. */
 const LONG_MS = 120_000;
 const ROW = "flex min-h-11 items-center gap-2.5 text-[15px] leading-6";
 const Mark = ({ working }: { working: boolean }) => (
