@@ -674,19 +674,10 @@ export const en = {
   },
   /** The checks being read out one by one, the first time a project is opened. */
   steps: {
-    summaryLabel: "Grading summary",
-    progressLabel: "Grading progress",
-    grading: "Grading…",
     scored: ({ scored, total }: { scored: number; total: number }) => `${scored} of ${total} checks scored`,
-    progress: ({ shown, total }: { shown: number; total: number }) => `${shown} of ${total} steps`,
-    none: "No recorded steps",
-    noneToReview: "This record does not contain any grading steps to review.",
     hide: "Hide checks",
     review: "Review checks",
-    hideFinding: "Hide finding",
-    viewFinding: "View finding",
     status: { ok: "OK", warn: "Warning", missing: "Missing" },
-    skip: "Skip animation",
   },
   share: {
     label: "Share this CRUX Preview",

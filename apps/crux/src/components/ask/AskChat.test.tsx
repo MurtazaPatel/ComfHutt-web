@@ -70,13 +70,20 @@ beforeEach(() => {
   window.history.replaceState({}, "", "/ask");
 });
 
+/** The grade is there once it can be reached: while it is still being read, it is laid out but shut off. */
+const landed = (letter: RegExp) => waitFor(() => {
+  const shown = screen.getByTestId("grade-letter");
+  expect(shown).toHaveTextContent(letter);
+  expect(shown.closest("[inert]")).toBeNull();
+}, { timeout: 4000 });
+
 describe("the chat", () => {
   it("asks which phase, grades the pick without sign-in and keeps the address in step", async () => {
     render(<AskChat />);
     await say("demo heights");
     expect(await screen.findByText("2 projects match “demo heights”. Which one?")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /Phase 1/ }));
-    expect(await screen.findByTestId("grade-letter", {}, { timeout: 3000 })).toHaveTextContent(/^B\+$/);
+    await landed(/^B\+$/);
     expect(window.location.pathname).toBe("/p/1");
   });
 
@@ -84,7 +91,7 @@ describe("the chat", () => {
     render(<AskChat initial={{ projectId: "1", result: { kind: "graded", payload: GRADES["1"]!.payload } }} />);
     expect(screen.getByTestId("grade-letter")).toHaveTextContent("B+");
     await say("demo garden");
-    await waitFor(() => expect(screen.getByTestId("grade-letter")).toHaveTextContent(/^A$/), { timeout: 3000 });
+    await landed(/^A$/);
     const first = within(screen.getByRole("main")).getByRole("button", { name: /DEMO Heights Phase 1.*Grade B\+/ });
     await userEvent.click(first);
     expect(screen.getByTestId("grade-letter")).toHaveTextContent("B+");
@@ -110,7 +117,7 @@ describe("the chat", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: /DEMO Unlisted/ })).toBeInTheDocument());
     expect(await screen.findByRole("heading", { name: "Not in our records yet" })).toBeInTheDocument();
     await say("demo garden");
-    expect(await screen.findByTestId("grade-letter", {}, { timeout: 3000 })).toHaveTextContent(/^A$/);
+    await landed(/^A$/);
   });
 
   it("points a typed question to the suggested ones while typed questions are off", async () => {
@@ -140,7 +147,7 @@ describe("the chat", () => {
     expect(await screen.findByText(/No grade has been guessed/)).toBeInTheDocument();
     down = false;
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(await screen.findByTestId("grade-letter", {}, { timeout: 3000 })).toHaveTextContent(/^A$/);
+    await landed(/^A$/);
   });
 
   it("stops a slow lookup and drops the late result", async () => {
@@ -177,7 +184,7 @@ describe("the journey around the chat", () => {
   const initial = { projectId: "1", result: { kind: "graded" as const, payload: GRADES["1"]!.payload } };
   const openSecond = async () => {
     await say("demo garden");
-    await waitFor(() => expect(screen.getByTestId("grade-letter")).toHaveTextContent(/^A$/), { timeout: 3000 });
+    await landed(/^A$/);
   };
   const ref = (id: string) => ({ id, name: GRADES[id]!.payload.project.name, builder: null, area: null });
 
@@ -194,7 +201,7 @@ describe("the journey around the chat", () => {
   it("takes what was typed on the landing page and answers it", async () => {
     handOff({ text: "demo garden", top: 100 });
     render(<AskChat />);
-    expect(await screen.findByTestId("grade-letter", {}, { timeout: 3000 })).toHaveTextContent(/^A$/);
+    await landed(/^A$/);
     expect(window.location.pathname).toBe("/p/3");
   });
 

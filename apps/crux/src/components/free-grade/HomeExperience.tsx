@@ -17,6 +17,8 @@ import { useAccountSignature } from "@/hooks/useAccountSignature";
 import { getFg1DataProvider, type DataSource } from "@/lib/fg1/provider";
 import { trackEvent, trackPageView } from "@/lib/fg1/analytics";
 import type { ShowcaseChipId } from "@/lib/fg1/search";
+import { payloadResult } from "@/lib/fg1/result";
+import { en } from "@/lib/ask/words/en";
 import type { GradePayload, PublicIndexRow, ShowcaseTag } from "@/lib/fg1/types";
 import { submitFeedback, submitNotify, submitWaitlist } from "./writes";
 
@@ -109,7 +111,7 @@ export default function HomeExperience() {
   }, []);
 
   useEffect(() => {
-    if (phase !== "complete" && phase !== "not_graded") return;
+    if (phase !== "grading" && phase !== "not_graded") return;
     gradeRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }, [phase]);
 
@@ -343,25 +345,25 @@ export default function HomeExperience() {
         )}
         {payload && (phase === "grading" || phase === "complete") && (
           <div ref={gradeRef} className="mx-auto mt-8 max-w-5xl scroll-mt-24">
-            <GradingPanel
-              key={payload.project.project_id}
-              payload={payload}
-              onComplete={gradeComplete}
-              onPlayingChange={setPlaying}
-              onAnimationCompleted={(projectId) => trackEvent("animation_completed", { project_id: projectId })}
-              onAnimationSkipped={(projectId) => trackEvent("animation_skipped", { project_id: projectId })}
-            />
-            {phase === "complete" && (
-              <div className="mt-6">
+            <p role="status" className="sr-only">{phase === "grading" ? en.announce.reading({ project: payload.project.name }) : en.announce.result({ project: payload.project.name, result: payloadResult(payload, en) })}</p>
                 <GradeView
+                  key={payload.project.project_id}
                   payload={payload}
+                  arriving={phase === "grading"}
+                  moment={
+                    <GradingPanel
+                      payload={payload}
+                      onComplete={gradeComplete}
+                      onPlayingChange={setPlaying}
+                      onAnimationCompleted={(projectId) => trackEvent("animation_completed", { project_id: projectId })}
+                      onAnimationSkipped={(projectId) => trackEvent("animation_skipped", { project_id: projectId })}
+                    />
+                  }
                   actions={<ShareButtons projectId={payload.project.project_id} projectName={payload.project.name} shareText="CRUX Preview — stored public records, not a valuation." onShare={(_channel, projectId) => trackEvent("share", { project_id: projectId })} />}
                   onSubmitNotify={submitNotify}
                   onNotify={(projectId) => trackEvent("notify_signup", { project_id: projectId })}
                   onCheckExpanded={(checkId) => trackEvent("check_expanded", { project_id: payload.project.project_id, tag: checkId })}
                 />
-              </div>
-            )}
           </div>
         )}
         {payload && phase === "not_graded" && (

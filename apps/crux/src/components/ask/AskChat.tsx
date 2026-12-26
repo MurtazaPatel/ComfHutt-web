@@ -169,8 +169,7 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
   const atHome = view === "chat" && !(inChat && turns.length > 0);
   const chatting = view === "chat" && !atHome;
   const lastReply = last(turns);
-  const lastStage = lastReply?.reply.type === "project" ? lastReply.reply.stage : null;
-  const { scroller, lastTurn, onScroll, away, jump } = useThreadScroll({ active: chatting, lastId: lastReply?.id ?? null, openId, lastStage, writing: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working", long: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working" && lastReply.reply.statements.some(({ section }) => section !== null && section !== "answer") });
+  const { scroller, lastTurn, onScroll, away, jump } = useThreadScroll({ active: chatting, lastId: lastReply?.id ?? null, openId, writing: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working", long: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working" && lastReply.reply.statements.some(({ section }) => section !== null && section !== "answer") });
   useVisibleViewport(shell, true);
 
   useEffect(() => {
@@ -582,7 +581,7 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
     gradeIdOf: (id) => (id === subject?.project.project_id ? subject.methodology.grade_id : null),
   };
   const openReply = turns.find((turn) => turn.id === openId)?.reply;
-  const showsHeading = openReply?.type === "project" && openReply.stage !== "loading" && openReply.stage !== "grading";
+  const showsHeading = openReply?.type === "project" && openReply.stage !== "loading";
   const projectId = subject?.project.project_id;
   const here = view === "chats" && opening ? chatPath(opening) : view !== "chat" ? `${CHAT_HOME}/${view}${reportId ? `/${reportId}` : ""}` : chatting && projectId ? `/p/${projectId}` : CHAT_HOME;
   const signInHref = withReturn("/signin", here);
@@ -677,7 +676,7 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
           <FeedbackSheet
             page={view === "chats" ? `${CHAT_HOME}/chats` : here}
             projectId={projectId}
-            isGrading={lastStage === "grading" && playing}
+            isGrading={playing}
             triggerWrapperClassName="contents"
             className="rounded-full! bg-transparent! shadow-none! text-crux-text-secondary!"
             onSubmit={submitFeedback}

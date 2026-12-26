@@ -107,8 +107,6 @@ export function FeedbackSheet({
     };
   }, [sheetOpen, close]);
 
-  if (isGrading) return null;
-
   const openSheet = () => {
     setSubmitted(false);
     setError("");
@@ -156,6 +154,8 @@ export function FeedbackSheet({
       <div className={triggerWrapperClassName}>
         <button
           ref={triggerRef}
+          // Out of the way while a grade is being read, with its place kept so nothing beside it moves.
+          style={isGrading ? { visibility: "hidden" } : undefined}
           type="button"
           className={`btn-crux btn-crux--outline pointer-events-auto min-h-11 min-w-11 px-3 shadow-[var(--shadow-premium-lg)] ${className}`}
           aria-haspopup="dialog"
