@@ -51,6 +51,8 @@ export interface AgentStatement extends Line {
   /** Empty for a table. */
   text: string;
   web: WebSource[];
+  /** Shown from the records while the AI was still thinking. */
+  early?: true;
 }
 
 export type ClaimResult = "matches" | "differs" | "partly_checked" | "not_on_record" | "cannot_check";
@@ -93,6 +95,8 @@ export type AgentResult = AgentDone & { unread: boolean };
 export type AgentEvent =
   | { type: "status"; text: string }
   | { type: "statement"; statement: AgentStatement }
+  /** Facts from the records, shown in a box of their own while the AI thinks. They are not the answer. */
+  | { type: "facts"; items: AgentStatement[] }
   | { type: "claim"; claim: AgentClaim }
   | { type: "follow_ups"; items: FollowUp[] };
 
@@ -115,8 +119,9 @@ const SILENT_MS = 45_000;
 const LONGEST_MS = 180_000;
 const MAX_BYTES = 512_000;
 const MAX_ITEMS = 120;
+const MAX_FACTS = 8;
 /** Events that carry part of an answer. A new kind of event we do not know yet is no loss to the reader. */
-const KNOWN = new Set(["statement", "table", "claim", "done"]);
+const KNOWN = new Set(["statement", "table", "facts", "claim", "done"]);
 
 /** Control characters, and the ones that can make text read in a false order. Joiners stay: Gujarati and Hindi need them. */
 const UNSAFE = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u200E\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g;
@@ -154,6 +159,7 @@ export function readStatement(data: Fields, language: Words): AgentStatement | n
     // What comes from the internet stands under its own heading, whatever part it was sent for.
     section: web ? "web" : sectionOf(data.section), format: formatOf(data.format),
     sources: web ? [] : readSources(data.sources, language), web: web ? readWeb(data.sources, language) : [], table: null,
+    ...(data.early === true && { early: true as const }),
   };
 }
 
@@ -229,6 +235,10 @@ export function readEvent(name: string, raw: string, language: Words): AgentEven
     case "table": {
       const statement = readTable(data, language);
       return statement && { type: "statement", statement };
+    }
+    case "facts": {
+      const items = list(data.items).slice(0, MAX_FACTS).flatMap((item) => (isFields(item) ? readStatement(item, language) ?? [] : []));
+      return items.length > 0 ? { type: "facts", items } : null;
     }
     case "claim": {
       const claim = readClaim(data, language);
@@ -313,8 +323,9 @@ export async function askAgent(request: AgentRequest, options: { signal: AbortSi
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
   try {
     const { quote, need, mode, effort, lang, visitor, replaces, token } = request;
-    // v=2 asks for the answer parts: views, tables and internet lines. An older server ignores it.
-    const response = await fetch(publicApiEndpoint("/ask?v=2"), {
+    // v=2 asks for the answer parts: views, tables and internet lines. facts=1 says that this page shows facts from the records
+    // while the AI thinks. An older server ignores either.
+    const response = await fetch(publicApiEndpoint("/ask?v=2&facts=1"), {
       method: "POST",
       headers: { "content-type": "application/json", accept: "text/event-stream", ...(token ? { authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({

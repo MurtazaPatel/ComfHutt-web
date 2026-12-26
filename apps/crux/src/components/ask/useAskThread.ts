@@ -55,6 +55,9 @@ export interface AgentReply {
   /** True while the newest step came after the newest statement. */
   stepIsNews: boolean;
   statements: AgentStatement[];
+  /** Facts from the records, shown before the AI’s part, and how many lines stood on the page before them. */
+  facts: AgentStatement[];
+  factsAt: number;
   claims: AgentClaim[];
   followUps: FollowUp[];
   outcome: "answered" | "declined" | "unavailable" | null;
@@ -125,7 +128,7 @@ function fromServer(projectId: string, result: ServerGradeResult): ProjectReply 
 }
 
 const starting = (ask: AgentAsk): AgentReply => ({
-  type: "agent", ask, phase: "working", steps: [], stepIsNews: false, statements: [], claims: [], followUps: [],
+  type: "agent", ask, phase: "working", steps: [], stepIsNews: false, statements: [], facts: [], factsAt: 0, claims: [], followUps: [],
   outcome: null, notice: null, failure: null, allowance: null, limited: null, level: null, unread: false,
 });
 
@@ -133,9 +136,16 @@ function withEvent(reply: AgentReply, event: AgentEvent): AgentReply {
   switch (event.type) {
     case "status": return reply.steps.at(-1) === event.text ? reply : { ...reply, steps: [...reply.steps, event.text].slice(-20), stepIsNews: true };
     case "statement": return { ...reply, statements: [...reply.statements, event.statement], stepIsNews: false };
+    case "facts": return { ...reply, facts: event.items, factsAt: reply.statements.length };
     case "claim": return { ...reply, claims: [...reply.claims.filter((claim) => claim.id !== event.claim.id), event.claim], stepIsNews: false };
     case "follow_ups": return { ...reply, followUps: event.items };
   }
+}
+
+/** A saved answer keeps the facts among its lines, at their place. */
+function inBox(lines: AgentStatement[]): Pick<AgentReply, "statements" | "facts" | "factsAt"> {
+  const first = lines.findIndex(({ early }) => early);
+  return { statements: lines.filter(({ early }) => !early), facts: lines.filter(({ early }) => early), factsAt: Math.max(0, first) };
 }
 
 /** An answer from a saved chat, as it was. One this page writes itself is written again from the record of today. */
@@ -163,7 +173,7 @@ function fromAccount(turn: OldTurn, grades: ReadonlyMap<string, GradePayload>, w
   return {
     said: turn.question || null, old, kept,
     reply: turn.withheld ? { type: "held", why: "hidden" }
-      : { ...starting(ask), phase: "done", outcome: "answered", statements: turn.statements, claims: turn.claims, notice: turn.notice },
+      : { ...starting(ask), phase: "done", outcome: "answered", ...inBox(turn.statements), claims: turn.claims, notice: turn.notice },
   };
 }
 

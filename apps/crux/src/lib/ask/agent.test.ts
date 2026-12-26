@@ -42,7 +42,7 @@ describe("asking the answering service", () => {
     fetchMock.mockResolvedValue(stream([DONE]));
     await ask({ effort: "medium" });
     const [url, init] = fetchMock.mock.calls[0]!;
-    expect(url).toBe("/api/cgm21/public/ask?v=2");
+    expect(url).toBe("/api/cgm21/public/ask?v=2&facts=1");
     expect(init).toMatchObject({ method: "POST", credentials: "omit", cache: "no-store" });
     expect(JSON.parse(String(init?.body))).toEqual({ message: "DEMO question", project_id: "1", thread: "sealed-token", lang: "en" });
     fetchMock.mockResolvedValue(stream([DONE]));
@@ -60,6 +60,12 @@ describe("asking the answering service", () => {
       { type: "statement", statement: { kind: "record", label: null, text: "ગુજરાત ₹4,423", projectId: "1", ...PLAIN, sources: [{ name: "DEMO register", dated: "4 Nov 2026", url: "https://example.com/a" }] } },
     ]);
     expect(done).toEqual({ outcome: "answered", thread: "next-token", projectId: "1", notice: null, visitor: "sealed.pass", allowance: { left: 2, perDay: 10, uses: { instant: 1, medium: 1, high: 2 }, resetsAt: "2126-12-24T18:30:00.000Z" }, limited: null, level: null, kept: null, unread: false });
+  });
+
+  it("reads facts from the records, each marked, and leaves out one it cannot read", () => {
+    const fact = { kind: "record", label: null, text: "DEMO grade", project_id: "1", sources: [], early: true };
+    expect(readEvent("facts", JSON.stringify({ items: [fact, { kind: "record" }, "x"] }), en)).toEqual({ type: "facts", items: [{ kind: "record", label: null, text: "DEMO grade", projectId: "1", ...PLAIN, sources: [], early: true }] });
+    expect(readEvent("facts", JSON.stringify({ items: "x" }), en)).toBeNull();
   });
 
   it("keeps nothing unsafe: no script links, no reversed text, no unknown event", () => {

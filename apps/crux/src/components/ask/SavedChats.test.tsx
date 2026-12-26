@@ -181,6 +181,17 @@ describe("opening a chat", () => {
     expect(screen.queryByText(/could not be shown/)).toBeNull();
   });
 
+  it("shows the facts from the records in their box again, apart from the answer", async () => {
+    seed("user_a", ONE, { at: past(1), question: "DEMO is it on time?", lines: [line("DEMO first line."), { ...line("DEMO grade is B."), early: true }, line("DEMO the answer.")] });
+    service.signedIn("user_a");
+    window.history.replaceState({}, "", `/ask/chats/${ONE}`);
+    render(<AskChat typedQuestions initialView="chats" initialChat={ONE} />);
+    const box = await screen.findByTestId("record-facts", undefined, slow);
+    expect(box).toHaveAccessibleName("From the records");
+    expect(box).toHaveTextContent("DEMO grade is B.");
+    expect(box).not.toHaveTextContent(/DEMO (first line|the answer)/);
+  });
+
   it("opens from its own address, and goes back to it without reading it twice", async () => {
     twoOld();
     service.signedIn("user_a");
