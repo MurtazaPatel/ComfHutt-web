@@ -231,7 +231,6 @@ One primary action per view. Label it with what it does ("Grade a project"), not
 |---|---|
 | `.crux-chip` | Tag or status pill. Inverts on ink automatically |
 | `.t-eyebrow` | Label above a heading, column heads, badges |
-| `.crux-row` + `.crux-row-tile` | A register row whose code tile inks in on hover |
 
 ### Forms
 
@@ -260,7 +259,7 @@ Durations: 0.2s for a state change, 0.5–0.7s for a reveal.
 - A section reveals **once, as a group**, when it enters view. Not every card on its own.
 - Motion that carries meaning stays: a line being drawn, a count, a stamp landing.
 - **The LCP element never fades in.** The hero headline uses `.anim-rise` (transform only) so it paints with the first frame.
-- Anything hidden before it animates must have a visible server-rendered state (see the `static / armed / play` phases in `HeroSection`).
+- Anything hidden before it animates must have a visible server-rendered state (see the `static / armed / play` phases in `usePlayedOnce`).
 - Pointer effects are for fine pointers only and do nothing on touch.
 - Staggering many small elements: CSS transitions with a delay, not one framer-motion node each.
 - **Reduced motion.** Wrap an animated section in `<MotionConfig reducedMotion="user">`. CSS animations are switched off in the `prefers-reduced-motion` block in `globals.css`. Under reduced motion every element shows its final state.
@@ -269,7 +268,7 @@ Durations: 0.2s for a state change, 0.5–0.7s for a reveal.
 
 | Piece | Where | What it shows |
 |---|---|---|
-| Reading sequence (`.anim-scan`, `.anim-stamp`) | hero example card | A line reads the card, verdicts file in, the grade stamps down |
+| Dark half (`.token-after`) | before and after the token | The payment: the dark half slides in over the page once |
 | `DotMatrix` + `CountUp` | problem cards | A percentage as a hundred marks, filling while the figure counts |
 | Step line | how it works | Drawn by scroll; each step inks in as the line reaches it |
 | `useSpotlight` + `.crux-spotlight` | ink panels, plan cards | Light follows the pointer across a surface |

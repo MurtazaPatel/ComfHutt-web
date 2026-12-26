@@ -533,24 +533,12 @@
 @keyframes heroHomePlay { from { transform: translateY(70%); } }
 @keyframes heroLamp { from { opacity: 0; } }
 @keyframes heroLampPlay { from { opacity: 0; } }
-/* The pain point on the home page (components/landing/example). One movement, once; without scripts it is finished. */
-.pain-late, .pain-after { transition: opacity 0.7s 0.9s var(--ease-crux), transform 0.7s 0.9s var(--ease-crux); }
-.pain[data-play="armed"] :is(.pain-late, .pain-after) { transition: none; }
-.pain[data-play="armed"] .pain-late { opacity: 0; }
-.pain[data-play="armed"] .pain-after { transform: translateY(100%); }
+/* Before and after the token (BeforeAfterToken.tsx): the dark half arrives once. Without scripts it is already there. */
+.token-after { transition: transform 0.7s 0.6s var(--ease-crux); }
+[data-play="armed"] > .token-after { transition: none; transform: translateY(100%); }
 @media (orientation: landscape) {
-  .pain[data-play="armed"] .pain-after { transform: translateX(100%); }
+  [data-play="armed"] > .token-after { transform: translateX(100%); }
 }
-/* Sharing the first screen: the hero gives up the height of the band below it. On a phone it keeps the whole screen. */
-.hero-shared { min-height: 100svh; }
-@media (min-width: 640px) {
-  .hero-shared { min-height: calc(100svh - 112px); }
-  .hero-shared + .pain { min-height: 112px; }
-  .hero-shared .hero-mid { padding-top: 28px; padding-bottom: 28px; }
-  /* In view from the first paint, so the page's own start sets it off, not the scripts. */
-  .hero-shared + .pain .pain-late { opacity: 1; animation: painLate 0.7s 1.4s var(--ease-crux) both; }
-}
-@keyframes painLate { from { opacity: 0; } }
 .hero-box form {
   box-shadow: var(--shadow-premium-lg);
 }
@@ -957,18 +945,6 @@
   transform: scale(1);
 }
 
-/* A register row answers the pointer: its code tile inks in. */
-.crux-row-tile {
-  transition: background-color 0.25s var(--ease-crux), color 0.25s var(--ease-crux), transform 0.35s var(--ease-crux);
-}
-@media (hover: hover) and (pointer: fine) {
-  .crux-row:hover .crux-row-tile {
-    background-color: var(--color-crux-green);
-    color: var(--color-crux-ink);
-    transform: scale(1.08);
-  }
-}
-
 /* Primary action: one pass of light across the fill on hover. */
 .btn-crux:not(.btn-crux--outline) {
   position: relative;
@@ -991,27 +967,6 @@
   }
 }
 
-/* The grade stamp pressing onto the page. */
-@keyframes stampIn {
-  0%   { opacity: 0; transform: scale(1.45) rotate(-9deg); }
-  60%  { opacity: 1; transform: scale(0.96) rotate(1deg); }
-  100% { opacity: 1; transform: scale(1) rotate(0deg); }
-}
-.anim-stamp {
-  animation: stampIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
-}
-
-/* One pass of a reading line down a card. */
-@keyframes scanDown {
-  0%   { transform: translateY(-100%); opacity: 0; }
-  12%  { opacity: 1; }
-  88%  { opacity: 1; }
-  100% { transform: translateY(0); opacity: 0; }
-}
-.anim-scan {
-  animation: scanDown 1.5s cubic-bezier(0.45, 0, 0.2, 1) both;
-}
-
 /* Section boundary lines draw outward from the centre as the section arrives.
    Scroll-driven and progressive: without support the line is simply there. */
 @supports (animation-timeline: view()) {
@@ -1032,14 +987,10 @@
     scroll-behavior: auto;
   }
   .anim,
-  .anim-rise,
-  .anim-stamp {
+  .anim-rise {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
-  }
-  .anim-scan {
-    display: none;
   }
   .ask-drawer[open],
   .ask-prompt[open],
@@ -1060,19 +1011,15 @@
   .crux-frame::after {
     animation: none !important;
   }
-  .pain-late,
-  .pain-after {
-    opacity: 1 !important;
+  .token-after {
     transform: none !important;
     transition: none !important;
-    animation: none !important;
   }
   .crux-dot[data-marked] {
     opacity: 1;
     transform: none;
     transition: none;
   }
-  .crux-row-tile,
   .crux-spotlight::before,
   .btn-crux::after {
     transition: none !important;
