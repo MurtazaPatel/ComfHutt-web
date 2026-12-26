@@ -59,7 +59,7 @@ describe("asking the answering service", () => {
       { type: "status", text: "Reading the land check" },
       { type: "statement", statement: { kind: "record", label: null, text: "ગુજરાત ₹4,423", projectId: "1", ...PLAIN, sources: [{ name: "DEMO register", dated: "4 Nov 2026", url: "https://example.com/a" }] } },
     ]);
-    expect(done).toEqual({ outcome: "answered", thread: "next-token", projectId: "1", notice: null, visitor: "sealed.pass", allowance: { left: 2, perDay: 10, uses: { instant: 1, medium: 1, high: 2 }, resetsAt: "2126-12-24T18:30:00.000Z" }, limited: null, kept: null, unread: false });
+    expect(done).toEqual({ outcome: "answered", thread: "next-token", projectId: "1", notice: null, visitor: "sealed.pass", allowance: { left: 2, perDay: 10, uses: { instant: 1, medium: 1, high: 2 }, resetsAt: "2126-12-24T18:30:00.000Z" }, limited: null, level: null, kept: null, unread: false });
   });
 
   it("keeps nothing unsafe: no script links, no reversed text, no unknown event", () => {
@@ -148,5 +148,14 @@ describe("asking the answering service", () => {
     const seen: string[] = [];
     eventReader((name) => seen.push(name))("event: a\ndata: 1\n\ndata: 2\n\n: note\n\nevent: b\n\n");
     expect(seen).toEqual(["a", "message"]);
+  });
+});
+
+describe("the level that answered", () => {
+  const level = (value: unknown) => { const event = readEvent("done", JSON.stringify({ outcome: "answered", level: value }), en); return event?.type === "done" ? event.done.level : undefined; };
+  it("is read whole, and anything unknown is nothing", () => {
+    expect(level({ used: "medium", off: "high" })).toEqual({ used: "medium", off: "high" });
+    expect(level({ used: null, off: "turbo" })).toEqual({ used: null, off: null });
+    expect([level(undefined), level("medium")]).toEqual([null, null]);
   });
 });

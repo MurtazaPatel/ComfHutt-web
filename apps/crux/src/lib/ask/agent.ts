@@ -4,7 +4,7 @@ import { formatDate, safeHttpUrl } from "@/components/fg1/format";
 import { isPass, type Allowance, type Limited } from "./allowance";
 import { formatOf, MAX_COLUMNS, MAX_ROWS, sectionOf, webAddress, type AnswerTable, type Line, type WebSource } from "./answer-format";
 import type { AnswerSource } from "./answers";
-import type { Effort } from "./effort";
+import { EFFORTS, type Effort } from "./effort";
 import type { LanguageTag } from "./language";
 import type { Words } from "./words/en";
 
@@ -66,6 +66,9 @@ export interface AgentClaim {
   askBuilder: string | null;
 }
 
+/** `used` is null when no AI wrote anything; `off` when nothing was switched off. */
+export interface AnsweredLevel { used: Effort | null; off: Effort | null }
+
 export interface AgentDone {
   outcome: "answered" | "declined" | "unavailable";
   thread: string | null;
@@ -75,6 +78,8 @@ export interface AgentDone {
   allowance: Allowance | null;
   /** Set when the question needed the AI and could not have it. What the record says was still given. */
   limited: Limited | null;
+  /** The level that wrote the answer, and the one asked for when it is switched off. Null from an older server. */
+  level: AnsweredLevel | null;
   /** Null when the service says nothing about saving. */
   kept: KeptAnswer | null;
 }
@@ -201,6 +206,12 @@ function readAllowance(value: unknown): Allowance | null {
   return { left, perDay, uses: { instant, medium, high }, resetsAt };
 }
 
+function readLevel(value: unknown): AnsweredLevel | null {
+  if (!isFields(value)) return null;
+  const known = (level: unknown) => EFFORTS.find((effort) => effort === level) ?? null;
+  return { used: known(value.used), off: known(value.off) };
+}
+
 /** `language` is the one the answer is in: only its dates are written here. */
 export function readEvent(name: string, raw: string, language: Words): AgentEvent | { type: "done"; done: AgentDone } | null {
   let data: unknown;
@@ -244,6 +255,7 @@ export function readEvent(name: string, raw: string, language: Words): AgentEven
           visitor: typeof data.visitor === "string" && isPass(data.visitor) ? data.visitor : null,
           allowance: readAllowance(data.allowance),
           limited: limited === "visitor" || limited === "connection" || limited === "everyone" ? limited : null,
+          level: readLevel(data.level),
           kept: readKept(data.kept),
         },
       };

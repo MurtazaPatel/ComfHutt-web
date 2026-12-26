@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode, RefObject } from "react";
+import { useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import { X } from "lucide-react";
 import { WhatChanged } from "@/components/home/WhatChanged";
 import type { Seen } from "@/components/home/useComeBack";
@@ -12,6 +12,7 @@ import type { Quote } from "@/lib/ask/quote";
 import { dismissNudge, type getVisit } from "@/lib/ask/visit";
 import { useWords } from "@/lib/ask/words";
 import type { GradePayload, PublicIndexRow } from "@/lib/fg1/types";
+import { live } from "@/lib/live/live";
 import { cn } from "@/lib/utils";
 import { CHIP } from "./chat-parts";
 import { Composer } from "./Composer";
@@ -71,6 +72,7 @@ export function ChatDock({
   onRemoveQuote, onCancelEdit, saving,
 }: ChatDockProps) {
   const t = useWords();
+  const resting = !useSyncExternalStore(live.subscribe, live.get, live.server).chat && typedQuestions;
   const chatLabel = typedQuestions ? t.box.message : t.box.search;
   // The full label wraps on a small phone, so the box shows a shorter one.
   const chatPlaceholder = typedQuestions ? t.box.messageShort : t.box.searchShort;
@@ -130,13 +132,14 @@ export function ChatDock({
           onStop={chatting && busy ? onStop : undefined}
           onArrowDown={matches?.length ? () => picker.current?.querySelector("button")?.focus() : undefined}
           quote={quote}
-          extra={typedQuestions ? <EffortMenu className={chatting ? undefined : "max-sm:hidden"} /> : undefined}
+          extra={typedQuestions && !resting ? <EffortMenu className={chatting ? undefined : "max-sm:hidden"} /> : undefined}
           onRemoveQuote={onRemoveQuote}
           onCancelEdit={onCancelEdit}
           label={quote ? t.box.aboutQuote : chatting ? chatLabel : t.home.boxLabel}
           placeholder={quote ? t.box.aboutQuote : chatting ? chatPlaceholder : t.home.boxLabel}
         />
       </div>
+      {resting && <p role="status" className="mt-2 text-center text-[13px] leading-5 text-crux-text-secondary">{t.effort.chatResting}</p>}
       {chatting && <p className="mt-2 text-center text-[12px] leading-4 text-crux-text-secondary [@media(max-height:500px)]:hidden">{saving === "yes" && typedQuestions ? t.chats.box : saving === "unknown" ? t.chats.boxUnknown : t.box.notSaved}</p>}
     </div>
   );

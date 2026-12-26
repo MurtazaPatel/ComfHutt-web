@@ -156,6 +156,15 @@ export const en = {
     instant: { label: "Instant", about: "A short answer in a few lines" },
     medium: { label: "Medium", about: "The answer, the reasons and what to do next" },
     high: { label: "High", about: "A full investigation, with the questions and papers to ask for. About a minute" },
+    /** Under a level that staff have switched off, in the place of what it does. */
+    resting: "Resting for now",
+    /** On the button while every level is switched off, and why under the list. */
+    recordsOnly: "Records only",
+    allResting: "All levels are resting for now. CRUX answers from the records only.",
+    /** Under an answer that came with another level than the one asked for. Both are names of levels. */
+    answeredWith: ({ used, off }: { used: string; off: string }) => `Answered with ${used}. ${off} is resting.`,
+    /** Under the box while the whole chat is switched off. */
+    chatResting: "The chat is resting for now. You can still type a project’s name and read its result.",
   },
   focus: {
     choose: "Choose a project",

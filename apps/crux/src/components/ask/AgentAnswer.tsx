@@ -93,7 +93,7 @@ function Fallback({ reply, payload, actions }: { reply: AgentReply; payload: Gra
   );
 }
 
-/** Under a question that needs the AI. One the record answers says nothing. */
+/** Under a question that needs the AI. One the record answers says nothing. `asked`: the level the count came with. */
 function Uses({ followUp, asked }: { followUp: FollowUp; asked: Effort }) {
   const t = useWords();
   const now = useSyncExternalStore(allowance.subscribe, allowance.get, allowance.server);
@@ -162,6 +162,7 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
         </>
       )}
 
+      {settled && reply.level?.used && reply.level.off && reply.level.used !== reply.level.off && <p className="mt-3 text-[13px] leading-5 text-crux-text-secondary">{t.effort.answeredWith({ used: t.effort[reply.level.used].label, off: t.effort[reply.level.off].label })}</p>}
       {settled && reply.unread && <p className="mt-3 text-[14px] leading-6 text-crux-text-secondary">{t.answer.partMissing}</p>}
       {settled && statements.some(({ section, sources }) => section && ACTS.has(section) && sources.length === 0) && <p lang={lang} className="mt-4 text-[13px] leading-5 text-crux-text-secondary">{said.unnumbered}</p>}
       {settled && trial && <p className="mt-4 text-[13px] leading-5 text-crux-text-secondary">{t.trial.canChange}</p>}
@@ -191,7 +192,7 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
       {settled && latest && followUps.length > 0 && (
         <ul aria-label={t.answer.askNext} className="ask-in mt-4 divide-y divide-crux-line border-y border-crux-line">
           {followUps.map((item) => (
-            <li key={item.text}><button type="button" onClick={() => actions.onSay(item.text)} className="flex min-h-12 w-full touch-manipulation items-center justify-between gap-4 py-2.5 text-left text-[15px] leading-6 text-crux-text-primary transition-colors duration-150 hover:text-crux-green-dark motion-reduce:transition-none"><span>{item.text}{" "}<Uses followUp={item} asked={reply.ask.effort} /></span><ArrowRight aria-hidden size={16} className="shrink-0 text-crux-green-dark" /></button></li>
+            <li key={item.text}><button type="button" onClick={() => actions.onSay(item.text)} className="flex min-h-12 w-full touch-manipulation items-center justify-between gap-4 py-2.5 text-left text-[15px] leading-6 text-crux-text-primary transition-colors duration-150 hover:text-crux-green-dark motion-reduce:transition-none"><span>{item.text}{" "}<Uses followUp={item} asked={reply.level?.used ?? reply.ask.effort} /></span><ArrowRight aria-hidden size={16} className="shrink-0 text-crux-green-dark" /></button></li>
           ))}
         </ul>
       )}

@@ -8,7 +8,7 @@ import type { BuyerNeed, GradePayload, PublicIndexRow } from "@/lib/fg1/types";
 import type { ServerGradeResult } from "@/lib/fg1-server";
 import { buildAnswer, questionsFor, type Answer, type QuestionId } from "@/lib/ask/answers";
 import { currentPass, keepAllowance, type Allowance, type Limited } from "@/lib/ask/allowance";
-import { AgentError, askAgent, type AgentClaim, type AgentEvent, type AgentStatement, type FailureKind, type FollowUp, type KeptAnswer } from "@/lib/ask/agent";
+import { AgentError, askAgent, type AgentClaim, type AgentEvent, type AnsweredLevel, type AgentStatement, type FailureKind, type FollowUp, type KeptAnswer } from "@/lib/ask/agent";
 import type { ChatStore, OldChat, OldTurn, ReadyKey } from "@/lib/ask/chats";
 import type { Effort } from "@/lib/ask/effort";
 import { readGrade } from "@/lib/ask/grades";
@@ -18,6 +18,7 @@ import { isGujarati, tagOf } from "@/lib/ask/language";
 import type { Quote } from "@/lib/ask/quote";
 import { shownPayload, storedPayload } from "@/lib/ask/shown";
 import { useWords } from "@/lib/ask/words";
+import { live as switches } from "@/lib/live/live";
 import type { Words } from "@/lib/ask/words/en";
 
 export type ProjectStage =
@@ -61,6 +62,7 @@ export interface AgentReply {
   failure: { kind: FailureKind; retryAfterS: number | null } | null;
   allowance: Allowance | null;
   limited: Limited | null;
+  level: AnsweredLevel | null;
   /** Something arrived that could not be shown. The reader is told. */
   unread: boolean;
 }
@@ -124,7 +126,7 @@ function fromServer(projectId: string, result: ServerGradeResult): ProjectReply 
 
 const starting = (ask: AgentAsk): AgentReply => ({
   type: "agent", ask, phase: "working", steps: [], stepIsNews: false, statements: [], claims: [], followUps: [],
-  outcome: null, notice: null, failure: null, allowance: null, limited: null, unread: false,
+  outcome: null, notice: null, failure: null, allowance: null, limited: null, level: null, unread: false,
 });
 
 function withEvent(reply: AgentReply, event: AgentEvent): AgentReply {
@@ -455,10 +457,12 @@ export function useAskThread(options: {
       }, { signal: line.signal, words, onEvent: (event) => patchAgent(id, line, (reply) => withEvent(reply, event)) });
       // Kept even when nobody waits for this answer any more: the question was used.
       keepAllowance(done.visitor, done.allowance);
+      // This page still offered a level that is switched off.
+      if (done.level?.off) void switches.refresh(0);
       if (running.current?.line !== line) return;
       keepToken(press, done.thread);
       if (store) setSaved(id, done.kept, store);
-      patchAgent(id, line, (reply) => ({ ...reply, phase: "done", outcome: done.outcome, notice: done.notice, allowance: done.allowance, limited: done.limited, unread: done.unread }));
+      patchAgent(id, line, (reply) => ({ ...reply, phase: "done", outcome: done.outcome, notice: done.notice, allowance: done.allowance, limited: done.limited, level: done.level, unread: done.unread }));
       const about = done.projectId;
       if (about && about !== ask.project?.id) {
         const index = await getFg1DataProvider().getIndex().catch(() => null);
@@ -468,7 +472,10 @@ export function useAskThread(options: {
     } catch (error) {
       if (running.current?.line !== line) return;
       const failure = error instanceof AgentError ? { kind: error.kind, retryAfterS: error.retryAfterS } : { kind: "network" as const, retryAfterS: null };
-      if (failure.kind === "off") offUntil.current = Date.now() + OFF_MS;
+      if (failure.kind === "off") {
+        offUntil.current = Date.now() + OFF_MS;
+        void switches.refresh(0);
+      }
       patchAgent(id, line, (reply) => ({ ...reply, phase: "failed", failure }));
       if (failure.kind === "off" && ask.mode === "ask" && !ask.quote) sendPlain(id, ask.message, ask);
     } finally {

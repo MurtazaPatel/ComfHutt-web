@@ -9,6 +9,9 @@ import { effortChoice } from "@/lib/ask/effort";
 import { handOff } from "@/lib/ask/handoff";
 import { makeQuote, offerQuote } from "@/lib/ask/quote";
 import { needChoice } from "@/lib/ask/starts";
+import { live } from "@/lib/live/live";
+import { forgetLanguage } from "@/lib/ask/language";
+import { gu } from "@/lib/ask/words/gu";
 import { resetVisit } from "@/lib/ask/visit";
 import AskChat from "./AskChat";
 
@@ -30,10 +33,13 @@ const initial = { projectId: "1", result: { kind: "graded" as const, payload: PA
 interface Line { body: Record<string, unknown>; signal: AbortSignal; send: (name: string, data: unknown) => Promise<void>; end: () => Promise<void> }
 let lines: Line[] = [];
 let answer: Response | null = null;
+/** What the staff switched. Null: the address does not answer. */
+let switched: { chat: boolean; efforts: Record<string, boolean> } | null = null;
 const record = (text: string) => ({ kind: "record", label: "Delivery", text, project_id: "1", sources: [{ name: "DEMO register", dated: "2026-11-04", url: null }] });
 const DONE = { outcome: "answered", thread: "t1", project_id: "1", notice: null };
 
-const fetchMock = vi.fn<typeof fetch>(async (_url, init) => {
+const fetchMock = vi.fn<typeof fetch>(async (url, init) => {
+  if (String(url) === "/api/crux/live") return switched ? new Response(JSON.stringify({ ...switched, notice: null })) : new Response("", { status: 503 });
   if (answer) return answer.clone();
   let writer!: ReadableStreamDefaultController<Uint8Array>;
   const stream = new ReadableStream<Uint8Array>({ start: (controller) => { writer = controller; } });
@@ -55,6 +61,8 @@ const open = () => render(<AskChat typedQuestions initial={initial} />);
 beforeEach(() => {
   lines = [];
   answer = null;
+  switched = null;
+  live.forget();
   fetchMock.mockClear();
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("NEXT_PUBLIC_API_URL", "/api");
@@ -387,5 +395,111 @@ describe("check what they told you", () => {
     expect(within(screen.getByRole("region", { name: "Questions for the site visit" })).getByText("DEMO which date?")).toBeInTheDocument();
     expect(document.body).not.toHaveTextContent(/\b(lied|lying|false|misleading)\b/i);
     expect(JSON.stringify({ ...window.sessionStorage, ...window.localStorage })).not.toContain("DEMO claims");
+  });
+});
+
+describe("a level that staff switched off", () => {
+  const highOff = { chat: true, efforts: { instant: true, medium: true, high: false } }, allOn = { chat: true, efforts: { instant: true, medium: true, high: true } };
+  const look = () => act(async () => { await live.refresh(0); });
+  const picker = (name: string) => screen.getByRole("button", { name });
+  const item = (name: RegExp) => screen.getByRole("menuitemradio", { name });
+
+  it("is shown as resting, cannot be chosen, and gives the reader their own choice back later", async () => {
+    effortChoice.set("high");
+    switched = highOff;
+    open();
+    expect(picker("Effort: High")).toBeInTheDocument();
+    await look();
+    await userEvent.click(picker("Effort: Medium"));
+    expect(item(/^High/)).toHaveTextContent("HighResting for now");
+    expect(item(/^High/)).toHaveAttribute("aria-disabled", "true");
+    expect(item(/^High/)).toHaveAttribute("aria-checked", "false");
+    expect(item(/^Medium/)).toHaveAttribute("aria-checked", "true");
+    await userEvent.click(item(/^High/));
+    expect(item(/^High/)).toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await say("Is the work late?");
+    expect((await line(0)).body).not.toHaveProperty("effort");
+    switched = allOn;
+    await look();
+    expect(picker("Effort: High")).toBeInTheDocument();
+  });
+
+  it("is learned of when the list is opened", async () => {
+    effortChoice.set("high");
+    switched = highOff;
+    open();
+    await userEvent.click(picker("Effort: High"));
+    await waitFor(() => expect(item(/^High/)).toHaveTextContent("Resting for now"));
+  });
+
+  it("is said in Gujarati too", async () => {
+    forgetLanguage(gu);
+    switched = highOff;
+    open();
+    await look();
+    await userEvent.click(picker("જવાબની રીત: મધ્યમ"));
+    expect(item(/^ઊંડાણથી/)).toHaveTextContent("હમણાં માટે બંધ છે");
+  });
+
+  it("is named under the answer when this page still offered it, and the count follows the level that answered", async () => {
+    effortChoice.set("high");
+    open();
+    await say("Is the work late?");
+    const first = await line(0);
+    expect(first.body).toMatchObject({ effort: "high" });
+    switched = highOff;
+    await first.send("statement", record("DEMO line."));
+    await first.send("follow_ups", { items: ["DEMO next?"], uses_question: [1] });
+    await first.send("done", { ...DONE, visitor: "demo-pass", allowance: { left: 9, per_day: 10, uses: { instant: 1, medium: 1, high: 2 }, resets_at: "2126-12-24T18:30:00.000Z" }, level: { used: "medium", off: "high" } });
+    expect(await screen.findByText("Answered with Medium. High is resting.")).toBeInTheDocument();
+    // The page has learned of it by itself.
+    await waitFor(() => expect(picker("Effort: Medium")).toBeInTheDocument());
+    expect(screen.getByRole("button", { name: /DEMO next/ })).toHaveTextContent("Uses 1 free question");
+    switched = allOn;
+    await look();
+    expect(screen.getByRole("button", { name: /DEMO next/ })).toHaveTextContent("Uses 2 free questions");
+  });
+
+  it("says nothing when the asked level answered, or no AI wrote anything", async () => {
+    open();
+    await say("One?");
+    await (await line(0)).send("statement", record("DEMO line."));
+    await lines[0]!.send("done", { ...DONE, level: { used: "medium", off: null } });
+    await say("Two?");
+    await (await line(1)).send("statement", record("DEMO other."));
+    await lines[1]!.send("done", { ...DONE, level: { used: null, off: "high" } });
+    expect(screen.queryByText(/Answered with/)).toBeNull();
+  });
+
+  it("with all of them off, none is chosen and the reason is given", async () => {
+    switched = { chat: true, efforts: { instant: false, medium: false, high: false } };
+    open();
+    await look();
+    await userEvent.click(picker("Effort: Records only"));
+    expect(screen.getAllByRole("menuitemradio", { checked: false })).toHaveLength(3);
+    expect(screen.getByText(/All levels are resting for now/)).toBeInTheDocument();
+  });
+
+  it("the whole chat off is said calmly, and is gone when it is on again", async () => {
+    switched = { ...allOn, chat: false };
+    open();
+    await look();
+    expect(screen.getByText(/The chat is resting for now/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Effort/ })).toBeNull();
+    expect(box()).toBeEnabled();
+    switched = allOn;
+    await look();
+    expect(screen.queryByText(/resting/)).toBeNull();
+    expect(picker("Effort: Medium")).toBeInTheDocument();
+  });
+
+  it("without an answer from the address everything is offered as before", async () => {
+    effortChoice.set("high");
+    open();
+    await look();
+    await userEvent.click(picker("Effort: High"));
+    expect(screen.queryByText(/Resting/)).toBeNull();
+    expect(item(/^High/)).not.toHaveAttribute("aria-disabled");
   });
 });
