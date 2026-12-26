@@ -125,7 +125,7 @@ Three faces, loaded in `src/app/layout.tsx`. No others.
 
 | Role | Class | Size | Weight / tracking |
 |---|---|---|---|
-| Hero headline | `.hero-line` (hero only) | 44 → 100px | 600, −0.06em, line-height 1, ink to `green-dark` |
+| Hero headline | `.hero-line` (hero only, `HeroLine.tsx`) | 40 → 65px; the name CRUX 106 → 240px | 600, −0.04em; the name 700, −0.05em, with a home drawn in its U |
 | Display | `.t-display` | 44 → 88px | 700, −0.045em |
 | Section headline | `.t-h2` | 32 → 56px | 700, −0.035em, line-height 1.02 |
 | Sub headline | `.t-h3` | 20 → 26px | 600, −0.02em |

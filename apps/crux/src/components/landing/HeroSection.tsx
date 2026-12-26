@@ -10,6 +10,7 @@ import { CGM21_CHECKS } from "@/content/cgm21";
 import { withReturn } from "@/lib/auth/return-path";
 import ScrollProgress from "@/components/motion/ScrollProgress";
 import HeroLight from "@/components/landing/HeroLight";
+import HeroLine from "@/components/landing/HeroLine";
 
 /**
  * An illustration of the grade surface, labelled as one.
@@ -126,14 +127,8 @@ export default function HeroSection() {
         </nav>
 
         {/* One line, one moment, one box. The headline is the approved brand line. */}
-        <div className="relative z-20 flex flex-1 flex-col items-center justify-center px-4 pb-16 pt-14 text-center sm:pb-20 sm:pt-20">
-          {/* Moves without a fade, so the text is painted from the first frame and stays the LCP element. */}
-          <h1
-            className="hero-line anim-rise max-w-[11ch] text-balance font-semibold sm:max-w-[16ch]"
-            style={{ fontSize: "clamp(44px, 7.6vw, 100px)", lineHeight: 1, letterSpacing: "-0.06em" }}
-          >
-            The CRUX of any property, in minutes
-          </h1>
+        <div className="relative z-20 flex flex-1 flex-col items-center justify-center hero-mid px-4 pb-16 text-center sm:pb-20">
+          <HeroLine />
 
           <p className="anim mt-6 text-[17px] leading-7 text-crux-green-deep sm:mt-7 sm:text-[20px]" style={{ animationDelay: "0.08s" }}>
             Check an Ahmedabad project before you pay the token.

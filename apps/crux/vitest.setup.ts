@@ -5,6 +5,9 @@ import { forgetLanguage } from "./src/lib/ask/language";
 import { forgetTexts } from "./src/lib/ask/texts";
 import { en } from "./src/lib/ask/words/en";
 
+// Next's builder turns this import into class names; outside a build it is no function.
+vi.mock("next/font/local", () => ({ default: () => ({ className: "", variable: "", style: { fontFamily: "" } }) }));
+
 afterEach(() => cleanup());
 // As on a page made in English. Tests of the other language say so themselves.
 beforeEach(() => { forgetTexts(); forgetLanguage(en); });
