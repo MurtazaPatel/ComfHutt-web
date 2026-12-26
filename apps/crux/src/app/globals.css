@@ -627,12 +627,162 @@
 @media (prefers-reduced-motion: reduce) {
   .ask-sweep { color: var(--color-crux-text-secondary); background: none; animation: none; }
   .ask-mark, .ask-word { animation: none; }
+  .grade-part, .grade-result [data-testid="grade-letter"] { transition: none; }
 }
 
-/* The letter lands once, when its steps have finished. A grade opened from a link is simply there. */
-.ask-landed [data-testid="grade-letter"] {
-  width: fit-content;
-  animation: stampIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+/* ── The grading moment (components/fg1/GradingPanel.tsx) ──
+   A block of flats at dusk, one floor for each check. The wall is painted last with holes for windows, so a single lamp
+   moving behind it lights them. Only transform and opacity move. */
+/* The building has left before the words come, so neither is read through the other. */
+.grade-part { transition: opacity 0.4s ease-out 0.24s; }
+.grade-part[data-hidden="true"],
+.grade-result[data-hidden="true"] :is(.grade-part, [data-testid="grade-letter"]) { opacity: 0; }
+/* The letter does not wait: it is there before the building has gone. */
+.grade-result [data-testid="grade-letter"] { transition: opacity 0.3s ease-out; }
+.grade-moment {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  transition: opacity 0.24s ease-out;
+}
+.grade-moment[data-phase="leaving"] { opacity: 0; pointer-events: none; }
+@media (min-width: 640px) {
+  .grade-moment { flex-direction: row; align-items: flex-end; gap: 2.5rem; }
+}
+.grade-words { font-size: 0.875rem; line-height: 1.5rem; }
+.grade-found { font-size: 1.0625rem; line-height: 1.5rem; font-weight: 500; }
+.grade-house {
+  --pitch: 22px;
+  --storey: 26px;
+  --bar: 4px;
+  position: relative;
+  flex: none;
+  width: calc(var(--pitch) * 11);
+  margin-inline: auto;
+  padding-top: 22px;
+  forced-color-adjust: none;
+}
+@media (min-width: 360px) {
+  .grade-house { --pitch: 25px; --storey: 29px; }
+}
+@media (min-width: 640px) {
+  .grade-house { margin-inline: 0; }
+}
+/* On a computer with a short window the building is lower. */
+@media (min-width: 640px) and (max-height: 780px) {
+  .grade-house { --pitch: 22px; --storey: 21px; --bar: 3px; }
+}
+/* A phone shows far less than its full height: the browser's bars, the question above and the box below take
+   their share. There the words stand beside a slimmer building, or they would hide behind the box. */
+@media (max-width: 639.98px) and (max-height: 840px) {
+  .grade-moment { flex-direction: row; align-items: flex-start; gap: 1rem; }
+  .grade-house { --pitch: 13px; --storey: 23px; --bar: 3px; margin-inline: 4px 0; }
+  .grade-words { padding-top: 22px; font-size: 0.8125rem; line-height: 1.25rem; }
+  .grade-words .grade-found { font-size: 0.9375rem; line-height: 1.375rem; }
+}
+@media (max-width: 639.98px) and (max-height: 720px) {
+  .grade-house { --storey: 18px; }
+  .grade-words { padding-top: 14px; }
+}
+/* Parapet, and the water tank every roof here has. */
+.grade-roof {
+  position: absolute;
+  inset: 17px -4px auto;
+  height: 5px;
+  border-radius: 1px;
+  background: var(--color-crux-ink);
+}
+.grade-roof::before,
+.grade-roof::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  background: var(--color-crux-ink);
+}
+.grade-roof::before { right: 34px; width: 34px; height: 13px; border-radius: 3px 3px 0 0; }
+.grade-roof::after { left: 30px; width: 46px; height: 9px; }
+.grade-inside {
+  position: relative;
+  height: calc(var(--storey) * 8);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--color-crux-ink-raised) 72%, var(--color-crux-green-deeper));
+}
+.grade-floor {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 12.5%;
+}
+.grade-floor--read[data-dims] { animation: gradeDim 0.35s ease-out forwards; }
+@keyframes gradeDim {
+  to { opacity: 0.2; }
+}
+.grade-floor--read i {
+  position: absolute;
+  inset: 0;
+  animation: gradeWalk 0.42s var(--ease-crux) both;
+}
+.grade-floor--read i[data-status="ok"] { background: linear-gradient(var(--color-crux-mint), var(--color-crux-green)); }
+/* Not on record: ruled like an unsurveyed plot, never simply dark. */
+.grade-floor--read i[data-status="missing"] {
+  background: repeating-linear-gradient(-45deg, var(--color-crux-ink-muted) 0 1.5px, transparent 1.5px 5px);
+  animation-name: askWord;
+}
+/* A warning: amber, and half drawn, so it does not rest on colour alone. */
+.grade-floor--read i[data-status="warn"] {
+  background: linear-gradient(to top, color-mix(in srgb, var(--color-crux-warning) 62%, white) 58%, transparent 58%);
+}
+@keyframes gradeWalk {
+  from { transform: scaleX(0); }
+}
+.grade-lamp {
+  position: absolute;
+  left: -70px;
+  top: -30px;
+  width: 140px;
+  height: 60px;
+  opacity: 0;
+  background: radial-gradient(closest-side, white 0 28%, color-mix(in srgb, var(--color-crux-mint) 80%, transparent) 55%, transparent);
+}
+.grade-letter { animation: askWord 0.3s ease-out both; }
+/* The windows hand over to the printed letter at once, so it is never seen twice. */
+.grade-moment[data-phase="leaving"] .grade-letter { animation: gradeGone 0.12s ease-out forwards; }
+@keyframes gradeGone {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.grade-letter i {
+  position: absolute;
+  inset-block: 0;
+  width: var(--pitch);
+  background: var(--color-crux-ink-text);
+}
+/* Two sets of bars. Where neither paints there is a window. */
+.grade-wall {
+  position: absolute;
+  inset: 0 0 12.5%;
+  background:
+    repeating-linear-gradient(to right, var(--color-crux-ink) 0 var(--bar), transparent var(--bar) calc(var(--pitch) - var(--bar)), var(--color-crux-ink) calc(var(--pitch) - var(--bar)) var(--pitch)),
+    repeating-linear-gradient(var(--color-crux-ink) 0 var(--bar), transparent var(--bar) calc(var(--storey) - var(--bar)), var(--color-crux-ink) calc(var(--storey) - var(--bar)) var(--storey));
+}
+/* Open parking under the building: only the pillars. */
+.grade-wall::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: var(--storey);
+  --bay: calc(100% / var(--bays));
+  background: repeating-linear-gradient(to right, var(--color-crux-ink) 0 3px, transparent 3px calc(var(--bay) - 3px), var(--color-crux-ink) calc(var(--bay) - 3px) var(--bay));
+}
+.grade-ground {
+  position: absolute;
+  inset: 100% -20px auto;
+  height: 2px;
+  background: var(--color-crux-ink);
+}
+.grade-finding { animation: gradeFinding 0.14s ease-out both; }
+@keyframes gradeFinding {
+  from { opacity: 0.3; }
 }
 
 /* Native dialogs: the browser holds focus inside, dims the page and returns focus afterwards. */
@@ -873,7 +1023,6 @@
   .anim-scan {
     display: none;
   }
-  .ask-landed [data-testid="grade-letter"],
   .ask-drawer[open],
   .ask-prompt[open],
   .ask-drawer::backdrop,

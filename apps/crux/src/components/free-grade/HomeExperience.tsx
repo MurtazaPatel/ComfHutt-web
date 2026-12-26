@@ -17,6 +17,8 @@ import { useAccountSignature } from "@/hooks/useAccountSignature";
 import { getFg1DataProvider, type DataSource } from "@/lib/fg1/provider";
 import { trackEvent, trackPageView } from "@/lib/fg1/analytics";
 import type { ShowcaseChipId } from "@/lib/fg1/search";
+import { payloadResult } from "@/lib/fg1/result";
+import { en } from "@/lib/ask/words/en";
 import type { GradePayload, PublicIndexRow, ShowcaseTag } from "@/lib/fg1/types";
 import { submitFeedback, submitNotify, submitWaitlist } from "./writes";
 
@@ -109,7 +111,7 @@ export default function HomeExperience() {
   }, []);
 
   useEffect(() => {
-    if (phase !== "complete" && phase !== "not_graded") return;
+    if (phase !== "grading" && phase !== "not_graded") return;
     gradeRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }, [phase]);
 
@@ -216,11 +218,13 @@ export default function HomeExperience() {
       <nav aria-label="Main navigation" className="border-b border-crux-line bg-crux-bg-primary/85">
         <div className="crux-container flex min-h-16 items-center justify-between gap-4">
           <Link href="/" className="flex min-h-11 items-center gap-2.5 rounded-sm text-crux-text-primary">
-            <span className="text-[21px] font-bold tracking-[-0.03em]">CRUX</span>
-            <span className="flex items-end gap-1.5 pb-0.5">
-              <span className="text-[10px] text-crux-text-muted">by</span>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/comfhutt-logo.svg" alt="ComfHutt" className="h-[13px] w-auto opacity-50" />
+            <span className="flex items-baseline gap-2.5">
+              <span className="text-[21px] font-bold tracking-[-0.03em]">CRUX</span>
+              <span className="flex items-baseline gap-1.5">
+                <span className="relative -top-[3.5px] text-[10px] text-crux-text-muted">by</span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/comfhutt-logo.svg" alt="ComfHutt" className="h-[13px] w-auto opacity-50" />
+              </span>
             </span>
           </Link>
           <div className="flex items-center gap-2 sm:gap-6">
@@ -241,7 +245,7 @@ export default function HomeExperience() {
           <div className="crux-plot" />
         </div>
         <div className="crux-container relative text-center">
-          <span className="crux-chip bg-white shadow-[var(--shadow-premium-sm)]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-crux-green-mid" />CRUX Preview · Ahmedabad</span>
+          <span className="crux-chip bg-white shadow-[var(--shadow-premium-sm)]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-crux-green-mid" />CRUX · Ahmedabad</span>
           <h1 className="anim-rise mx-auto mt-7 max-w-[16ch] text-balance font-extrabold text-crux-text-primary" style={{ fontSize: "clamp(36px, 8vw, 88px)", lineHeight: 0.96, letterSpacing: "-0.045em" }}>
             The <span className="text-crux-green-dark" style={{ letterSpacing: "-0.06em" }}>CRUX</span> of any property, <span className="t-voice font-normal tracking-normal text-crux-green-dark">in minutes.</span>
           </h1>
@@ -312,7 +316,7 @@ export default function HomeExperience() {
               ))}
             </div>
           )}
-          <p className="text-center text-[13px] text-crux-text-secondary">CRUX Preview: Ahmedabad. More cities every week.</p>
+          <p className="text-center text-[13px] text-crux-text-secondary">CRUX covers Ahmedabad today. More cities every week.</p>
           {source === "booth" && <p role="status" className="flex items-center gap-2 text-[13px] text-crux-warning"><WifiOff size={15} aria-hidden />Offline mode: showing the bundled booth copy.</p>}
           {source === "fixture" && <p role="status" className="text-[13px] text-crux-text-muted">Development fixture data.</p>}
           {indexError && phase !== "loading" && <p role="status" className="text-center text-[13px] text-crux-text-secondary">The project service is unavailable right now. Try again shortly; no grade has been guessed.</p>}
@@ -328,7 +332,7 @@ export default function HomeExperience() {
 
         {phase === "loading" && (
           <div className="surface-panel mx-auto mt-8 max-w-3xl animate-pulse p-7 motion-reduce:animate-none" aria-busy="true">
-            <p className="t-eyebrow text-crux-green-dark">CRUX Preview</p>
+            <p className="t-eyebrow text-crux-green-dark">CRUX</p>
             <p className="t-h3 mt-3">Finding the stored checks for {selectedName}…</p>
           </div>
         )}
@@ -341,25 +345,25 @@ export default function HomeExperience() {
         )}
         {payload && (phase === "grading" || phase === "complete") && (
           <div ref={gradeRef} className="mx-auto mt-8 max-w-5xl scroll-mt-24">
-            <GradingPanel
-              key={payload.project.project_id}
-              payload={payload}
-              onComplete={gradeComplete}
-              onPlayingChange={setPlaying}
-              onAnimationCompleted={(projectId) => trackEvent("animation_completed", { project_id: projectId })}
-              onAnimationSkipped={(projectId) => trackEvent("animation_skipped", { project_id: projectId })}
-            />
-            {phase === "complete" && (
-              <div className="mt-6">
+            <p role="status" className="sr-only">{phase === "grading" ? en.announce.reading({ project: payload.project.name }) : en.announce.result({ project: payload.project.name, result: payloadResult(payload, en) })}</p>
                 <GradeView
+                  key={payload.project.project_id}
                   payload={payload}
-                  actions={<ShareButtons projectId={payload.project.project_id} projectName={payload.project.name} shareText="CRUX Preview — stored public records, not a valuation." onShare={(_channel, projectId) => trackEvent("share", { project_id: projectId })} />}
+                  arriving={phase === "grading"}
+                  moment={
+                    <GradingPanel
+                      payload={payload}
+                      onComplete={gradeComplete}
+                      onPlayingChange={setPlaying}
+                      onAnimationCompleted={(projectId) => trackEvent("animation_completed", { project_id: projectId })}
+                      onAnimationSkipped={(projectId) => trackEvent("animation_skipped", { project_id: projectId })}
+                    />
+                  }
+                  actions={<ShareButtons projectId={payload.project.project_id} projectName={payload.project.name} shareText="From stored public records. Not a valuation." onShare={(_channel, projectId) => trackEvent("share", { project_id: projectId })} />}
                   onSubmitNotify={submitNotify}
                   onNotify={(projectId) => trackEvent("notify_signup", { project_id: projectId })}
                   onCheckExpanded={(checkId) => trackEvent("check_expanded", { project_id: payload.project.project_id, tag: checkId })}
                 />
-              </div>
-            )}
           </div>
         )}
         {payload && phase === "not_graded" && (

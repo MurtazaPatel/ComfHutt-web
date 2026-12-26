@@ -101,8 +101,8 @@ describe("the list of chats", () => {
     expect(await screen.findByText(/DEMO answer to DEMO question one/)).toBeInTheDocument();
     expect(calls.map(({ path, token }) => [path, token])).toEqual([["ask", null]]);
     expect(nav().queryByRole("region", { name: "Your chats" })).toBeNull();
-    expect(nav().getByText(/find your chats again/)).toBeInTheDocument();
-    expect(screen.getByText("Preview, not a valuation. This chat isn’t saved.")).toBeInTheDocument();
+    expect(nav().getByText(/find your chats again\..* chats are not saved/)).toBeInTheDocument();
+    expect(screen.getByText("CRUX is AI and can make mistakes. Not a valuation.")).toBeInTheDocument();
   });
 
   it("stays away when the service is missing, and the chat works as before", async () => {
@@ -114,7 +114,7 @@ describe("the list of chats", () => {
     await say("DEMO question one");
     expect(await screen.findByText(/DEMO answer to DEMO question one/, undefined, slow)).toBeInTheDocument();
     expect(nav().queryByRole("region", { name: "Your chats" })).toBeNull();
-    expect(document.body).not.toHaveTextContent(/could not be saved|kept in your chats|isn’t saved/);
+    expect(document.body).not.toHaveTextContent(/could not be saved|chats are not saved/);
   });
 
   it("renames one, and deletes one only after asking", async () => {
@@ -253,7 +253,7 @@ describe("saving", () => {
     expect(readies()[0]!.body).toEqual({ id: expect.any(String) as string, project_id: "1", key: "open", lang: "en" });
     expect(asks()[0]!.token).toBe("user_a");
     await waitFor(() => expect(nav().getAllByRole("button", { name: /^DEMO question/ })).toHaveLength(1));
-    expect(screen.getByText("Preview, not a valuation. Answers are kept in your chats.")).toBeInTheDocument();
+    expect(screen.getByText("CRUX is AI and can make mistakes. Not a valuation.")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "What should I ask the builder?" }));
     await waitFor(() => expect(readies()).toHaveLength(2));
     expect(readies()[1]!.body).toMatchObject({ key: "ask_builder", thread: expect.stringMatching(/^stub\./) as string });

@@ -76,25 +76,28 @@ export default function HeroSection() {
           <div className="crux-container flex items-center justify-between py-3">
             <Link
               href="/"
-              className="flex min-h-11 items-center gap-2.5 no-underline group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crux-green focus-visible:ring-offset-2"
+              className="flex min-h-11 items-center no-underline group rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-crux-green focus-visible:ring-offset-2"
             >
-              <span
-                className="font-bold text-crux-text-primary tracking-tight transition-colors motion-reduce:transition-none group-hover:text-crux-green-mid"
-                style={{ fontSize: 20 }}
-              >
-                CRUX
-              </span>
-              <span className="flex items-center gap-1.5 self-end mb-0.5">
-                <span className="text-[10px] text-crux-text-muted">by</span>
-                {/* A 13px inline SVG wordmark: next/image would add a request and a
-                    layout wrapper for no gain at this size. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/comfhutt-logo.svg"
-                  alt="ComfHutt"
-                  className="opacity-50 transition-opacity motion-reduce:transition-none group-hover:opacity-80"
-                  style={{ height: 13, width: "auto" }}
-                />
+              {/* The hut stands on CRUX's line. The logo's letters end 27% above the hut's foot, so “by” is lifted to meet them. */}
+              <span className="flex items-baseline gap-2.5">
+                <span
+                  className="font-bold text-crux-text-primary tracking-tight transition-colors motion-reduce:transition-none group-hover:text-crux-green-mid"
+                  style={{ fontSize: 20 }}
+                >
+                  CRUX
+                </span>
+                <span className="flex items-baseline gap-1.5">
+                  <span className="relative -top-[3.5px] text-[10px] text-crux-text-muted">by</span>
+                  {/* A 13px inline SVG wordmark: next/image would add a request and a
+                      layout wrapper for no gain at this size. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/comfhutt-logo.svg"
+                    alt="ComfHutt"
+                    className="opacity-50 transition-opacity motion-reduce:transition-none group-hover:opacity-80"
+                    style={{ height: 13, width: "auto" }}
+                  />
+                </span>
               </span>
             </Link>
 

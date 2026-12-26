@@ -7,7 +7,7 @@ export default function ErrorPage({ retry }: { error: Error & { digest?: string 
   return (
     <main className="crux-container flex min-h-[70vh] flex-1 items-center py-16">
       <section className="surface-card mx-auto w-full max-w-xl p-7 text-center md:p-10" aria-labelledby="error-title">
-        <p className="t-eyebrow text-crux-green-dark">CRUX Preview</p>
+        <p className="t-eyebrow text-crux-green-dark">CRUX</p>
         <h1 id="error-title" className="t-h2 mt-4 text-crux-text-primary">That page didn’t load properly.</h1>
         <p className="mx-auto mt-5 max-w-[46ch] text-[15px] leading-relaxed text-crux-text-secondary">
           Your search is safe. Try once more, or go back to the project search. If the problem continues, our bundled booth grades may still be available.

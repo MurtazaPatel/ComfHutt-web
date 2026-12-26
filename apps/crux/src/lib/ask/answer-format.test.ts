@@ -31,7 +31,7 @@ describe("the layout of an answer", () => {
       said("", { section: "compare", table: { columns: ["Check", "A"], rows: [["Units", ""]] } }), said("DEMO ask.", { section: "ask_builder", format: "step" }), said("DEMO ask two.", { section: "ask_builder", format: "step" }),
       said("DEMO news.", { section: "web", kind: "web", format: "bullet", web: [{ title: "x", url: "https://example.com/a", site: "example.com", seenAt: null }] }),
     ] }, [], () => null, en);
-    expect(text).toBe(["DEMO first.", "How an expert reads it\n- DEMO bullet. (CRUX’s reading, not a record)", "Side by side\nCheck | A\nUnits | Not given", "Questions for the builder\n1. DEMO ask.\n2. DEMO ask two.", "From the internet, not part of the CRUX grade\n- DEMO news. (https://example.com/a)", "CRUX Preview, not a valuation."].join("\n\n"));
+    expect(text).toBe(["DEMO first.", "How an expert reads it\n- DEMO bullet. (CRUX’s reading, not a record)", "Side by side\nCheck | A\nUnits | Not given", "Questions for the builder\n1. DEMO ask.\n2. DEMO ask two.", "From the internet, not part of the CRUX grade\n- DEMO news. (https://example.com/a)", "From CRUX. Not a valuation."].join("\n\n"));
   });
 });
 
@@ -39,7 +39,7 @@ describe("facts shown before the answer", () => {
   const early = (text: string) => said(text, { section: "answer", early: true });
   const copy = (words: typeof en, facts: AgentStatement[]) => answerText({ claims: [], ask: { project: { id: "1" } }, factsAt: 1, facts, statements: [said("DEMO date.", { section: "answer" }), said("DEMO answer.", { section: "answer" })] }, [], () => null, words);
   it("are copied under their own title, at their place", () => {
-    expect(copy(en, [early("DEMO grade."), early("DEMO risk.")])).toBe("DEMO date.\n\nFrom the records\n- DEMO grade.\n- DEMO risk.\n\nDEMO answer.\n\nCRUX Preview, not a valuation.");
+    expect(copy(en, [early("DEMO grade."), early("DEMO risk.")])).toBe("DEMO date.\n\nFrom the records\n- DEMO grade.\n- DEMO risk.\n\nDEMO answer.\n\nFrom CRUX. Not a valuation.");
   });
 });
 

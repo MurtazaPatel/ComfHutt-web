@@ -144,7 +144,7 @@ export const privacyDoc: LegalDoc = {
               rich("Your consent for the optional email; feedback without an email is anonymous"),
             ],
             [
-              rich("Free Preview usage events"),
+              rich("Free grades usage events"),
               rich(
                 "To count searches, grade views, shares and feature use. These events contain a random tab identifier, page or project and time, but no IP address, account id, email or search text",
               ),
@@ -192,7 +192,7 @@ export const privacyDoc: LegalDoc = {
       heading: "3. Cookies and analytics",
       blocks: [
         para(
-          "We use cookies that are necessary for the site to work and to keep you signed in. Vercel Analytics counts pageviews. Our own Free Preview events are append-only and contain no IP address, user id, email or search text; a random identifier lasts only for the browser tab and is not kept on your device across days. We do not use advertising cookies or cross-site advertising trackers. You can control cookies through your browser; blocking necessary cookies will break sign-in.",
+          "We use cookies that are necessary for the site to work and to keep you signed in. Vercel Analytics counts pageviews. Our own free grades events are append-only and contain no IP address, user id, email or search text; a random identifier lasts only for the browser tab and is not kept on your device across days. We do not use advertising cookies or cross-site advertising trackers. You can control cookies through your browser; blocking necessary cookies will break sign-in.",
         ),
         para(
           "We use PostHog (EU cloud) to see how the site is used: pages opened, clicks, scrolling, and recordings of the page in which all text is hidden and the chat is an empty box. We never send it your words, chats, account or email. It sets no cookie. A random number is kept in your browser so that we can count returning visits. It never runs on sign-in, Settings, saved projects or saved chats. You can switch it off at any time with “Turn off usage tracking” at the foot of the home page. Then nothing more is collected and the number is removed. If your browser asks sites not to track you, it stays off.",
@@ -270,7 +270,7 @@ export const privacyDoc: LegalDoc = {
             "Waitlist and notification emails: until the requested notification is complete, you withdraw consent, or you ask us to erase the record, whichever comes first. Feedback email: only while we review and respond to that feedback.",
           ),
           rich(
-            "Free Preview usage events: retained as aggregate product measurements without IP address, user id, email or search text. The random tab identifier is not a login and cannot identify you by itself.",
+            "Free grades usage events: retained as aggregate product measurements without IP address, user id, email or search text. The random tab identifier is not a login and cannot identify you by itself.",
           ),
         ),
         para(

@@ -67,14 +67,15 @@ export function plainClick(event: MouseEvent) {
 
 export function Wordmark({ byline }: { byline?: string }) {
   return (
-    <>
+    // The hut stands on CRUX's line. The logo's letters end 27% above the hut's foot, so “by” is lifted to meet them.
+    <span className="flex items-baseline gap-2.5">
       <span className="text-[20px] font-bold tracking-[-0.03em]">CRUX</span>
-      <span className={cn("items-end gap-1.5 pb-0.5", byline ?? "flex")}>
-        <span className="text-[11px] text-crux-text-secondary">by</span>
+      <span className={cn("items-baseline gap-1.5", byline ?? "flex")}>
+        <span className="relative -top-[3.5px] text-[11px] text-crux-text-secondary">by</span>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/comfhutt-logo.svg" alt="ComfHutt" width={64} height={13} className="h-[13px] w-auto opacity-60" />
       </span>
-    </>
+    </span>
   );
 }
 
@@ -139,7 +140,7 @@ function SidebarContent({ view, viewer, visit, kept, outcomes, openId, chats, op
         )}
 
         {/* One height for both, so the list above never moves when the sign-in check finishes. */}
-        <div className="flex min-h-[148px] shrink-0 flex-col justify-end border-t border-crux-line py-2">
+        <div className="flex min-h-[169px] shrink-0 flex-col justify-end border-t border-crux-line py-2">
           {viewer === "in" && lists.map(({ view: target, label, Icon, count }) => (
             <button key={target} type="button" onClick={() => onView(target)} aria-current={view === target ? "page" : undefined} className={ROW}>
               <Icon aria-hidden size={18} className="shrink-0" />

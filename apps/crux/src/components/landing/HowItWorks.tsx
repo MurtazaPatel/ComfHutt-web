@@ -1,7 +1,7 @@
 const STEPS = [
   {
     title: "Find a registered project",
-    body: "Search by project, builder or area. No account and no quota for the free Preview.",
+    body: "Search by project, builder or area. No account and no quota for the free grades.",
   },
   {
     title: "We show the stored checks",

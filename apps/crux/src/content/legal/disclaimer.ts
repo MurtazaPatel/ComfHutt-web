@@ -71,7 +71,7 @@ export const disclaimerDoc: LegalDoc = {
             "Filings made by developers with the Gujarat Real Estate Regulatory Authority, including certified forms and quarterly progress reports;",
           ),
           rich(
-            "High Court judgments in a public open dataset, the case list of the RERA Appellate Tribunal and, where a grade names them, insolvency announcements published by the Insolvency and Bankruptcy Board of India. Name-only court matches are not shown or scored in the public Preview;",
+            "High Court judgments in a public open dataset, the case list of the RERA Appellate Tribunal and, where a grade names them, insolvency announcements published by the Insolvency and Bankruptcy Board of India. Name-only court matches are not shown or scored in the free grades;",
           ),
           rich(
             "The city's list of town planning schemes, for the land a project stands on;",
@@ -91,10 +91,10 @@ export const disclaimerDoc: LegalDoc = {
       heading: "4. Court records and identity matching",
       blocks: [
         para(
-          "Legal items in the public Preview come from the court, tribunal and insolvency records named on each grade. Every grade also names what was not searched. A case there would not show on CRUX, so a grade is never proof of a clean legal record. A similar or identical name by itself is not enough to connect a court record to a project or promoter.",
+          "Legal items in the free grades come from the court, tribunal and insolvency records named on each grade. Every grade also names what was not searched. A case there would not show on CRUX, so a grade is never proof of a clean legal record. A similar or identical name by itself is not enough to connect a court record to a project or promoter.",
         ),
         bullets(
-          rich("Name-only High Court, Supreme Court and other court matches are never publicly shown or scored in the Preview."),
+          rich("Name-only High Court, Supreme Court and other court matches are never publicly shown or scored in the free grades."),
           rich("Legal items use neutral, factual wording and link to the public record where one is available."),
           rich("No public banner names an individual. Pending proceedings are not findings of guilt, liability or misconduct."),
         ),
@@ -114,7 +114,7 @@ export const disclaimerDoc: LegalDoc = {
       heading: '5. "No cases found" does not mean "clean"',
       blocks: [
         para(
-          "Where our search of a forum is incomplete, CRUX says so and limits the grade accordingly. Where we have enough records for only part of the picture, the event Preview may show a Scorecard with the number of checks completed and no letter. Where the records do not meet that minimum, the project is marked ",
+          "Where our search of a forum is incomplete, CRUX says so and limits the grade accordingly. Where we have enough records for only part of the picture, CRUX may show a Scorecard with the number of checks completed and no letter. Where the records do not meet that minimum, the project is marked ",
           strong("Not graded yet"),
           ". An absence of adverse findings on CRUX is never evidence that no adverse facts exist.",
         ),

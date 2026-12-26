@@ -18,7 +18,7 @@ const LANDING_DESCRIPTION =
 export const metadata: Metadata = ASK_CHAT_ENABLED
   ? {
       description: LANDING_DESCRIPTION,
-      openGraph: { type: "website", url: "/", siteName: "CRUX Preview by ComfHutt", title: "The CRUX of any property, in minutes", description: LANDING_DESCRIPTION, locale: "en_IN" },
+      openGraph: { type: "website", url: "/", siteName: "CRUX by ComfHutt", title: "The CRUX of any property, in minutes", description: LANDING_DESCRIPTION, locale: "en_IN" },
       twitter: { card: "summary_large_image", title: "The CRUX of any property, in minutes", description: LANDING_DESCRIPTION },
     }
   : {};
