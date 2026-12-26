@@ -89,7 +89,7 @@ export default function ExampleReport() {
 
         <div className="mt-3 text-[0.75rem] leading-[1.45] text-crux-text-secondary @4xl:mt-4 @4xl:flex @4xl:items-center @4xl:justify-between @4xl:gap-10 @4xl:text-[0.875rem]">
           <div>
-            <p>RERA is the government office builders report to.</p>
+            <p className="text-[0.8125rem] text-crux-text-primary @4xl:text-[0.875rem]">RERA is the government office builders report to.</p>
             <p>Some courts are not searched yet. <span className="@min-[19.5rem]:whitespace-nowrap">This is not a valuation.</span></p>
             <p>Source: GujRERA filings, <span className="@min-[19.5rem]:whitespace-nowrap">as of 30 September 2026</span></p>
           </div>
