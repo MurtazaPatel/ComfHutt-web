@@ -1,97 +1,98 @@
-"use client";
+import ToBoxLink from "./ToBoxLink";
 
-import { useState, type MouseEvent } from "react";
+type Room = { name: string; question: string; found: string; ask?: string; place: string; door?: "above" | "below"; opening?: boolean };
 
-/** Made-up findings for a made-up project. A check to ask about is one that carries a `reason` in a real grade. */
-const GROUPS = [
-  {
-    label: "Good in the records",
-    look: "font-bold text-crux-ink",
-    checks: [
-      { name: "Price", question: "Is the price fair for this area?", found: "The price the builder gave RERA is in the fair range for projects nearby." },
-      { name: "Construction", question: "How much is built so far?", found: "The builder told RERA 74% by 30 September 2026. The RERA date to finish is 30 June 2029." },
-      { name: "Neighbourhood", question: "Are daily needs close by?", found: "Yes, going by the map. We do not visit the site." },
-      { name: "Paperwork", question: "Are the main papers there?", found: "Yes. The main papers are with RERA, and the builder’s last update came on time." },
-    ],
-  },
-  {
-    label: "Ask about these",
-    look: "text-crux-text-secondary",
-    checks: [
-      { name: "Land", question: "Can every flat be built now?", found: "Not yet. 24 of the 64 flats must wait. Another plot has to get its permission first.", ask: "Is my flat one of them?" },
-      { name: "Builder", question: "Have they finished homes before?", found: "We can’t tell. RERA shows no other project under this firm’s name.", ask: "Which projects have you finished before?" },
-      { name: "Courts", question: "Are there any court cases?", found: "No confirmed case so far. But a case in a court we have not searched would not show here.", ask: "Can I have a written list of any cases?" },
-    ],
-  },
+/**
+ * Made-up findings for a made-up project, in reading order. A check to ask about is one that carries a `reason` in a real grade.
+ * `place` is the room's width: first on a phone, then on a computer, where four rooms stand over three.
+ */
+const ROOMS: Room[] = [
+  { name: "Price", question: "Is it fair for this area?", found: "In the fair range for projects nearby.", place: "@min-[19.5rem]:col-span-5 @4xl:col-span-5" },
+  { name: "Construction", question: "How much is built?", found: "74% built, the builder told RERA.", place: "@min-[19.5rem]:col-span-7 @4xl:col-span-6", door: "below", opening: true },
+  { name: "Neighbourhood", question: "Are daily needs close by?", found: "Daily needs are close by, going by the map.", place: "@min-[19.5rem]:col-span-7 @4xl:col-span-7" },
+  { name: "Paperwork", question: "Are the main papers there?", found: "The main papers are with RERA.", place: "@min-[19.5rem]:col-span-5 @4xl:col-span-6", opening: true },
+  { name: "Land", question: "Can every flat be built now?", found: "24 of the 64 flats can’t be built yet. Another plot of land must get its permission first.", ask: "Is my flat one of them?", place: "@min-[19.5rem]:col-span-12 @4xl:col-span-8", door: "above" },
+  { name: "Builder", question: "Have they finished homes before?", found: "RERA shows no other project in this firm’s name.", ask: "Which projects have you finished?", place: "@min-[19.5rem]:col-span-6 @4xl:col-span-8", door: "above" },
+  { name: "Courts", question: "Are there any court cases?", found: "No confirmed case in the courts we have searched so far.", ask: "Can you list any cases in writing?", place: "@min-[19.5rem]:col-span-6 @4xl:col-span-8", door: "above" },
 ];
-const CHECKS: { name: string; question: string; found: string; ask?: string }[] = GROUPS.flatMap((group) => group.checks);
 
-/** The hero's box takes the cursor. Without scripts the link still leads up to it. */
-function toBox(event: MouseEvent) {
-  const box = document.querySelector<HTMLTextAreaElement>("#search textarea");
-  if (!box) return;
-  event.preventDefault();
-  // Focus inside the touch itself, or a phone will not open its keyboard.
-  box.focus({ preventScroll: true });
-  document.getElementById("hero")?.scrollIntoView();
+/** A solid grey over white: plain in daylight, and still dark enough under the text. */
+const GREY = "isolate before:absolute before:inset-0 before:-z-10 before:bg-crux-text-secondary/25";
+
+/**
+ * A door as a house plan draws it: a gap in the wall, the door, and the curve it swings through.
+ * It takes its own space beside the name or under the text, so words can never run into it.
+ */
+function Door({ side }: { side: "above" | "below" }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 30 36"
+      fill="none"
+      className={`hidden h-9 w-[30px] shrink-0 @min-[19.5rem]:block @4xl:h-12 @4xl:w-10 ${side === "above" ? "float-right -mt-4 ml-2 @4xl:-mt-6" : "-mb-4 ml-auto mt-auto -scale-y-100 @4xl:hidden"}`}
+    >
+      <rect width="30" height="6" className="fill-white" />
+      <path d="M29 6v28" className="stroke-crux-ink" strokeWidth="2" />
+      <path d="M1 6a28 28 0 0 0 28 28" className="stroke-crux-ink" strokeWidth="1" />
+    </svg>
+  );
 }
 
-/** An example of a grade. The type is the chart: bold names are good in the records, light ones are worth a question. */
-export default function ExampleReport() {
-  const [picked, setPicked] = useState("Land");
-  return (
-    <section aria-labelledby="example-report" className="flex min-h-svh items-center bg-white py-12 text-crux-text-primary sm:py-6">
-      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-10">
-        <h2 id="example-report" className="text-[26px] font-semibold leading-tight tracking-[-0.025em] text-crux-ink sm:text-[34px]">This is what you get from CRUX.</h2>
-        <p className="mt-2 text-[17px] leading-6 text-crux-text-secondary sm:text-[20px] sm:leading-7">One grade, seven checks, and what to ask the builder.</p>
+/** Windows, drawn inside the thickness of the outer wall. */
+const WINDOWS = [
+  "left-[12%] w-[16%] -top-1 h-0.5", "left-[60%] w-[22%] -top-1 h-0.5", "left-[14%] w-[20%] -bottom-1 h-0.5", "left-[66%] w-[18%] -bottom-1 h-0.5",
+  "top-[28%] h-[10%] -left-1 w-0.5", "top-[56%] h-[12%] -right-1 w-0.5",
+];
 
-        <div className="mt-8 flex items-end gap-5 sm:mt-7 sm:gap-8">
-          <p className="-ml-[0.06em] text-[112px] font-bold leading-[0.727] tracking-[-0.07em] text-crux-ink sm:text-[180px]">B+</p>
-          <div className="-mb-1 text-[17px] leading-6 sm:text-[20px] sm:leading-7">
-            <p className="text-[15px] text-crux-text-secondary">Namuna Heights, <span className="whitespace-nowrap">a made-up example</span></p>
-            <p className="mt-1">A good record, <br className="hidden sm:inline" />with a few things to ask about.</p>
+/** An example of a grade, drawn as the plan of a flat: seven rooms, one check in each. Grey rooms are the ones to ask about. */
+export default function ExampleReport() {
+  return (
+    <section aria-labelledby="example-report" className="flex min-h-svh items-center bg-white py-6 text-crux-text-primary">
+      <div className="@container mx-auto w-full max-w-[1200px] px-5 sm:px-10">
+        <div className="@4xl:flex @4xl:items-end @4xl:justify-between @4xl:gap-10">
+          <h2 id="example-report" className="text-[1.6875rem] font-bold leading-[1.08] tracking-[-0.035em] text-crux-ink @4xl:max-w-[17ch] @4xl:text-[2.75rem]">Seven things the sample flat can’t show you.</h2>
+          <div className="mt-3 flex flex-wrap items-center gap-4 @min-[16rem]:flex-nowrap @4xl:mt-0 @4xl:gap-6">
+            <p className="text-[3.75rem] font-bold leading-[0.8] tracking-[-0.07em] text-crux-ink @4xl:text-[7rem]">B+</p>
+            <div className="min-w-0 text-[0.875rem] leading-[1.35] @4xl:text-[1.0625rem] @4xl:leading-normal">
+              <p className="text-crux-text-secondary">Namuna Heights, <span className="@min-[19.5rem]:whitespace-nowrap">a made-up example</span></p>
+              <p className="font-semibold">A good record, with a few things to ask about.</p>
+              <p className="text-crux-text-secondary">CRUX grades go from A+ to D.</p>
+            </div>
           </div>
         </div>
 
-        <div className="mt-8 space-y-4 sm:mt-7 sm:space-y-3.5">
-          {GROUPS.map(({ label, look, checks }) => (
-            <div key={label}>
-              <p id={`checks-${label[0]}`} className="text-[15px] leading-6 text-crux-text-secondary">{label}</p>
-              <ul aria-labelledby={`checks-${label[0]}`} className={`flex flex-wrap gap-x-[0.34em] text-[30px] leading-[46px] tracking-[-0.035em] sm:text-[clamp(24px,4vw,46px)] sm:leading-[max(44px,1.3em)] ${look}`}>
-                {checks.map(({ name }) => (
-                  <li key={name}>
-                    <button
-                      type="button"
-                      aria-pressed={picked === name}
-                      aria-controls="example-found"
-                      onClick={() => setPicked(name)}
-                      className={`cursor-pointer touch-manipulation underline underline-offset-[0.2em] transition-colors duration-200 motion-reduce:transition-none ${picked === name ? "decoration-crux-green decoration-4" : "decoration-crux-text-muted/45 decoration-2 hover:decoration-crux-green-bright"}`}
-                    >
-                      {name}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <p className="mt-3 text-[15px] sm:mt-2 leading-6 text-crux-text-secondary">Touch any word to see what we found.</p>
+        <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[0.8125rem] font-semibold leading-5 @4xl:mt-6 @4xl:text-[1.0625rem] @4xl:leading-6">
+          <span className="inline-flex items-center gap-2"><span aria-hidden className="size-3.5 shrink-0 border-2 border-crux-ink bg-white" />White: good records</span>
+          <span className="inline-flex items-center gap-2"><span aria-hidden className={`relative size-3.5 shrink-0 border-2 border-crux-ink bg-white ${GREY}`} />Grey: ask the builder</span>
+        </p>
 
-        {/* Every answer holds its place, so touching a name moves nothing. */}
-        <div id="example-found" aria-live="polite" className="mt-5 grid max-w-[72ch] text-[17px] leading-6 sm:text-[20px] sm:leading-7">
-          {CHECKS.map(({ name, question, found, ask }) => (
-            <div key={name} className={`col-start-1 row-start-1 transition-opacity duration-200 motion-reduce:transition-none ${picked === name ? "" : "invisible opacity-0"}`}>
-              <p className="font-semibold">{question}</p>
-              <p>{found}</p>
-              {ask && <p className="font-semibold text-crux-green-dark">Ask the builder: “{ask}”</p>}
-            </div>
-          ))}
+        <div className="relative mt-2 border-[6px] border-crux-ink @4xl:mt-3">
+          {WINDOWS.map((at) => <span key={at} aria-hidden className={`absolute bg-white ${at}`} />)}
+          <ol role="list" className="grid gap-1.5 bg-crux-ink @min-[19.5rem]:grid-cols-12 @4xl:min-h-[min(56svh,36rem)] @4xl:grid-cols-24">
+            {ROOMS.map(({ name, question, found, ask, place, door, opening }, i) => (
+              <li key={name} className={`relative min-w-0 bg-white px-2.5 py-2.5 wrap-break-word @4xl:px-6 @4xl:py-5 ${door === "below" ? "flex flex-col" : ""} ${ask ? GREY : ""} ${place}`}>
+                {opening && <span aria-hidden className="absolute -left-1.5 bottom-3 hidden h-7 w-1.5 bg-white @min-[19.5rem]:block @4xl:bottom-5 @4xl:h-10" />}
+                {door === "above" && <Door side="above" />}
+                <h3 className="flex flex-wrap items-baseline gap-x-1 text-[min(1.0625rem,10cqi)] font-bold leading-6 tracking-[-0.025em] text-crux-ink @4xl:gap-x-2.5 @4xl:text-[1.75rem] @4xl:leading-9">
+                  <span aria-hidden className="text-[0.8125rem] font-semibold tracking-normal text-crux-text-secondary @4xl:text-[1.0625rem]">{i + 1}</span>
+                  <span className="min-w-0">{name}</span>
+                </h3>
+                <p className="hidden text-[1.0625rem] leading-6 text-crux-text-secondary @4xl:block">{question}</p>
+                <p className="mt-0.5 text-[0.875rem] leading-[1.3] @4xl:mt-1.5 @4xl:text-[1.0625rem] @4xl:leading-6">{found}</p>
+                {ask && <p className="mt-1 text-[0.875rem] font-bold leading-[1.3] text-crux-ink @4xl:mt-2 @4xl:text-[1.0625rem] @4xl:leading-6">Ask: “{ask}”</p>}
+                {door === "below" && <Door side="below" />}
+              </li>
+            ))}
+          </ol>
         </div>
 
-        <div className="mt-6 text-[15px] leading-6 text-crux-text-secondary xl:flex xl:items-center xl:gap-6">
-          <p>Some courts are not searched yet. <span className="whitespace-nowrap">This is not a valuation.</span></p>
-          <p>Source: GujRERA filings, <span className="whitespace-nowrap">as of 30 September 2026</span></p>
-          <a href="#search" onClick={toBox} className="inline-flex min-h-11 items-center font-semibold text-crux-green-dark underline underline-offset-4">Check your project</a>
+        <div className="mt-3 text-[0.75rem] leading-[1.45] text-crux-text-secondary @4xl:mt-4 @4xl:flex @4xl:items-center @4xl:justify-between @4xl:gap-10 @4xl:text-[0.875rem]">
+          <div>
+            <p>RERA is the government office builders report to.</p>
+            <p>Some courts are not searched yet. <span className="@min-[19.5rem]:whitespace-nowrap">This is not a valuation.</span></p>
+            <p>Source: GujRERA filings, <span className="@min-[19.5rem]:whitespace-nowrap">as of 30 September 2026</span></p>
+          </div>
+          <ToBoxLink className="inline-flex min-h-11 shrink-0 items-center text-[0.9375rem] font-semibold text-crux-green-dark underline underline-offset-4">Check your project</ToBoxLink>
         </div>
       </div>
     </section>
