@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ApiError, type Loaded } from "@/lib/api";
+import { ApiError, proof, type Loaded } from "@/lib/api";
 import { onDay } from "@/lib/words";
 
 export const Page = ({ title, lead, tools, children }: { title: string; lead?: string; tools?: ReactNode; children: ReactNode }) => (
@@ -68,19 +68,42 @@ export const Ranked = ({ rows, empty, show = String }: { rows: { name: string; v
   );
 };
 
-/** Asks why before a change, and stays open with the message when the change did not work. */
+/**
+ * Asks why before a change, and stays open with the message when the change did not work. While the sign-in service asks who is there, this window is
+ * closed and keeps what was typed: only one window can be on top. It comes back when that is over.
+ */
 export function Ask({ title, text, action, danger = false, children, ready = true, onDo, onClose }: { title: string; text?: string; action: string; danger?: boolean; children?: ReactNode; ready?: boolean; onDo: (reason: string) => Promise<unknown>; onClose: () => void }) {
-  const box = useRef<HTMLDialogElement>(null), id = useId();
-  const [reason, setReason] = useState(""), [busy, setBusy] = useState(false), [problem, setProblem] = useState<string | null>(null);
-  useEffect(() => { box.current?.showModal(); }, []);
+  const box = useRef<HTMLDialogElement>(null), id = useId(), working = useRef(false), away = useRef(false), opener = useRef<Element | null>(null);
+  const [reason, setReason] = useState(""), [busy, setBusy] = useState(false), [problem, setProblem] = useState<string | null>(null), [aside, setAside] = useState(false);
+  useEffect(() => {
+    opener.current ??= document.activeElement;
+    box.current?.showModal();
+    // The browser gives the focus back to what had it at the last opening, which may have been a part of the other window.
+    return () => { if (opener.current instanceof HTMLElement) opener.current.focus(); };
+  }, []);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stop = proof.listen((open) => {
+      clearTimeout(timer);
+      if (open && working.current) { away.current = true; setAside(true); box.current?.close(); }
+      // Not in the same moment: the Escape that closed the other window would close this one too.
+      else if (!open && away.current) timer = setTimeout(() => { away.current = false; setAside(false); box.current?.showModal(); });
+    });
+    return () => { stop(); clearTimeout(timer); };
+  }, []);
   const go = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (busy) return;
-    setBusy(true); setProblem(null);
-    try { await onDo(reason.trim()); onClose(); } catch (error) { setProblem(error instanceof ApiError ? error.message : "This did not work."); setBusy(false); }
+    if (working.current) return;
+    working.current = true; setBusy(true); setProblem(null);
+    try { await onDo(reason.trim()); onClose(); } catch (error) { setProblem(error instanceof ApiError ? error.message : "This did not work."); working.current = false; setBusy(false); }
   };
-  return (
-    <dialog ref={box} aria-labelledby={`${id}t`} onClose={onClose} className="card m-auto w-[min(480px,calc(100vw-32px))] p-0 backdrop:bg-ink/40">
+  const closed = () => {
+    if (away.current || box.current?.open) return;
+    // A change on its way cannot be called back, so the window waits for its answer even when the browser closes it.
+    if (working.current) box.current?.showModal(); else onClose();
+  };
+  return (<>
+    <dialog ref={box} aria-labelledby={`${id}t`} onCancel={(e) => { if (working.current) e.preventDefault(); }} onClose={closed} className="card m-auto w-[min(480px,calc(100vw-32px))] p-0 backdrop:bg-ink/40">
       <form onSubmit={go} className="space-y-4 p-5">
         <div><h2 id={`${id}t`} className="text-[18px] font-bold tracking-[-0.015em]">{title}</h2>{text && <p className="mt-1 text-[14px] text-text-2">{text}</p>}</div>
         {children}
@@ -88,9 +111,14 @@ export function Ask({ title, text, action, danger = false, children, ready = tru
           <textarea id={`${id}r`} className="field" rows={2} minLength={5} maxLength={300} required value={reason} onChange={(e) => setReason(e.target.value)} />
           <p className="mt-1 text-[12px] text-text-3">Kept in the history for good. Do not write about a buyer here.</p></div>
         {problem && <Say tone="problem">{problem}</Say>}
-        <div className="flex justify-end gap-2"><button type="button" className="btn" onClick={() => box.current?.close()}>Cancel</button>
+        <div className="flex justify-end gap-2"><button type="button" className="btn" disabled={busy} onClick={() => box.current?.close()}>Cancel</button>
           <button type="submit" className={`btn ${danger ? "btn-danger" : "btn-main"}`} disabled={busy || !ready || reason.trim().length < 5}>{busy ? "One moment" : action}</button></div>
       </form>
     </dialog>
-  );
+    {/* Under the other window, over the page: nothing else can be pressed meanwhile, and there is a way back if that window never comes. */}
+    {aside && <div className="fixed inset-0 z-40 flex items-end justify-center bg-ink/40 p-4">
+      <div role="status" className="card flex w-[min(480px,100%)] flex-wrap items-center justify-between gap-3 p-4 text-[14px]"><p>Confirm that it is you in the window that opens. Nothing is changed until then.</p>
+        <button type="button" className="btn" onClick={() => proof.giveUp()}>Go back</button></div>
+    </div>}
+  </>);
 }

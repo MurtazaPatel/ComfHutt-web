@@ -49,7 +49,7 @@ export default function ControlsPage() {
     try { await change(`/controls/${c.key}/undo`, { version: c.version }); done(); } catch (e) { setProblem(`${c.label}: ${(e as Error).message}`); answer.reload(); } finally { setBusy(null); }
   };
   return (
-    <Page title="Controls" lead="A change holds on the whole site within 30 seconds, without a deploy. You may be asked to confirm that it is you.">
+    <Page title="Controls" lead="A change holds within 30 seconds, without a deploy. A page someone has open shows it within about a minute. You may be asked to confirm that it is you.">
       {problem && <Say tone="problem">{problem}</Say>}
       <Show of={answer}>{({ up_to_date, read_at, controls }) => (<>
         {!up_to_date && <Say tone="problem">The settings could not be read just now. The site keeps the last good values{read_at ? ` of ${atTime(read_at)}` : ", which are the server's own"}.</Say>}

@@ -5,7 +5,9 @@ import ControlsPage from "./controls/page";
 
 const me = vi.hoisted(() => ({ may: [] as string[] }));
 vi.mock("@/components/Desk", () => ({ useMay: () => (p: string) => me.may.includes(p) }));
-vi.mock("@clerk/nextjs", () => ({ useReverification: (f: unknown) => f }));
+type Send = (...a: unknown[]) => Promise<unknown>;
+const clerk = vi.hoisted(() => ({ wrap: (f: (...a: unknown[]) => Promise<unknown>) => f }));
+vi.mock("@clerk/nextjs", () => ({ useReverification: (f: Send) => clerk.wrap(f) }));
 
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () { this.open = true; };
@@ -21,7 +23,7 @@ let controls: Control[], reply: { status: number; body: unknown };
 const server = vi.fn(async (_url: string, init?: RequestInit) => init?.method === "POST"
   ? new Response(JSON.stringify(reply.body), { status: reply.status })
   : new Response(JSON.stringify({ up_to_date: true, read_at: null, controls })));
-beforeEach(() => { me.may = ["controls.read", "controls.write"]; controls = [control({})]; reply = { status: 200, body: {} }; server.mockClear(); vi.stubGlobal("fetch", server); });
+beforeEach(() => { me.may = ["controls.read", "controls.write"]; controls = [control({})]; reply = { status: 200, body: {} }; clerk.wrap = (f) => f; server.mockClear(); vi.stubGlobal("fetch", server); });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 const sent = () => server.mock.calls.filter(([, i]) => i?.method === "POST").map(([url, i]) => [url, JSON.parse(i!.body as string)]);
@@ -74,6 +76,36 @@ describe("the controls screen", () => {
     why("costs too much");
     fireEvent.click(button("Switch off"));
     expect(await within(dialog()).findByRole("alert")).toHaveTextContent("Someone else changed it first.");
+  });
+  // Whether a window can really be used is shown in a browser: scripts/proof/identity.mjs. Here: what our window does.
+  it("steps aside while the sign-in service asks, comes back after a cancel with the words kept, and is gone after the proof", async () => {
+    let end = { yes: () => {}, no: () => {} };
+    clerk.wrap = (f) => async (...a) => {
+      const r = await f(...a);
+      if (!(r as { clerk_error?: unknown }).clerk_error) return r;
+      await new Promise<void>((yes, no) => { end = { yes, no: () => no(new Error("cancelled")) }; });
+      return f(...a);
+    };
+    reply = { status: 403, body: { clerk_error: { type: "forbidden", reason: "reverification-error" } } };
+    render(<ControlsPage />);
+    await click("Switch off: Chat");
+    why("costs too much");
+    fireEvent.click(button("Switch off"));
+    expect(button("Cancel")).toBeDisabled();
+    expect(await screen.findByRole("status")).toHaveTextContent("Confirm that it is you");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    end.no();
+    expect(await within(await screen.findByRole("dialog")).findByRole("alert")).toHaveTextContent("You did not confirm that it is you, so nothing was changed.");
+    expect(screen.getByLabelText("Why")).toHaveValue("costs too much");
+    expect(sent()).toHaveLength(1);
+
+    fireEvent.click(button("Switch off"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    reply = { status: 200, body: {} };
+    end.yes();
+    await waitFor(() => expect(sent()).toHaveLength(3));
+    await waitFor(() => expect(screen.queryByLabelText("Why")).toBeNull());
+    expect(screen.queryByRole("status")).toBeNull();
   });
   it("undoes with one click, sending only the version", async () => {
     render(<ControlsPage />);

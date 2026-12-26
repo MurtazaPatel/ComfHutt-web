@@ -47,18 +47,45 @@ export function useApi<T>(path: string | null, every?: number): Loaded<T> {
 }
 
 /**
+ * The sign-in service asks for a fresh proof in a window of its own, put at the end of the page. A `showModal()` dialog of ours would lie over it
+ * and make it unusable, so whoever has one open listens here and steps aside. Told at once and not through a render: our window must be gone
+ * before theirs opens, or giving the focus back would take it out of theirs.
+ */
+export const NOT_CONFIRMED = "You did not confirm that it is you, so nothing was changed.";
+type Listener = (open: boolean) => void;
+const listeners = new Set<Listener>();
+let abandon: (() => void) | null = null;
+export const proof = {
+  /** `listener(true)` when their window is about to open, `listener(false)` when it is over, whatever came of it. */
+  listen(listener: Listener): () => void { listeners.add(listener); return () => { listeners.delete(listener); }; },
+  /** The person goes back without their window, for example because it never came. The change is then never sent. */
+  giveUp(): void { abandon?.(); },
+};
+const tell = (open: boolean) => { for (const listener of [...listeners]) listener(open); };
+
+/**
  * Sends a change. When the server wants a fresh proof of who is there, the sign-in service asks for it in its own window and the change is
  * sent again by itself. Throws ApiError with a sentence for the person.
  */
 export function useChange() {
-  const send = useCallback((path: string, body: unknown) => ask(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
-    .then(({ status, body: answer }) => ((answer as { clerk_error?: unknown } | null)?.clerk_error ? (answer as { ok?: undefined }) : { status, body: answer })), []);
+  const send = useCallback(async (attempt: { over: boolean }, path: string, body: unknown) => {
+    tell(false); // The second time: the proof is there.
+    if (attempt.over) throw new ApiError(NOT_CONFIRMED);
+    const { status, body: answer } = await ask(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!(answer as { clerk_error?: unknown } | null)?.clerk_error) return { status, body: answer };
+    tell(true);
+    return answer as { ok?: undefined };
+  }, []);
   const checked = useReverification(send);
   const latest = useRef(checked);
   useEffect(() => { latest.current = checked; });
   return useCallback(async <T,>(path: string, body: unknown): Promise<T> => {
+    const attempt = { over: false };
     let r: unknown;
-    try { r = await latest.current(path, body); } catch (error) { throw error instanceof ApiError ? error : new ApiError("You did not confirm that it is you, so nothing was changed."); }
+    try {
+      const left = new Promise<never>((_, reject) => { abandon = () => { attempt.over = true; reject(new ApiError(NOT_CONFIRMED)); }; });
+      r = await Promise.race([latest.current(attempt, path, body), left]);
+    } catch (error) { throw error instanceof ApiError ? error : new ApiError(NOT_CONFIRMED); } finally { abandon = null; tell(false); }
     const { status, body: answer } = r as { status?: number; body?: unknown };
     if (status !== 200) throw errorOf(status ?? 403, answer);
     return answer as T;

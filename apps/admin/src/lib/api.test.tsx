@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ApiError, useApi, useChange } from "./api";
+import { ApiError, NOT_CONFIRMED, proof, useApi, useChange } from "./api";
 
 type Send = (...a: unknown[]) => Promise<unknown>;
 const clerk = vi.hoisted(() => ({ wrap: (f: (...a: unknown[]) => Promise<unknown>) => f }));
@@ -91,5 +91,39 @@ describe("useChange", () => {
   it("says nothing was changed when the person does not confirm", async () => {
     clerk.wrap = () => async () => { throw new Error("cancelled"); };
     await expect(send()).rejects.toThrow("You did not confirm that it is you, so nothing was changed.");
+  });
+  describe("with a proof of identity", () => {
+    const HINT = { clerk_error: { type: "forbidden", reason: "reverification-error" } };
+    const told: string[] = [];
+    let stop = () => {};
+    beforeEach(() => { told.length = 0; stop = proof.listen((open) => told.push(open ? "open" : "over")); });
+    afterEach(() => stop());
+    /** As the sign-in service does it: their window, then the change once more, or an error. */
+    const window = (end: Promise<void>) => { clerk.wrap = (f) => async (...a) => { const r = await f(...a); if (!(r as typeof HINT).clerk_error) return r; told.push("window"); await end; return f(...a); }; };
+    it("says so before their window opens, and that it is over before the change goes again", async () => {
+      window(Promise.resolve());
+      server.mockImplementationOnce(() => answer(HINT, 403)).mockImplementation(() => { told.push("sent again"); return answer({ ok: true }); });
+      await expect(send()).resolves.toEqual({ ok: true });
+      expect(told).toEqual(["over", "open", "window", "over", "sent again", "over"]);
+      expect(server).toHaveBeenCalledTimes(2);
+    });
+    it("says it is over after a cancel, and sends nothing more", async () => {
+      window(Promise.reject(new Error("cancelled")));
+      server.mockImplementation(() => answer(HINT, 403));
+      await expect(send()).rejects.toThrow(NOT_CONFIRMED);
+      expect([told.at(-1), server.mock.calls.length]).toEqual(["over", 1]);
+    });
+    it("never sends a change that was given up, even when the proof comes later", async () => {
+      let late = () => {};
+      window(new Promise((yes) => { late = yes; }));
+      server.mockImplementation(() => answer(HINT, 403));
+      const change = send();
+      await waitFor(() => expect(told).toContain("window"));
+      proof.giveUp();
+      await expect(change).rejects.toThrow(NOT_CONFIRMED);
+      late();
+      await new Promise((r) => setTimeout(r, 5));
+      expect(server).toHaveBeenCalledTimes(1);
+    });
   });
 });
