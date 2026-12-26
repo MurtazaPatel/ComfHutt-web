@@ -47,6 +47,25 @@ describe("the behaviour tool", () => {
     expect(posthog.capture).not.toHaveBeenCalled();
   });
 
+  it("does not load on a private page, and starts once on the next open one", async () => {
+    go("/signin");
+    await tool.startWatching();
+    tool.pageChanged("/signin");
+    expect(posthog.init).not.toHaveBeenCalled();
+    go("/");
+    tool.pageChanged("/");
+    tool.pageChanged("/");
+    await vi.waitFor(() => expect(posthog.init).toHaveBeenCalledTimes(1));
+    expect(posthog.capture.mock.calls).toEqual([["$pageview"]]);
+  });
+
+  it("does not start when the visitor reached a private page while it was loading", async () => {
+    const starting = tool.startWatching();
+    go("/signin");
+    await starting;
+    expect(posthog.init).not.toHaveBeenCalled();
+  });
+
   it("stops the recording and sends no pageview on a private page", async () => {
     await tool.startWatching();
     posthog.capture.mockClear();

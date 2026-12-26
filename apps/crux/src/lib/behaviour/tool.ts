@@ -1,13 +1,16 @@
 import type { PostHog } from "posthog-js";
 import { BEHAVIOUR_KEY, clean, cleanUrl, mayWatch } from "./rules";
 
-let tool: PostHog | null = null, wanted = false;
+let tool: PostHog | null = null, wanted = false, loading = false;
 
-/** Loads the tool on the first yes. Its code is a file of its own, so nobody else downloads it. */
+/** Loads the tool on the first page it may see. On a private page (sign-in, Settings) not even its code is fetched; pageChanged starts it later. */
 export async function startWatching(): Promise<void> {
   wanted = true;
-  const posthog = tool ?? (await import("posthog-js")).default;
-  if (!wanted) return; // They said no while it was loading.
+  if (loading || (!tool && !mayWatch(window.location.pathname))) return;
+  loading = true;
+  let posthog: PostHog;
+  try { posthog = tool ?? (await import("posthog-js")).default; } finally { loading = false; }
+  if (!wanted || (!tool && !mayWatch(window.location.pathname))) return; // Switched off, or gone to a private page, while it was loading.
   if (!tool) {
     posthog.init(BEHAVIOUR_KEY, {
       api_host: "https://eu.i.posthog.com", ui_host: "https://eu.posthog.com",
@@ -35,8 +38,9 @@ export async function startWatching(): Promise<void> {
 }
 
 export function pageChanged(path: string): void {
-  if (!tool || !wanted) return;
-  if (!mayWatch(path)) return tool.stopSessionRecording();
+  if (!wanted) return;
+  if (!mayWatch(path)) return tool?.stopSessionRecording();
+  if (!tool) return void startWatching().catch(() => {}); // Blocked or no connection: then nothing is seen.
   tool.capture("$pageview");
   tool.startSessionRecording();
 }
