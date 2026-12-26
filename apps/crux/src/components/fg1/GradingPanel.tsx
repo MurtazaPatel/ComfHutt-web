@@ -1,302 +1,236 @@
 "use client";
 
-import {
-  CheckCircle2,
-  ChevronDown,
-  CircleMinus,
-  RotateCcw,
-  SkipForward,
-  TriangleAlert,
-} from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useWords } from "@/lib/ask/words";
-import type { GradePayload, GradingStep } from "../../lib/fg1/types";
+import type { GradePayload } from "../../lib/fg1/types";
+import { COLUMNS, FLOORS, LEAVE, letterWindows, planGrading, type GradingPlan } from "./grading-plan";
+import { StepStatus } from "./StepsReview";
 
-const REPLAY_KEY_PREFIX = "crux:fg1:grade-seen:";
+const SEEN_KEY_PREFIX = "crux:fg1:grade-seen:";
+const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
 export interface GradingPanelProps {
   payload: GradePayload;
-  /** Reveal the grade below this panel. The panel never renders a grade itself. */
+  /** Reveal the rest of the card. Called once, at once when there is nothing to play. */
   onComplete: (payload: GradePayload) => void;
-  /** Use this to hide FeedbackSheet while the reveal is playing. */
+  /** Use this to hide FeedbackSheet while the building is being read. */
   onPlayingChange?: (playing: boolean) => void;
+  /** Neither is called when nothing was played. */
   onAnimationCompleted?: (projectId: string) => void;
   onAnimationSkipped?: (projectId: string) => void;
-  className?: string;
 }
 
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(() =>
-    typeof window === "undefined"
-      ? false
-      : window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
+type Phase = "playing" | "leaving" | "gone";
 
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setReduced(query.matches);
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-
-  return reduced;
-}
-
-function StepStatus({ status }: Pick<GradingStep, "status">) {
-  const t = useWords();
-  if (status === "ok") {
-    return (
-      <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-crux-green-dark">
-        <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> {t.steps.status.ok}
-      </span>
-    );
+/** Only the first time someone opens this project here, and only for someone who wants motion. */
+function shouldPlay({ grading_steps, project }: GradePayload): boolean {
+  if (grading_steps.length === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  try {
+    return window.localStorage.getItem(SEEN_KEY_PREFIX + project.project_id) !== "1";
+  } catch {
+    return true;
   }
-  if (status === "warn") {
-    return (
-      <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-crux-warning">
-        <TriangleAlert className="h-4 w-4" aria-hidden="true" /> {t.steps.status.warn}
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-crux-text-secondary">
-      <CircleMinus className="h-4 w-4" aria-hidden="true" /> {t.steps.status.missing}
-    </span>
-  );
 }
 
-export function GradingPanel({
-  payload,
-  onComplete,
-  onPlayingChange,
-  onAnimationCompleted,
-  onAnimationSkipped,
-  className = "",
-}: GradingPanelProps) {
-  const t = useWords();
-  const reducedMotion = useReducedMotion();
-  const [visibleCount, setVisibleCount] = useState(0);
-  const [complete, setComplete] = useState(false);
-  const [detailsOpen, setDetailsOpen] = useState(true);
-  const [canSkip, setCanSkip] = useState(false);
-  const [expandedSteps, setExpandedSteps] = useState<ReadonlySet<number>>(new Set());
-  const callbacks = useRef({
-    onComplete,
-    onPlayingChange,
-    onAnimationCompleted,
-    onAnimationSkipped,
+function remember(projectId: string) {
+  try {
+    // A preference about this screen, never an identity.
+    window.localStorage.setItem(SEEN_KEY_PREFIX + projectId, "1");
+  } catch {
+    // Private browsing can refuse storage. It then plays again next time.
+  }
+}
+
+/** The lamp's whole way through the building, handed to the browser in one piece so a busy page cannot make it stumble. */
+function carryLamp(lamp: HTMLElement | null, plan: GradingPlan): Animation | undefined {
+  const house = lamp?.parentElement;
+  if (!lamp?.animate || !house) return undefined;
+  const { clientWidth: width, clientHeight: height } = house;
+  const end = plan.letterAt;
+  const spot = (row: number, share: number, at: number, opacity = 1): Keyframe => ({
+    offset: Math.min(1, at / end),
+    opacity,
+    transform: `translate(${share * width}px, ${(FLOORS - row + 0.5) * (height / (FLOORS + 1))}px)`,
+    easing: "ease-in-out",
   });
-  const payloadRef = useRef(payload);
-  const finishRef = useRef<((outcome: "completed" | "skipped") => void) | null>(null);
+  const frames = [spot(0, -0.1, 0, 0)];
+  plan.lit.forEach(({ row, from, to, at }, index) => {
+    const columns = row === 0 ? plan.bays : COLUMNS;
+    const next = plan.lit[index + 1]?.at ?? end - 200;
+    // It climbs, then walks the floor. Every other floor the other way, as someone on the stairs would.
+    const [start, stop] = row % 2 === 0 ? [from, to] : [to, from];
+    frames.push(spot(row, start / columns, at + (next - at) * 0.15), spot(row, stop / columns, at + (next - at) * 0.85));
+  });
+  frames.push({ ...frames.at(-1)!, offset: 1, opacity: 0 });
+  return lamp.animate(frames, { duration: end, fill: "both" });
+}
 
-  useEffect(() => {
-    callbacks.current = {
-      onComplete,
-      onPlayingChange,
-      onAnimationCompleted,
-      onAnimationSkipped,
-    };
-    payloadRef.current = payload;
-  }, [payload, onComplete, onPlayingChange, onAnimationCompleted, onAnimationSkipped]);
+/** The letter steps out of the windows and takes its own place in the card. */
+function bringLetter(house: HTMLElement | null, place: { left: number; width: number } | null) {
+  const letter = house?.closest("article")?.querySelector<HTMLElement>('[data-testid="grade-letter"]');
+  if (!house || !letter?.animate || !place) return;
+  const box = house.getBoundingClientRect();
+  const own = letter.getBoundingClientRect();
+  const range = document.createRange();
+  range.selectNodeContents(letter);
+  const text = range.getBoundingClientRect();
+  const floor = box.height / (FLOORS + 1);
+  const scale = Math.min((floor * FLOORS) / (text.height * 0.73), (place.width * box.width) / COLUMNS / text.width);
+  const x = box.left + ((place.left + place.width / 2) * box.width) / COLUMNS - (text.left + text.width / 2);
+  const y = box.top + (floor * FLOORS) / 2 - (own.top + own.height / 2);
+  const origin = `${text.left - own.left + text.width / 2}px 50%`;
+  letter.animate(
+    [
+      { opacity: 0, transformOrigin: origin, transform: `translate(${x}px, ${y}px) scale(${scale})`, easing: "ease-out" },
+      { opacity: 1, offset: 0.22, transformOrigin: origin, transform: `translate(${x}px, ${y}px) scale(${scale})`, easing: EASE },
+      { opacity: 1, transformOrigin: origin, transform: "none" },
+    ],
+    { duration: LEAVE, fill: "backwards" },
+  );
+}
 
-  const stepsSignature = JSON.stringify(payload.grading_steps);
+function Building({ plan, letter, lamp, leaving }: { leaving: boolean; plan: GradingPlan; letter: ReturnType<typeof letterWindows>; lamp: React.RefObject<HTMLSpanElement | null> }) {
+  const at = (ms: number) => ({ animationDelay: `${Math.round(ms)}ms` });
+  const row = (index: number): CSSProperties => ({ top: `${((FLOORS - index) / (FLOORS + 1)) * 100}%` });
+  return (
+    <div className="grade-house" style={{ "--bays": plan.bays } as CSSProperties}>
+      <span className="grade-roof" />
+      <div className="grade-inside">
+        {plan.lit.map(({ row: index, from, to, status, at: start }, step) => {
+          const columns = index === 0 ? plan.bays : COLUMNS;
+          return (
+            <span
+              key={step}
+              className="grade-floor grade-floor--read"
+              // The light goes out from the ground up as the letter comes on. Without a letter it simply stays.
+              style={{ ...row(index), left: `${(from / columns) * 100}%`, width: `${((to - from) / columns) * 100}%`, ...(letter && at(plan.letterAt + index * 45)) }}
+              data-dims={letter ? "" : undefined}
+            >
+              <i data-status={status} style={{ ...at(start), transformOrigin: index % 2 === 0 ? "left" : "right" }} />
+            </span>
+          );
+        })}
+        <span ref={lamp} className="grade-lamp" />
+        {letter?.rows.map((windows, floor) => (
+          <span key={floor} className="grade-floor grade-letter" style={{ ...row(floor + 1), ...at(leaving ? 0 : plan.letterAt + 60 + floor * 65) }}>
+            {windows.map((column) => <i key={column} style={{ left: `${(column / COLUMNS) * 100}%` }} />)}
+          </span>
+        ))}
+        <span className="grade-wall" />
+      </div>
+      <span className="grade-ground" />
+    </div>
+  );
+}
 
-  useEffect(() => {
-    const currentPayload = payloadRef.current;
-    const steps = currentPayload.grading_steps;
-    const projectId = currentPayload.project.project_id;
-    const timers = new Set<ReturnType<typeof setTimeout>>();
-    let cancelled = false;
-    let finished = false;
+/**
+ * The grading moment. It stands inside the grade card, where the letter will be, and never changes the size of
+ * anything. It shows CRUX going through what is already on record: the real steps, in their real order.
+ */
+export function GradingPanel({ payload, onComplete, onPlayingChange, onAnimationCompleted, onAnimationSkipped }: GradingPanelProps) {
+  const t = useWords();
+  const [phase, setPhase] = useState<Phase>(() => (shouldPlay(payload) ? "playing" : "gone"));
+  const [plan] = useState(() => planGrading(payload.grading_steps));
+  const [now, setNow] = useState(0);
+  const lamp = useRef<HTMLSpanElement>(null);
+  const settle = useRef<() => void>(() => {});
+  const told = useRef(false);
+  const steps = payload.grading_steps;
+  const letter = letterWindows(payload.display_mode === "lettered" ? payload.grade_letter : null);
 
-    const clearTimers = () => {
-      timers.forEach(clearTimeout);
-      timers.clear();
-    };
+  const latest = useRef({ payload, letter, onComplete, onPlayingChange, onAnimationCompleted, onAnimationSkipped });
+  useLayoutEffect(() => {
+    latest.current = { payload, letter, onComplete, onPlayingChange, onAnimationCompleted, onAnimationSkipped };
+  });
 
-    const rememberReplay = () => {
-      try {
-        window.localStorage.setItem(`${REPLAY_KEY_PREFIX}${projectId}`, "1");
-      } catch {
-        // Storage can be unavailable in private browsing; replay still works without it.
+  // Before the first paint: either it starts, or the grade is simply there.
+  useLayoutEffect(() => {
+    if (told.current) return;
+    const { project_id: projectId } = latest.current.payload.project;
+    const finish = (how: "nothing" | "completed" | "skipped") => {
+      if (told.current) return;
+      told.current = true;
+      stop();
+      if (how !== "nothing") {
+        if (how === "completed") bringLetter(lamp.current?.parentElement ?? null, latest.current.letter);
+        setPhase("leaving");
+        latest.current.onPlayingChange?.(false);
+        latest.current[how === "completed" ? "onAnimationCompleted" : "onAnimationSkipped"]?.(projectId);
       }
+      latest.current.onComplete(latest.current.payload);
     };
-
-    const finish = (outcome: "completed" | "skipped", keepDetailsOpen = false) => {
-      if (cancelled || finished) return;
-      finished = true;
-      clearTimers();
-      setVisibleCount(steps.length);
-      setComplete(true);
-      setDetailsOpen(keepDetailsOpen);
-      setCanSkip(false);
-      rememberReplay();
-      callbacks.current.onPlayingChange?.(false);
-      if (outcome === "skipped") {
-        callbacks.current.onAnimationSkipped?.(projectId);
-      } else {
-        callbacks.current.onAnimationCompleted?.(projectId);
-      }
-      callbacks.current.onComplete(currentPayload);
-    };
-
-    const later = (callback: () => void, delay: number) => {
-      const timer = setTimeout(() => {
-        timers.delete(timer);
-        callback();
-      }, delay);
-      timers.add(timer);
-    };
-
-    finishRef.current = finish;
-
-    if (steps.length === 0 || reducedMotion) {
-      finish("completed", reducedMotion);
-    } else {
-      let replay = false;
-      try {
-        // This is a per-project UI preference, never an analytics or visitor identity.
-        replay = window.localStorage.getItem(`${REPLAY_KEY_PREFIX}${projectId}`) === "1";
-      } catch {
-        replay = false;
-      }
-
-      const interval = replay
-        ? Math.max(60, Math.floor(1200 / steps.length))
-        : Math.min(600, Math.max(400, Math.floor(7000 / steps.length)));
-
-      callbacks.current.onPlayingChange?.(true);
-      let nextIndex = 0;
-      const revealNext = () => {
-        if (cancelled || finished) return;
-        nextIndex += 1;
-        setVisibleCount(nextIndex);
-        if (nextIndex === steps.length) finish("completed");
-        else later(revealNext, interval);
-      };
-
-      later(revealNext, interval);
-      later(() => setCanSkip(true), 2000);
+    let stop = () => {};
+    if (phase !== "playing") {
+      finish("nothing");
+      return;
     }
 
-    return () => {
-      cancelled = true;
-      clearTimers();
-      if (finishRef.current === finish) finishRef.current = null;
-      if (!finished) callbacks.current.onPlayingChange?.(false);
+    remember(projectId);
+    latest.current.onPlayingChange?.(true);
+    const walk = carryLamp(lamp.current, plan);
+    const timers = [
+      ...plan.lit.slice(1).map(({ at }, index) => setTimeout(() => setNow(index + 1), at)),
+      setTimeout(() => setNow(plan.lit.length), plan.letterAt),
+      setTimeout(() => finish("completed"), plan.doneAt),
+    ];
+    // Escape, a tap, or starting to write: they have seen enough.
+    const quiet = () => finish("skipped");
+    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") quiet(); };
+    settle.current = quiet;
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("input", quiet);
+    stop = () => {
+      timers.forEach(clearTimeout);
+      walk?.cancel();
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("input", quiet);
     };
-  }, [payload.project.project_id, reducedMotion, stepsSignature]);
+    return () => {
+      stop();
+      if (!told.current) latest.current.onPlayingChange?.(false);
+    };
+    // Once, when it opens. What it plays is fixed from then on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  const steps = payload.grading_steps;
-  const scoredCount = payload.checks.filter((check) => check.state === "scored").length;
-  const summary = t.steps.scored({ scored: scoredCount, total: payload.checks.length });
+  useEffect(() => {
+    if (phase !== "leaving") return;
+    const timer = setTimeout(() => setPhase("gone"), LEAVE);
+    return () => clearTimeout(timer);
+  }, [phase]);
 
-  const toggleStep = (index: number) => {
-    setExpandedSteps((current) => {
-      const next = new Set(current);
-      if (next.has(index)) next.delete(index);
-      else next.add(index);
-      return next;
-    });
-  };
+  if (phase === "gone") return null;
 
+  const scored = t.steps.scored({ scored: payload.checks.filter((check) => check.state === "scored").length, total: payload.checks.length });
+  const step = steps[now];
   return (
-    <section
-      aria-label={complete ? t.steps.summaryLabel : t.steps.progressLabel}
-      className={`surface-panel overflow-hidden ${className}`}
-    >
-      <div className="relative overflow-hidden border-b border-crux-border p-5 sm:p-6">
-        {!complete && (
-          <span
-            aria-hidden="true"
-            className="animate-shimmer pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-crux-green-tint to-transparent motion-reduce:animate-none"
-          />
-        )}
-        <div className="relative flex min-h-11 flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0">
-            <p className="t-eyebrow text-crux-text-secondary">{t.card.chip}</p>
-            <h2 className="mt-2 text-lg font-semibold text-crux-text-primary">
-              {complete ? summary : t.steps.grading}
-            </h2>
+    // A tap ends it. The key for the same is Escape, so it needs no button. The page's status region speaks for it.
+    <div aria-hidden data-testid="grading-moment" data-phase={phase} className="grade-moment" onClick={() => settle.current()}>
+      <Building plan={plan} letter={letter} lamp={lamp} leaving={phase === "leaving"} />
+      <div className="grade-words grid min-w-0 flex-1 content-start sm:self-center">
+        {/* Every finding takes its place from the start, unseen, so the tallest decides the height and nothing moves. */}
+        {steps.map((item, index) => (
+          <div key={index} className="invisible col-start-1 row-start-1">
+            <p>{item.label}</p>
+            <p className="mt-1 grade-found">{item.finding}</p>
+            <p className="mt-2 h-5" />
           </div>
-          {complete ? (
-            <button
-              type="button"
-              className="inline-flex min-h-11 items-center gap-2 rounded-[var(--radius-control)] px-3 text-sm font-medium text-crux-green-dark"
-              aria-expanded={detailsOpen}
-              aria-controls="fg1-grading-steps"
-              onClick={() => setDetailsOpen((open) => !open)}
-            >
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
-              {detailsOpen ? t.steps.hide : t.steps.review}
-              <ChevronDown
-                className={`h-4 w-4 transition-transform duration-200 ${detailsOpen ? "rotate-180" : ""}`}
-                aria-hidden="true"
-              />
-            </button>
+        ))}
+        <div className="col-start-1 row-start-1">
+          {step ? (
+            <>
+              <p><span className="ask-sweep">{step.label}</span></p>
+              <div key={now} className="grade-finding">
+                <p className="mt-1 grade-found text-crux-text-primary first-letter:uppercase">{step.finding}</p>
+                <p className="mt-2"><StepStatus status={step.status} /></p>
+              </div>
+            </>
           ) : (
-            <span className="text-sm text-crux-text-secondary" role="status" aria-live="polite">
-              {steps.length === 0 ? t.steps.none : t.steps.progress({ shown: visibleCount, total: steps.length })}
-            </span>
+            <p className="grade-finding grade-found text-crux-text-primary">{scored}</p>
           )}
         </div>
       </div>
-
-      {steps.length === 0 && complete && detailsOpen && (
-        <p className="p-5 text-sm text-crux-text-secondary">
-          {t.steps.noneToReview}
-        </p>
-      )}
-
-      {detailsOpen && steps.length > 0 && (
-        <ol id="fg1-grading-steps" className="divide-y divide-crux-border">
-          {steps.slice(0, visibleCount).map((step, index) => {
-            const expanded = expandedSteps.has(index);
-            const findingId = `grading-finding-${index}`;
-            return (
-              <li key={`${step.check_id}-${step.label}-${index}`}>
-                <button
-                  type="button"
-                  className="flex min-h-11 w-full items-start gap-3 px-5 py-4 text-left sm:px-6"
-                  aria-expanded={expanded}
-                  aria-controls={findingId}
-                  onClick={() => toggleStep(index)}
-                >
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-crux-text-primary">{step.label}</span>
-                    <span className="mt-1 block text-xs text-crux-text-secondary">
-                      {expanded ? t.steps.hideFinding : t.steps.viewFinding}
-                    </span>
-                  </span>
-                  <StepStatus status={step.status} />
-                  <ChevronDown
-                    className={`mt-0.5 h-4 w-4 shrink-0 text-crux-text-secondary transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
-                    aria-hidden="true"
-                  />
-                </button>
-                {expanded && (
-                  <div id={findingId} className="bg-crux-bg-secondary px-5 pb-5 pt-1 sm:px-6">
-                    <p className="max-w-[65ch] text-sm leading-6 text-crux-text-secondary">{step.finding}</p>
-                  </div>
-                )}
-              </li>
-            );
-          })}
-        </ol>
-      )}
-
-      {!complete && canSkip && (
-        <div className="border-t border-crux-border p-3">
-          <button
-            type="button"
-            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-[var(--radius-control)] px-4 text-sm font-medium text-crux-green-dark"
-            onClick={() => finishRef.current?.("skipped")}
-          >
-            <SkipForward className="h-4 w-4" aria-hidden="true" /> {t.steps.skip}
-          </button>
-        </div>
-      )}
-    </section>
+    </div>
   );
 }
 

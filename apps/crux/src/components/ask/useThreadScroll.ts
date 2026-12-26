@@ -21,15 +21,15 @@ export function prefersReducedMotion(): boolean {
  * - A new turn is brought to the top, so a long grade is read from its letter
  *   down. The last turn is at least one screen tall, which makes room for that
  *   and means a reply landing inside it never shifts the page.
- * - While steps play, the thread follows them only if the reader has not
- *   scrolled away. Scrolling up stops it until they return.
+ * - While a grade is being read the page stays exactly where it is: the card
+ *   has its full size from the first frame.
  * - A written answer starts under its question. Once it grows past the box, the page follows its end in one even
  *   motion. Scrolling up at any time stops that; the arrow, or reaching the end again, starts it.
  * - A long answer is read from its beginning: once its first part begins, the page stays where the reader is and the
  *   arrow leads to the end.
  * - If the newest turn, or the end of an answer being read, is out of sight below, `away` is true.
  */
-export function useThreadScroll({ active, lastId, openId, lastStage, writing, long }: {
+export function useThreadScroll({ active, lastId, openId, writing, long }: {
   /** True while an answer is being written into the newest turn. */
   writing: boolean;
   /** The answer being written has parts. It is written faster than anyone reads. */
@@ -37,7 +37,6 @@ export function useThreadScroll({ active, lastId, openId, lastStage, writing, lo
   active: boolean;
   lastId: number | null;
   openId: number | null;
-  lastStage: string | null;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const lastTurn = useRef<HTMLLIElement>(null);
@@ -52,7 +51,6 @@ export function useThreadScroll({ active, lastId, openId, lastStage, writing, lo
   const isWriting = useRef(writing);
   const seenId = useRef<number | null>(lastId);
   const seenOpen = useRef(openId);
-  const seenStage = useRef(lastStage);
   const [away, setAway] = useState(false);
 
   const turnTop = useCallback(() => {
@@ -186,13 +184,6 @@ export function useThreadScroll({ active, lastId, openId, lastStage, writing, lo
     turn.focus({ preventScroll: true });
   }, [goTo, lastId, openId, turnTop]);
 
-  // The steps fold away as the grade arrives. Return to the top of the turn so the letter is in view.
-  useIsoLayoutEffect(() => {
-    const finished = seenStage.current === "grading" && lastStage === "graded";
-    seenStage.current = lastStage;
-    if (finished && following.current) goTo(turnTop(), false);
-  }, [goTo, lastStage, turnTop]);
-
   useEffect(() => {
     if (!active) return;
     const box = scroller.current;
@@ -200,9 +191,6 @@ export function useThreadScroll({ active, lastId, openId, lastStage, writing, lo
     if (!box || !content) return;
     const observer = new ResizeObserver(() => {
       box.style.setProperty("--ask-turn", `${box.clientHeight - TOP_GAP}px`);
-      if (seenStage.current === "grading" && following.current) {
-        goTo(Math.max(turnTop(), box.scrollHeight - box.clientHeight), true);
-      }
       if (following.current && isWriting.current && Date.now() < settling.current && endBelow() < 0) goTo(turnTop(), true);
       else if (sticking.current && endBelow() > 0) follow();
       measureAway();

@@ -129,21 +129,19 @@ function ProjectView({ turn, reply, open, context, actions }: { turn: Turn; repl
             <strong className="font-semibold">{t.trial.title} </strong>{t.trial.body}
           </p>
         )}
-        {reply.showSteps && (
-          <GradingPanel
-            className="mb-5"
-            payload={payload}
-            onComplete={(done) => actions.onGradingDone(turn.id, done)}
-            onPlayingChange={actions.onPlayingChange}
-            onAnimationCompleted={(id) => trackEvent("animation_completed", { project_id: id })}
-            onAnimationSkipped={(id) => trackEvent("animation_skipped", { project_id: id })}
-          />
-        )}
-        {stage === "graded" && (
-          <div className={reply.showSteps ? "ask-in ask-landed" : undefined}>
             <GradeView
               className="bg-transparent!"
               payload={payload}
+              arriving={stage === "grading"}
+              moment={reply.showSteps && (
+                <GradingPanel
+                  payload={payload}
+                  onComplete={(done) => actions.onGradingDone(turn.id, done)}
+                  onPlayingChange={actions.onPlayingChange}
+                  onAnimationCompleted={(id) => trackEvent("animation_completed", { project_id: id })}
+                  onAnimationSkipped={(id) => trackEvent("animation_skipped", { project_id: id })}
+                />
+              )}
               actions={
                 <div className="space-y-3">
                 {actions.tools(refFrom(payload))}
@@ -160,10 +158,8 @@ function ProjectView({ turn, reply, open, context, actions }: { turn: Turn; repl
               onNotify={notified}
               onCheckExpanded={(checkId) => trackEvent("check_expanded", { project_id: projectId, tag: checkId })}
             />
-            <RecordExtras payload={payload} />
+            {stage === "graded" && <RecordExtras payload={payload} />}
             <p className="mt-5 break-all font-mono text-[11px] leading-5 text-crux-text-muted">{t.card.methodVersion({ version: payload.methodology.version, hash: payload.methodology.hash })}</p>
-          </div>
-        )}
       </>
     );
   }

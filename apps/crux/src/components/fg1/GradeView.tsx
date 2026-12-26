@@ -15,6 +15,7 @@ import {
 } from "./format";
 import { CheckList } from "./CheckList";
 import NotGradedView from "./NotGradedView";
+import { StepsReview } from "./StepsReview";
 import { AskAbout } from "@/components/ask/AskAbout";
 import { gradedOn, recordsRead } from "@/lib/fg1/result";
 import { useWords } from "@/lib/ask/words";
@@ -33,6 +34,10 @@ export interface GradeViewProps {
   actions?: ReactNode;
   /** Shown between the result and its facts, such as where to start. */
   afterSummary?: ReactNode;
+  /** The grading moment. It plays in the place of the result, and the card is its full size from the first frame. */
+  moment?: ReactNode;
+  /** The moment is still playing: the result is laid out but not yet shown, read out or reachable. */
+  arriving?: boolean;
   className?: string;
 }
 
@@ -79,6 +84,8 @@ export function GradeView({
   disclaimerHref = "/disclaimer",
   actions,
   afterSummary,
+  moment,
+  arriving = false,
   className = "",
 }: GradeViewProps) {
   const t = useWords();
@@ -114,9 +121,12 @@ export function GradeView({
     return months < 0 ? t.card.monthsPast({ months: Math.abs(Math.round(months)) }) : t.card.dueNow;
   })();
 
+  const rest = { className: "grade-part", "data-hidden": arriving, inert: arriving };
+
   return (
     <article data-ask="" data-ask-project={project.project_id} className={`bg-crux-bg-primary text-crux-text-primary ${className}`}>
-      <header className="surface-panel overflow-hidden">
+      <header className="surface-panel relative isolate overflow-hidden">
+        {moment && <span aria-hidden className="grade-part absolute inset-0 -z-10 bg-crux-green-tint" data-hidden={!arriving} />}
         <div className="bg-crux-green-tint p-5 sm:p-7">
           <div className="flex flex-wrap items-center gap-3">
             <span className="crux-chip">{t.card.chip}</span>
@@ -127,11 +137,13 @@ export function GradeView({
             {[project.promoter_name, location].filter(Boolean).join(" · ") || t.card.noIdentity}
           </p>
 
+          {moment && <div className="relative z-10"><div className="absolute inset-x-0 top-6">{moment}</div></div>}
+          <div {...rest} className="grade-result">
           <div className="mt-6 flex flex-wrap items-end justify-between gap-5">
             <div className="group/ask">
               <div className="flex flex-wrap items-center gap-x-3">
               {payload.display_mode === "scorecard" ? (
-                <p className="text-2xl font-semibold tracking-tight text-crux-green-deep">
+                <p className="grade-part text-2xl font-semibold tracking-tight text-crux-green-deep">
                   {t.card.scorecard({ scored: scoredCount })}
                 </p>
               ) : (
@@ -139,21 +151,23 @@ export function GradeView({
                   {payload.grade_letter ?? t.card.gradeUnavailable}
                 </p>
               )}
-              <AskAbout label={payload.display_mode === "lettered" && payload.grade_letter ? t.card.askGrade({ letter: payload.grade_letter, project: project.name }) : t.card.askScorecard({ scored: scoredCount, project: project.name })} about={{ type: "item", name: "CRUX Grade" }} projectId={project.project_id} />
+              <AskAbout label={payload.display_mode === "lettered" && payload.grade_letter ? t.card.askGrade({ letter: payload.grade_letter, project: project.name }) : t.card.askScorecard({ scored: scoredCount, project: project.name })} about={{ type: "item", name: "CRUX Grade" }} projectId={project.project_id} className="grade-part" />
               </div>
-              <p className="t-eyebrow mt-3 text-crux-green-deep">
+              <p className="grade-part t-eyebrow mt-3 text-crux-green-deep">
                 {t.card.level[payload.overall.output_level]}
               </p>
             </div>
-            <FileCheck2 className="h-10 w-10 text-crux-green-dark" aria-hidden="true" />
+            <FileCheck2 className="grade-part h-10 w-10 text-crux-green-dark" aria-hidden="true" />
           </div>
-          <p className="mt-5 max-w-[62ch] text-base leading-7 text-crux-green-deep">{payload.overall.summary}</p>
-          <p className="mt-3 text-sm text-crux-green-deep">{confidenceLabel(payload.overall.confidence, t)}</p>
-          <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-crux-green-deep">
+          <p className="grade-part mt-5 max-w-[62ch] text-base leading-7 text-crux-green-deep">{payload.overall.summary}</p>
+          <p className="grade-part mt-3 text-sm text-crux-green-deep">{confidenceLabel(payload.overall.confidence, t)}</p>
+          <p className="grade-part mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-medium text-crux-green-deep">
             <span>{gradedOn(payload, t)}</span>
             <span>{recordsRead(payload, t)}</span>
           </p>
+          </div>
         </div>
+        <div {...rest}>
         <div className="grid grid-cols-2 gap-5 p-5 sm:p-7">
           <Pillar
             projectId={project.project_id}
@@ -168,9 +182,12 @@ export function GradeView({
             checksScored={payload.pillars.worth.checks_scored}
           />
         </div>
+        <StepsReview payload={payload} />
         {actions && <div className="border-t border-crux-border p-5 sm:p-7">{actions}</div>}
+        </div>
       </header>
 
+      <div {...rest}>
       {afterSummary}
 
       <section className="surface-card mt-5 p-5 sm:p-7" aria-labelledby="property-facts">
@@ -317,6 +334,7 @@ export function GradeView({
           </Link>
         </div>
       </footer>
+      </div>
     </article>
   );
 }
