@@ -370,6 +370,72 @@ describe("where to start", () => {
   });
 });
 
+describe("facts from the records, while the AI thinks", () => {
+  const FACTS = { items: [{ ...record("DEMO grade is B."), section: "answer", format: "text", early: true }, { ...record("DEMO date is far."), section: "answer", format: "text", early: true }] };
+  const facts = () => screen.getByTestId("record-facts");
+  const WAITING = "From the records, while I think it through";
+
+  it("stand in their own box with their sources, keep their place when the answer comes, and lose only the words about waiting", async () => {
+    open();
+    await say("DEMO question?");
+    const first = await line(0);
+    await first.send("status", { text: "DEMO weighing" });
+    await first.send("facts", FACTS);
+    expect(facts()).toHaveAccessibleName(WAITING);
+    expect(within(facts()).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(facts()).getAllByRole("button", { name: /^Source: DEMO register/ })).toHaveLength(2);
+    // Heard in the same live region as the answer, and the line that says it is at work goes on.
+    expect(facts().closest('[aria-live="polite"]')).not.toBeNull();
+    expect(screen.getByTestId("working-line")).toHaveTextContent("DEMO weighing");
+    const box = facts();
+    await first.send("statement", record("DEMO the answer."));
+    expect(facts()).toBe(box);
+    expect(facts()).toHaveAccessibleName("From the records");
+    expect(facts()).not.toHaveTextContent("DEMO the answer.");
+    expect(box.compareDocumentPosition(screen.getByText((_text, node) => node?.tagName === "P" && node.textContent?.includes("DEMO the answer.") === true)) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await first.send("done", DONE);
+    expect(facts()).toHaveAccessibleName("From the records");
+  });
+
+  it("come after a line the record has already answered with, and still wait for the AI", async () => {
+    open();
+    await say("DEMO question?");
+    const first = await line(0);
+    await first.send("statement", record("DEMO the date."));
+    await first.send("facts", FACTS);
+    expect(facts()).toHaveAccessibleName(WAITING);
+    expect(facts().compareDocumentPosition(screen.getByText(/DEMO the date\./)) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+  });
+
+  it("stay when it is stopped or cut off, and the page says that no answer came", async () => {
+    open();
+    await say("DEMO question?");
+    const first = await line(0);
+    await first.send("facts", FACTS);
+    await userEvent.click(screen.getByRole("button", { name: "Stop" }));
+    expect(screen.getByText("Stopped before an answer arrived.")).toBeInTheDocument();
+    expect(facts()).toHaveAccessibleName("From the records");
+    expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    const second = await line(1);
+    expect(screen.queryByTestId("record-facts")).toBeNull();
+    await second.send("facts", FACTS);
+    await second.end();
+    expect((await screen.findAllByText("The connection was cut before an answer arrived.")).length).toBeGreaterThan(0);
+    expect(facts()).toHaveAccessibleName("From the records");
+  });
+
+  it("an older server sends none, and nothing takes their place", async () => {
+    open();
+    await say("DEMO question?");
+    const first = await line(0);
+    await first.send("statement", record("DEMO the answer."));
+    await first.send("done", DONE);
+    expect(screen.queryByTestId("record-facts")).toBeNull();
+    expect(screen.queryByText(/From the records/)).toBeNull();
+  });
+});
+
 describe("check what they told you", () => {
   it("puts each claim beside the filing, in words, and ends with questions to take along", async () => {
     open();

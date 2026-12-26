@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { Fragment, useState, useSyncExternalStore } from "react";
 import { ArrowRight, Pencil, RotateCw } from "lucide-react";
 import { formatDate } from "@/components/fg1/format";
 import { packOffer } from "@/config/ask";
@@ -23,6 +23,7 @@ import { ClaimsView } from "./ClaimCheck";
 import { CopyButton, QUIET_ACTION } from "./CopyButton";
 import { useEffort } from "./EffortMenu";
 import { LimitPanel } from "./LimitPanel";
+import { RecordFacts } from "./RecordFacts";
 import type { AgentReply, Turn } from "./useAskThread";
 import { Waiting, StepsTaken, StillWorking, WorkingLine } from "./WorkingLine";
 
@@ -113,13 +114,14 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
   actions: AgentActions;
 }) {
   const t = useWords();
-  const { statements, claims, phase } = reply;
+  const { statements, facts, factsAt, claims, phase } = reply;
+  const everything = [...facts, ...statements];
   // An answer already finished when this mounts (coming back to the chat) is simply there.
   const [live] = useState(() => phase === "working");
   const working = phase === "working";
-  const all = uniqueSources(statements);
+  const all = uniqueSources(everything);
   // The answer may be in another language than the screen. It is marked, so it is read out and drawn rightly.
-  const said = answerWordsFor(statements, t);
+  const said = answerWordsFor(everything, t);
   const lang = said.lang === tagOf(t) ? undefined : said.lang;
 
   const [pace] = useState(newPace);
@@ -127,8 +129,8 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
   const thinking = reply.steps.length > 0;
   const settled = !working;
   const began = statements.length > 0 || claims.length > 0;
-  const projects = new Set(statements.flatMap(({ projectId }) => projectId ?? []));
-  const trial = statements.some(({ kind, projectId }) => kind === "record" && projectId !== null && isTrial(projectId));
+  const projects = new Set(everything.flatMap(({ projectId }) => projectId ?? []));
+  const trial = everything.some(({ kind, projectId }) => kind === "record" && projectId !== null && isTrial(projectId));
   const elsewhere = [...projects].filter((id) => id !== openProjectId && nameOf(id));
   const { failure } = reply;
   const limited = phase === "done" ? reply.limited : failure?.kind === "daily" ? "visitor" as const : null;
@@ -139,12 +141,18 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
 
   return (
     <div className="max-w-[68ch] text-[16px] leading-7 text-crux-text-primary">
-      {began ? <StepsTaken steps={reply.steps} sources={settled ? all : []} /> : working && (reply.steps.length > 0 ? <WorkingLine step={reply.steps.at(-1)} effort={reply.ask.effort} /> : <Waiting text={t.answer.asking} late />)}
+      {began || (settled && facts.length > 0) ? <StepsTaken steps={reply.steps} sources={settled ? all : []} /> : working && (reply.steps.length > 0 ? <div className="min-h-12"><WorkingLine step={reply.steps.at(-1)} effort={reply.ask.effort} /></div> : <Waiting text={t.answer.asking} late />)}
 
       {claims.length > 0 && <ClaimsView claims={claims} finished={!working} />}
 
       <div lang={lang} aria-live={live && latest ? "polite" : "off"} aria-relevant="additions" className={cn("space-y-3.5", claims.length > 0 && statements.length > 0 && "mt-6")}>
-        <AnswerLines statements={statements} all={all} focus={reply.ask.project?.id ?? null} nameOf={nameOf} pace={live && latest && thinking ? pace : null} />
+        {/* In the order they came, so nothing on the page moves: the record’s own answer, the facts, then what the AI writes. */}
+        {[statements.slice(0, factsAt), statements.slice(factsAt)].map((part, index) => (
+          <Fragment key={index}>
+            {index === 1 && facts.length > 0 && <RecordFacts facts={facts} all={all} title={working && statements.length === factsAt ? said.factsWaiting : said.facts} />}
+            <AnswerLines statements={part} all={all} focus={reply.ask.project?.id ?? null} nameOf={nameOf} pace={live && latest && thinking ? pace : null} />
+          </Fragment>
+        ))}
       </div>
 
       {working && began && <StillWorking effort={reply.ask.effort} thinking={thinking} step={reply.stepIsNews ? reply.steps.at(-1) ?? null : null} arrived={statements.length + claims.length} />}
@@ -174,7 +182,7 @@ export function AgentAnswer({ turn, reply, latest, payload, openProjectId, nameO
 
       {settled && (began || !limited) && (
         <div className="-ml-3 mt-3 flex flex-wrap items-center">
-          {began && <CopyButton text={answerText(reply, all, nameOf, t)} label={t.answer.copy} />}
+          {(began || facts.length > 0) && <CopyButton text={answerText(reply, all, nameOf, t)} label={t.answer.copy} />}
           {latest && !turn.old && failure?.kind !== "refused" && <button type="button" onClick={() => actions.onRetry(turn)} className={QUIET_ACTION}><RotateCw aria-hidden size={15} />{t.common.tryAgain}</button>}
           {latest && !turn.old && reply.ask.mode === "ask" && <button type="button" onClick={() => actions.onEdit(turn)} className={QUIET_ACTION}><Pencil aria-hidden size={15} />{t.answer.edit}</button>}
         </div>

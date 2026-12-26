@@ -47,7 +47,7 @@ const MARK = "relative ml-1.5 inline-flex min-h-5 touch-manipulation select-none
 const QUIET_MARK = "bg-crux-green-tint text-crux-green-deep hover:bg-crux-green-dark hover:text-white";
 
 /** Words, or a table, with small numbered marks that open their sources in place. */
-function Sourced({ sources, all, delay, inline, children }: { sources: AnswerSource[]; all: AnswerSource[]; delay: number | null; inline: boolean; children: ReactNode }) {
+export function Sourced({ sources, all, delay, inline, children }: { sources: AnswerSource[]; all: AnswerSource[]; delay: number | null; inline: boolean; children: ReactNode }) {
   const t = useWords();
   const [open, setOpen] = useState(false);
   const id = useId();

@@ -35,6 +35,14 @@ describe("the layout of an answer", () => {
   });
 });
 
+describe("facts shown before the answer", () => {
+  const early = (text: string) => said(text, { section: "answer", early: true });
+  const copy = (words: typeof en, facts: AgentStatement[]) => answerText({ claims: [], ask: { project: { id: "1" } }, factsAt: 1, facts, statements: [said("DEMO date.", { section: "answer" }), said("DEMO answer.", { section: "answer" })] }, [], () => null, words);
+  it("are copied under their own title, at their place", () => {
+    expect(copy(en, [early("DEMO grade."), early("DEMO risk.")])).toBe("DEMO date.\n\nFrom the records\n- DEMO grade.\n- DEMO risk.\n\nDEMO answer.\n\nCRUX Preview, not a valuation.");
+  });
+});
+
 describe("the bold words before a line", () => {
   const line = (section: "record" | "ask_builder" | "expert" | null, label: string, kind: "record" | "general" | "view" = "record") => ({ kind, section, format: "bullet" as const, projectId: null, sources: [], table: null, label });
   it("are given once under a heading, where the check changes", () => {

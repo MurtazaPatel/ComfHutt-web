@@ -10,6 +10,9 @@ import type { Words } from "./en";
 export type AnswerLanguage = "en" | "gu" | "hi";
 type Part = Exclude<Section, "answer">;
 export interface AnswerWords {
+  /** Over the facts from the records that are shown before the answer, and the same while the AI is still thinking. */
+  facts: string;
+  factsWaiting: string;
   sections: Record<Part, string>;
   viewNote: string;
   viewMark: string;
@@ -22,6 +25,8 @@ export interface AnswerWords {
 
 export const ANSWER_WORDS: Record<AnswerLanguage, AnswerWords> = {
   en: {
+    facts: "From the records",
+    factsWaiting: "From the records, while I think it through",
     general: "General information, not from CRUX records",
     sourceMissing: "(source not given)",
     /** The parts of a longer answer. The service only names the part. */
@@ -45,6 +50,8 @@ export const ANSWER_WORDS: Record<AnswerLanguage, AnswerWords> = {
     emptyCell: "Not given",
   },
   gu: {
+    facts: "રેકોર્ડમાંથી",
+    factsWaiting: "હું વિચારું ત્યાં સુધી, રેકોર્ડમાંથી",
     general: "સામાન્ય માહિતી, CRUXના રેકોર્ડમાંથી નહીં",
     sourceMissing: "(સ્ત્રોત આપેલો નથી)",
     sections: {
@@ -65,6 +72,8 @@ export const ANSWER_WORDS: Record<AnswerLanguage, AnswerWords> = {
     emptyCell: "આપેલું નથી",
   },
   hi: {
+    facts: "रिकॉर्ड से",
+    factsWaiting: "जब तक मैं सोचता हूँ, रिकॉर्ड से",
     general: "सामान्य जानकारी, CRUX के रिकॉर्ड से नहीं",
     sourceMissing: "(स्रोत नहीं दिया गया)",
     sections: {
