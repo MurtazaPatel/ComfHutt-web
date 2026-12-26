@@ -1,17 +1,16 @@
-/** The visitor's yes or no, in this browser only. No answer is no. */
+/** On unless the visitor switched it off, in this browser only. The founder decided on 26 December 2026 not to ask; the privacy page says it. */
 const KEY = "crux.behaviour.v1", CHANGED = "crux-behaviour";
-export type Choice = "yes" | "no" | null;
+export type Choice = "yes" | "no";
 
-/** A browser that says "do not track me" has answered already, and is not asked. */
+/** A browser that says "do not track me" has answered already. */
 const refuses = () => navigator.doNotTrack === "1" || (navigator as { globalPrivacyControl?: boolean }).globalPrivacyControl === true;
 
 export function readChoice(): Choice {
   if (refuses()) return "no";
-  try { const kept = localStorage.getItem(KEY); return kept === "yes" || kept === "no" ? kept : null; } catch { return "no"; }
+  try { return localStorage.getItem(KEY) === "no" ? "no" : "yes"; } catch { return "no"; }
 }
-/** null: ask again. */
 export function setChoice(choice: Choice): void {
-  try { if (choice) localStorage.setItem(KEY, choice); else localStorage.removeItem(KEY); } catch { /* Then it stays no. */ }
+  try { localStorage.setItem(KEY, choice); } catch { /* Then it is off anyway. */ }
   window.dispatchEvent(new Event(CHANGED));
 }
 export function watchChoice(changed: () => void): () => void {

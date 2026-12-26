@@ -1,6 +1,6 @@
 /**
  * What the outside behaviour tool (PostHog, EU) may ever be told. Everything not named here is left out. Off unless both settings are given,
- * and then nothing is loaded, stored or sent before a visitor says yes. The privacy page must say so first (docs/next/LEGAL_NEEDED.md).
+ * and never for a visitor who switched it off or whose browser asks not to be tracked. The privacy page says what it does.
  */
 export const BEHAVIOUR_KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY ?? "";
 export const BEHAVIOUR_ENABLED = process.env.NEXT_PUBLIC_CRUX_BEHAVIOUR === "1" && BEHAVIOUR_KEY !== "";

@@ -7,14 +7,14 @@ describe("the visitor's choice", () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => { browserSays("doNotTrack", null); browserSays("globalPrivacyControl", undefined); vi.restoreAllMocks(); });
 
-  it("is null with no answer or a strange one", () => {
-    expect(readChoice()).toBeNull();
+  it("is on with no answer or a strange one", () => {
+    expect(readChoice()).toBe("yes");
     localStorage.setItem("crux.behaviour.v1", "maybe");
-    expect(readChoice()).toBeNull();
+    expect(readChoice()).toBe("yes");
   });
 
-  it("keeps yes and no, and null asks again", () => {
-    for (const choice of ["yes", "no", null] as const) {
+  it("keeps yes and no", () => {
+    for (const choice of ["yes", "no"] as const) {
       setChoice(choice);
       expect(readChoice()).toBe(choice);
     }

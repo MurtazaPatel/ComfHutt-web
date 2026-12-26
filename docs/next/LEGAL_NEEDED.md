@@ -1,5 +1,7 @@
 # Wording needed in the privacy policy (proposal, not published)
 
+> **26 December 2026, the founder decided:** no question to the visitor. PostHog runs unless a person switches it off ("Turn off usage tracking" at the foot of the page) or the browser asks not to be tracked. The privacy page says so. Sections 1 and 2 below about asking first are history. **For the lawyer:** is notice with a way out enough under the DPDP Act, and for visitors in the EU and UK?
+
 The live privacy policy (`apps/crux/src/content/legal/privacy.ts` in the website) names chats, pasted messages, saved lists and AI providers.
 It does not name what the better chat adds. Nobody has changed the legal page. **Memory and the internet section stay off until the founder has approved words for them.**
 
