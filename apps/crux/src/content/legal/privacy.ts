@@ -238,7 +238,7 @@ export const privacyDoc: LegalDoc = {
       heading: "5. Where data is stored, and for how long",
       blocks: [
         para(
-          "We store personal data on servers located in India wherever the service supports it, and otherwise with reputable providers subject to contractual protections. Some processing may occur outside India; we will not transfer personal data to any territory restricted by the Central Government.",
+          "Your CRUX account, saved projects, chats and notes are stored on Microsoft Azure servers in India. A copy from before December 2026 stays with our earlier provider, Supabase, in Singapore, for up to 30 days and is then deleted. We store personal data on servers located in India wherever the service supports it, and otherwise with reputable providers subject to contractual protections. Some processing may occur outside India; we will not transfer personal data to any territory restricted by the Central Government.",
         ),
         para(
           "Public map and neighbourhood data is processed when a grade is computed, and only the resulting counts and measurements appear on a grade. Visitor searches run against our cached public project index; they are not sent as per-keystroke requests to a mapping provider.",
@@ -252,10 +252,10 @@ export const privacyDoc: LegalDoc = {
             "Grading history and reports: while your account is open. Purchased reports are retained for 3 years so you can retrieve what you paid for.",
           ),
           rich(
-            "Saved projects, checklists, notes and chats: until you delete them or close your account. When you delete your account, we delete them too. Deleting a chat also deletes any message you pasted into it.",
+            "Saved projects, checklists, notes and chats: until you delete them or close your account. When you delete your account, we delete them from our live service at once. Backup copies, which nobody uses for the service, are overwritten or deleted within 35 days. Deleting a chat also deletes any message you pasted into it.",
           ),
           rich(
-            "Your answers about you and CRUX's notes: until you delete them or your account. Switching memory off stops CRUX using them and adding to them; it does not delete them. If you withdraw the separate consent to improve CRUX, we stop using them for that; group reports already made stay as they are.",
+            "Your answers about you and CRUX's notes: until you delete them or your account. The same 35 days apply to backup copies. Switching memory off stops CRUX using them and adding to them; it does not delete them. If you withdraw the separate consent to improve CRUX, we stop using them for that; group reports already made stay as they are.",
           ),
           rich(
             "Numbers about questions: they cannot be traced to a person, so they are kept as service statistics.",
