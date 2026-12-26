@@ -78,3 +78,6 @@ No scoring code, weight, CI file or legal page is changed. One new package: `pos
 - What notes cost is not in the dashboard's money number. It is at most 10% of the day's amount.
 - With the chat on, a new account that opens the old `/dashboard` is sent to the chat.
 - CI does not check `apps/admin` yet.
+
+## PostHog, 26 December 2026
+On with `NEXT_PUBLIC_POSTHOG_KEY` and `NEXT_PUBLIC_CRUX_BEHAVIOUR=1` in the Vercel project `comfhutt-crux` (Production). Both are read when the site is built, so a change needs a new deployment. Way back: remove `NEXT_PUBLIC_CRUX_BEHAVIOUR` and redeploy, then take PostHog out of the privacy page.
