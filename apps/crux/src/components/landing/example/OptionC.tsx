@@ -24,13 +24,14 @@ export default function OptionC() {
           {[0, 1, 2, 3].map((lamp) => <span key={lamp} className={styles.lamp} />)}
         </div>
         <div className={styles.board}>
+          <div className={styles.small}>
+            <p>{EXAMPLE.name}</p>
+            <ExampleTag className="bg-crux-ink-text! text-crux-ink!" />
+          </div>
           <p className={styles.promise}>
             Possession <span className="whitespace-nowrap">December 2027<Star className={styles.star} /><span className="sr-only">*</span></span>
           </p>
-          <div className={styles.small}>
-            <p>{EXAMPLE.name}. 2 and 3 BHK homes.</p>
-            <ExampleTag className="bg-crux-ink-text! text-crux-ink!" />
-          </div>
+          <p className={styles.print}>*Conditions apply</p>
         </div>
         <div className={styles.under}>
           <Star className={styles.landed} />
@@ -43,7 +44,7 @@ export default function OptionC() {
         </div>
       </div>
       <div className={styles.ground}>
-        <ExampleFoot className="mx-auto max-w-[920px] px-4 py-2 sm:px-6" />
+        <ExampleFoot className="mx-auto max-w-[868px] px-4 py-2 sm:px-6" />
       </div>
     </div>
   );

@@ -1,15 +1,16 @@
 .street { position: relative; z-index: 10; width: 100%; }
-.hoarding { position: relative; width: min(920px, 100% - 32px); margin-inline: auto; padding-top: 26px; --steel: color-mix(in srgb, var(--color-crux-ink) 72%, #fff); }
-.lamps { position: absolute; inset: 0 8% auto; display: flex; justify-content: space-between; z-index: 2; }
+.hoarding { position: relative; width: min(820px, 100% - 32px); margin-inline: auto; padding-top: 26px; --steel: color-mix(in srgb, var(--color-crux-ink) 72%, #fff); }
+.lamps { position: absolute; inset: 0 22% auto 6%; display: flex; justify-content: space-between; z-index: 2; }
 /* A lamp on its arm, bent over the edge of the board. */
 .lamp { position: relative; width: 34px; height: 30px; border: solid var(--steel); border-width: 2px 0 0 2px; border-radius: 8px 0 0 0; }
 .lamp::before { content: ""; position: absolute; right: -9px; top: -3px; width: 18px; height: 8px; border-radius: 8px 8px 1px 1px; background: var(--color-crux-ink); }
-.lamp::after { content: ""; position: absolute; right: -60px; top: 6px; width: 120px; height: 150px; background: linear-gradient(to bottom, color-mix(in srgb, var(--color-crux-mint) 42%, transparent), transparent); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); }
-.board { position: relative; z-index: 1; padding: 30px 20px 20px; background: var(--color-crux-ink); border: 5px solid var(--color-crux-green-deep); border-radius: 3px; color: var(--color-crux-ink-text); box-shadow: var(--shadow-premium-lg); }
-.promise { position: relative; z-index: 3; font-size: clamp(33px, 10vw, 60px); font-weight: 700; line-height: 1.06; letter-spacing: -0.04em; }
+.lamp::after { content: ""; position: absolute; right: -60px; top: 6px; width: 120px; height: 150px; background: linear-gradient(to bottom, color-mix(in srgb, var(--color-crux-mint) 30%, transparent), transparent); clip-path: polygon(42% 0, 58% 0, 100% 100%, 0 100%); }
+.board { position: relative; z-index: 1; padding: 16px 20px 14px; background: var(--color-crux-ink); border: 5px solid var(--color-crux-green-deep); border-radius: 3px; color: var(--color-crux-ink-text); box-shadow: var(--shadow-premium-lg); }
+.promise { position: relative; z-index: 3; font-size: clamp(29px, 9.8vw, 46px); font-weight: 700; line-height: 1.06; letter-spacing: -0.04em; }
 .star, .landed { fill: none; stroke: var(--color-crux-green); stroke-width: 5; stroke-linecap: round; }
 .star { display: inline-block; width: 0.5em; height: 0.5em; margin-left: 0.08em; vertical-align: 0.42em; stroke: var(--color-crux-mint); }
-.small { position: relative; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; font-size: 14px; color: var(--color-crux-mint); }
+.small { position: relative; z-index: 3; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 15px; color: var(--color-crux-mint); }
+.print { position: relative; z-index: 3; margin-top: 10px; text-align: right; font-size: 12px; color: var(--color-crux-ink-text); }
 /* The legs carry the board, and what CRUX read stands between them, at eye level. */
 .under { position: relative; display: flex; gap: 14px; padding: 26px 34px 26px; }
 .under::before, .under::after { content: ""; position: absolute; top: 0; bottom: 0; width: 7px; background: var(--steel); }
@@ -19,24 +20,26 @@
 .ground { border-top: 2px solid var(--color-crux-ink); }
 
 @media (min-width: 700px) {
-  .board { padding: 34px 40px 22px; }
-  .promise { white-space: nowrap; font-size: min(6.6vw, 62px); }
+  .lamps { inset: 0 10% auto; }
+  .board { padding: 16px 36px 14px; }
+  .promise { white-space: nowrap; font-size: min(6.4vw, 52px); }
   .small { font-size: 16px; }
-  .under { padding: 30px 130px 30px; }
-  .under::before { left: 70px; width: 9px; }
-  .under::after { right: 70px; width: 9px; }
+  .under { padding: 28px 40px 28px 76px; }
+  .under::before { left: 40px; width: 9px; }
+  .under::after { right: 40px; width: 9px; }
   .landed { width: 34px; height: 34px; margin-top: -2px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .street[data-phase="armed"] :is(.lamp::after, .landed, .truth) { opacity: 0; }
-  .street[data-phase="play"] .lamp::after { animation: on 0.5s 0.3s steps(3, end) backwards; }
-  .street[data-phase="play"] .lamp:nth-child(2)::after { animation-delay: 0.5s; }
-  .street[data-phase="play"] .lamp:nth-child(3)::after { animation-delay: 0.65s; }
-  .street[data-phase="play"] .lamp:nth-child(4)::after { animation-delay: 0.85s; }
-  .street[data-phase="play"] .star { animation: turn 0.9s 1.3s var(--ease-crux) backwards; }
-  .street[data-phase="play"] .landed { animation: fall 0.8s 1.9s cubic-bezier(0.5, 0, 0.3, 1) backwards; }
-  .street[data-phase="play"] .truth { animation: say 0.6s 2.5s var(--ease-crux) backwards; }
+  .street[data-phase="armed"] .lamp::after,
+  .street[data-phase="armed"] :is(.landed, .truth) { opacity: 0; }
+  .street[data-phase="play"] .lamp::after { animation: on 0.4s 0.1s steps(3, end) backwards; }
+  .street[data-phase="play"] .lamp:nth-child(2)::after { animation-delay: 0.22s; }
+  .street[data-phase="play"] .lamp:nth-child(3)::after { animation-delay: 0.32s; }
+  .street[data-phase="play"] .lamp:nth-child(4)::after { animation-delay: 0.48s; }
+  .street[data-phase="play"] .star { animation: turn 0.8s 0.8s var(--ease-crux) backwards; }
+  .street[data-phase="play"] .landed { animation: fall 0.7s 1.1s cubic-bezier(0.5, 0, 0.3, 1) backwards; }
+  .street[data-phase="play"] .truth { animation: say 0.6s 1.6s var(--ease-crux) backwards; }
 }
 @keyframes on { from { opacity: 0; } }
 @keyframes turn { 0% { transform: none; } 50% { transform: scale(1.7) rotate(90deg); } 100% { transform: rotate(180deg); } }

@@ -21,27 +21,26 @@ export default function OptionB() {
       <div ref={ref} data-phase={phase} className={styles.desk}>
         <div className={styles.words}>
           <ExampleTag className="mb-3" />
-          <h2 id="which-flat" className="t-h3 text-crux-ink">Which flat did they offer you?</h2>
+          <h2 id="which-flat" className="t-h3 text-crux-ink">Which flat did they offer you? Tap it.</h2>
           <div aria-live="polite" className={styles.answer}>
             <p className="text-[17px] font-semibold leading-6 text-crux-ink">
               {waiting ? `${flat} has to wait.` : `${flat} does not have to wait.`}
             </p>
             <p className="mt-1 text-[15px] leading-6 text-crux-text-secondary">
               {waiting
-                ? "The approved plan allows it only after another plot gets its completion permission."
+                ? "By the approved plan it may be built only after another plot gets its completion permission."
                 : `The wait in the approved plan is for ${EXAMPLE.waitingFlats} other flats, all in Block B.`}
             </p>
             <p className="mt-2 text-[15px] font-medium leading-6 text-crux-green-deep">
               {waiting ? "Ask: “May I see that permission?”" : "Ask: “What work is left on my floor?”"}
             </p>
           </div>
-          <p className="mt-2 text-[13px] leading-5 text-crux-text-secondary">Source: GujRERA filings, as of April 2024</p>
         </div>
 
         <div role="radiogroup" aria-labelledby="which-flat" className={styles.sheet}>
           {EXAMPLE.blocks.map((name) => (
             <div key={name} className={styles.block}>
-              <p className={styles.name}>Block {name}</p>
+              <span aria-hidden className={styles.tank} />
               {FLOORS.map((floor, row) => (
                 <div key={floor} className={styles.floor} style={{ "--row": row } as CSSProperties}>
                   {UNITS.map((unit) => {
@@ -56,11 +55,15 @@ export default function OptionB() {
                   })}
                 </div>
               ))}
+              <p className={styles.name}>
+                <b>Block {name}</b> {name === "B" && <span>striped flats wait</span>}
+              </p>
             </div>
           ))}
         </div>
+        <p className={styles.source}>Source: GujRERA filings, as of April 2024</p>
       </div>
-      <ExampleFoot className="mt-4" />
+      <ExampleFoot className="mt-1 sm:mt-3" />
     </div>
   );
 }

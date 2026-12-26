@@ -1,43 +1,41 @@
-.scene { position: relative; width: min(1040px, 100% - 32px); margin-inline: auto; --storey: 17px; --high: calc(var(--storey) * 8); --wide: 4.1%; }
-.years { position: relative; height: calc(var(--high) + 34px); margin-top: 20px; border-bottom: 2px solid var(--color-crux-ink); }
-.built, .ahead, .flag { position: absolute; bottom: 0; left: calc(var(--month) / 60 * (100% - var(--wide))); width: var(--wide); height: calc(var(--done) * var(--high)); }
-/* Slabs and windows, floor by floor from the ground, so a taller one is the same building with more of it there. */
-.built {
-  background:
-    linear-gradient(var(--color-crux-ink), var(--color-crux-ink)) bottom left / 100% 0 no-repeat,
-    repeating-linear-gradient(to top, transparent 0 calc(var(--storey) - 2px), var(--color-crux-green-deep) calc(var(--storey) - 2px) var(--storey)),
-    linear-gradient(90deg, transparent 18%, var(--color-crux-green-tint) 18% 42%, transparent 42% 58%, var(--color-crux-green-tint) 58% 82%, transparent 82%),
-    var(--color-crux-green);
-  transform-origin: bottom;
-}
-.built[data-last] { background-color: var(--color-crux-green); }
-.ahead { border: 1.5px dashed var(--color-crux-green-mid); border-bottom: 0; }
-.flag { left: auto; right: 0; width: 2px; background: var(--color-crux-ink); }
-.flag::after { content: ""; position: absolute; top: 0; right: 2px; width: 22px; height: 16px; background: var(--color-crux-ink); clip-path: polygon(0 50%, 100% 0, 100% 100%); }
-.spare { position: absolute; bottom: 42%; right: 10px; left: calc(40 / 60 * (100% - var(--wide)) + var(--wide) + 8px); border-top: 1px solid var(--color-crux-green-mid); text-align: center; font-size: 13px; line-height: 18px; color: var(--color-crux-green-deep); }
-.spare b { display: block; padding-top: 4px; font-weight: 600; }
-.dates { position: relative; height: 46px; font-size: 12px; line-height: 17px; color: var(--color-crux-text-secondary); }
-.dates p { position: absolute; top: 7px; left: calc((var(--month) / 60) * (100% - var(--wide)) + var(--wide) / 2); transform: translateX(-50%); text-align: center; white-space: nowrap; }
-.dates p:first-child { left: 0; transform: none; text-align: left; }
-.dates p:last-child { left: auto; right: 0; transform: none; text-align: right; }
-.dates b { color: var(--color-crux-ink); font-weight: 600; }
-.more { margin-top: 14px; }
+.scene { position: relative; width: min(1040px, 100% - 32px); margin-inline: auto; --high: 138px; --wide: 8.4%; }
+.years { position: relative; height: calc(var(--high) + 14px); margin-top: 14px; border-bottom: 2px solid var(--color-crux-ink); }
+/* A true scale: every month is equally wide, so the empty stretch before the flag is the spare time. */
+.place { position: absolute; bottom: 0; left: calc((var(--month) - 3) / 57 * (100% - var(--wide))); width: var(--wide); height: var(--high); }
+.block { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wall { fill: color-mix(in srgb, var(--color-crux-mint) 40%, #fff); }
+.planned { fill: none; stroke: var(--color-crux-green-mid); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.planned path { vector-effect: non-scaling-stroke; }
+.crane { position: absolute; bottom: 0; left: -35%; height: 108%; fill: none; stroke: var(--color-crux-text-muted); stroke-width: 1.6; overflow: visible; }
+.flag { position: absolute; bottom: 0; right: 0; width: 2px; height: var(--high); background: var(--color-crux-ink); }
+.flag::after { content: ""; position: absolute; top: 0; right: 2px; width: 24px; height: 17px; background: var(--color-crux-ink); clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+.spare { position: absolute; bottom: 0; right: 2px; left: calc(37 / 57 * (100% - var(--wide)) + var(--wide)); height: 9px; background: repeating-linear-gradient(90deg, var(--color-crux-green) 0 calc(5% - 2px), transparent calc(5% - 2px) 5%); }
+.dates { position: relative; height: 48px; font-size: 12px; line-height: 17px; color: var(--color-crux-text-secondary); }
+.dates li { position: absolute; top: 6px; left: calc((var(--month) - 3) / 57 * (100% - var(--wide)) + var(--wide) / 2); transform: translateX(-50%); text-align: center; white-space: nowrap; }
+.dates :is(b, span) { display: block; }
+.dates b { font-weight: 600; color: var(--color-crux-ink); }
+.dates .end { left: auto; right: 0; transform: none; text-align: right; }
+.dates li:first-child span { transform: translateX(calc(50% - 15px)); }
+.dates .gap { top: auto; bottom: calc(100% + 18px); left: calc((48.5 / 57) * (100% - var(--wide)) + var(--wide) / 2); color: var(--color-crux-green-deep); }
+.more { margin-top: 12px; }
 
-@media (min-width: 700px) {
-  .scene { --storey: 27px; --wide: 3.9%; }
-  .words { position: absolute; top: 0; left: 0; width: 370px; z-index: 1; }
+@media (min-width: 560px) { .crane { left: 10%; } }
+@media (max-width: 350px) { .dates { font-size: 11px; letter-spacing: -0.03em; } }
+@media (min-width: 900px) {
+  .scene { --high: 212px; --wide: 7.7%; }
+  .words { position: absolute; top: 0; left: 0; width: 330px; z-index: 1; }
   .years { margin-top: 0; }
-  .dates { font-size: 13px; }
-  .spare { font-size: 15px; }
+  .dates { height: 52px; font-size: 14px; line-height: 19px; }
+  .dates li:first-child span { transform: none; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .scene[data-phase="armed"] .built { transform: scaleY(0); }
-  .scene[data-phase="armed"] :is(.ahead, .spare) { opacity: 0; }
-  .scene[data-phase="play"] .built { animation: grow 0.6s calc(0.3s + var(--turn) * 0.16s) var(--ease-crux) backwards; }
-  .scene[data-phase="play"] .ahead { animation: show 0.4s calc(0.6s + var(--turn) * 0.18s) ease-out backwards; }
-  .scene[data-phase="play"] .spare { animation: reach 0.8s 3.2s var(--ease-crux) backwards; }
+  .scene[data-phase="armed"] .place[data-built] { clip-path: inset(100% 0 0 0); }
+  .scene[data-phase="armed"] :is(.spare, .gap) { opacity: 0; }
+  .scene[data-phase="play"] .place[data-built] { animation: grow 0.9s calc(0.2s + var(--turn) * 0.38s) var(--ease-crux) backwards; }
+  .scene[data-phase="play"] .spare { animation: count 1.1s 2.5s steps(20, end) backwards; }
+  .scene[data-phase="play"] .gap { animation: show 0.4s 3.5s ease-out backwards; }
 }
-@keyframes grow { from { transform: scaleY(0); } }
+@keyframes grow { from { clip-path: inset(100% -40% 0 -40%); } to { clip-path: inset(-10% -40% 0 -40%); } }
+@keyframes count { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes show { from { opacity: 0; } }
-@keyframes reach { from { opacity: 0; clip-path: inset(0 100% 0 0); } }
