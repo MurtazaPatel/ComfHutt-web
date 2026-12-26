@@ -15,7 +15,6 @@ export function UsageLink({ className, role, onOpen }: { className?: string; rol
   if (!open) return null;
   return (
     // A plain address, for a new tab. A click stays in the chat.
-    // eslint-disable-next-line @next/next/no-html-link-for-pages
     <a href={`${CHAT_HOME}/usage`} role={role} onClick={(event) => { if (!plainClick(event)) return; event.preventDefault(); onOpen?.(); open(); }} className={cn("text-[13px] font-medium leading-5 text-crux-green-dark underline-offset-4 hover:underline", className)}>
       {t.usage.title}
     </a>

@@ -67,6 +67,11 @@ describe("Your questions", () => {
     said = { today: today(7), high: high(null) }; page(); await connect();
     expect(heading(2)).toHaveLength(1); expect(screen.getByText(en.usage.monthAway)).toBeInTheDocument();
   });
+  it("asks again by itself while the month is unknown, and not once it is known", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true }); said = { today: today(7), high: high(null) }; page(); await connect(); const before = asked.length;
+    said = { today: today(7), high: high(6) }; await act(() => vi.advanceTimersByTimeAsync(8_100)); expect(asked).toHaveLength(before + 1); expect(heading(2)[1]).toMatch(/^6 High/);
+    await act(() => vi.advanceTimersByTimeAsync(30_000)); expect(asked).toHaveLength(before + 1);
+  });
 
   it("asks guests to sign in for High when they have none, and tells an account where it counts", async () => {
     said = { today: today(7), high: high(0, 0, true) }; page(); await connect();

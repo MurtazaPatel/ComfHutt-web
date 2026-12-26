@@ -21,6 +21,7 @@ function Left({ count, children, more }: { count: number; children: ReactNode; m
   );
 }
 
+const AGAIN_MS = 8_000;
 /** How many questions are left today and this month, for everybody. Nothing here is counted by the page: it repeats what the service says. */
 export function UsageView({ viewer, signInHref, onSignIn }: { viewer: Viewer; signInHref: string; onSignIn: () => void }) {
   const t = useWords();
@@ -29,6 +30,13 @@ export function UsageView({ viewer, signInHref, onSignIn }: { viewer: Viewer; si
   const high = useSyncExternalStore(allowance.subscribe, highMonth.get, highMonth.server);
   const { efforts } = useSyncExternalStore(live.subscribe, live.get, live.server);
   useEffect(() => { void usage.refresh(1_000); }, []);
+
+  // The server leaves a database that failed alone for five seconds. After a little more, the page asks again by itself.
+  useEffect(() => {
+    if (high?.left !== null) return;
+    const timer = setTimeout(() => void usage.refresh(0), AGAIN_MS);
+    return () => clearTimeout(timer);
+  }, [high]);
 
   const known = state === "ready" && today;
   const returns = today && t.limit.returns({ clock: resetClock(today.resetsAt), date: formatDate(today.resetsAt, t) });

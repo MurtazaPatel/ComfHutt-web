@@ -83,7 +83,7 @@ async function guest(width, height, lang) {
   said("the menu leads to the page: none left this month", (await u.numbers())[1] === 0); await u.shot("page-4-none-left-this-month");
   await dev("high?away=1"); await page.reload(); await ready(page);
   said("the database away: this copy of the server still knows that none is left", (await u.numbers())[1] === 0);
-  await dev("high?away=0");
+  await dev("high?away=0"); await page.waitForTimeout(5_500); // The server leaves a failed database alone for five seconds.
   await page.route("**/ask/usage", (r) => (r.request().method() === "POST" ? r.abort() : r.continue())); await page.reload(); await page.getByText(t.away).waitFor();
   said("the server away: said plainly, with a way to try again and no number", (await page.locator("main").textContent()).match(/\d/) === null); await u.shot("page-5-server-away");
   await page.unroute("**/ask/usage"); await page.locator("main button").filter({ visible: true }).last().click(); await ready(page); said("trying again brings the numbers back", (await u.numbers())[1] === 0);
@@ -113,7 +113,7 @@ async function others() {
   await dev("high?away=1"); const c = await open(390, 844, "en", `member-${Math.floor(Math.random() * 1e12)}`); await c.page.goto(`${SITE}/ask/usage`); await ready(c.page);
   c.said("the database away, somebody it has not seen: today's number stands, the month is said to be unknown", (await c.page.getByText(c.t.monthAway).count()) === 1 && JSON.stringify(await c.numbers()) === "[10,null]"); await c.shot("page-6-month-away");
   await c.page.goto(`${SITE}/p/901`); await c.choose(c.t.high); await c.ask(fresh()); c.said("and High still answers", (await c.page.getByText(c.t.gone).count()) === 0 && c.sent[0].effort === "high");
-  await dev("high?away=0"); await new Promise((r) => setTimeout(r, 6_000)); await c.page.goto(`${SITE}/ask/usage`); await ready(c.page);
+  await c.page.goto(`${SITE}/ask/usage`); await ready(c.page); await dev("high?away=0"); await c.page.locator("h2").filter({ hasText: /9 High/ }).waitFor(); c.said("back again: the page finds out by itself", true);
   c.said("back again: that answer is counted", JSON.stringify(await c.numbers()) === "[8,9]", JSON.stringify(await c.numbers())); await c.context.close();
   await months(10, 0); const a = await open(390, 844, "en"); await a.page.goto(`${SITE}/ask/usage`); await ready(a.page);
   a.said("guests at 0: High asks them to sign in, no number", (await a.page.getByText("High is for people who are signed in").count()) === 1 && (await a.numbers())[1] === null); await a.shot("page-8-guests-sign-in"); await a.context.close();

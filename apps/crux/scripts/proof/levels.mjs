@@ -22,14 +22,14 @@ async function run(size, width, height, lang) {
   const page = await context.newPage();
   page.setDefaultTimeout(8_000);
   const reads = [], asked = [], ends = [];
-  page.on("request", (r) => { if (r.url().endsWith("/crux/live")) reads.push(Date.now()); if (/\/ask\?v=2$/.test(r.url()) && r.method() === "POST") asked.push(r.postDataJSON()); });
+  page.on("request", (r) => { if (r.url().endsWith("/crux/live")) reads.push(Date.now()); if (/\/ask\?v=2/.test(r.url()) && r.method() === "POST") asked.push(r.postDataJSON()); });
   // The page lets go of the stream after the closing event, so it is read on its way to the page.
   await page.exposeFunction("answerEnded", (raw) => { ends.push(JSON.parse(raw)); });
   await page.addInitScript(() => {
     const real = window.fetch;
     window.fetch = async (...a) => {
       const r = await real(...a);
-      if (!String(a[0]).endsWith("/ask?v=2") || !r.ok) return r;
+      if (!String(a[0]).includes("/ask?v=2") || !r.ok) return r;
       const words = new TextDecoder();
       let all = "", told = false;
       return new Response(r.body.pipeThrough(new TransformStream({ transform(part, on) {
