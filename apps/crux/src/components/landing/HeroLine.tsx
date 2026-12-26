@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import localFont from "next/font/local";
 
 /** Inter bold, only the letters C R U X (1 KB), so the home always fits inside its U. */
@@ -11,7 +14,7 @@ const LIT = [[true, false], [true, true], [false, true], [true, false], [true, t
 function Home() {
   let lamp = 0;
   const light = (x: number, y: number, width: number, height: number) => (
-    <rect x={x} y={y} width={width} height={height} className="hero-lamp fill-(--home-lamp)" style={{ animationDelay: `${250 + lamp++ * 70}ms` }} />
+    <rect x={x} y={y} width={width} height={height} className="hero-lamp fill-(--home-lamp)" style={{ "--lamp": lamp++ } as CSSProperties} />
   );
   return (
     <svg viewBox="0 0 100 100" aria-hidden focusable="false">
@@ -48,11 +51,36 @@ function Home() {
 
 /**
  * The approved brand line with a home standing inside the name (founder's choice, 26 Dec 2026).
- * The letters are there from the first paint and stay the LCP element; only the home rises, once.
+ * The letters are there from the first paint and stay the LCP element; only the home moves.
+ *
+ * On a wide screen it rises once at load. On a phone that moment is over while the page still loads, so there it
+ * waits for the page, and plays again whenever the line comes back into view. The styles hold the waiting time for
+ * a page whose scripts never arrive.
  */
 export default function HeroLine() {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const [show, setShow] = useState<"first" | "away" | "play">("first");
+
+  useEffect(() => {
+    const line = ref.current;
+    if (!line) return;
+    let watch: IntersectionObserver | undefined;
+    let stopped = false;
+    const begin = () => {
+      // So late that the styles have begun by themselves: once is enough.
+      if (stopped || Number(line.querySelector(".hero-home")?.getAnimations?.()[0]?.currentTime ?? 0) > 3500) return;
+      watch = new IntersectionObserver(([entry]) => setShow(entry.isIntersecting ? "play" : "away"));
+      watch.observe(line);
+    };
+    void (document.fonts?.ready ?? Promise.resolve()).then(begin);
+    return () => {
+      stopped = true;
+      watch?.disconnect();
+    };
+  }, []);
+
   return (
-    <h1 className={`hero-line ${cruxName.variable}`} aria-label="The CRUX of any property, in minutes">
+    <h1 ref={ref} data-show={show} className={`hero-line ${cruxName.variable}`} aria-label="The CRUX of any property, in minutes">
       <span className="hero-line-the">The</span>{" "}
       <span className="hero-line-name" translate="no">
         CR<span className="hero-line-u">U<Home /></span>X
