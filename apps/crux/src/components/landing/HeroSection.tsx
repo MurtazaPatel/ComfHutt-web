@@ -5,6 +5,7 @@ import { motion, MotionConfig, useInView, type Variants } from "framer-motion";
 import Link from "next/link";
 import { useAccountSignature } from "@/hooks/useAccountSignature";
 import HeroBox from "@/components/landing/HeroBox";
+import { ExampleReport } from "@/components/landing/example";
 import { CHAT_HOME } from "@/config/ask";
 import { CGM21_CHECKS } from "@/content/cgm21";
 import { withReturn } from "@/lib/auth/return-path";
@@ -143,7 +144,7 @@ export default function HeroSection() {
         </div>
 
         {/* Illustration of the grade surface */}
-        <div className="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6">
+        {!ExampleReport && <div className="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6">
           <motion.div
             className="relative rounded-t-[20px] border border-b-0 border-crux-border shadow-[var(--shadow-premium-lg)] overflow-hidden bg-white"
             variants={mockupVariants}
@@ -240,8 +241,9 @@ export default function HeroSection() {
               }}
             />
           </motion.div>
-        </div>
+        </div>}
       </section>
+      {ExampleReport && <ExampleReport />}
     </MotionConfig>
   );
 }
