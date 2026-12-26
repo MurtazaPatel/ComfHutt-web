@@ -11,6 +11,7 @@ import { withReturn } from "@/lib/auth/return-path";
 import ScrollProgress from "@/components/motion/ScrollProgress";
 import HeroLight from "@/components/landing/HeroLight";
 import HeroLine from "@/components/landing/HeroLine";
+import { HeroExample } from "@/components/landing/example";
 
 /**
  * An illustration of the grade surface, labelled as one.
@@ -142,7 +143,8 @@ export default function HeroSection() {
           </div>
         </div>
 
-        {/* Illustration of the grade surface */}
+        {/* Illustration of the grade surface, or the option chosen for this build (components/landing/example). */}
+        {HeroExample ? <HeroExample /> : (
         <div className="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6">
           <motion.div
             className="relative rounded-t-[20px] border border-b-0 border-crux-border shadow-[var(--shadow-premium-lg)] overflow-hidden bg-white"
@@ -241,6 +243,7 @@ export default function HeroSection() {
             />
           </motion.div>
         </div>
+        )}
       </section>
     </MotionConfig>
   );

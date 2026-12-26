@@ -1,0 +1,45 @@
+.desk { display: grid; gap: 16px; }
+.answer { margin-top: 10px; min-height: 142px; }
+.sheet { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.name { padding-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--color-crux-ink); }
+.block { min-width: 0; }
+.block + .block { padding-left: 0; }
+.floor { display: grid; grid-template-columns: repeat(4, 1fr); }
+.flat { position: relative; display: block; padding: 2px; cursor: pointer; touch-action: manipulation; }
+.door {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--color-crux-green-tint);
+  color: var(--color-crux-green-deep);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: -0.03em;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.flat[data-waits] .door {
+  border: 1px dashed var(--color-crux-warning);
+  background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--color-crux-warning) 9%, #fff) 0 4px, #fff 4px 8px);
+  color: var(--color-crux-warning);
+}
+.flat input:checked + .door { background: var(--color-crux-ink); border: 1px solid var(--color-crux-ink); color: var(--color-crux-ink-text); }
+.flat input:focus-visible + .door { outline: 2px solid var(--color-crux-green-mid); outline-offset: 2px; }
+@media (hover: hover) { .flat:hover .door { border-color: var(--color-crux-ink); } }
+
+@media (min-width: 860px) {
+  .desk { grid-template-columns: 330px minmax(0, 1fr); gap: 56px; }
+  .sheet { gap: 28px; }
+  .door { height: 32px; font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .desk[data-phase="armed"] .answer { opacity: 0; }
+  .desk[data-phase="armed"] .flat[data-waits] .door { border-color: transparent; background: var(--color-crux-green-tint); color: var(--color-crux-green-deep); }
+  .desk[data-phase="play"] .flat[data-waits] .door { animation: turn 0.45s calc(0.4s + var(--row) * 0.16s) ease-out backwards; }
+  .desk[data-phase="play"] .answer { animation: say 0.5s 1.7s var(--ease-crux) backwards; }
+}
+@keyframes turn { from { border-color: transparent; background: var(--color-crux-green-tint); color: var(--color-crux-green-deep); transform: scaleY(0.2); } }
+@keyframes say { from { opacity: 0; transform: translateY(6px); } }

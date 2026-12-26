@@ -1,0 +1,43 @@
+.scene { position: relative; width: min(1040px, 100% - 32px); margin-inline: auto; --storey: 17px; --high: calc(var(--storey) * 8); --wide: 4.1%; }
+.years { position: relative; height: calc(var(--high) + 34px); margin-top: 20px; border-bottom: 2px solid var(--color-crux-ink); }
+.built, .ahead, .flag { position: absolute; bottom: 0; left: calc(var(--month) / 60 * (100% - var(--wide))); width: var(--wide); height: calc(var(--done) * var(--high)); }
+/* Slabs and windows, floor by floor from the ground, so a taller one is the same building with more of it there. */
+.built {
+  background:
+    linear-gradient(var(--color-crux-ink), var(--color-crux-ink)) bottom left / 100% 0 no-repeat,
+    repeating-linear-gradient(to top, transparent 0 calc(var(--storey) - 2px), var(--color-crux-green-deep) calc(var(--storey) - 2px) var(--storey)),
+    linear-gradient(90deg, transparent 18%, var(--color-crux-green-tint) 18% 42%, transparent 42% 58%, var(--color-crux-green-tint) 58% 82%, transparent 82%),
+    var(--color-crux-green);
+  transform-origin: bottom;
+}
+.built[data-last] { background-color: var(--color-crux-green); }
+.ahead { border: 1.5px dashed var(--color-crux-green-mid); border-bottom: 0; }
+.flag { left: auto; right: 0; width: 2px; background: var(--color-crux-ink); }
+.flag::after { content: ""; position: absolute; top: 0; right: 2px; width: 22px; height: 16px; background: var(--color-crux-ink); clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+.spare { position: absolute; bottom: 42%; right: 10px; left: calc(40 / 60 * (100% - var(--wide)) + var(--wide) + 8px); border-top: 1px solid var(--color-crux-green-mid); text-align: center; font-size: 13px; line-height: 18px; color: var(--color-crux-green-deep); }
+.spare b { display: block; padding-top: 4px; font-weight: 600; }
+.dates { position: relative; height: 46px; font-size: 12px; line-height: 17px; color: var(--color-crux-text-secondary); }
+.dates p { position: absolute; top: 7px; left: calc((var(--month) / 60) * (100% - var(--wide)) + var(--wide) / 2); transform: translateX(-50%); text-align: center; white-space: nowrap; }
+.dates p:first-child { left: 0; transform: none; text-align: left; }
+.dates p:last-child { left: auto; right: 0; transform: none; text-align: right; }
+.dates b { color: var(--color-crux-ink); font-weight: 600; }
+.more { margin-top: 14px; }
+
+@media (min-width: 700px) {
+  .scene { --storey: 27px; --wide: 3.9%; }
+  .words { position: absolute; top: 0; left: 0; width: 370px; z-index: 1; }
+  .years { margin-top: 0; }
+  .dates { font-size: 13px; }
+  .spare { font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene[data-phase="armed"] .built { transform: scaleY(0); }
+  .scene[data-phase="armed"] :is(.ahead, .spare) { opacity: 0; }
+  .scene[data-phase="play"] .built { animation: grow 0.6s calc(0.3s + var(--turn) * 0.16s) var(--ease-crux) backwards; }
+  .scene[data-phase="play"] .ahead { animation: show 0.4s calc(0.6s + var(--turn) * 0.18s) ease-out backwards; }
+  .scene[data-phase="play"] .spare { animation: reach 0.8s 3.2s var(--ease-crux) backwards; }
+}
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes show { from { opacity: 0; } }
+@keyframes reach { from { opacity: 0; clip-path: inset(0 100% 0 0); } }
