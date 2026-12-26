@@ -50,7 +50,7 @@ export const en = {
     source: "Source",
     sources: "Sources",
     method: "How CRUX grades",
-    preview: "CRUX Preview, not a valuation.",
+    preview: "From CRUX. Not a valuation.",
     noAdvice: "CRUX doesn’t tell you whether to buy. That decision is yours.",
     /** `items` in one line, as in "price, builder, area". */
     list: (items: string[]) => items.join(", "),
@@ -145,7 +145,7 @@ export const en = {
     stopEditing: "Stop changing it",
     send: "Send",
     stop: "Stop",
-    notSaved: "Preview, not a valuation. This chat isn’t saved.",
+    limits: "CRUX is AI and can make mistakes. Not a valuation.",
     /** For words selected on a page. */
     selected: "the selected words",
     selectedHint: "Press Tab to ask CRUX about the selected words.",
@@ -307,7 +307,7 @@ export const en = {
     returns: ({ clock, date }: { clock: string | null; date: string }) => (clock ? `Free questions return at ${clock} on ${date}, India time.` : "Free questions return at midnight, India time."),
     pack: ({ questions, price }: { questions: string; price: string }) => `If you need more before then: ${questions} questions for ${price}. One payment. It never renews by itself.`,
     buy: ({ questions }: { questions: string }) => `Buy ${questions} questions`,
-    sample: "Sample price, invented for this preview.",
+    sample: "Sample price, invented.",
   },
 
   // ---------------------------------------------------------------- Finding a project
@@ -461,7 +461,7 @@ export const en = {
     signOut: "Sign out",
     signingOut: "Signing out…",
     signOutFailed: "Could not sign out. Try again",
-    signInWhy: "Sign in to save projects, compare them, keep a checklist and find your chats again. Grades stay free without it.",
+    signInWhy: "Sign in to save projects, compare them, keep a checklist and find your chats again. Grades stay free without it, but chats are not saved.",
     about: "About CRUX",
     links: {
       home: "CRUX home page",
@@ -546,7 +546,7 @@ export const en = {
     compareChosen: ({ count, max }: { count: number; max: number }) => `${count} of ${max} chosen.`,
     compareCaption: ({ projects }: { projects: string }) => `The seven checks for ${projects}`,
     compareCheck: "Check",
-    compareSource: "Source: GujRERA public records and the other sources named in each grade. Open a project to read them. Preview, not a valuation.",
+    compareSource: "Source: GujRERA public records and the other sources named in each grade. Open a project to read them. Not a valuation.",
     /** One cell of the table, put beside a question. */
     compareCell: ({ row, project, value }: { row: string; project: string; value: string }) => `${row} for ${project}: ${value}`,
     rows: {
@@ -588,8 +588,8 @@ export const en = {
     X: "Neighbourhood", P: "Price", Z: "Land potential",
   },
   card: {
-    chip: "CRUX Preview",
-    notValuation: "Preview, not a valuation",
+    chip: "CRUX grade",
+    notValuation: "Not a valuation",
     noIdentity: "Project identity in the public record",
     scorecard: ({ scored }: { scored: number }) => `Scorecard, ${scored} of 7 checks`,
     gradeUnavailable: "Grade unavailable",
@@ -689,12 +689,12 @@ export const en = {
     skip: "Skip animation",
   },
   share: {
-    label: "Share this CRUX Preview",
+    label: "Share this result",
     /** Sent with the link. */
-    text: "CRUX Preview — stored public records, not a valuation.",
-    textFor: ({ project }: { project: string }) => `See the CRUX Preview for ${project}`,
+    text: "From stored public records. Not a valuation.",
+    textFor: ({ project }: { project: string }) => `See what CRUX found for ${project}`,
     thisProject: "this project",
-    title: "CRUX Preview",
+    title: "CRUX",
     whatsapp: "WhatsApp",
     share: "Share",
     copy: "Copy link",
@@ -716,10 +716,10 @@ export const en = {
   feedback: {
     open: "Feedback",
     private: "Private feedback",
-    title: "How was this CRUX Preview?",
+    title: "How was CRUX?",
     thanks: "Thank you",
     close: "Close feedback",
-    saved: "Your feedback is saved. It helps the founders review this preview.",
+    saved: "Your feedback is saved. It helps us improve CRUX.",
     done: "Done",
     choose: "Choose one reaction",
     useful: "Useful",
@@ -836,8 +836,6 @@ export const en = {
     notSaved: "This answer could not be saved in your chats.",
     full: "This answer is not in your chats, because there is no room for another chat. Delete one you no longer need.",
     long: "This answer is not in your chats, because this chat is full.",
-    box: "Preview, not a valuation. Answers are kept in your chats.",
-    boxUnknown: "Preview, not a valuation.",
     /** Beside the box for a message from a builder or broker. */
     pasted: "Saved in your chats. CRUX may learn from messages like this, with names and numbers removed.",
     pastedUnknown: "Leave out names and phone numbers.",

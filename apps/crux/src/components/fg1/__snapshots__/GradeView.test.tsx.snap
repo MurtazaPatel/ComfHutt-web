@@ -19,12 +19,12 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
           <span
             class="crux-chip"
           >
-            CRUX Preview
+            CRUX grade
           </span>
           <span
             class="text-xs font-medium text-crux-green-deep"
           >
-            Preview, not a valuation
+            Not a valuation
           </span>
         </div>
         <h1
@@ -958,7 +958,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
       <p
         class="mt-2 text-sm text-crux-text-secondary"
       >
-        CRUX Preview, not a valuation.
+        From CRUX. Not a valuation.
       </p>
       <div
         class="mt-3 flex flex-wrap gap-x-5 gap-y-2"
@@ -1000,12 +1000,12 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
           <span
             class="crux-chip"
           >
-            CRUX Preview
+            CRUX grade
           </span>
           <span
             class="text-xs font-medium text-crux-green-deep"
           >
-            Preview, not a valuation
+            Not a valuation
           </span>
         </div>
         <h1
@@ -1947,7 +1947,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
       <p
         class="mt-2 text-sm text-crux-text-secondary"
       >
-        CRUX Preview, not a valuation.
+        From CRUX. Not a valuation.
       </p>
       <div
         class="mt-3 flex flex-wrap gap-x-5 gap-y-2"

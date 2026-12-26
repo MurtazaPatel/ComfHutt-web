@@ -42,8 +42,8 @@ describe("ShareButtons", () => {
     const button = await screen.findByRole("button", { name: "Share" });
     await user.click(button);
     expect(share).toHaveBeenCalledWith({
-      title: "CRUX Preview",
-      text: "See the CRUX Preview for this project",
+      title: "CRUX",
+      text: "See what CRUX found for this project",
       url: "https://crux.example/p/10038",
     });
     expect(onShare).toHaveBeenCalledWith("native", "10038");

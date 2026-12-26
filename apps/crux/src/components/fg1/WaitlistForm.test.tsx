@@ -67,7 +67,7 @@ describe("WaitlistForm", () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     render(<PreviewPaused onSubmitWaitlist={onSubmit} />);
 
-    expect(screen.getByRole("heading", { name: "Preview paused" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "CRUX is paused" })).toBeInTheDocument();
     await user.type(screen.getByLabelText("Your city"), "Pune");
     await user.type(screen.getByLabelText("Email address"), "person@example.com");
     await user.click(screen.getByRole("checkbox"));

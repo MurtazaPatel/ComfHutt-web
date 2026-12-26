@@ -771,7 +771,6 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
               quote={quote}
               onRemoveQuote={() => { setQuote(null); input.current?.focus(); }}
               onCancelEdit={editing !== null ? cancelEdit : undefined}
-              saving={saving}
             />
           )}
 

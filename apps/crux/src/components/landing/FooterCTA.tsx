@@ -24,7 +24,7 @@ export default function FooterCTA({ methodologyVersion, methodologyHash }: Foote
               CRUX
             </Link>
             <p className="mt-2 max-w-[34ch] text-[14px] leading-relaxed text-crux-text-secondary">
-              The crux of any property in minutes. {ASK_CHAT_ENABLED ? "CRUX Preview covers Ahmedabad today." : "CRUX Preview: Ahmedabad, with more cities every week."}
+              The crux of any property in minutes. {ASK_CHAT_ENABLED ? "CRUX covers Ahmedabad today." : "CRUX covers Ahmedabad today, with more cities every week."}
             </p>
             <p className="mt-4 text-[13px] text-crux-text-muted">© 2026 ComfHutt Technologies Pvt. Ltd.</p>
           </div>
@@ -64,7 +64,7 @@ export default function FooterCTA({ methodologyVersion, methodologyHash }: Foote
           <h2 id="clear-limits" className="text-[15px] font-semibold text-crux-text-primary">Clear Limits</h2>
           <div className="mt-4 grid gap-5 text-[13px] leading-relaxed text-crux-text-secondary md:grid-cols-2">
             <p>
-              <strong className="text-crux-text-primary">Preview, not a valuation.</strong> A CRUX grade is our opinion from the records we could read on the date shown. It is not investment advice, a legal opinion, a title search, a site inspection or a promise that a project is safe to buy.
+              <strong className="text-crux-text-primary">Not a valuation.</strong> A CRUX grade is our opinion from the records we could read on the date shown. It is not investment advice, a legal opinion, a title search, a site inspection or a promise that a project is safe to buy.
             </p>
             <p>
               Records can be missing, old or wrong. We say “not assessed” or “coming soon” instead of guessing. Check the source documents and use your own lawyer, chartered accountant and technical adviser before making a decision.

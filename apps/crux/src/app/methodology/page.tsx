@@ -49,7 +49,7 @@ export default function MethodologyPage() {
             <div className="mt-10 grid gap-px overflow-hidden rounded-[var(--radius-panel)] border border-crux-border bg-crux-border md:grid-cols-3">
               {MODES.map((mode) => <article key={mode.name} className="bg-white p-6 md:p-7"><h3 className="t-h3">{mode.name}</h3><p className="mt-3 text-[14px] leading-relaxed text-crux-text-secondary">{mode.body}</p></article>)}
             </div>
-            <p className="mt-5 max-w-[75ch] text-[13px] leading-relaxed text-crux-text-muted">Scorecard is a time-limited Preview display controlled by the published launch rule. Its removal never changes a stored score; affected projects become Not graded yet.</p>
+            <p className="mt-5 max-w-[75ch] text-[13px] leading-relaxed text-crux-text-muted">Scorecard is a time-limited CRUX display controlled by the published launch rule. Its removal never changes a stored score; affected projects become Not graded yet.</p>
           </div>
         </section>
 
@@ -105,7 +105,7 @@ export default function MethodologyPage() {
         <section aria-labelledby="limits" className="crux-frame bg-crux-bg-primary py-14 md:py-20">
           <div className="crux-container max-w-4xl">
             <h2 id="limits" className="t-h2">Clear Limits</h2>
-            <p className="mt-5 text-[15px] leading-relaxed text-crux-text-secondary"><strong className="text-crux-text-primary">Preview, not a valuation.</strong> A grade is CRUX’s opinion from the records available on the date shown. It is not investment advice, a legal opinion, a title search, an audit, a site inspection or a prediction of outcomes.</p>
+            <p className="mt-5 text-[15px] leading-relaxed text-crux-text-secondary"><strong className="text-crux-text-primary">Not a valuation.</strong> A grade is CRUX’s opinion from the records available on the date shown. It is not investment advice, a legal opinion, a title search, an audit, a site inspection or a prediction of outcomes.</p>
             <p className="mt-4 text-[15px] leading-relaxed text-crux-text-secondary">The bands have not been calibrated as a forecast of what will happen to a project. Read the linked records and use your own lawyer, chartered accountant and technical adviser before making a decision.</p>
             <div className="mt-6 flex flex-wrap gap-x-6"><PageLink href="/disclaimer">Read the full disclaimer</PageLink><PageLink href="/dispute">Dispute a grade</PageLink></div>
           </div>

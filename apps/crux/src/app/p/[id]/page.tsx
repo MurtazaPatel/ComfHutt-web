@@ -22,21 +22,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const payload = stored && trial ? markTrial(stored, en) : stored;
   const name = payload?.project.name || `Project ${id}`;
   const letter = !trial && result.kind === "graded" && payload?.display_mode === "lettered" && payload.grade_letter ? ` · Grade ${payload.grade_letter}` : "";
-  const description = payload?.overall.summary || "CRUX Preview from stored public records. Preview, not a valuation.";
+  const description = payload?.overall.summary || "From stored public records. Not a valuation.";
   return {
-    title: `${name}${letter} — CRUX Preview`,
+    title: `${name}${letter}`, // The layout adds "— CRUX".
     description,
     alternates: { canonical: `/p/${id}` },
     robots: { index: result.kind === "graded" && !trial, follow: true },
     openGraph: {
       type: "website",
       url: `/p/${id}`,
-      title: `${name}${letter} — CRUX Preview`,
+      title: `${name}${letter} — CRUX`,
       description,
-      siteName: "CRUX Preview by ComfHutt",
+      siteName: "CRUX by ComfHutt",
       locale: "en_IN",
     },
-    twitter: { card: "summary_large_image", title: `${name}${letter} — CRUX Preview`, description },
+    twitter: { card: "summary_large_image", title: `${name}${letter} — CRUX`, description },
   };
 }
 

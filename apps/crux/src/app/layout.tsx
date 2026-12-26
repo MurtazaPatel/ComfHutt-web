@@ -42,7 +42,7 @@ const SITE_URL = "https://crux.comfhutt.com";
 // specific coverage statement.
 const SITE_TITLE = "The CRUX of any property, in minutes";
 const SITE_DESCRIPTION =
-  "CRUX Preview: free letter grades or Scorecards for RERA-registered projects in Ahmedabad, from stored public filings with named sources. No sign-in.";
+  "CRUX: free letter grades or Scorecards for RERA-registered projects in Ahmedabad, from stored public filings with named sources. No sign-in.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: SITE_URL,
-    siteName: "CRUX Preview by ComfHutt",
+    siteName: "CRUX by ComfHutt",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     locale: "en_IN",

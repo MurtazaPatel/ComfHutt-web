@@ -7,7 +7,7 @@ import { gradedOn, recordsRead, scoredCount } from "@/lib/fg1/result";
 
 export const runtime = "edge";
 export const revalidate = 3600;
-export const alt = "CRUX Preview grade from stored public records";
+export const alt = "CRUX grade from stored public records";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -29,7 +29,7 @@ export default async function ProjectOpengraphImage({ params }: { params: Promis
   const { id } = await params;
   const result = await fetchPublicGrade(id);
   const payload = "payload" in result ? result.payload : null;
-  const name = payload?.project.name || "Project Preview";
+  const name = payload?.project.name || "Project";
   const place = [payload?.project.area, payload?.project.district].filter(Boolean).join(", ") || "Ahmedabad";
   const scored = payload ? scoredCount(payload) : 0;
   // A picture travels without the page around it, so a trial letter is left out of it.
@@ -46,7 +46,7 @@ export default async function ProjectOpengraphImage({ params }: { params: Promis
     <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#FAFAFA", padding: "54px 64px" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div style={{ display: "flex", fontSize: 38, fontWeight: 800, color: INK, letterSpacing: "-2px" }}>CRUX</div>
-        <div style={{ display: "flex", padding: "9px 16px", borderRadius: 999, background: FOREST, color: "#ECFDF5", fontSize: 19, fontWeight: 700 }}>CRUX PREVIEW</div>
+        <div style={{ display: "flex", padding: "9px 16px", borderRadius: 999, background: FOREST, color: "#ECFDF5", fontSize: 19, fontWeight: 700 }}>by ComfHutt</div>
       </div>
 
       <div style={{ display: "flex", flex: 1, alignItems: "center", gap: 48 }}>
@@ -71,14 +71,14 @@ export default async function ProjectOpengraphImage({ params }: { params: Promis
             </div>
           ) : (
             <div style={{ display: "flex", width: 170, textAlign: "center", fontSize: 28, lineHeight: 1.3, fontWeight: 650, color: MUTED }}>
-              {trial ? "Test data" : result.kind === "not_graded" ? "Not graded yet" : "View project Preview"}
+              {trial ? "Test data" : result.kind === "not_graded" ? "Not graded yet" : "View project"}
             </div>
           )}
         </div>
       </div>
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", borderTop: `1px solid ${BORDER}`, paddingTop: 20, fontSize: 19, color: MUTED }}>
-        <div style={{ display: "flex" }}>Preview, not a valuation · Sources on the grade page</div>
+        <div style={{ display: "flex" }}>Not a valuation · Sources on the grade page</div>
         <div style={{ display: "flex", color: FOREST }}>crux.comfhutt.com/p/{id}</div>
       </div>
     </div>,

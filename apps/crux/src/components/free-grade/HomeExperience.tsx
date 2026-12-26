@@ -243,7 +243,7 @@ export default function HomeExperience() {
           <div className="crux-plot" />
         </div>
         <div className="crux-container relative text-center">
-          <span className="crux-chip bg-white shadow-[var(--shadow-premium-sm)]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-crux-green-mid" />CRUX Preview · Ahmedabad</span>
+          <span className="crux-chip bg-white shadow-[var(--shadow-premium-sm)]"><span aria-hidden className="h-1.5 w-1.5 rounded-full bg-crux-green-mid" />CRUX · Ahmedabad</span>
           <h1 className="anim-rise mx-auto mt-7 max-w-[16ch] text-balance font-extrabold text-crux-text-primary" style={{ fontSize: "clamp(36px, 8vw, 88px)", lineHeight: 0.96, letterSpacing: "-0.045em" }}>
             The <span className="text-crux-green-dark" style={{ letterSpacing: "-0.06em" }}>CRUX</span> of any property, <span className="t-voice font-normal tracking-normal text-crux-green-dark">in minutes.</span>
           </h1>
@@ -314,7 +314,7 @@ export default function HomeExperience() {
               ))}
             </div>
           )}
-          <p className="text-center text-[13px] text-crux-text-secondary">CRUX Preview: Ahmedabad. More cities every week.</p>
+          <p className="text-center text-[13px] text-crux-text-secondary">CRUX covers Ahmedabad today. More cities every week.</p>
           {source === "booth" && <p role="status" className="flex items-center gap-2 text-[13px] text-crux-warning"><WifiOff size={15} aria-hidden />Offline mode: showing the bundled booth copy.</p>}
           {source === "fixture" && <p role="status" className="text-[13px] text-crux-text-muted">Development fixture data.</p>}
           {indexError && phase !== "loading" && <p role="status" className="text-center text-[13px] text-crux-text-secondary">The project service is unavailable right now. Try again shortly; no grade has been guessed.</p>}
@@ -330,7 +330,7 @@ export default function HomeExperience() {
 
         {phase === "loading" && (
           <div className="surface-panel mx-auto mt-8 max-w-3xl animate-pulse p-7 motion-reduce:animate-none" aria-busy="true">
-            <p className="t-eyebrow text-crux-green-dark">CRUX Preview</p>
+            <p className="t-eyebrow text-crux-green-dark">CRUX</p>
             <p className="t-h3 mt-3">Finding the stored checks for {selectedName}…</p>
           </div>
         )}
@@ -355,7 +355,7 @@ export default function HomeExperience() {
               <div className="mt-6">
                 <GradeView
                   payload={payload}
-                  actions={<ShareButtons projectId={payload.project.project_id} projectName={payload.project.name} shareText="CRUX Preview — stored public records, not a valuation." onShare={(_channel, projectId) => trackEvent("share", { project_id: projectId })} />}
+                  actions={<ShareButtons projectId={payload.project.project_id} projectName={payload.project.name} shareText="From stored public records. Not a valuation." onShare={(_channel, projectId) => trackEvent("share", { project_id: projectId })} />}
                   onSubmitNotify={submitNotify}
                   onNotify={(projectId) => trackEvent("notify_signup", { project_id: projectId })}
                   onCheckExpanded={(checkId) => trackEvent("check_expanded", { project_id: payload.project.project_id, tag: checkId })}

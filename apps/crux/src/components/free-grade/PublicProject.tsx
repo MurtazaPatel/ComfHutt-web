@@ -58,7 +58,7 @@ export default function PublicProject({ projectId, initialResult }: { projectId:
   const share = <ShareButtons
     projectId={projectId}
     projectName={result.kind === "graded" || result.kind === "not_graded" ? result.payload?.project.name : undefined}
-    shareText="CRUX Preview — a grade from stored public records. Preview, not a valuation."
+    shareText="From stored public records. Not a valuation."
     onShare={(_channel, id) => trackEvent("share", { project_id: id })}
   />;
 
@@ -68,7 +68,7 @@ export default function PublicProject({ projectId, initialResult }: { projectId:
       {loading ? (
         <main className="crux-container flex min-h-[55vh] items-center justify-center py-12" aria-busy="true">
           <div className="surface-card w-full max-w-xl p-7 text-center">
-            <p className="t-eyebrow text-crux-green-dark">CRUX Preview</p>
+            <p className="t-eyebrow text-crux-green-dark">CRUX</p>
             <p className="t-h3 mt-4">Looking for the stored grade…</p>
             <p className="mt-3 text-[14px] text-crux-text-secondary">If the live service is unreachable, we’ll try the bundled booth copy.</p>
           </div>
@@ -89,7 +89,7 @@ export default function PublicProject({ projectId, initialResult }: { projectId:
         ) : (
           <main className="crux-container flex-1 py-10">
             <section className="surface-card mx-auto max-w-xl p-7">
-              <span className="crux-chip">CRUX Preview</span>
+              <span className="crux-chip">CRUX</span>
               <h1 className="t-h3 mt-5">Not in our records yet</h1>
               <p className="mt-3 text-[15px] leading-relaxed text-crux-text-secondary">{result.reason} Leave your email if you want a notification when this project is available.</p>
               <NotifyForm className="mt-6" projectId={projectId} onSubmit={submitNotify} onNotify={notify} />
@@ -99,7 +99,7 @@ export default function PublicProject({ projectId, initialResult }: { projectId:
       ) : result.kind === "suppressed" ? (
         <main className="crux-container flex-1 py-12">
           <section className="surface-card mx-auto max-w-xl p-7 text-center">
-            <span className="crux-chip">CRUX Preview</span>
+            <span className="crux-chip">CRUX</span>
             <h1 className="t-h3 mt-5">Temporarily unavailable</h1>
             <p className="mt-3 text-[15px] leading-relaxed text-crux-text-secondary">{result.reason}</p>
             <Link href="/#search" className="btn-crux mt-7 min-h-12 px-6">Find another project</Link>
@@ -108,7 +108,7 @@ export default function PublicProject({ projectId, initialResult }: { projectId:
       ) : (
         <main className="crux-container flex-1 py-12">
           <section className="surface-card mx-auto max-w-xl p-7 text-center">
-            <span className="crux-chip">CRUX Preview</span>
+            <span className="crux-chip">CRUX</span>
             <h1 className="t-h3 mt-5">This grade couldn’t load</h1>
             <p className="mt-3 text-[15px] leading-relaxed text-crux-text-secondary">The live service and booth copy are both unavailable right now. Nothing has been graded or guessed.</p>
             <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
