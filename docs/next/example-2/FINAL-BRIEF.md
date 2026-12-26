@@ -5,6 +5,21 @@ content, a little more, to explain what we are solving in very, very simple and 
 together." Earlier, still in force: minimal but powerful, the exact pain point, whole with the hero or whole below it, never cut.
 `BRIEF.md` holds the other rules; its word limits are replaced by the ones here.
 
+## THE GOAL, above every other rule here
+The founder, 26 Dec 2026: "The goal is to make homebuyers understand the pain point we are solving very quickly and easily."
+
+The pain: **families pay first and find the problem later. CRUX shows the problem before they pay.**
+
+- **Three seconds:** someone who reads ONLY the big words of P3 must be able to say that sentence back. If they cannot, change
+  the big words or add one short plain line at the top (starting idea: "Find the problem before you pay, not after."). Keep the
+  two halves, before and after the token.
+- **Ten seconds:** with the small words they also know how: CRUX reads the public records for you, in simple words.
+- **R3 then answers "what do I get?"** at a glance: one grade, seven things checked, one question to ask the builder.
+- More words must make it FASTER to understand. Any line that does not is taken out, even if it is in the starting words below.
+- Test it cold and write the result in FINAL.md: look at each picture as (1) a parent with little English, (2) someone
+  scrolling a phone with one thumb, (3) someone who has never heard of CRUX. What do they think it is after three seconds? Redo
+  it until all three get the pain right.
+
 ## What changes
 A LITTLE more content. It must still look as calm as P3 and R3 do now: the big words stay big, the new words are few and quiet.
 Up to about 75 words in P3, and up to about 110 visible at first sight in R3.
