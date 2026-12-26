@@ -10,7 +10,9 @@ import { useWords } from "@/lib/ask/words";
 import { cn } from "@/lib/utils";
 
 /** After this long on one step, the line says that this is no fault. A deeper answer may take longer before it does. */
-const QUIET_MS: Record<Effort, number> = { instant: 8000, medium: 14_000, high: 10_000 };
+const QUIET_MS: Record<Effort, number> = { instant: 8000, medium: 14_000, high: 5_000 };
+/** High is told to take up to two minutes. Past that, the line says so. */
+const LONG_MS = 120_000;
 const ROW = "flex min-h-11 items-center gap-2.5 text-[15px] leading-6";
 const Mark = ({ working }: { working: boolean }) => (
   <span aria-hidden className={cn("flex h-5 w-5 shrink-0 items-center justify-center text-crux-green-dark", working && "ask-mark")}><ComfHuttMark className="h-4 w-4" /></span>
@@ -28,11 +30,19 @@ export function WorkingLine({ step, effort = "instant" }: { step: string | undef
     const timer = setTimeout(() => setQuietFor(text), QUIET_MS[effort]);
     return () => clearTimeout(timer);
   }, [text, effort]);
+  const [longFor, setLongFor] = useState<string | null>(null);
+  useEffect(() => {
+    if (effort !== "high") return;
+    const timer = setTimeout(() => setLongFor(text), LONG_MS);
+    return () => clearTimeout(timer);
+  }, [text, effort]);
   const late = quietFor === text;
+  const long = longFor === text;
+  const say = !late ? text : effort !== "high" ? t.answer.takingLonger({ step: text }) : long ? t.answer.longerStill({ step: text }) : t.answer.fullAnswer({ step: text });
   return (
     <div aria-hidden className={ROW} data-testid="working-line">
       <Mark working />
-      <span key={late ? `${text} late` : text} className="ask-in min-w-0 break-words"><span className="ask-sweep">{late ? (effort === "high" ? t.answer.fullAnswer : t.answer.takingLonger)({ step: text }) : text}</span></span>
+      <span key={say} className="ask-in min-w-0 break-words"><span className="ask-sweep">{say}</span></span>
     </div>
   );
 }

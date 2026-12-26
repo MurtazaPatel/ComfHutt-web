@@ -16,7 +16,7 @@ import { live } from "@/lib/live/live";
 import { cn } from "@/lib/utils";
 import { CHIP } from "./chat-parts";
 import { Composer } from "./Composer";
-import { EffortMenu } from "./EffortMenu";
+import { EffortMenu, HighGone } from "./EffortMenu";
 import { FocusMenu } from "./FocusMenu";
 import type { useAskThread } from "./useAskThread";
 import type { useChats } from "./useChats";
@@ -140,6 +140,7 @@ export function ChatDock({
         />
       </div>
       {resting && <p role="status" className="mt-2 text-center text-[13px] leading-5 text-crux-text-secondary">{t.effort.chatResting}</p>}
+      {typedQuestions && !resting && <HighGone />}
       {chatting && <p className="mt-2 text-center text-[12px] leading-4 text-crux-text-secondary [@media(max-height:500px)]:hidden">{saving === "yes" && typedQuestions ? t.chats.box : saving === "unknown" ? t.chats.boxUnknown : t.box.notSaved}</p>}
     </div>
   );

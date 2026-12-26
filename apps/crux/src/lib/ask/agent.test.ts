@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/lib/ask/words/en";
-import { askAgent, eventReader, readEvent, type AgentEvent } from "./agent";
+import { askAgent, eventReader, LONGEST_MS, readHigh, readEvent, type AgentEvent } from "./agent";
 
 const ASK = { message: "DEMO question", projectId: "1", thread: "sealed-token", lang: "en" as const };
 const line = (name: string, data: unknown) => `event: ${name}\ndata: ${JSON.stringify(data)}\n\n`;
@@ -59,7 +59,22 @@ describe("asking the answering service", () => {
       { type: "status", text: "Reading the land check" },
       { type: "statement", statement: { kind: "record", label: null, text: "ગુજરાત ₹4,423", projectId: "1", ...PLAIN, sources: [{ name: "DEMO register", dated: "4 Nov 2026", url: "https://example.com/a" }] } },
     ]);
-    expect(done).toEqual({ outcome: "answered", thread: "next-token", projectId: "1", notice: null, visitor: "sealed.pass", allowance: { left: 2, perDay: 10, uses: { instant: 1, medium: 1, high: 2 }, resetsAt: "2126-12-24T18:30:00.000Z" }, limited: null, level: null, kept: null, unread: false });
+    expect(done).toEqual({ outcome: "answered", thread: "next-token", projectId: "1", notice: null, visitor: "sealed.pass", allowance: { left: 2, perDay: 10, uses: { instant: 1, medium: 1, high: 2 }, resetsAt: "2126-12-24T18:30:00.000Z" }, visitorUntil: null, high: null, limited: null, level: null, kept: null, unread: false });
+  });
+
+  it("reads the pass that comes before a High answer, and the month in the closing event", () => {
+    const until = "2126-12-31T18:30:00.000Z", month = { left: 3, per_month: 10, resets_at: until, sign_in: false };
+    expect(readEvent("pass", JSON.stringify({ visitor: "m1.x", until }), en)).toEqual({ type: "pass", pass: "m1.x", until });
+    for (const bad of [{ visitor: "m1.x" }, { visitor: "a b", until }, { visitor: "x".repeat(201), until }]) expect(readEvent("pass", JSON.stringify(bad), en)).toBeNull();
+    expect(readHigh(month)).toEqual({ left: 3, perMonth: 10, resetsAt: until, signIn: false });
+    expect(readHigh({ ...month, left: null })?.left).toBeNull();
+    // Half a count says nothing.
+    for (const bad of [null, {}, { ...month, left: undefined }, { ...month, left: -1 }, { ...month, per_month: "10" }, { ...month, resets_at: "soon" }]) expect(readHigh(bad)).toBeNull();
+  });
+
+  it("waits longer than the service takes for its longest answer, and less than the 240 s of the front", () => {
+    expect(LONGEST_MS).toBeGreaterThan(225_000);
+    expect(LONGEST_MS).toBeLessThan(240_000);
   });
 
   it("reads facts from the records, each marked, and leaves out one it cannot read", () => {

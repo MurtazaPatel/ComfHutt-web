@@ -1,7 +1,7 @@
 import { publicApiEndpoint } from "@/lib/fg1/api";
 import type { BuyerNeed, CheckCode } from "@/lib/fg1/types";
 import { formatDate, safeHttpUrl } from "@/components/fg1/format";
-import { isPass, type Allowance, type Limited } from "./allowance";
+import { isPass, type Allowance, type HighMonth, type Limited } from "./allowance";
 import { formatOf, MAX_COLUMNS, MAX_ROWS, sectionOf, webAddress, type AnswerTable, type Line, type WebSource } from "./answer-format";
 import type { AnswerSource } from "./answers";
 import { EFFORTS, type Effort } from "./effort";
@@ -77,7 +77,11 @@ export interface AgentDone {
   projectId: string | null;
   notice: string | null;
   visitor: string | null;
+  /** Until when the pass is worth keeping, if that is longer than today. */
+  visitorUntil: string | null;
   allowance: Allowance | null;
+  /** Told only when the question had to do with it. */
+  high: HighMonth | null;
   /** Set when the question needed the AI and could not have it. What the record says was still given. */
   limited: Limited | null;
   /** The level that wrote the answer, and the one asked for when it is switched off. Null from an older server. */
@@ -98,7 +102,9 @@ export type AgentEvent =
   /** Facts from the records, shown in a box of their own while the AI thinks. They are not the answer. */
   | { type: "facts"; items: AgentStatement[] }
   | { type: "claim"; claim: AgentClaim }
-  | { type: "follow_ups"; items: FollowUp[] };
+  | { type: "follow_ups"; items: FollowUp[] }
+  /** Comes before a High answer, so that one which is stopped is known all the same. */
+  | { type: "pass"; pass: string; until: string };
 
 /**
  * off: the chat is switched off. limited: too many questions at once. daily: today's free questions are used.
@@ -114,9 +120,13 @@ export class AgentError extends Error {
   }
 }
 
-/** Nothing at all for this long and the wait is given up. The service keeps a live line, so this is a real stall. */
+/** Nothing at all for this long and the wait is given up. The service sends a sign of life every ten seconds, so this is a real stall. */
 const SILENT_MS = 45_000;
-const LONGEST_MS = 180_000;
+/**
+ * High thinks for a minute or more, and the service itself ends every answer by about 225 s (LEVELS.high in its answer-types.ts). This must be
+ * longer, so that the reader gets the service's own ending, and shorter than the 240 s after which Azure cuts a request.
+ */
+export const LONGEST_MS = 235_000;
 const MAX_BYTES = 512_000;
 const MAX_ITEMS = 120;
 const MAX_FACTS = 8;
@@ -202,14 +212,25 @@ export function readKept(value: unknown): KeptAnswer | null {
 }
 
 const count = (value: unknown, least = 0): number | null => (typeof value === "number" && Number.isInteger(value) && value >= least && value <= 10_000 ? value : null);
+const when = (value: unknown): string | null => {
+  const text = words(value, 40);
+  return text && !Number.isNaN(Date.parse(text)) ? text : null;
+};
 /** The whole of it, or nothing: half a count would say something untrue. */
-function readAllowance(value: unknown): Allowance | null {
+export function readAllowance(value: unknown): Allowance | null {
   if (!isFields(value) || !isFields(value.uses)) return null;
   const left = count(value.left), perDay = count(value.per_day, 1);
   const instant = count(value.uses.instant), medium = count(value.uses.medium), high = count(value.uses.high);
   const resetsAt = words(value.resets_at, 40);
   if (left === null || perDay === null || instant === null || medium === null || high === null || !resetsAt || Number.isNaN(Date.parse(resetsAt))) return null;
   return { left, perDay, uses: { instant, medium, high }, resetsAt };
+}
+
+export function readHigh(value: unknown): HighMonth | null {
+  if (!isFields(value)) return null;
+  const left = count(value.left), perMonth = count(value.per_month), resetsAt = when(value.resets_at);
+  if ((left === null && value.left !== null) || perMonth === null || !resetsAt) return null;
+  return { left, perMonth, resetsAt, signIn: value.sign_in === true };
 }
 
 function readLevel(value: unknown): AnsweredLevel | null {
@@ -252,6 +273,10 @@ export function readEvent(name: string, raw: string, language: Words): AgentEven
       }));
       return { type: "follow_ups", items: [...items].slice(0, 3).map(([text, taken]) => ({ text, uses: taken })) };
     }
+    case "pass": {
+      const until = when(data.until);
+      return typeof data.visitor === "string" && isPass(data.visitor) && until ? { type: "pass", pass: data.visitor, until } : null;
+    }
     case "done": {
       const { outcome, limited } = data;
       return {
@@ -263,7 +288,9 @@ export function readEvent(name: string, raw: string, language: Words): AgentEven
           projectId: projectId(data.project_id),
           notice: words(data.notice, 600),
           visitor: typeof data.visitor === "string" && isPass(data.visitor) ? data.visitor : null,
+          visitorUntil: when(data.visitor_until),
           allowance: readAllowance(data.allowance),
+          high: readHigh(data.high),
           limited: limited === "visitor" || limited === "connection" || limited === "everyone" ? limited : null,
           level: readLevel(data.level),
           kept: readKept(data.kept),

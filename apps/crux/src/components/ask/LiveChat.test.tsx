@@ -1,3 +1,4 @@
+import { asideUsage } from "@/lib/ask/usage-in-tests";
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import { StrictMode } from "react";
 import userEvent from "@testing-library/user-event";
@@ -64,7 +65,7 @@ beforeEach(() => {
   switched = null;
   live.forget();
   fetchMock.mockClear();
-  vi.stubGlobal("fetch", fetchMock);
+  vi.stubGlobal("fetch", asideUsage(fetchMock));
   vi.stubEnv("NEXT_PUBLIC_API_URL", "/api");
   provider = createFg1DataProvider({
     fixtureMode: false,

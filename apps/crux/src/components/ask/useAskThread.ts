@@ -7,7 +7,7 @@ import { getFg1DataProvider, type DataSource } from "@/lib/fg1/provider";
 import type { BuyerNeed, GradePayload, PublicIndexRow } from "@/lib/fg1/types";
 import type { ServerGradeResult } from "@/lib/fg1-server";
 import { buildAnswer, questionsFor, type Answer, type QuestionId } from "@/lib/ask/answers";
-import { currentPass, keepAllowance, type Allowance, type Limited } from "@/lib/ask/allowance";
+import { currentPass, keepAllowance, keepMonth, keepPass, type Allowance, type Limited } from "@/lib/ask/allowance";
 import { AgentError, askAgent, type AgentClaim, type AgentEvent, type AnsweredLevel, type AgentStatement, type FailureKind, type FollowUp, type KeptAnswer } from "@/lib/ask/agent";
 import type { ChatStore, OldChat, OldTurn, ReadyKey } from "@/lib/ask/chats";
 import type { Effort } from "@/lib/ask/effort";
@@ -18,6 +18,7 @@ import { isGujarati, tagOf } from "@/lib/ask/language";
 import type { Quote } from "@/lib/ask/quote";
 import { shownPayload, storedPayload } from "@/lib/ask/shown";
 import { useWords } from "@/lib/ask/words";
+import { usage } from "@/lib/ask/usage";
 import { live as switches } from "@/lib/live/live";
 import type { Words } from "@/lib/ask/words/en";
 
@@ -132,7 +133,7 @@ const starting = (ask: AgentAsk): AgentReply => ({
   outcome: null, notice: null, failure: null, allowance: null, limited: null, level: null, unread: false,
 });
 
-function withEvent(reply: AgentReply, event: AgentEvent): AgentReply {
+function withEvent(reply: AgentReply, event: Exclude<AgentEvent, { type: "pass" }>): AgentReply {
   switch (event.type) {
     case "status": return reply.steps.at(-1) === event.text ? reply : { ...reply, steps: [...reply.steps, event.text].slice(-20), stepIsNews: true };
     case "statement": return { ...reply, statements: [...reply.statements, event.statement], stepIsNews: false };
@@ -185,6 +186,8 @@ const LOOKUP_MS = 600;
 const JOIN_MS = 3000;
 /** The service forgets a conversation after two hours. Before that, a saved one is taken up again from the account. */
 const THREAD_MS = 110 * 60_000;
+/** The service hears of a stopped answer at once, and has it counted within this. */
+const SETTLES_MS = 1500;
 /** An answer that was still being saved when it ended is looked for once more. */
 const LATE_MS = 5000;
 /** A sealed conversation, when it was given, and which question it came from. */
@@ -417,6 +420,7 @@ export function useAskThread(options: {
   const runAgent = async (id: number, ask: AgentAsk, replaces: string | null = null) => {
     const line = new AbortController();
     const press = ++presses.current;
+    let asked = false, ended = false;
     running.current = { id, line };
     cancelled.current.delete(id);
     const who = chats().catch(() => null);
@@ -457,6 +461,7 @@ export function useAskThread(options: {
       tokenBefore.current.set(id, before);
       const session = await store?.token() ?? null;
       if (running.current?.line !== line) return;
+      asked = true;
       const done = await askAgent({
         token: session, replaces: chat.current && replaces,
         // Someone who writes in Gujarati is answered in it, whatever language the screen is in. A pasted message is not theirs.
@@ -464,9 +469,11 @@ export function useAskThread(options: {
         visitor: currentPass(),
         message: ask.message, projectId: ask.project?.id ?? null, thread, need: ask.need, mode: ask.mode, effort: ask.effort,
         quote: ask.quote && { text: ask.quote.text, about: ask.quote.about, projectId: ask.quote.projectId },
-      }, { signal: line.signal, words, onEvent: (event) => patchAgent(id, line, (reply) => withEvent(reply, event)) });
+      }, { signal: line.signal, words, onEvent: (event) => (event.type === "pass" ? keepPass(event.pass, event.until) : patchAgent(id, line, (reply) => withEvent(reply, event))) });
+      ended = true;
       // Kept even when nobody waits for this answer any more: the question was used.
-      keepAllowance(done.visitor, done.allowance);
+      keepAllowance(done.visitor, done.allowance, done.visitorUntil);
+      if (done.high) keepMonth(done.high);
       // This page still offered a level that is switched off.
       if (done.level?.off) void switches.refresh(0);
       if (running.current?.line !== line) return;
@@ -489,6 +496,8 @@ export function useAskThread(options: {
       patchAgent(id, line, (reply) => ({ ...reply, phase: "failed", failure }));
       if (failure.kind === "off" && ask.mode === "ask" && !ask.quote) sendPlain(id, ask.message, ask);
     } finally {
+      // Stopped or broken off: whether it counted is known only to the service.
+      if (!ended && asked) setTimeout(() => void usage.refresh(0), SETTLES_MS);
       if (running.current?.line === line) running.current = null;
     }
   };

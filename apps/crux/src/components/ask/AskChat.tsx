@@ -22,6 +22,7 @@ import { refFrom, type ProjectRef } from "@/lib/ask/project-ref";
 import { receiveQuotes, type Quote } from "@/lib/ask/quote";
 import { needChoice } from "@/lib/ask/starts";
 import { forgetVisit, getServerVisit, getVisit, recordProject, subscribeVisit } from "@/lib/ask/visit";
+import { usage } from "@/lib/ask/usage";
 import { useWords } from "@/lib/ask/words";
 import { payloadResultShort } from "@/lib/fg1/result";
 import { withReturn } from "@/lib/auth/return-path";
@@ -44,6 +45,8 @@ import type { ReplyActions, ReplyContext } from "./ReplyView";
 import { DockedSidebar, SidebarDrawer, type SidebarProps } from "./Sidebar";
 import { ChatOpening } from "./SavedChat";
 import { LeaveWarning } from "./LeaveWarning";
+import { OpenUsage } from "./UsageLink";
+import { UsageView } from "./UsageView";
 import { SignInPrompt } from "./SignInPrompt";
 import { useNeed } from "./StartingPoints";
 import { useAbout } from "./useAbout";
@@ -57,7 +60,7 @@ import { useOutcomes } from "./useOutcomes";
 import { useSince } from "./useSince";
 import { prefersReducedMotion, useThreadScroll } from "./useThreadScroll";
 import { useVisibleViewport } from "./useVisibleViewport";
-import { chatFromPath, chatPath, isAccountView, reportFromPath, viewFromPath, type AskView, type OwnView } from "./views";
+import { chatFromPath, chatPath, isAccountView, isOpenView, reportFromPath, viewFromPath, type AskView, type OwnView } from "./views";
 
 /** Only for someone signed in, so nobody else downloads them. */
 const AboutQuestions = dynamic(() => import("./AboutQuestions").then(({ AboutQuestions }) => AboutQuestions), { ssr: false });
@@ -115,6 +118,14 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
   // Loaded at once when what they opened or tapped waits for it, and otherwise when the page is quiet.
   const { viewer, store, accountId, kept, place, signOut, service } = useKept(view !== "chat" || prompt !== null || talked);
   const { store: chats, list: chatList, saving, settled } = useChats(viewer, accountId);
+  // What is left is read once it is certain who is there, and again when they come back to the tab.
+  useEffect(() => {
+    if (!typedQuestions || viewer === "checking") return;
+    const leave = usage.connect(async () => (await settled())?.token() ?? null);
+    const back = () => { if (!document.hidden) void usage.refresh(60_000); };
+    document.addEventListener("visibilitychange", back);
+    return () => { leave(); document.removeEventListener("visibilitychange", back); };
+  }, [typedQuestions, viewer, accountId, settled]);
   // What was chosen under one account is never carried into another.
   const [owner, setOwner] = useState(accountId);
   if (accountId !== null && accountId !== owner) {
@@ -609,6 +620,7 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
   return (
     <AskAboutContext value={typedQuestions ? attach : null}>
     <SavingContext value={saving}>
+    <OpenUsage value={typedQuestions ? () => openView("usage") : null}>
     <div ref={shell} lang={t.language.tag} className="ask-shell fixed inset-x-0 top-[var(--ask-top,0px)] z-40 flex h-[var(--ask-height,100dvh)] bg-white">
       {/* Beside the chat, never around it: it can arrive or leave while an answer is being written. */}
       {service && <AccountService {...service} />}
@@ -680,7 +692,8 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
         {atHome && invitation}
         <main className={cn("flex min-h-0 flex-1 flex-col", atHome && "overflow-y-auto overscroll-contain")}>
           {view !== "chat" ? (
-            store === null ? <SignedOutView view={view} path={here} viewer={viewer} onSignIn={clearPending} />
+            isOpenView(view) ? <UsageView viewer={viewer} signInHref={signInHref} onSignIn={clearPending} />
+              : store === null ? <SignedOutView view={view} path={here} viewer={viewer} onSignIn={clearPending} />
               : view === "chats" ? (chats && opening && <ChatOpening key={`${accountId}:${opening}`} store={chats} id={opening} onOpened={onChatOpened} onNew={newCheck} />)
               : isAccountView(view) ? (accountId && (
                 <AccountViews
@@ -799,6 +812,7 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
         </p>
       </div>
     </div>
+    </OpenUsage>
     </SavingContext>
     </AskAboutContext>
   );

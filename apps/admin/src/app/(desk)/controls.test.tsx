@@ -39,6 +39,8 @@ describe("said", () => {
     expect(said(usd, 5)).toBe("$5");
     expect(said({ kind: "number", unit: "places" }, 10)).toBe("10 places");
     expect(said({ kind: "number", unit: null }, 10)).toBe("10");
+    expect(said({ kind: "number", unit: "answers" }, null)).toBe("No limit");
+    expect(said({ kind: "number", unit: "answers" }, 0)).toBe("0 answers");
     expect(said(flag, { on: true, percent: 25 })).toBe("Shown to 25% of visitors");
     expect(said(flag, { on: true, percent: 0 })).toBe("Shown to nobody");
     expect(said(flag, { on: false, percent: 50 })).toBe("Shown to nobody");
@@ -68,6 +70,23 @@ describe("the controls screen", () => {
     fireEvent.click(button("Switch off"));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(sent()).toEqual([["/api/controls/chat.on", { value: false, version: 3, reason: "costs too much" }]]);
+  });
+  it("sets a monthly number where there was none, and takes it back to none", async () => {
+    const month = control({ key: "chat.high_per_month", label: "High answers a month", kind: "number", unit: "answers", min: 1, max: 1000, value: null, from: "server", server_value: null, version: 0 });
+    controls = [month];
+    render(<ControlsPage />);
+    expect(await screen.findByText("No limit")).toBeInTheDocument();
+    await click("Change: High answers a month");
+    const field = screen.getByLabelText("Number, from 1 to 1000");
+    expect(field).toHaveValue(null);
+    why("as the founder chose");
+    expect(button("Save")).toBeDisabled();
+    fireEvent.change(field, { target: { value: "10" } });
+    controls = [{ ...month, value: 10, from: "staff", version: 1 }];
+    fireEvent.click(button("Save"));
+    await click("Back to the server's value: High answers a month");
+    expect(dialog()).toHaveTextContent("It becomes: No limit");
+    expect(sent()).toEqual([["/api/controls/chat.high_per_month", { value: 10, version: 0, reason: "as the founder chose" }]]);
   });
   it("stays open with the server's sentence after a 409", async () => {
     reply = { status: 409, body: { error: { message: "Someone else changed it first." } } };

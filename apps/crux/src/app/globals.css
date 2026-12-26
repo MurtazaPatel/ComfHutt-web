@@ -407,6 +407,22 @@
   opacity: 1;
   transform: scale(1.12);
 }
+/* Your questions: the layout plan (components/ask/PlotMap.tsx). The light is the one above, on open plots only. */
+.usage-map { --usage-line: color-mix(in srgb, var(--color-crux-text-secondary) 46%, transparent); }
+.usage-ground { fill: var(--color-crux-green-tint); }
+.usage-ray { stop-color: var(--color-crux-mint); }
+.usage-light { transform-box: fill-box; transform-origin: center; animation: usageDrift 14s ease-in-out infinite alternate; }
+.usage-light + .usage-light { animation-duration: 19s; animation-direction: alternate-reverse; }
+.usage-hatch { stroke: var(--usage-line); stroke-width: 0.9; }
+.usage-plot { stroke: var(--usage-line); stroke-width: 1; stroke-linejoin: round; }
+.usage-plot--open { stroke: var(--color-crux-green-dark); stroke-width: 1.25; }
+.usage-plot--unknown { stroke-dasharray: 3 4; }
+.usage-road { fill: none; stroke: var(--usage-line); stroke-width: 1; stroke-dasharray: 9 8; }
+.usage-kerb { fill: none; stroke: var(--usage-line); stroke-width: 1; }
+@keyframes usageDrift {
+  from { transform: translate(-46px, 6px) scale(0.92); }
+  to   { transform: translate(46px, -6px) scale(1.12); }
+}
 @keyframes askDrift {
   from { transform: translate3d(calc(var(--dx) * -0.5), calc(var(--dy) * -0.5), 0) scale(0.92); }
   to   { transform: translate3d(var(--dx), var(--dy), 0) scale(1.14); }
@@ -867,6 +883,7 @@
   .hero-home,
   .hero-lamp,
   .ask-light,
+  .usage-light,
   .ask-glow::before {
     animation: none;
   }

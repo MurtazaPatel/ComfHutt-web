@@ -6,6 +6,7 @@ import type { PackOffer } from "@/config/ask";
 import { resetClock, type Allowance, type Limited } from "@/lib/ask/allowance";
 import type { QuestionId } from "@/lib/ask/answers";
 import { useWords } from "@/lib/ask/words";
+import { UsageLink } from "./UsageLink";
 
 /**
  * The AI could not take part in this answer. Why, in the service's own words, then what still works, and when free
@@ -40,6 +41,7 @@ export function LimitPanel({ limited, why, today, questions, projectName, onQues
           {limited === "visitor" && `${t.limit.perDay({ count: today.perDay })} `}{t.limit.returns({ clock: resetClock(today.resetsAt), date: formatDate(today.resetsAt, t) })}
         </p>
       )}
+      <UsageLink className="mt-1 inline-flex min-h-11 items-center" />
       {pack && amount && (
         <div className="mt-4 border-t border-crux-line pt-4">
           {pack.sample && <p className="mb-2 font-semibold">{t.limit.sample}</p>}
