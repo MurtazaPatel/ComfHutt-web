@@ -32,7 +32,7 @@ export default function IdeaC() {
       <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-10 lg:grid lg:grid-cols-[330px_1fr] lg:gap-12">
         <div className="lg:flex lg:flex-col">
           <h2 id="idea-c" className="text-[27px] font-bold leading-[1.08] tracking-[-0.035em] text-crux-ink sm:text-[46px]">A good home stands on seven things.</h2>
-          <p className="mt-2 text-[15px] leading-[21px] lg:mt-6 lg:text-[20px] lg:leading-8">We check all seven. Finished floors look good in the records. Bare floors are for you to ask about.</p>
+          <p className="mt-2 text-[15px] leading-[21px] lg:mt-6 lg:text-[20px] lg:leading-8">We check all seven. Dark floors look good in the records. White floors: ask the builder.</p>
           <div className="hidden lg:mt-auto lg:block"><Notes /><CheckYours /></div>
         </div>
         <div className="mt-3 lg:mt-0">

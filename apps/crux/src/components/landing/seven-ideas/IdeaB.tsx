@@ -47,7 +47,7 @@ export default function IdeaB() {
             <p className="text-[60px] font-bold leading-[0.8] tracking-[-0.07em] text-crux-ink lg:text-[120px]">B+</p>
             <div className="text-[15px] leading-[21px] lg:text-[18px] lg:leading-7">
               <p className="text-crux-text-secondary">Namuna Heights, <span className="whitespace-nowrap">a made-up example</span></p>
-              <p className="font-semibold">Shaded rooms: ask the builder.</p>
+              <p className="font-semibold">Grey rooms: ask the builder.</p>
             </div>
           </div>
         </div>
@@ -55,12 +55,13 @@ export default function IdeaB() {
           <Windows />
           <ul className="grid grid-cols-12 gap-1.5 bg-crux-ink lg:h-[540px] lg:grid-cols-[1.1fr_1fr_1fr] lg:grid-rows-12">
           {ROOMS.map(({ check, place, door, top }) => (
-            <li key={check.name} className={`relative p-3 pb-4 lg:px-6 lg:py-5 ${check.ask ? "bg-crux-green-tint" : "bg-white"} ${place}`}>
+            <li key={check.name} className={`relative p-3 pb-4 lg:px-6 lg:py-5 ${check.ask ? "bg-white" : "bg-white"} ${place}`}>
+              {check.ask && <span aria-hidden className="absolute inset-0 bg-crux-border/70" />}
               {door !== undefined && <Door top={top} className={door} />}
-              <p className="text-[19px] font-bold leading-6 tracking-[-0.025em] text-crux-ink lg:text-[32px] lg:leading-9">{check.name}</p>
-              <p className="hidden text-[19px] leading-7 text-crux-text-secondary lg:mt-1 lg:block">{check.question}</p>
-              <p className="mt-1 text-[14px] leading-[19px] lg:text-[18px] lg:leading-[26px]">{check.found}{check === C.land && <span className="hidden lg:inline"> Another plot has to get its permission first.</span>}</p>
-              {check.ask && <p className="mt-1 text-[14px] font-semibold leading-[19px] text-crux-green-dark lg:mt-2 lg:text-[18px] lg:leading-[26px]">Ask: “{check.ask}”</p>}
+              <p className="relative text-[19px] font-bold leading-6 tracking-[-0.025em] text-crux-ink lg:text-[32px] lg:leading-9">{check.name}</p>
+              <p className="relative hidden text-[19px] leading-7 text-crux-text-secondary lg:mt-1 lg:block">{check.question}</p>
+              <p className="relative mt-1 text-[14px] leading-[19px] lg:text-[18px] lg:leading-[26px]">{check.found}{check === C.land && <span className="hidden lg:inline"> Another plot has to get its permission first.</span>}</p>
+              {check.ask && <p className="relative mt-1 text-[14px] font-semibold leading-[19px] text-crux-green-dark lg:mt-2 lg:text-[18px] lg:leading-[26px]">Ask: “{check.ask}”</p>}
             </li>
           ))}
           </ul>
