@@ -14,7 +14,7 @@ export default function SevenChecks() {
           {CGM21_CHECKS.map((check) => (
             <li key={check.code} className="bg-white p-6 md:p-7">
               <span className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-control)] bg-crux-green-tint font-mono text-[15px] font-semibold text-crux-green-dark">{check.code}</span>
-              <h3 className="t-h3 mt-5">{check.name}</h3>
+              <h3 className="t-h3 mt-5">{check.plain}</h3>
               <p className="mt-3 text-[14px] leading-relaxed text-crux-text-secondary">{check.body}</p>
             </li>
           ))}

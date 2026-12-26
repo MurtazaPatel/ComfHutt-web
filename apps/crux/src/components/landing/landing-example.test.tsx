@@ -69,6 +69,13 @@ describe("the example on the home page", () => {
     }
   });
 
+  it("calls the seven checks by the same names further down the page", async () => {
+    const Home = await home();
+    render(<Home />);
+    const list = screen.getByRole("region", { name: "Seven checks. No hidden score." });
+    for (const name of Object.keys(FOUND)) expect(within(list).getByRole("heading", { name })).toBeInTheDocument();
+  });
+
   it("puts the cursor in the hero's box", async () => {
     const Home = await home();
     render(<Home />);
