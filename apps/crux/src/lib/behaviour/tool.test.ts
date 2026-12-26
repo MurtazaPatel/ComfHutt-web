@@ -29,7 +29,7 @@ describe("the behaviour tool", () => {
     expect(options).toMatchObject({
       api_host: "https://eu.i.posthog.com", ui_host: "https://eu.posthog.com", persistence: "localStorage", person_profiles: "never",
       mask_all_text: true, mask_all_element_attributes: true, disable_session_recording: true, save_referrer: false, save_campaign_params: false,
-      advanced_disable_feature_flags: true, advanced_disable_feature_flags_on_first_load: true, capture_pageview: false, session_recording: { maskAllInputs: true, maskTextSelector: "*", recordHeaders: false, recordBody: false },
+      advanced_disable_feature_flags: true, advanced_disable_feature_flags_on_first_load: true, capture_pageview: false, enable_recording_console_log: false, session_recording: { maskAllInputs: true, maskTextSelector: "*", recordHeaders: false, recordBody: false },
     });
     expect(options.advanced_disable_flags).toBeUndefined(); // it would also stop the settings call recordings need
     expect(options.session_recording.blockSelector).toContain(".ask-shell");

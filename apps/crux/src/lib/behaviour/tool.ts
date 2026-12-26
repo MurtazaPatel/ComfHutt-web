@@ -17,6 +17,7 @@ export async function startWatching(): Promise<void> {
       mask_all_text: true, mask_all_element_attributes: true, // Flags off, but not `advanced_disable_flags`: that would also stop the settings call that recordings need.
       advanced_disable_feature_flags: true, advanced_disable_feature_flags_on_first_load: true, disable_surveys: true, disable_product_tours: true, disable_conversations: true, disable_web_experiments: true,
       disable_session_recording: true, // started below, page by page
+      enable_recording_console_log: false, // PostHog switches it on for new projects; the technical log could hold words
       session_recording: {
         maskAllInputs: true, maskTextSelector: "*",
         // The chat and every window over a page show as an empty box: their labels, not only their text, can hold a person's words.
