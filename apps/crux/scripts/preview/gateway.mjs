@@ -1,5 +1,6 @@
 // Local preview only. One address for everything the pages call:
 //   /api/cgm21/public/*  the chat and grade server (AGENT_URL). If it is down, stored grades come from PREVIEW_DATA.
+//   /api/crux/live       what staff switched, from the same server. If it is down, there is no answer, as on a site without it.
 //   /api/crux/*          invented data for the signed-in pages.
 // AGENT=stub answers questions without the chat server, for testing.
 // ACCOUNT_URL=<the same server, started by the backend's scripts/buyer-agent/joined.ts> keeps chats, about-me and saved
@@ -151,6 +152,14 @@ http.createServer(async (request, response) => {
   if (url.pathname.startsWith("/api/crux/")) {
     const path = url.pathname.slice("/api/crux".length);
     const token = request.headers.authorization?.replace(/^Bearer /, "") || null;
+    if (path === "/live") {
+      try {
+        const answer = await fetch(new URL(url.pathname, AGENT_URL));
+        return json(answer.status, await answer.json());
+      } catch {
+        return json(503, { error: { code: "PREVIEW", message: "The chat server is not running." } });
+      }
+    }
     if (ACCOUNT_URL && /^\/(chats|about-me|kept)(\/|$)/.test(path)) {
       try {
         const bearer = await realBearer(request.headers.authorization);

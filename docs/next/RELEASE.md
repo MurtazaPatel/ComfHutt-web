@@ -35,7 +35,7 @@ Branch `next/release` in `comfhutt-backend` and `ComfHutt-web`, joined and check
 ## Settings
 Server, chat: `CGM21_PUBLIC=1`, `CRUX_ASK_ENABLED=1`, `CRUX_ASK_THREAD_KEY` (32 characters or more), `CRUX_ASK_COPIES` (the true highest number), `CRUX_ASK_DAILY_USD`. Later: `CRUX_ASK_MEMORY=1`, `CRUX_ASK_WEB=1`.
 Server, dashboard: `CRUX_ADMIN_ENABLED=1`, `CRUX_ADMIN_SITES=https://admin.comfhutt.com`, `CRUX_ADMIN_OWNERS`, `CRUX_ASK_DAILY_USD_MAX` (without it the amount can only be lowered).
-Website: `NEXT_PUBLIC_CRUX_CHAT=1`, `NEXT_PUBLIC_CRUX_CHAT_TYPED=1`. Later: `NEXT_PUBLIC_CRUX_LIVE=1` (notice bar); `NEXT_PUBLIC_CRUX_BEHAVIOUR=1` with `NEXT_PUBLIC_POSTHOG_KEY`.
+Website: `NEXT_PUBLIC_CRUX_CHAT=1`, `NEXT_PUBLIC_CRUX_CHAT_TYPED=1`. The notice bar and the answer levels follow the dashboard by themselves; `NEXT_PUBLIC_CRUX_LIVE=0` switches that off. Later: `NEXT_PUBLIC_CRUX_BEHAVIOUR=1` with `NEXT_PUBLIC_POSTHOG_KEY`.
 Staff site, a new Vercel project for `apps/admin`: the two Clerk keys and `ADMIN_API_URL`.
 
 ## Order

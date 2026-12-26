@@ -89,7 +89,7 @@ Both branches change `buyer-agent/router.ts` and `routes/cgm21-ask.ts`; keep bot
 2. Server: `CRUX_ADMIN_ENABLED=1`, `CRUX_ADMIN_SITES=https://admin.comfhutt.com`, `CRUX_ADMIN_OWNERS=<founders' addresses>`, `CRUX_ASK_DAILY_USD_MAX=<hard maximum>`. Without the last one the money can only be lowered.
 3. New Vercel project for `apps/admin`: the two Clerk keys of CRUX and `ADMIN_API_URL=<server address>`. Point admin.comfhutt.com at it and allow it in Clerk.
 4. First visit by a founder. Then try one change: Clerk must ask who it is. Accounts that only use Google need a way to do that, such as an email code.
-5. Notice bar: `NEXT_PUBLIC_CRUX_LIVE=1` on the website.
+5. Notice bar: on by itself since 26 December (`docs/next/LEVEL-SWITCH-REPORT.md`). `NEXT_PUBLIC_CRUX_LIVE=0` on the website switches it off.
 6. Behaviour tool: only after `docs/next/LEGAL_NEEDED.md` (website repository) is settled. Then `NEXT_PUBLIC_CRUX_BEHAVIOUR=1`, `NEXT_PUBLIC_POSTHOG_KEY`, and on the server `POSTHOG_PROJECT_ID`, `POSTHOG_READ_KEY`. In PostHog: EU cloud, discard IP addresses, recordings on.
 
 ## Going back
