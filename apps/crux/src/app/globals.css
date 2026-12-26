@@ -668,17 +668,21 @@
 @media (min-width: 640px) {
   .grade-house { margin-inline: 0; }
 }
-/* On a short screen the building is lower, so what was found is still above the box. */
-@media (max-height: 780px) {
+/* On a computer with a short window the building is lower. */
+@media (min-width: 640px) and (max-height: 780px) {
   .grade-house { --pitch: 22px; --storey: 21px; --bar: 3px; }
 }
-@media (max-height: 680px) {
-  .grade-house { --storey: 16px; }
-}
-@media (max-height: 780px) and (max-width: 639.98px) {
-  .grade-moment { gap: 0.875rem; }
-  .grade-words { font-size: 0.8125rem; line-height: 1.25rem; }
+/* A phone shows far less than its full height: the browser's bars, the question above and the box below take
+   their share. There the words stand beside a slimmer building, or they would hide behind the box. */
+@media (max-width: 639.98px) and (max-height: 840px) {
+  .grade-moment { flex-direction: row; align-items: flex-start; gap: 1rem; }
+  .grade-house { --pitch: 13px; --storey: 23px; --bar: 3px; margin-inline: 4px 0; }
+  .grade-words { padding-top: 22px; font-size: 0.8125rem; line-height: 1.25rem; }
   .grade-words .grade-found { font-size: 0.9375rem; line-height: 1.375rem; }
+}
+@media (max-width: 639.98px) and (max-height: 720px) {
+  .grade-house { --storey: 18px; }
+  .grade-words { padding-top: 14px; }
 }
 /* Parapet, and the water tank every roof here has. */
 .grade-roof {
