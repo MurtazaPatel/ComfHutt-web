@@ -11,6 +11,8 @@ import { prefersReducedMotion } from "../useThreadScroll";
 import { holePath, placeCard, type Box } from "./place";
 
 const CARD_WIDTH = 372;
+/** The tallest step, with its gap and the edge of the screen. */
+const CARD_ROOM = 385;
 /** As long as the glide in globals.css (.tour). */
 const GLIDE_MS = 520;
 /** A second tap this soon after a step is the same tap. */
@@ -69,11 +71,21 @@ function scrollerOf(element: HTMLElement): HTMLElement | null {
   return null;
 }
 
-/** Off the screen, or cut off by the list it is in. */
-function isHidden(element: HTMLElement, view: Box): boolean {
-  const box = element.getBoundingClientRect(), clip = scrollerOf(element)?.getBoundingClientRect();
-  return box.top < Math.max(view.y, clip?.top ?? 0) || box.bottom > Math.min(view.y + view.h, clip?.bottom ?? Infinity)
-    || box.left < view.x || box.right > view.x + view.w;
+/** Brings what a step points at into view, with room for the card over or under it. False when it is well placed already. */
+function bring(element: HTMLElement, view: Box): boolean {
+  const box = element.getBoundingClientRect(), scroller = scrollerOf(element), clip = scroller?.getBoundingClientRect();
+  const top = Math.max(view.y, clip?.top ?? 0), bottom = Math.min(view.y + view.h, clip?.bottom ?? Infinity);
+  const behavior = prefersReducedMotion() ? "auto" as const : "smooth" as const;
+  if (box.left < view.x || box.right > view.x + view.w) {
+    element.scrollIntoView({ behavior, block: "nearest", inline: "center" });
+    return true;
+  }
+  const beside = view.w - box.width > CARD_WIDTH + 60;
+  const room = Math.max(box.top - view.y, view.y + view.h - box.bottom);
+  if (!scroller || (box.top >= top && box.bottom <= bottom && (beside || room >= CARD_ROOM))) return false;
+  const gap = Math.max(20, Math.min(160, view.y + view.h - top - box.height - CARD_ROOM));
+  scroller.scrollBy({ behavior, top: box.top - top - gap });
+  return true;
 }
 
 /**
@@ -158,8 +170,8 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
 
   // Until the new step's button stands still, the card stays where it is and nothing under it can be tapped.
   useEffect(() => {
-    if (cover.current) cover.current.hidden = false;
     if (step === shown.step) return;
+    if (cover.current) cover.current.hidden = false;
     if (step === "reading") {
       const frame = requestAnimationFrame(() => setShown((now) => ({ step, from: now.step })));
       return () => cancelAnimationFrame(frame);
@@ -178,12 +190,13 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
       still = here === before ? still + 1 : 0;
       before = here;
       if (still < STILL_FRAMES && now - began < WAIT_MS) return;
-      if (element && !brought && isHidden(element, visibleBox())) {
+      if (element && !brought) {
         brought = true;
-        still = 0;
-        began = now;
-        element.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center", inline: "center" });
-        return;
+        if (bring(element, visibleBox())) {
+          still = 0;
+          began = now;
+          return;
+        }
       }
       cancelAnimationFrame(frame);
       setShown((last) => ({ step, from: last.step }));
@@ -210,6 +223,10 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
     const keep = () => {
       const here = read();
       if (here !== before) {
+        const { w, h } = visibleBox(), element = find(now);
+        // Turned or made smaller: there may be no room left where it stood.
+        if (element && size !== `${w} ${h}`) bring(element, visibleBox());
+        size = `${w} ${h}`;
         if (before) put(now, performance.now() - turned.current < GLIDE_MS ? "glide" : "follow");
         before = here;
         quiet = 0;
@@ -224,6 +241,8 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
       quiet = 0;
       frame = requestAnimationFrame(keep);
     };
+    const { w, h } = visibleBox();
+    let size = `${w} ${h}`;
     before = read();
     wake();
     window.addEventListener("resize", wake);
@@ -248,7 +267,7 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
       onEnd(false);
     } else if (event.key === "Tab") {
       const target = TARGET[step]?.tap && step === shown.step ? find(step) : null;
-      const own = [...(card.current?.querySelectorAll<HTMLElement>("[data-pane='in'] button, [data-bar] button") ?? [])];
+      const own = ["[data-pane='in'] button", "[data-bar] button"].flatMap((part) => [...(card.current?.querySelectorAll<HTMLElement>(part) ?? [])]);
       const stops = [...(target ? [target.querySelector<HTMLElement>("textarea") ?? target] : []), ...own];
       event.preventDefault();
       const here = stops.indexOf(document.activeElement as HTMLElement);
@@ -332,7 +351,7 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
           </button>
         )}
         {(back[of] || next[of] || of === "yours") && (
-          <div className="mt-5 flex items-center justify-between gap-3">
+          <div className="tour-foot flex items-center justify-between gap-3">
             {back[of] ? <button type="button" onClick={once(back[of])} className="tour-quiet -ml-3">{t.tour.back}</button> : <span />}
             {next[of] && <button type="button" onClick={once(next[of])} className="btn-crux tour-big">{t.tour.next}<ArrowRight aria-hidden size={18} /></button>}
             {of === "yours" && <button type="button" onClick={once(() => onEnd(true))} className="btn-crux tour-big">{t.tour.start}</button>}

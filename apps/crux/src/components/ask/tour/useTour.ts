@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import { stepFor, tourSeen, type TourPlace, type TourStep } from "@/lib/ask/tour";
 import { coarse } from "../chat-parts";
 
@@ -9,21 +9,31 @@ const SETTLE_MS = 900;
 /** Loaded before the guide opens. On a bad connection it simply does not open, and the chat is as it was. */
 export const loadTour = () => import("./AskTour");
 
-/** Which step of the guide is on, if it is on at all. `calm` is true while the first screen is untouched. */
-export function useTour({ place, lettered, calm }: { place: TourPlace; lettered: boolean; calm: boolean }) {
+interface TourInput {
+  place: TourPlace;
+  lettered: boolean;
+  /** The first screen is as it arrived. */
+  calm: boolean;
+  /** Read in the browser only, when the guide is about to open: someone who has used the chat before needs no guide. */
+  beenHere: () => boolean;
+}
+
+/** Which step of the guide is on, if it is on at all. */
+export function useTour({ place, lettered, calm, beenHere }: TourInput) {
   const [step, setStep] = useState<TourStep | null>(null);
   const fits = step && stepFor(step, place, lettered);
   if (fits !== step) setStep(fits);
+
+  // A box already tapped on a phone, or anything open over the page, means they have begun without it.
+  const wanted = useEffectEvent(() => !tourSeen() && !beenHere() && !document.querySelector("dialog[open]")
+    && !(coarse() && document.activeElement instanceof HTMLTextAreaElement));
 
   useEffect(() => {
     if (!calm || tourSeen()) return;
     let left = false;
     const timer = setTimeout(() => {
-      loadTour().then(() => {
-        // A box already tapped on a phone, or anything open over the page, means they have begun without it.
-        const busy = document.querySelector("dialog[open]") || (coarse() && document.activeElement instanceof HTMLTextAreaElement);
-        if (!left && !busy && !tourSeen()) setStep("welcome");
-      }).catch(() => {});
+      if (!wanted()) return;
+      loadTour().then(() => { if (!left && wanted()) setStep("welcome"); }).catch(() => {});
     }, SETTLE_MS);
     return () => { left = true; clearTimeout(timer); };
   }, [calm]);

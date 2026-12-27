@@ -233,9 +233,10 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
   const letter = subject?.display_mode === "lettered" ? subject.grade_letter : null;
   const tour = useTour({
     place: tourPlace, lettered: letter !== null,
-    // Untouched: nothing typed, opened, asked or carried in, and nobody who has been here before.
+    // Untouched: nothing typed, opened, asked or carried in.
     calm: atHome && !cameWith && !talked && !drawer && text === "" && matches === null && !indexDown && quote === null && prompt === null && comeBack === null
-      && visit.projects.length === 0 && chips.some((chip) => "row" in chip) && !(visitsOf(viewer === "checking" ? "out" : viewer, accountId)?.get().length),
+      && visit.projects.length === 0 && chips.some((chip) => "row" in chip),
+    beenHere: () => Boolean(visitsOf(viewer === "checking" ? "out" : viewer, accountId)?.get().length),
   });
   const answering = useSyncExternalStore(chatLive.subscribe, chatLive.get, chatLive.server).chat && typedQuestions;
 
