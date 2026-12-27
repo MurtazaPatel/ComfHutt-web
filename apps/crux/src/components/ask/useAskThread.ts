@@ -32,8 +32,10 @@ export interface ProjectReply {
   stage: ProjectStage;
   payload: GradePayload | null;
   source?: DataSource;
-  /** The grading steps play once, when the project is first opened in this tab. */
+  /** The grading steps play when someone opens the project here, and not for a shared link or a saved chat. */
   showSteps: boolean;
+  /** How many times it was opened again from this chat. Each one plays the steps from the start. */
+  replay?: number;
 }
 
 /** What was asked, kept so the same question can be tried again or changed. */
@@ -253,6 +255,8 @@ export function useAskThread(options: {
   /** Turns whose request was stopped or cleared. A late response for them is dropped. */
   const cancelled = useRef(new Set<number>());
   const latest = useRef(1);
+  /** Turns whose grade has been counted as viewed. The page itself counts a shared link that opens with its grade. */
+  const viewed = useRef(new Set<number>(initial?.result.kind === "graded" ? [1] : []));
 
   const setReply = useCallback((id: number, reply: StoredTurn["reply"]) => {
     if (cancelled.current.has(id)) return;
@@ -309,7 +313,7 @@ export function useAskThread(options: {
     const there = new Promise<boolean>((resolve) => { shown = resolve; });
     // Someone opened it here. A shared link that is read once more was not asked for, and an old answer is in the account already.
     if (asked) { noteOpening(); noteReady(id, "open", projectId, there); }
-    const base = { type: "project" as const, projectId, name, payload: null, showSteps: true };
+    const base = { type: "project" as const, projectId, name, payload: null, showSteps: asked };
     setReply(id, { ...base, stage: "loading" });
     setOpenId(id);
     try {
@@ -322,9 +326,11 @@ export function useAskThread(options: {
       const { status, payload } = response;
       if (latest.current === id) setFocus(refFrom(payload));
       const loaded = { ...base, name: payload.project.name || name, payload, source: response.source };
-      if (status === "graded") setReply(id, { ...loaded, stage: "grading" });
+      if (status === "graded" && asked) setReply(id, { ...loaded, stage: "grading" });
       else {
-        setReply(id, { ...loaded, stage: "not_graded" });
+        // Nobody pressed a project for this one, so there is nothing to play.
+        setReply(id, { ...loaded, stage: status === "graded" ? "graded" : "not_graded" });
+        viewed.current.add(id);
         trackEvent("grade_viewed", { project_id: projectId });
       }
       if (latest.current === id) onProject(projectId);
@@ -573,19 +579,22 @@ export function useAskThread(options: {
     cancelled.current.add(last.id);
   };
 
-  const gradingDone = useCallback((id: number, payload: GradePayload) => {
+  const gradingDone = (id: number, payload: GradePayload) => {
     setTurns((current) => current.map((turn) =>
       turn.id === id && turn.reply.type === "project" && turn.reply.stage === "grading"
         ? { ...turn, reply: { ...turn.reply, stage: "graded" } }
         : turn));
+    // Opening the same card again is not another grade viewed, and neither is one from a saved chat.
+    if (viewed.current.has(id) || kept.find((turn) => turn.id === id)?.old) return;
+    viewed.current.add(id);
     trackEvent("grade_viewed", { project_id: payload.project.project_id });
-  }, []);
+  };
 
-  /** Reopen an earlier project. Its steps have already played, so only the card returns. */
+  /** Someone pressed a project that is already in this chat. Its steps play again, as on every press. */
   const reopen = (id: number) => {
     setTurns((current) => current.map((turn) =>
       turn.id === id && turn.reply.type === "project"
-        ? { ...turn, reply: { ...turn.reply, showSteps: false, stage: turn.reply.stage === "grading" ? "graded" : turn.reply.stage } }
+        ? { ...turn, reply: { ...turn.reply, showSteps: true, replay: (turn.reply.replay ?? 0) + 1, stage: turn.reply.stage === "graded" ? "grading" : turn.reply.stage } }
         : turn));
     setOpenId(id);
   };

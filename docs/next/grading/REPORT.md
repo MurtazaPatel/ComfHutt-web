@@ -54,7 +54,7 @@ rule in the task, thrown away.
 3. Third pass: the feedback icon in the header vanished during play and pushed its neighbours. It now keeps its place.
 
 ## How it behaves
-- Plays the first time a project is opened in the chat in that browser. Later visits show the grade straight away.
+- Plays in full every time someone opens a project (changed 27 Dec 2026; it used to play once per project and browser).
 - No button. Escape, a tap on the building or the words, or starting to type ends it. Only putting the cursor in the box does not.
 - Reduced motion, or a record with no steps: straight to the grade.
 - Missing records are hatched windows, warnings are amber and half lit. Both also say so in words and stay longest.

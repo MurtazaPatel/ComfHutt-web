@@ -673,7 +673,7 @@ export const en = {
     keepTitle: "Keep this project on your list",
     keepLead: "Save a notify request and we’ll keep your email private.",
   },
-  /** The checks being read out one by one, the first time a project is opened. */
+  /** The checks being read out one by one, each time a project is opened. */
   steps: {
     scored: ({ scored, total }: { scored: number; total: number }) => `${scored} of ${total} checks scored`,
     hide: "Hide checks",

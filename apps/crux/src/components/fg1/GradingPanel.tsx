@@ -6,7 +6,6 @@ import type { GradePayload } from "../../lib/fg1/types";
 import { COLUMNS, FLOORS, LEAVE, letterWindows, planGrading, type GradingPlan } from "./grading-plan";
 import { StepStatus } from "./StepsReview";
 
-const SEEN_KEY_PREFIX = "crux:fg1:grade-seen:";
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 
 export interface GradingPanelProps {
@@ -22,23 +21,9 @@ export interface GradingPanelProps {
 
 type Phase = "playing" | "leaving" | "gone";
 
-/** Only the first time someone opens this project here, and only for someone who wants motion. */
-function shouldPlay({ grading_steps, project }: GradePayload): boolean {
-  if (grading_steps.length === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  try {
-    return window.localStorage.getItem(SEEN_KEY_PREFIX + project.project_id) !== "1";
-  } catch {
-    return true;
-  }
-}
-
-function remember(projectId: string) {
-  try {
-    // A preference about this screen, never an identity.
-    window.localStorage.setItem(SEEN_KEY_PREFIX + projectId, "1");
-  } catch {
-    // Private browsing can refuse storage. It then plays again next time.
-  }
+/** Every time the panel is put on the page, for anyone who wants motion. Whoever renders it decides when that is. */
+function shouldPlay({ grading_steps }: GradePayload): boolean {
+  return grading_steps.length > 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /** The lamp's whole way through the building, handed to the browser in one piece so a busy page cannot make it stumble. */
@@ -165,7 +150,6 @@ export function GradingPanel({ payload, onComplete, onPlayingChange, onAnimation
       return;
     }
 
-    remember(projectId);
     latest.current.onPlayingChange?.(true);
     const walk = carryLamp(lamp.current, plan);
     const timers = [
