@@ -653,6 +653,7 @@ export const en = {
     gapsTitle: "What we couldn’t check yet and why",
     noGaps: "No additional evidence gaps were listed in this record.",
     partly: ({ check }: { check: string }) => `${check}, scored but not fully checked:`,
+    searched: ({ check }: { check: string }) => `${check}, where we searched:`,
     readDisclaimer: "Read the disclaimer",
     methodVersion: ({ version, hash }: { version: string; hash: string }) => `Method ${version}, ${hash}`,
 
