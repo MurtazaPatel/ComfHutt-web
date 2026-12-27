@@ -190,7 +190,9 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
 
   const { matches, setMatches, chips, source, setSource, indexDown, setIndexDown, starts, listed } = useHomeIndex({ provider, home, atHome, typedQuestions, turnCount: turns.length });
 
-  const [newer, setNewer] = useNewerGrade(subject, turns, busy);
+  const [found, setNewer] = useNewerGrade(subject, turns, busy);
+  // While another card plays its steps, what was found for the one before says nothing about it.
+  const newer = found && openReply?.type === "project" && openReply.projectId === found.project.project_id ? found : null;
 
   // A project joins "This visit" once its result is on screen, whatever that result is.
   useEffect(() => {

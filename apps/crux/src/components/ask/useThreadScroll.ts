@@ -67,6 +67,9 @@ export function useThreadScroll({ active, lastId, openId, replay, writing, long 
     const box = scroller.current;
     if (!box?.scrollTo) return;
     if (!smooth || prefersReducedMotion()) {
+      // A smooth move still under way is only ended by a real change of place. Left running, it would carry the
+      // reader past a card that has just opened.
+      box.scrollTo({ top: Math.max(0, Math.min(top, box.scrollTop) - 1), behavior: "auto" });
       box.scrollTo({ top, behavior: "auto" });
       return;
     }
