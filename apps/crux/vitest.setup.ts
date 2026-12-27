@@ -13,7 +13,8 @@ afterEach(() => cleanup());
 // As on a page made in English. Tests of the other language say so themselves.
 beforeEach(() => { forgetTexts(); forgetLanguage(en); });
 // The first-time guide opens by itself on a new device. Only its own tests are about one.
-beforeEach(() => markTourSeen());
+// Remembered for the page only: storage starts empty, as the other tests expect.
+beforeEach(() => { markTourSeen(); window.localStorage.removeItem("crux-tour"); });
 
 Object.defineProperty(window, "matchMedia", {
   writable: true,

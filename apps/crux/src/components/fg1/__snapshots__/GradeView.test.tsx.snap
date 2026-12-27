@@ -46,6 +46,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
           >
             <div
               class="group/ask"
+              data-tour="grade"
             >
               <div
                 class="flex flex-wrap items-center gap-x-3"
