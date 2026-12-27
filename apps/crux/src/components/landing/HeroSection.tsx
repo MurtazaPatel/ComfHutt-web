@@ -23,7 +23,7 @@ export default function HeroSection() {
       <ScrollProgress />
       <section
         id="hero"
-        className="relative isolate flex w-full flex-col overflow-hidden bg-background"
+        className="relative isolate flex w-full flex-col overflow-hidden bg-background has-[[data-up]]:z-10 has-[[data-up]]:overflow-visible"
         style={{ minHeight: "100svh" }}
       >
         <HeroLight />

@@ -542,6 +542,45 @@
 .hero-box form {
   box-shadow: var(--shadow-premium-lg);
 }
+/* The list that comes out of the box. useBoxPlace.ts gives the measures; on a phone it also sets data-up. */
+.hero-box {
+  transform: translateY(var(--hero-up, 0px));
+  transition: transform 0.25s var(--ease-crux);
+}
+.hero-panel {
+  position: absolute;
+  inset: calc(100% + 8px) 0 auto;
+  z-index: 30;
+  /* Eight names and a half, so it is plain that there are more. */
+  max-height: min(var(--hero-room, 268px), 268px);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-premium-lg);
+}
+.hero-place[data-up] .hero-panel { max-height: min(var(--hero-room), 464px); }
+/* A shade at the edge where names are hidden. The white moves with the names and covers it at the end. */
+.hero-list {
+  background:
+    linear-gradient(white, white) 0 0 / 100% 20px local,
+    linear-gradient(white, white) 0 100% / 100% 20px local,
+    linear-gradient(to bottom, color-mix(in srgb, var(--color-crux-ink) 10%, transparent), transparent) 0 0 / 100% 12px scroll,
+    linear-gradient(to top, color-mix(in srgb, var(--color-crux-ink) 10%, transparent), transparent) 0 100% / 100% 12px scroll,
+    white;
+  background-repeat: no-repeat;
+}
+/* On a phone the box and its list are all that is left under the menu, and the page behind them stays put. */
+.hero-sheet {
+  position: absolute;
+  left: var(--hero-x, 0);
+  top: var(--hero-y, 0);
+  z-index: 10;
+  width: 100vw;
+  height: 100lvh;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s var(--ease-crux), visibility 0.2s;
+}
+.hero-place[data-up] .hero-sheet { opacity: 1; visibility: visible; }
+:root:has(.hero-place[data-up]) { overflow: hidden; }
 
 /* The page is the surface in a chat, so the grade's own cards sit flat on it. */
 .ask-thread .surface-panel,
@@ -1005,6 +1044,8 @@
   .ask-glow::before {
     animation: none;
   }
+  .hero-box,
+  .hero-sheet,
   .ask-glow {
     transition: none;
   }
