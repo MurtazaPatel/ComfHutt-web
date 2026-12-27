@@ -66,7 +66,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
             </div>
             <svg
               aria-hidden="true"
-              class="lucide lucide-file-check-corner grade-part h-10 w-10 text-crux-green-dark"
+              class="lucide lucide-file-check-corner lucide-file-check-2 grade-part h-10 w-10 text-crux-green-dark"
               fill="none"
               height="24"
               stroke="currentColor"
@@ -231,7 +231,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -248,7 +248,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -277,7 +277,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -294,7 +294,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -323,7 +323,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -340,7 +340,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -369,7 +369,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -386,7 +386,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -415,7 +415,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -432,7 +432,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -461,7 +461,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-triangle-alert h-4 w-4"
+                  class="lucide lucide-triangle-exclamation-point lucide-alert-triangle lucide-triangle-alert h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -508,7 +508,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -525,7 +525,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -554,7 +554,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -571,7 +571,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -600,7 +600,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -617,7 +617,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -646,7 +646,7 @@ exports[`GradeView > matches the lettered snapshot 1`] = `
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-minus h-4 w-4"
+                  class="lucide lucide-circle-minus lucide-minus-circle h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -1584,7 +1584,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
             </div>
             <svg
               aria-hidden="true"
-              class="lucide lucide-file-check-corner grade-part h-10 w-10 text-crux-green-dark"
+              class="lucide lucide-file-check-corner lucide-file-check-2 grade-part h-10 w-10 text-crux-green-dark"
               fill="none"
               height="24"
               stroke="currentColor"
@@ -1744,7 +1744,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -1761,7 +1761,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -1790,7 +1790,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -1807,7 +1807,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -1836,7 +1836,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -1853,7 +1853,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -1882,7 +1882,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -1899,7 +1899,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -1928,7 +1928,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -1945,7 +1945,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -1974,7 +1974,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-triangle-alert h-4 w-4"
+                  class="lucide lucide-triangle-exclamation-point lucide-alert-triangle lucide-triangle-alert h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -2021,7 +2021,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -2038,7 +2038,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -2067,7 +2067,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -2084,7 +2084,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -2113,7 +2113,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-check h-4 w-4"
+                  class="lucide lucide-circle-check lucide-check-circle-2 h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
@@ -2130,7 +2130,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
                     r="10"
                   />
                   <path
-                    d="m9 12 2 2 4-4"
+                    d="m16 9-5.5 5.5L8 12"
                   />
                 </svg>
                  
@@ -2159,7 +2159,7 @@ exports[`GradeView > matches the scorecard snapshot without showing a letter 1`]
               >
                 <svg
                   aria-hidden="true"
-                  class="lucide lucide-circle-minus h-4 w-4"
+                  class="lucide lucide-circle-minus lucide-minus-circle h-4 w-4"
                   fill="none"
                   height="24"
                   stroke="currentColor"
