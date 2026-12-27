@@ -8,6 +8,7 @@ import { useWords } from "@/lib/ask/words";
 import { recordsRead } from "@/lib/fg1/result";
 import NotifyForm from "./NotifyForm";
 import type { NotifySubmit } from "./NotifyForm";
+import { Registration } from "./Registration";
 
 export interface NotGradedViewProps {
   payload: GradePayload;
@@ -71,7 +72,7 @@ export function NotGradedView({
             {project.rera_registration && (
               <div>
                 <dt className="text-crux-text-muted">{t.card.registration}</dt>
-                <dd className="t-num break-words">{project.rera_registration}</dd>
+                <dd className="t-num break-words"><Registration code={project.rera_registration} /></dd>
               </div>
             )}
           </dl>

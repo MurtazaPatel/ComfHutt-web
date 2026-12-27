@@ -15,6 +15,7 @@ import {
 } from "./format";
 import { CheckList } from "./CheckList";
 import NotGradedView from "./NotGradedView";
+import { Registration } from "./Registration";
 import { StepsReview } from "./StepsReview";
 import { AskAbout } from "@/components/ask/AskAbout";
 import { gradedOn, recordsRead } from "@/lib/fg1/result";
@@ -202,7 +203,7 @@ export function GradeView({
           <FactRow label={t.card.registration}>
             {project.rera_registration ? (
               <>
-                <span className="t-num">{project.rera_registration}</span>
+                <span className="t-num"><Registration code={project.rera_registration} /></span>
                 {reraHref && (
                   <a
                     href={reraHref}
