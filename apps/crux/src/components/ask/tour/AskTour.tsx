@@ -8,7 +8,7 @@ import { useWords } from "@/lib/ask/words";
 import { gradeBand } from "@/lib/grade";
 import { cn } from "@/lib/utils";
 import { prefersReducedMotion } from "../useThreadScroll";
-import { holePath, placeCard, type Box } from "./place";
+import { holePath, linePath, placeCard, type Box } from "./place";
 
 const CARD_WIDTH = 372;
 /** The tallest step, with its gap and the edge of the screen. */
@@ -20,6 +20,8 @@ const DOUBLE_TAP_MS = 350;
 /** What a step points at has to stand still before the card goes to it, but is not waited for longer than this. */
 const STILL_FRAMES = 3;
 const WAIT_MS = 900;
+/** The grade has its own moment, when the building becomes the letter. The card lets it finish. */
+const REVEAL_MS = 1000;
 /** Not on the page by then: it is not coming. */
 const LOST_MS = 4000;
 const LETTERS = ["A+", "A", "B+", "B", "C+", "C", "D"] as const;
@@ -75,16 +77,18 @@ function scrollerOf(element: HTMLElement): HTMLElement | null {
 function bring(element: HTMLElement, view: Box): boolean {
   const box = element.getBoundingClientRect(), scroller = scrollerOf(element), clip = scroller?.getBoundingClientRect();
   const top = Math.max(view.y, clip?.top ?? 0), bottom = Math.min(view.y + view.h, clip?.bottom ?? Infinity);
-  const behavior = prefersReducedMotion() ? "auto" as const : "smooth" as const;
+  /** A long way is not worth watching go by. */
+  const behaviorFor = (way: number) => (prefersReducedMotion() || Math.abs(way) > view.h * 0.8 ? "auto" as const : "smooth" as const);
   if (box.left < view.x || box.right > view.x + view.w) {
-    element.scrollIntoView({ behavior, block: "nearest", inline: "center" });
+    element.scrollIntoView({ behavior: behaviorFor(0), block: "nearest", inline: "center" });
     return true;
   }
   const beside = view.w - box.width > CARD_WIDTH + 60;
   const room = Math.max(box.top - view.y, view.y + view.h - box.bottom);
   if (!scroller || (box.top >= top && box.bottom <= bottom && (beside || room >= CARD_ROOM))) return false;
   const gap = Math.max(20, Math.min(160, view.y + view.h - top - box.height - CARD_ROOM));
-  scroller.scrollBy({ behavior, top: box.top - top - gap });
+  const way = box.top - top - gap;
+  scroller.scrollBy({ behavior: behaviorFor(way), top: way });
   return true;
 }
 
@@ -100,12 +104,16 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
   const root = useRef<HTMLDivElement>(null);
   const shade = useRef<HTMLDivElement>(null);
   const cover = useRef<HTMLDivElement>(null);
+  const line = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
   const card = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const pane = useRef<HTMLDivElement>(null);
   const turned = useRef(0);
+  /** The next step is on its way. */
+  const leaving = useRef(false);
+  const hole = useRef<Box | null>(null);
   /** What the card says. It follows `step` as soon as the page has brought what that step points at. */
   const [shown, setShown] = useState<{ step: TourStep; from: TourStep | null }>({ step, from: null });
   const [light] = useState(isLight);
@@ -128,6 +136,25 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
     return wanted ? [...document.querySelectorAll<HTMLElement>(wanted.find)].findLast((element) => element.getClientRects().length > 0) ?? null : null;
   };
 
+  const write = (box: Box, radius: number) => {
+    if (!shade.current || !line.current || !ring.current) return;
+    hole.current = box;
+    shade.current.style.clipPath = holePath(box, radius);
+    line.current.style.clipPath = linePath(box, radius);
+    ring.current.style.transform = `translate3d(${box.x}px, ${box.y}px, 0)`;
+    ring.current.style.width = `${box.w}px`;
+    ring.current.style.height = `${box.h}px`;
+    ring.current.style.borderRadius = `${Math.min(radius, box.h / 2)}px`;
+  };
+  /** The hole draws in where it is, while the page under it moves on. It opens again at the next step. */
+  const close = useEffectEvent(() => {
+    if (!root.current || !ring.current || !hole.current) return;
+    const { x, y, w, h } = hole.current;
+    root.current.dataset.move = "on";
+    write({ x: x + w / 2, y: y + h / 2, w: 0, h: 0 }, 0);
+    ring.current.style.opacity = "0";
+  });
+
   /** Puts the hole, the ring and the card where the step wants them. */
   const put = useEffectEvent((of: TourStep, how: "glide" | "follow" | "arrive") => {
     const element = find(of), wanted = TARGET[of];
@@ -135,21 +162,14 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
     if (wanted && !element) return;
     const view = visibleBox();
     const size = { w: CARD_WIDTH, h: bar.current.offsetHeight + pane.current.offsetHeight + 2 };
-    let hole: Box | null = null;
+    let open: Box | null = null;
     if (element && wanted) {
       const box = element.getBoundingClientRect();
       const x = Math.max(4, box.left - wanted.pad), y = Math.max(4, box.top - wanted.pad);
-      hole = { x, y, w: Math.min(view.x + view.w - 4, box.right + wanted.pad) - x, h: box.bottom + wanted.pad - y };
+      open = { x, y, w: Math.min(view.x + view.w - 4, box.right + wanted.pad) - x, h: box.bottom + wanted.pad - y };
     }
-    const at = placeCard(hole, size, view);
-    const middle = hole ?? at;
-    const write = (open: Box, radius: number) => {
-      shade.current!.style.clipPath = holePath(open, radius);
-      ring.current!.style.transform = `translate3d(${open.x}px, ${open.y}px, 0)`;
-      ring.current!.style.width = `${open.w}px`;
-      ring.current!.style.height = `${open.h}px`;
-      ring.current!.style.borderRadius = `${Math.min(radius, open.h / 2)}px`;
-    };
+    const at = placeCard(open, size, view);
+    const middle = open ?? at;
     root.current.dataset.move = how === "glide" ? "on" : "off";
     if (how === "arrive") {
       // It opens out from the middle of what it points at.
@@ -164,12 +184,13 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
       void shade.current.getBoundingClientRect();
       root.current.dataset.move = "on";
     }
-    write(hole ?? { x: at.x + at.w / 2, y: at.y + at.h / 2, w: 0, h: 0 }, wanted?.radius ?? 0);
-    ring.current.style.opacity = hole ? "1" : "0";
+    write(open ?? { x: at.x + at.w / 2, y: at.y + at.h / 2, w: 0, h: 0 }, wanted?.radius ?? 0);
+    ring.current.style.opacity = open ? "1" : "0";
   });
 
   // Until the new step's button stands still, the card stays where it is and nothing under it can be tapped.
   useEffect(() => {
+    leaving.current = step !== shown.step;
     if (step === shown.step) return;
     if (cover.current) cover.current.hidden = false;
     if (step === "reading") {
@@ -178,8 +199,9 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
     }
     let frame = 0, began = 0, still = 0, before = "", brought = false;
     const look = (now: number) => {
-      began ||= now;
+      if (!began) { began = now; close(); }
       frame = requestAnimationFrame(look);
+      if (shown.step === "reading" && now - began < REVEAL_MS) return;
       const element = find(step);
       if (TARGET[step] && !element) {
         if (now - began > LOST_MS) { cancelAnimationFrame(frame); lost(); }
@@ -208,6 +230,7 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
   // The glide itself. Afterwards the card keeps to its button while the page scrolls, turns or makes room for a keyboard.
   useLayoutEffect(() => {
     const { step: now, from } = shown;
+    leaving.current = false;
     if (now === "reading") return;
     put(now, from === null || from === "reading" ? "arrive" : "glide");
     turned.current = performance.now();
@@ -221,6 +244,7 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
       return [box?.left, box?.top, box?.width, box?.height, view.x, view.y, view.w, view.h, pane.current?.offsetHeight].map((value) => Math.round(value ?? -1)).join(" ");
     };
     const keep = () => {
+      if (leaving.current) return;
       const here = read();
       if (here !== before) {
         const { w, h } = visibleBox(), element = find(now);
@@ -368,7 +392,9 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
       <div ref={shade} className="tour-shade" />
       {/* Closes the hole while there is nothing to tap in it. */}
       <div ref={cover} className="tour-cover" />
-      <div ref={ring} aria-hidden className="tour-ring" data-tap={Boolean(TARGET[shown.step]?.tap)} />
+      <div ref={line} className="tour-line" />
+      {/* The glow. It comes once the card has landed, so it is made anew for each step. */}
+      <div key={`ring-${shown.step}`} ref={ring} aria-hidden className="tour-ring" data-tap={Boolean(TARGET[shown.step]?.tap)} />
       <div ref={card} role="dialog" aria-label={t.tour.name} inert={away} className="tour-card">
         <div ref={bar} data-bar="" className="flex items-center justify-between gap-4 pl-5 pr-2 pt-2">
           {count > 0 ? (
