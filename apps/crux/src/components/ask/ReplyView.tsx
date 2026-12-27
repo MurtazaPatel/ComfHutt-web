@@ -130,6 +130,8 @@ function ProjectView({ turn, reply, open, context, actions }: { turn: Turn; repl
           </p>
         )}
             <GradeView
+              // Opened again: a new card, so the result is hidden at once and the steps start from the first.
+              key={reply.replay ?? 0}
               className="bg-transparent!"
               payload={payload}
               arriving={stage === "grading"}

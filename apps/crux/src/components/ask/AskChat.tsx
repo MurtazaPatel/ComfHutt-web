@@ -169,7 +169,9 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
   const atHome = view === "chat" && !(inChat && turns.length > 0);
   const chatting = view === "chat" && !atHome;
   const lastReply = last(turns);
-  const { scroller, lastTurn, onScroll, away, jump } = useThreadScroll({ active: chatting, lastId: lastReply?.id ?? null, openId, writing: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working", long: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working" && lastReply.reply.statements.some(({ section }) => section !== null && section !== "answer") });
+  const openReply = turns.find((turn) => turn.id === openId)?.reply;
+  const replay = openReply?.type === "project" ? openReply.replay ?? 0 : 0;
+  const { scroller, lastTurn, onScroll, away, jump } = useThreadScroll({ active: chatting, lastId: lastReply?.id ?? null, openId, replay, writing: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working", long: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working" && lastReply.reply.statements.some(({ section }) => section !== null && section !== "answer") });
   useVisibleViewport(shell, true);
 
   useEffect(() => {
@@ -580,7 +582,6 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
     payload: about, openProjectId: subject?.project.project_id ?? null, nameOf, updated: newer !== null,
     gradeIdOf: (id) => (id === subject?.project.project_id ? subject.methodology.grade_id : null),
   };
-  const openReply = turns.find((turn) => turn.id === openId)?.reply;
   const showsHeading = openReply?.type === "project" && openReply.stage !== "loading";
   const projectId = subject?.project.project_id;
   const here = view === "chats" && opening ? chatPath(opening) : view !== "chat" ? `${CHAT_HOME}/${view}${reportId ? `/${reportId}` : ""}` : chatting && projectId ? `/p/${projectId}` : CHAT_HOME;

@@ -32,8 +32,10 @@ export interface ProjectReply {
   stage: ProjectStage;
   payload: GradePayload | null;
   source?: DataSource;
-  /** The grading steps play once, when the project is first opened in this tab. */
+  /** The grading steps play when someone opens the project here, and not for a shared link or a saved chat. */
   showSteps: boolean;
+  /** How many times it was opened again from this chat. Each one plays the steps from the start. */
+  replay?: number;
 }
 
 /** What was asked, kept so the same question can be tried again or changed. */
@@ -573,19 +575,21 @@ export function useAskThread(options: {
     cancelled.current.add(last.id);
   };
 
-  const gradingDone = useCallback((id: number, payload: GradePayload) => {
+  const gradingDone = (id: number, payload: GradePayload) => {
+    const done = kept.find((turn) => turn.id === id)?.reply;
     setTurns((current) => current.map((turn) =>
       turn.id === id && turn.reply.type === "project" && turn.reply.stage === "grading"
         ? { ...turn, reply: { ...turn.reply, stage: "graded" } }
         : turn));
-    trackEvent("grade_viewed", { project_id: payload.project.project_id });
-  }, []);
+    // Opening the same card again is not another grade viewed.
+    if (done?.type !== "project" || !done.replay) trackEvent("grade_viewed", { project_id: payload.project.project_id });
+  };
 
-  /** Reopen an earlier project. Its steps have already played, so only the card returns. */
+  /** Someone pressed a project that is already in this chat. Its steps play again, as on every press. */
   const reopen = (id: number) => {
     setTurns((current) => current.map((turn) =>
       turn.id === id && turn.reply.type === "project"
-        ? { ...turn, reply: { ...turn.reply, showSteps: false, stage: turn.reply.stage === "grading" ? "graded" : turn.reply.stage } }
+        ? { ...turn, reply: { ...turn.reply, showSteps: true, replay: (turn.reply.replay ?? 0) + 1, stage: turn.reply.stage === "graded" ? "grading" : turn.reply.stage } }
         : turn));
     setOpenId(id);
   };

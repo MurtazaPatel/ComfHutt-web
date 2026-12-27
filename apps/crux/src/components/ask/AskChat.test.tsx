@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createMockGradePayload, createMockGradeResponse, createMockIndexRow, createMockPublicIndex } from "@/lib/fg1/factories";
 import { PublicApiError } from "@/lib/fg1/api";
 import { createFg1DataProvider, type Fg1ReadApi } from "@/lib/fg1/provider";
+import { trackEvent } from "@/lib/fg1/analytics";
 import type { GradePayload } from "@/lib/fg1/types";
 import { handOff } from "@/lib/ask/handoff";
 import { accountStore, reloadStores } from "@/lib/ask/kept-account";
@@ -94,10 +95,34 @@ describe("the chat", () => {
     await landed(/^A$/);
     const first = within(screen.getByRole("main")).getByRole("button", { name: /DEMO Heights Phase 1.*Grade B\+/ });
     await userEvent.click(first);
-    expect(screen.getByTestId("grade-letter")).toHaveTextContent("B+");
+    expect(screen.getByTestId("grading-moment")).toBeInTheDocument();
+    await landed(/^B\+$/);
     // Questions follow the open project.
     await userEvent.click(within(screen.getByRole("group", { name: /about DEMO Heights Phase 1/i })).getByRole("button", { name: "Why this grade?" }));
     expect(screen.getAllByText(/DEMO Heights Phase 1 has a stored grade of B\+/).length).toBeGreaterThan(0);
+  });
+
+  it("plays the steps on every press of a project, also the one already open, and counts it as viewed once", async () => {
+    vi.mocked(trackEvent).mockClear();
+    const { container } = render(<AskChat />);
+    await say("demo garden");
+    await landed(/^A$/);
+    const again = () => within(container.querySelector("aside")!).getByRole("button", { name: /DEMO Garden/ });
+    for (let press = 0; press < 2; press += 1) {
+      await userEvent.click(again());
+      expect(screen.getByTestId("grading-moment")).toHaveAttribute("data-phase", "playing");
+      expect(screen.getByTestId("grade-letter").closest("[inert]")).not.toBeNull();
+      await landed(/^A$/);
+    }
+    const events = vi.mocked(trackEvent).mock.calls.map(([name]) => name);
+    expect(events.filter((name) => name === "animation_completed")).toHaveLength(3);
+    expect(events.filter((name) => name === "grade_viewed")).toHaveLength(1);
+  }, 15_000);
+
+  it("does not play for a shared link", async () => {
+    render(<AskChat initial={{ projectId: "1", result: { kind: "graded", payload: GRADES["1"]!.payload } }} />);
+    expect(screen.queryByTestId("grading-moment")).toBeNull();
+    expect(screen.getByTestId("grade-letter").closest("[inert]")).toBeNull();
   });
 
   it("states why a project has no grade, offers notify and never shows a letter", async () => {

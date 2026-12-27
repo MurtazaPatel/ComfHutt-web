@@ -29,7 +29,7 @@ export function prefersReducedMotion(): boolean {
  *   arrow leads to the end.
  * - If the newest turn, or the end of an answer being read, is out of sight below, `away` is true.
  */
-export function useThreadScroll({ active, lastId, openId, writing, long }: {
+export function useThreadScroll({ active, lastId, openId, replay, writing, long }: {
   /** True while an answer is being written into the newest turn. */
   writing: boolean;
   /** The answer being written has parts. It is written faster than anyone reads. */
@@ -37,6 +37,8 @@ export function useThreadScroll({ active, lastId, openId, writing, long }: {
   active: boolean;
   lastId: number | null;
   openId: number | null;
+  /** Goes up when the open project is opened once more. */
+  replay: number;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const lastTurn = useRef<HTMLLIElement>(null);
@@ -51,6 +53,7 @@ export function useThreadScroll({ active, lastId, openId, writing, long }: {
   const isWriting = useRef(writing);
   const seenId = useRef<number | null>(lastId);
   const seenOpen = useRef(openId);
+  const seenReplay = useRef(replay);
   const [away, setAway] = useState(false);
 
   const turnTop = useCallback(() => {
@@ -167,10 +170,11 @@ export function useThreadScroll({ active, lastId, openId, writing, long }: {
     goTo(turnTop(), true);
   }, [goTo, lastId, turnTop]);
 
-  // Opening one project folds the other away, which moves everything below it.
+  // Opening one project folds the other away, which moves everything below it. Opened once more, it is read from its top.
   useIsoLayoutEffect(() => {
-    if (openId === seenOpen.current) return;
+    if (openId === seenOpen.current && replay === seenReplay.current) return;
     seenOpen.current = openId;
+    seenReplay.current = replay;
     const box = scroller.current;
     if (openId === null || !box) return;
     if (openId === lastId) {
@@ -182,7 +186,7 @@ export function useThreadScroll({ active, lastId, openId, writing, long }: {
     goTo(turn.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - TOP_GAP, false);
     // The row that was pressed has been replaced by the card.
     turn.focus({ preventScroll: true });
-  }, [goTo, lastId, openId, turnTop]);
+  }, [goTo, lastId, openId, replay, turnTop]);
 
   useEffect(() => {
     if (!active) return;

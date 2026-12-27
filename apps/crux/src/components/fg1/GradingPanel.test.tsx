@@ -8,8 +8,6 @@ import { COLUMNS, FLOORS, LEAVE, letterWindows, planGrading } from "./grading-pl
 import { makeGradePayload, makeGradingSteps } from "./test-fixtures";
 import { mockMatchMedia } from "./test-setup";
 
-const SEEN = "crux:fg1:grade-seen:10038";
-
 function calls() {
   return { onComplete: vi.fn(), onPlayingChange: vi.fn(), onAnimationCompleted: vi.fn(), onAnimationSkipped: vi.fn() };
 }
@@ -100,17 +98,21 @@ describe("GradingPanel", () => {
     expect(on.onComplete).not.toHaveBeenCalled();
   });
 
-  it("plays only the first time", () => {
+  it("plays in full every time, and keeps nothing about it on the device", () => {
     const first = play();
     pass(300);
-    expect(window.localStorage.getItem(SEEN)).toBe("1");
     first.unmount();
     expect(first.on.onComplete).not.toHaveBeenCalled();
     expect(first.on.onPlayingChange).toHaveBeenLastCalledWith(false);
     expect(vi.getTimerCount()).toBe(0);
+    window.localStorage.setItem("crux:fg1:grade-seen:10038", "1"); // left behind by the version that played once
     const second = play();
-    expect(moment()).toBeNull();
-    expect(second.on.onComplete).toHaveBeenCalledTimes(1);
+    pass(second.plan.doneAt - 10);
+    expect(moment()).not.toBeNull();
+    expect(second.on.onComplete).not.toHaveBeenCalled();
+    pass(20);
+    expect(second.on.onAnimationCompleted).toHaveBeenCalledTimes(1);
+    expect(window.localStorage).toHaveLength(1);
   });
 
   it.each([
