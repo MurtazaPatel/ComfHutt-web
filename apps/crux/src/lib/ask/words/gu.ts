@@ -589,6 +589,7 @@ export const gu: Words = {
     gapsTitle: "અમે હજી શું તપાસી શક્યા નથી, અને કેમ",
     noGaps: "આ રેકોર્ડમાં ખૂટતી બીજી કોઈ વસ્તુ નોંધાયેલી નથી.",
     partly: ({ check }) => `${check}, સ્કોર છે પણ પૂરી તપાસ થઈ નથી:`,
+    searched: ({ check }) => `${check}, અમે ક્યાં શોધ કરી:`,
     readDisclaimer: "ડિસ્ક્લેમર વાંચો",
     methodVersion: ({ version, hash }) => `પદ્ધતિ ${version}, ${hash}`,
 

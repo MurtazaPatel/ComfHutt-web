@@ -42,6 +42,9 @@ export interface GradeViewProps {
   className?: string;
 }
 
+/** A legal reason that says where we searched, then what is not covered (backend payload/build.ts). It is a result, not a check left undone. */
+const SEARCHED = /^(?:Searched|અહીં શોધ કરી): /;
+
 function FactRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="grid gap-1 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:gap-5">
@@ -310,7 +313,7 @@ export function GradeView({
             ))}
             {partlyChecked.map((check) => (
               <li key={check.check_id}>
-                <strong className="font-medium text-crux-text-primary">{t.card.partly({ check: check.name })}</strong>{" "}
+                <strong className="font-medium text-crux-text-primary">{(SEARCHED.test(check.reason ?? "") ? t.card.searched : t.card.partly)({ check: check.name })}</strong>{" "}
                 {check.reason}
               </li>
             ))}

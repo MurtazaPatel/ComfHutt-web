@@ -35,6 +35,16 @@ describe("GradeView", () => {
     expect(screen.queryByText("Delivery, scored but not fully checked:")).not.toBeInTheDocument();
   });
 
+  it("says where we searched, not that the check is unfinished, when every open list was searched", () => {
+    const payload = makeGradePayload("lettered");
+    const reason = "Searched: Gujarat High Court published judgments. Not covered: District courts.";
+    payload.checks = payload.checks.map((check) => (check.check_id === "L" ? { ...check, reason } : check));
+    render(<GradeView payload={payload} onSubmitNotify={vi.fn()} />);
+    expect(screen.getByText("Legal, where we searched:")).toBeInTheDocument();
+    expect(screen.getByText(reason, { exact: false })).toBeInTheDocument(); // what is not covered stays in sight
+    expect(screen.queryByText("Legal, scored but not fully checked:")).not.toBeInTheDocument();
+  });
+
   it("keeps all seven checks collapsed in L, D, B, C, X, P, Z order", () => {
     const { container } = render(
       <GradeView payload={makeGradePayload("scorecard")} onSubmitNotify={vi.fn()} />,
