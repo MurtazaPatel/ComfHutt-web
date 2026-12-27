@@ -110,7 +110,7 @@ export function ChatDock({
                 <button type="button" onClick={onWhereToStart} className={cn(CHIP, "ask-in")}>{t.chat.whereToStart}</button>
               )}
               {about && questions.map((question) => (
-                <button key={question} type="button" onClick={() => onAsk(question, about)} className={cn(CHIP, "ask-in")}>
+                <button key={question} type="button" data-tour={question === "why" ? "why" : undefined} onClick={() => onAsk(question, about)} className={cn(CHIP, "ask-in")}>
                   {t.questions[question]}
                 </button>
               ))}

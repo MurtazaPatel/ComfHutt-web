@@ -48,12 +48,14 @@ interface ChatHomeBelowProps {
   onSaved: PartsProps["onSaved"];
   onForget: PartsProps["onForget"];
   onFailed: PartsProps["onFailed"];
+  /** Shows the first-time guide again. */
+  onTour: () => void;
 }
 
 /** What stands under the box on the first screen. */
 export function ChatHomeBelow({
   matches, chips, onChip, picker, onPick, inputRef, indexDown, source, typedQuestions, claimable, claiming, onClaim, onCheckClaims, starts,
-  onSend, comeBack, viewer, accountId, kept, place, store, onOpen, onKeep, onCompare, onSaved, onForget, onFailed,
+  onSend, comeBack, viewer, accountId, kept, place, store, onOpen, onKeep, onCompare, onSaved, onForget, onFailed, onTour,
 }: ChatHomeBelowProps) {
   const t = useWords();
   return (
@@ -61,8 +63,8 @@ export function ChatHomeBelow({
     <div className="mx-auto min-h-[44svh] w-full shrink-0 max-w-[768px] px-4 pb-10 pt-4 sm:px-6">
       {matches === null ? (
         <div className="flex min-h-11 flex-wrap justify-center gap-2">
-          {chips.map((chip) => (
-            <button key={"row" in chip ? chip.row.id : "area" in chip ? chip.area : chip.showcase} type="button" onClick={() => void onChip(chip)} className={CHIP}>{chipText(chip, t)}</button>
+          {chips.map((chip, index) => (
+            <button data-tour={"row" in chip && index === chips.findIndex((item) => "row" in item) ? "project" : undefined} key={"row" in chip ? chip.row.id : "area" in chip ? chip.area : chip.showcase} type="button" onClick={() => void onChip(chip)} className={CHIP}>{chipText(chip, t)}</button>
           ))}
         </div>
       ) : matches.length > 0 ? (
@@ -124,6 +126,9 @@ export function ChatHomeBelow({
         {indexDown
           ? <p>{t.home.down}</p>
           : <p>{t.home.free}</p>}
+        {!indexDown && matches === null && chips.some((chip) => "row" in chip) && (
+          <button type="button" onClick={onTour} className="min-h-11 touch-manipulation px-3 text-[14px] font-medium text-crux-green-dark underline-offset-4 hover:underline">{t.tour.replay}</button>
+        )}
         {source === "fixture" && <p>{t.home.fixture}</p>}
       </div>}
     </div>
