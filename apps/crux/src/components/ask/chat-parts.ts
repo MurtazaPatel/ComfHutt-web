@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect } from "react";
-import { LAUNCH_PROJECTS } from "@/config/launch-projects";
+import { inTurn, LAUNCH_PROJECTS, SUGGESTED } from "@/config/launch-projects";
 import { topAreas } from "@/lib/ask/intent";
 import type { Words } from "@/lib/ask/words/en";
 import { getVisibleChips, type ShowcaseChipId } from "@/lib/fg1/search";
@@ -37,15 +37,18 @@ export const rememberSidebar = (open: boolean) => {
   sidebarOpen = open;
 };
 
+/** The launch projects whose turn it is. */
+export const projectChips = (projects: { label: string; row: Pick<PublicIndexRow, "id" | "n"> }[], day: number): Chip[] => inTurn(projects, day).slice(0, SUGGESTED);
+
 /** The launch projects first, then ways in that the index can really answer. Names only, never a grade. */
-export function homeChips(rows: PublicIndexRow[]): Chip[] {
+export function homeChips(rows: PublicIndexRow[], day: number): Chip[] {
   const launch = LAUNCH_PROJECTS.flatMap(({ id, label }) => {
     const row = rows.find((item) => item.id === id);
     return row ? [{ label, row }] : [];
   });
   const showcase = getVisibleChips(rows).map(({ id }) => ({ showcase: id }));
   const areas = topAreas(rows, 4).map((area) => ({ area }));
-  return [...launch, ...showcase.slice(0, 2), ...areas].slice(0, 4);
+  return [...projectChips(launch, day), ...showcase.slice(0, 2), ...areas].slice(0, SUGGESTED);
 }
 
 export function glide(element: HTMLElement | null, from: number | null) {

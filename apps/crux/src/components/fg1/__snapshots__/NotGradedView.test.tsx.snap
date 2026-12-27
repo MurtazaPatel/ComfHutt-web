@@ -68,7 +68,25 @@ exports[`NotGradedView > matches the not-graded snapshot with identity, reason a
             <dd
               class="t-num break-words"
             >
-              PR/GJ/AHMEDABAD/AHMEDABAD CITY/AUDA/RAA00000/010101
+              PR
+              /
+              <wbr />
+              GJ
+              /
+              <wbr />
+              AHMEDABAD
+              /
+              <wbr />
+              AHMEDABAD CITY
+              /
+              <wbr />
+              AUDA
+              /
+              <wbr />
+              RAA00000
+              /
+              <wbr />
+              010101
             </dd>
           </div>
         </dl>
