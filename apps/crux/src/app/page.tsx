@@ -6,11 +6,12 @@ import BeforeAfterToken from "@/components/landing/BeforeAfterToken";
 import ExampleReport from "@/components/landing/ExampleReport";
 import BuyerQuestions from "@/components/landing/BuyerQuestions";
 import HowItWorks from "@/components/landing/HowItWorks";
+import CheckMessage from "@/components/landing/CheckMessage";
 import SevenChecks from "@/components/landing/SevenChecks";
 import FeedbackSection from "@/components/free-grade/FeedbackSection";
 import PricingSection from "@/components/landing/PricingSection";
 import FooterCTA from "@/components/landing/FooterCTA";
-import { ASK_CHAT_ENABLED } from "@/config/ask";
+import { ASK_CHAT_ENABLED, ASK_TYPED_ENABLED } from "@/config/ask";
 
 /** Static shell; the public index and grades load once from CDN in the browser. */
 export const revalidate = 3600;
@@ -40,7 +41,8 @@ export default function Home() {
           </>
         )}
         <HowItWorks />
-        <SevenChecks />
+        {/* With the chat, the example report above already shows the seven checks. The button here needs typed questions. */}
+        {ASK_CHAT_ENABLED ? ASK_TYPED_ENABLED && <CheckMessage /> : <SevenChecks />}
         <FeedbackSection />
         <PricingSection />
       </main>

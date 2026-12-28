@@ -111,6 +111,11 @@ describe("AskTour", () => {
     expect(document.querySelector(".tour")).toBeNull();
     first.unmount();
     window.history.replaceState({}, "", "/ask");
+    handOff({ claim: true });
+    const second = render(<AskChat typedQuestions />);
+    await quiet();
+    expect(document.querySelector(".tour")).toBeNull();
+    second.unmount();
     render(<AskChat />);
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Go" } });
     await quiet();

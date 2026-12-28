@@ -12,6 +12,8 @@ export interface Handoff {
   row?: PublicIndexRow;
   /** Words selected on another page, to sit beside the question. */
   quote?: Quote;
+  /** They want to check a message, so the box for it is open when they arrive. */
+  claim?: boolean;
   /** Where the box stood on the landing page, so it can glide on from there. */
   top?: number;
 }
