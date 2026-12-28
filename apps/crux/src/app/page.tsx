@@ -4,6 +4,7 @@ import HomeExperience from "@/components/free-grade/HomeExperience";
 import HeroSection from "@/components/landing/HeroSection";
 import BeforeAfterToken from "@/components/landing/BeforeAfterToken";
 import ExampleReport from "@/components/landing/ExampleReport";
+import BuyerQuestions from "@/components/landing/BuyerQuestions";
 import HowItWorks from "@/components/landing/HowItWorks";
 import SevenChecks from "@/components/landing/SevenChecks";
 import FeedbackSection from "@/components/free-grade/FeedbackSection";
@@ -35,6 +36,7 @@ export default function Home() {
           <>
             <BeforeAfterToken />
             <ExampleReport />
+            <BuyerQuestions />
           </>
         )}
         <HowItWorks />

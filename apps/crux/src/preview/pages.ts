@@ -1,4 +1,5 @@
 import { LAUNCH_PROJECTS } from "@/config/launch-projects";
+import { GUIDES } from "@/content/guides";
 
 export type Access = "open" | "sign-in" | "both";
 export interface PreviewPage { href: string; route: string; name: string; tryThis: string; access: Access }
@@ -55,6 +56,9 @@ export const PREVIEW_AREAS: PreviewArea[] = [
   {
     title: "Rules and help",
     pages: [
+      page("/guides", "Buyer guides", "Open one."),
+      ...GUIDES.map(({ slug, short }) => page(`/guides/${slug}`, short, "Read the answer, then open the real project below the steps.", "open", "/guides/[slug]")),
+      page("/projects", "Graded projects", "Open a project."),
       page("/methodology", "How CRUX grades", "Select a sentence and press Ask CRUX."),
       page("/disclaimer", "Clear Limits", "Read it."),
       page("/terms", "Terms of Use", "Read it."),

@@ -1,6 +1,7 @@
 import { formatDate } from "@/components/fg1/format";
 import { ASK_CHAT_ENABLED, CHAT_HOME } from "@/config/ask";
 import { SITE_URL } from "@/config/site";
+import { GUIDES } from "@/content/guides";
 import { en } from "@/lib/ask/words/en";
 import { listedProjects, namedLetter, projectDescription } from "@/lib/seo/projects";
 
@@ -27,9 +28,14 @@ export async function GET(): Promise<Response> {
     "- When you quote a grade, please give its date, say if it is provisional, and link to the project's page.",
     ...(projects.length ? ["", "## Graded projects", "", ...projects] : []),
     "",
+    "## Guides for home buyers",
+    "",
+    ...GUIDES.map(({ slug, question, description }) => `- [${question}](${SITE_URL}/guides/${slug}): ${description}`),
+    "",
     "## Pages",
     "",
     ...(ASK_CHAT_ENABLED ? [`- [Check a project](${SITE_URL}${CHAT_HOME}): search by project, builder or area, and ask questions in English or Gujarati`] : []),
+    `- [Graded projects](${SITE_URL}/projects): every project with a public grade`,
     `- [How the grade works](${SITE_URL}/methodology): the seven checks, the rules and their limits`,
     `- [Disclaimer](${SITE_URL}/disclaimer): what a grade is and is not`,
     `- [Dispute a grade](${SITE_URL}/dispute): how to report a mistake`,

@@ -49,6 +49,9 @@ export const isPublicRoute = createRouteMatcher([
   "/e",
   "/preview-paused",
   "/contact",
+  // Reading pages for buyers: the guides and the list of graded projects.
+  "/guides(.*)",
+  "/projects",
   // Called by our backend with its own secret; there is no signed-in person.
   "/api/purge",
   // The chat needs no account. Its Saved, Compare and Checklist screens explain themselves to someone

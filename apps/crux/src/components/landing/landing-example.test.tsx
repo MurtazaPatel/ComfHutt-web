@@ -32,13 +32,14 @@ describe("the example on the home page", () => {
 
   const home = async () => (await import("@/app/page")).default;
 
-  it("stands below the hero, before and after first and the report second, both marked as made up", async () => {
+  it("stands below the hero, before and after first, the report second and the buyer questions third, the first two marked as made up", async () => {
     const Home = await home();
     const { container } = render(<Home />);
     const pain = screen.getByRole("region", { name: "Find the problem before you pay." });
     const report = screen.getByRole("region", { name: NAME });
+    const questions = screen.getByRole("region", { name: "Before you pay, ask this." });
     const sections = [...container.querySelectorAll("main > section")];
-    expect(sections.slice(0, 4)).toEqual([container.querySelector("#hero"), pain, report, container.querySelector("#how-it-works")]);
+    expect(sections.slice(0, 5)).toEqual([container.querySelector("#hero"), pain, report, questions, container.querySelector("#how-it-works")]);
     expect(pain).toHaveTextContent("made-up example");
     expect(report).toHaveTextContent("Namuna Heights, a made-up example");
     expect(report).toHaveTextContent("Some courts are not searched yet. This is not a valuation.");

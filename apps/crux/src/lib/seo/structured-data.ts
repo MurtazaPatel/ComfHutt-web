@@ -1,6 +1,47 @@
 import { SITE_URL } from "@/config/site";
+import type { Guide } from "@/content/guides";
 import type { GradePayload } from "@/lib/fg1/types";
 import { namedLetter } from "./projects";
+
+/** Where a page sits, starting from the home page. */
+export function breadcrumbs(...steps: [name: string, url: string][]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [["CRUX", `${SITE_URL}/`] as const, ...steps].map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item })),
+  };
+}
+
+/** A guide as data: who wrote it, when its facts were last checked, and what it draws on. */
+export function guideJsonLd(guide: Guide) {
+  const url = `${SITE_URL}/guides/${guide.slug}`;
+  const organization = { "@id": `${SITE_URL}/#organization` };
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "@id": url,
+      url,
+      mainEntityOfPage: url,
+      headline: guide.question,
+      description: guide.description,
+      inLanguage: "en-IN",
+      dateModified: guide.checkedOn,
+      author: organization,
+      publisher: organization,
+      image: `${SITE_URL}/opengraph-image`,
+      citation: guide.sources.map(({ href }) => href),
+    },
+    breadcrumbs(["Buyer guides", `${SITE_URL}/guides`], [guide.short, url]),
+  ];
+}
+
+/** Questions that stand on the page with their answers, word for word. */
+export const faqJsonLd = (guides: readonly Guide[]) => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: guides.map(({ question, answer }) => ({ "@type": "Question", name: question, acceptedAnswer: { "@type": "Answer", text: answer } })),
+});
 
 /**
  * A project page as data. It says what the page says and no more. The grade is CRUX's opinion, so it is a named
@@ -35,14 +76,7 @@ export function projectJsonLd(payload: GradePayload) {
         ...(letter ? { additionalProperty: { "@type": "PropertyValue", name: "CRUX Grade", value: letter, description: "CRUX's opinion from public records. Not a valuation." } } : {}),
       },
     },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "CRUX", item: `${SITE_URL}/` },
-        { "@type": "ListItem", position: 2, name: project.name, item: url },
-      ],
-    },
+    breadcrumbs([project.name, url]),
   ];
 }
 
