@@ -22,6 +22,7 @@ export const isPublicRoute = createRouteMatcher([
   // Clerk redirects crawlers to /signin instead of serving the actual file.
   "/robots.txt",
   "/sitemap.xml",
+  "/llms.txt",
   "/opengraph-image(.*)",
   // Legal: the Disclaimer, Terms, Privacy Policy and the dispute and correction
   // process have to be readable without an account. A correction process behind

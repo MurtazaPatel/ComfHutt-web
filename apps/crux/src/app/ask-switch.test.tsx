@@ -46,7 +46,7 @@ describe("the chat switch", () => {
     const { generateStaticParams } = await import("./ask/[view]/page");
     expect(generateStaticParams()).toEqual([]);
     const { default: sitemap } = await import("./sitemap");
-    expect(sitemap().some(({ url }) => url.endsWith("/ask"))).toBe(false);
+    expect((await sitemap()).some(({ url }) => url.endsWith("/ask"))).toBe(false);
     const { default: robots } = await import("./robots");
     expect(JSON.stringify(robots())).not.toContain("/ask");
     const { default: NotFound } = await import("./not-found");
@@ -70,7 +70,7 @@ describe("the chat switch", () => {
     expect(screen.getByRole("main")).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /pricing/i })).toBeNull();
     const { default: sitemap } = await import("./sitemap");
-    expect(sitemap().some(({ url }) => url.endsWith("/ask"))).toBe(true);
+    expect((await sitemap()).some(({ url }) => url.endsWith("/ask"))).toBe(true);
     const { default: robots } = await import("./robots");
     expect(JSON.stringify(robots())).toContain('"/ask/"');
   });
