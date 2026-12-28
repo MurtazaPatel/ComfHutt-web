@@ -753,6 +753,7 @@ export const en = {
     gradeGone: "There is no letter grade for it at the moment.",
     workDone: "Built, as the builder filed",
     unsoldPrice: "Price, unsold units",
+    unsoldHomesPrice: "Price, unsold homes",
     percent: ({ value }: { value: number }) => `${value}%`,
     notInRecord: "Not in the record",
     changed: "What changed",

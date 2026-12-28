@@ -1,4 +1,4 @@
-import { countsShops } from "@/components/fg1/format";
+import { countsShops, pricedUnits } from "@/components/fg1/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import ReadingPage, { PAGE_TITLE } from "@/components/guides/ReadingPage";
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 const figures = ({ project, facts }: GradePayload) => [
   project.rera_completion_date && `RERA date ${project.rera_completion_date.slice(0, 4)}`,
   facts?.booked_units != null && project.total_units && `${facts.booked_units} of ${project.total_units} units booked${countsShops(project.project_type) ? " (shops included)" : ""}`,
-  facts?.price && `₹${facts.price.per_sqft.toLocaleString("en-IN")}/sq ft carpet, ${facts.price.basis === "unbooked" ? "unsold" : "booked"} units`,
+  facts?.price && `₹${facts.price.per_sqft.toLocaleString("en-IN")}/sq ft carpet, ${pricedUnits(facts.price)}`,
 ].filter(Boolean).join(" · ");
 
 /** The projects with a public grade. No letter stands beside a name here: a grade is read on its own page, with its reasons. */

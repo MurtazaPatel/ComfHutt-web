@@ -20,6 +20,15 @@ describe("what search engines and AI tools are told", () => {
   beforeEach(() => { vi.resetModules(); vi.stubEnv("NEXT_PUBLIC_CRUX_CHAT", "1"); });
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
+  it("says homes when the price leaves the shops out, and units otherwise", async () => {
+    const { projectDescription } = await import("./projects");
+    const price = { per_sqft: 5785, as_of: "2026-10-07", basis: "unbooked" as const };
+    const told = (covers?: "homes" | "commercial") => projectDescription(record(first, { facts: { ...base.facts!, price: covers ? { ...price, covers } : price } }));
+    expect(told("homes")).toContain("₹5,785/sq ft carpet, unsold homes.");
+    expect(told()).toContain("₹5,785/sq ft carpet, unsold units.");
+    expect(told("commercial")).toContain("₹5,785/sq ft carpet, unsold shops and offices.");
+  });
+
   it("lists every graded project, drops one with no public grade, and keeps one a build could not read", async () => {
     serve((id) => (id === first ? 404 : id === second ? 500 : record(id)));
     const { default: sitemap } = await import("@/app/sitemap");

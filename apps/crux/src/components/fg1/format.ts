@@ -1,5 +1,5 @@
 import type { Words } from "../../lib/ask/words/en";
-import type { CheckCode } from "../../lib/fg1/types";
+import type { CheckCode, GradePayload } from "../../lib/fg1/types";
 
 export const CHECK_ORDER: readonly CheckCode[] = ["L", "D", "B", "C", "X", "P", "Z"];
 
@@ -47,6 +47,11 @@ export function dateInNumber(registration: string | null, field: string | null):
   if (!m || !field || Number(m[2]) < 1 || Number(m[2]) > 12 || Number(m[1]) < 1 || Number(m[1]) > 31) return null;
   const date = `20${m[3]}-${m[2]}-${m[1]}`;
   return date.slice(0, 7) === field.slice(0, 7) ? null : date;
+}
+
+/** What a price is an average of: "unsold homes" when it leaves the shops out, else "unsold units". */
+export function pricedUnits({ basis, covers }: NonNullable<NonNullable<GradePayload["facts"]>["price"]>): string {
+  return `${basis === "unbooked" ? "unsold" : "booked"} ${covers === "homes" ? "homes" : covers === "commercial" ? "shops and offices" : "units"}`;
 }
 
 export function safeHttpUrl(value: string | null): string | null {

@@ -682,6 +682,7 @@ export const gu: Words = {
     gradeGone: "હમણાં તેને કોઈ ગ્રેડ નથી.",
     workDone: "બિલ્ડરે નોંધાવેલું કામ",
     unsoldPrice: "ભાવ, બુક ન થયેલા યુનિટ",
+    unsoldHomesPrice: "ભાવ, બુક ન થયેલા ઘરો",
     percent: ({ value }) => `${value}%`,
     notInRecord: "રેકોર્ડમાં નથી",
     changed: "શું બદલાયું",

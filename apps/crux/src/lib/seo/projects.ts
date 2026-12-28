@@ -1,5 +1,5 @@
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
-import { countsShops, formatDate } from "@/components/fg1/format";
+import { countsShops, formatDate, pricedUnits } from "@/components/fg1/format";
 import { ASK_CHAT_ENABLED } from "@/config/ask";
 import { LAUNCH_PROJECTS } from "@/config/launch-projects";
 import { isTrial } from "@/lib/ask/trial";
@@ -27,7 +27,7 @@ export function projectDescription({ project, facts }: GradePayload): string {
     project.promoter_name && `By ${project.promoter_name}`,
     project.rera_completion_date && `RERA completion date ${formatDate(project.rera_completion_date, en)}`,
     facts?.booked_units != null && project.total_units && `${facts.booked_units} of ${project.total_units} units booked${countsShops(project.project_type) ? " (shops included)" : ""}`,
-    facts?.price && `average filed price ₹${facts.price.per_sqft.toLocaleString("en-IN")}/sq ft carpet, ${facts.price.basis === "unbooked" ? "unsold" : "booked"} units`,
+    facts?.price && `average filed price ₹${facts.price.per_sqft.toLocaleString("en-IN")}/sq ft carpet, ${pricedUnits(facts.price)}`,
   ].filter(Boolean);
   return `${parts.length ? `${parts.join(", ")}. ` : ""}Seven checks on public records, with sources. Not a valuation.`;
 }
