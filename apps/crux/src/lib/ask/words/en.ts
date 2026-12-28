@@ -429,7 +429,7 @@ export const en = {
     /** `finding` is a full sentence from the record. */
     warningAsk: ({ finding }: { finding: string }) => `The record says: ${finding} Ask the builder to explain this and show the paper behind it.`,
     price: "Price",
-    priceAsk: ({ price }: { price: string }) => `The recorded price is ${price} per sq ft. Ask for the full cost sheet and what explains any difference.`,
+    priceAsk: ({ price }: { price: string }) => `The filings work out to about ${price} per sq ft of carpet area. Ask for the full cost sheet and what explains any difference.`,
     /** For each check that could not be scored: the paper that would help. */
     couldNotScore: {
       L: "CRUX could not score this. Ask for the title report and a written list of any pending cases.",
@@ -622,17 +622,21 @@ export const en = {
     projectType: "Project type",
     status: "GujRERA status",
     completion: "RERA completion date",
-    monthsLeft: ({ months }: { months: number }) => `${months} months left`,
+    monthsLeft: ({ months, graded }: { months: number; graded: string }) => `${months} months left on ${graded}`,
+    /** The registration number can end in another date than GujRERA’s date field. */
+    otherDate: ({ date }: { date: string }) => `The registration number carries ${date}. Ask which date binds the builder.`,
+    shopsCounted: "Shops and flats counted together",
+    carpetByType: "Average of each unit type, shops included",
     monthsPast: ({ months }: { months: number }) => `${months} months past the RERA completion date`,
     dueNow: "Around the RERA completion date",
     units: "Units and booked share",
     /** `booked` and `total` are figures, or "Not available". `percent` is null when it is not known. */
     unitsBooked: ({ booked, total, percent }: { booked: string; total: string; percent: number | null }) => `${booked} booked of ${total} units${percent === null ? "" : ` (${percent}% booked)`}`,
-    carpet: "Carpet area",
+    carpet: "Average carpet area per unit",
     price: "Recorded price",
-    pricePerSqft: ({ price }: { price: string }) => `${price}/sq ft`,
-    priceUnbooked: ({ date }: { date: string }) => `Price as of ${date} · Unbooked units`,
-    priceBooked: ({ date }: { date: string }) => `Price as of ${date} · Booked units`,
+    pricePerSqft: ({ price }: { price: string }) => `${price}/sq ft carpet`,
+    priceUnbooked: ({ date }: { date: string }) => `Average for unsold units, worked out from the filing of ${date}`,
+    priceBooked: ({ date }: { date: string }) => `Average for booked units, worked out from the filing of ${date}`,
 
     nearbyTitle: "Nearby essentials",
     shops: "Shops",
@@ -743,7 +747,8 @@ export const en = {
     change: ({ label, from, to }: { label: string; from: string; to: string }) => `${label}: ${from}, now ${to}`,
     grade: "Grade",
     gradeGone: "There is no letter grade for it at the moment.",
-    workDone: "Work done",
+    workDone: "Built, as the builder filed",
+    unsoldPrice: "Price, unsold units",
     percent: ({ value }: { value: number }) => `${value}%`,
     notInRecord: "Not in the record",
     changed: "What changed",
