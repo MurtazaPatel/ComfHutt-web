@@ -22,6 +22,7 @@ export const isPublicRoute = createRouteMatcher([
   // Clerk redirects crawlers to /signin instead of serving the actual file.
   "/robots.txt",
   "/sitemap.xml",
+  "/llms.txt",
   "/opengraph-image(.*)",
   // Legal: the Disclaimer, Terms, Privacy Policy and the dispute and correction
   // process have to be readable without an account. A correction process behind
@@ -48,6 +49,9 @@ export const isPublicRoute = createRouteMatcher([
   "/e",
   "/preview-paused",
   "/contact",
+  // Reading pages for buyers: the guides and the list of graded projects.
+  "/guides(.*)",
+  "/projects",
   // Called by our backend with its own secret; there is no signed-in person.
   "/api/purge",
   // The chat needs no account. Its Saved, Compare and Checklist screens explain themselves to someone
@@ -59,7 +63,7 @@ export default clerkMiddleware(
   async (auth, request) => {
     const { pathname } = request.nextUrl;
     const chatRoute = ASK_CHAT_ENABLED && (pathname === "/ask" || pathname.startsWith("/ask/"));
-    const fg1Route = pathname === "/" || pathname.startsWith("/p/") || chatRoute;
+    const fg1Route = pathname === "/" || pathname.startsWith("/p/") || pathname === "/projects" || pathname.startsWith("/guides") || pathname === "/llms.txt" || chatRoute;
     const siteLive = process.env.FG1_SITE_LIVE === "1" || (process.env.NODE_ENV === "development" && process.env.FG1_SITE_LIVE !== "0");
     if (fg1Route && !siteLive) {
       return NextResponse.rewrite(new URL("/preview-paused", request.url));

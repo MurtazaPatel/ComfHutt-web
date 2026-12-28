@@ -61,7 +61,7 @@ export default async function ProjectOpengraphImage({ params }: { params: Promis
           {letter ? (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
               <div style={{ display: "flex", fontSize: 100, lineHeight: 1, fontWeight: 800, color: FOREST }}>{letter}</div>
-              <div style={{ display: "flex", marginTop: 12, fontSize: 22, color: FOREST }}>CRUX Grade</div>
+              <div style={{ display: "flex", marginTop: 12, fontSize: 22, color: FOREST }}>{payload?.overall.output_level === "provisional" ? "Provisional grade" : "CRUX Grade"}</div>
             </div>
           ) : scorecard ? (
             <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>

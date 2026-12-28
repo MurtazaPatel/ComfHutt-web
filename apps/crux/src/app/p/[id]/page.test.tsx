@@ -25,7 +25,9 @@ describe("signed-out /p/:id route", () => {
 
     expect(screen.getByRole("heading", { name: payload.project.name })).toBeVisible();
     expect(screen.getByTestId("grade-letter")).toHaveTextContent(/^B\+$/);
-    expect((await generateMetadata(props)).title).toContain(" · Grade B+");
+    const metadata = await generateMetadata(props);
+    expect(metadata.title).toContain("RERA check, Grade B+");
+    expect(metadata.openGraph?.title).toContain(" · Grade B+");
     for (const [url, init] of fetchMock.mock.calls) {
       expect(url).toMatch(new RegExp(`/cgm21/public/grade/${payload.project.project_id}$`));
       expect(init?.headers).toEqual({ Accept: "application/json" });

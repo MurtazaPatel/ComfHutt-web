@@ -7,7 +7,7 @@ import { CGM21_CHECKS } from "@/content/cgm21";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Methodology — CGM-2.1",
+  title: "How we grade a housing project: the seven checks",
   description: "How CRUX Free Grade works: the seven CGM-2.1 checks, Safety and Worth pillars, Lettered and Scorecard results, public sources, confidence and Clear Limits.",
   alternates: { canonical: "/methodology" },
 };
