@@ -75,6 +75,15 @@ describe("AskTour", () => {
     expect(await screen.findByRole("heading", { name: "This letter is the grade" }, { timeout: 15_000 })).toBeInTheDocument();
   });
 
+  it("knows its width before it measures its height", async () => {
+    // Text in a card without a width is one word a line, and the card would open as tall as the screen.
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function height(this: HTMLElement) {
+      return (this.closest(".tour-card") as HTMLElement | null)?.style.width ? 120 : 2000;
+    });
+    render(<AskChat />);
+    expect((await card()).style.height).toBe("242px");
+  });
+
   it("closes with Escape and does not come back", async () => {
     const page = render(<AskChat />);
     await card();

@@ -8,7 +8,7 @@ import { useWords } from "@/lib/ask/words";
 import { gradeBand } from "@/lib/grade";
 import { cn } from "@/lib/utils";
 import { prefersReducedMotion } from "../useThreadScroll";
-import { holePath, linePath, placeCard, type Box } from "./place";
+import { cardWidth, holePath, linePath, placeCard, type Box } from "./place";
 
 const CARD_WIDTH = 372;
 /** The tallest step, with its gap and the edge of the screen. */
@@ -161,6 +161,8 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
     if (!root.current || !card.current || !pane.current || !bar.current || !body.current || !shade.current || !ring.current) return;
     if (wanted && !element) return;
     const view = visibleBox();
+    // The width comes first: the height of the text depends on it, and a new card has no width yet.
+    card.current.style.width = `${cardWidth(CARD_WIDTH, view)}px`;
     const size = { w: CARD_WIDTH, h: bar.current.offsetHeight + pane.current.offsetHeight + 2 };
     let open: Box | null = null;
     if (element && wanted) {
@@ -175,7 +177,6 @@ export default function AskTour({ step, letter, answered, onStep, onReturn, onHo
       // It opens out from the middle of what it points at.
       write({ x: middle.x + middle.w / 2, y: middle.y + middle.h / 2, w: 0, h: 0 }, 0);
     }
-    card.current.style.width = `${at.w}px`;
     card.current.style.height = `${at.h}px`;
     card.current.style.transform = `translate3d(${at.x}px, ${at.y}px, 0)`;
     // Only when the card had to be cut to the screen does its text scroll.
