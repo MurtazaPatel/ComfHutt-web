@@ -13,18 +13,19 @@ export const LAUNCH_PROJECTS = [
   { id: "17090", label: "Celestial Living" },
 ] as const;
 
-/** How many names stand under the box on the chat home. More than this crowds a phone. */
-export const SUGGESTED = 4;
+/** How many names stand under the box on the chat home: three rows on a phone. With more projects than this, they take turns. */
+export const SUGGESTED = 6;
 
 /** The number of the day in India. Everyone sees the same names on one day. */
 export const indiaDay = (nowMs: number = Date.now()): number => Math.floor((nowMs + 19_800_000) / 86_400_000);
 
 /**
- * Whose turn it is. When there are more projects than places, the list starts one further on each day, so over as many
- * days as there are projects each one is shown, and stands first, equally often. Nothing about the grade counts.
+ * Whose turn it is. The list starts one further on each day, so over as many days as there are projects each one
+ * stands first equally often and, when there are more projects than places, is shown equally often. Nothing about the
+ * grade counts.
  */
 export function inTurn<T>(projects: readonly T[], day: number): T[] {
-  if (projects.length <= SUGGESTED) return [...projects];
+  if (projects.length === 0) return [];
   const start = day % projects.length;
   return [...projects.slice(start), ...projects.slice(0, start)];
 }
