@@ -8,9 +8,11 @@ const names = (ids: readonly string[], day: number) => homeChips(ids.map(row), d
 const ALL = LAUNCH_PROJECTS.map(({ id }) => id);
 
 describe("the names on the chat home", () => {
-  it("keeps the order of the list while there is room for all, and never names a project the index does not have", () => {
-    const four = ALL.slice(0, SUGGESTED);
-    for (const day of [0, 1, 20_000]) expect(names(four, day)).toEqual(four);
+  it("names every graded project every day, and never one the index does not have", () => {
+    for (const day of [0, 1, 20_000]) {
+      expect([...names(ALL, day)].sort()).toEqual([...ALL].sort());
+      expect([...names(ALL.slice(0, 2), day)].sort()).toEqual(ALL.slice(0, 2).sort());
+    }
     expect(names([], 3)).toEqual([]);
   });
 
