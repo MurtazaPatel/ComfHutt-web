@@ -78,11 +78,13 @@ describe("the example on the home page", () => {
     for (const drawing of drawings) expect(drawing).toHaveAttribute("aria-hidden", "true");
   });
 
-  it("calls the seven checks by the same names further down the page", async () => {
+  it("is where “What we check” leads, and the seven checks are not listed a second time", async () => {
     const Home = await home();
-    render(<Home />);
-    const list = screen.getByRole("region", { name: "Seven checks. No hidden score." });
-    for (const name of Object.keys(FOUND)) expect(within(list).getByRole("heading", { name })).toBeInTheDocument();
+    const { container } = render(<Home />);
+    expect(screen.getByRole("link", { name: "What we check" })).toHaveAttribute("href", "#features");
+    expect(container.querySelectorAll("#features")).toHaveLength(1);
+    expect(screen.getByRole("region", { name: NAME })).toHaveAttribute("id", "features");
+    expect(screen.queryByRole("region", { name: "Seven checks. No hidden score." })).not.toBeInTheDocument();
   });
 
   it("puts the cursor in the hero's box", async () => {

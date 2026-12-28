@@ -30,7 +30,7 @@ interface ChatHomeBelowProps {
   source: DataSource;
   typedQuestions: boolean;
   claimable: { id: string; name: string }[];
-  claiming: boolean;
+  claiming: boolean | "arrived";
   onClaim: () => void;
   onCheckClaims: (text: string, project: { id: string; name: string }) => void;
   starts: HomeStart[];
@@ -74,7 +74,7 @@ export function ChatHomeBelow({
       )}
       {typedQuestions && matches === null && !indexDown && claimable.length > 0 && (
         <div className="mx-auto mt-6 max-w-[640px]">
-          {claiming ? <ClaimBox projects={claimable} onCheck={onCheckClaims} className="ask-in" /> : (
+          {claiming ? <ClaimBox projects={claimable} onCheck={onCheckClaims} arrived={claiming === "arrived"} className="ask-in" /> : (
             <button type="button" onClick={onClaim} className="flex min-h-14 w-full touch-manipulation items-center gap-3.5 rounded-[var(--radius-panel)] border border-crux-border bg-white px-5 py-3 text-left transition-colors duration-150 hover:border-crux-green-mid hover:bg-crux-green-tint motion-reduce:transition-none">
               <ClipboardCheck aria-hidden size={20} className="shrink-0 text-crux-green-dark" />
               <span className="min-w-0 flex-1 text-[15px] leading-6 text-crux-text-primary"><strong className="font-semibold">{t.home.claimTitle}</strong> {t.home.claimBody}</span>

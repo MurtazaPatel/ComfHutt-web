@@ -34,6 +34,8 @@ const initial = { projectId: "1", result: { kind: "graded" as const, payload: PA
 interface Line { body: Record<string, unknown>; signal: AbortSignal; send: (name: string, data: unknown) => Promise<void>; end: () => Promise<void> }
 let lines: Line[] = [];
 let answer: Response | null = null;
+/** The project in the index. */
+let listedId = "1";
 /** What the staff switched. Null: the address does not answer. */
 let switched: { chat: boolean; efforts: Record<string, boolean> } | null = null;
 const record = (text: string) => ({ kind: "record", label: "Delivery", text, project_id: "1", sources: [{ name: "DEMO register", dated: "2026-11-04", url: null }] });
@@ -62,6 +64,7 @@ const open = () => render(<AskChat typedQuestions initial={initial} />);
 beforeEach(() => {
   lines = [];
   answer = null;
+  listedId = "1";
   switched = null;
   live.forget();
   fetchMock.mockClear();
@@ -70,7 +73,7 @@ beforeEach(() => {
   provider = createFg1DataProvider({
     fixtureMode: false,
     api: {
-      getIndex: async () => createMockPublicIndex([createMockIndexRow({ id: "1", n: "DEMO Heights", t: [] })]),
+      getIndex: async () => createMockPublicIndex([createMockIndexRow({ id: listedId, n: "DEMO Heights", t: [] })]),
       getGrade: async () => createMockGradeResponse(PAYLOAD),
       getStats: async () => { throw new Error("unused"); },
       getCityCounts: async () => [],
@@ -446,6 +449,19 @@ describe("facts from the records, while the AI thinks", () => {
 });
 
 describe("check what they told you", () => {
+  it("is open, in view and named to a screen reader for someone sent to it from the landing page", async () => {
+    window.history.replaceState({}, "", "/ask");
+    const intoView = vi.fn();
+    Element.prototype.scrollIntoView = intoView;
+    listedId = "13413"; // One of the projects CRUX has launched with: only those are offered here.
+    handOff({ claim: true });
+    render(<StrictMode><AskChat typedQuestions /></StrictMode>);
+    const section = await screen.findByRole("region", { name: "Check what they told you" });
+    expect(within(section).getByRole("heading", { name: "Check what they told you" })).toHaveFocus();
+    expect(intoView.mock.contexts).toContain(section);
+    expect(lines).toHaveLength(0);
+  });
+
   it("puts each claim beside the filing, in words, and ends with questions to take along", async () => {
     open();
     const section = screen.getByRole("region", { name: "Check what they told you" });

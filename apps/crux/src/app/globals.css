@@ -539,6 +539,20 @@
 @media (orientation: landscape) {
   [data-play="armed"] > .token-after { transform: translateX(100%); }
 }
+/* The broker's message (CheckMessage.tsx): each claim is marked, then its result arrives. Without scripts all of it is there. */
+.claim-mark {
+  margin-inline: -3px;
+  padding: 1px 3px;
+  border-radius: 4px;
+  color: inherit;
+  background: linear-gradient(#ffe3a3, #ffe3a3) no-repeat 0 0 / 100% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 0.5s var(--ease-crux);
+}
+.claim-result { transition: opacity 0.5s var(--ease-crux), transform 0.5s var(--ease-crux); }
+[data-play="armed"] .claim-mark { transition: none; background-size: 0 100%; }
+[data-play="armed"] .claim-result { transition: none; opacity: 0; transform: translateY(14px); }
 .hero-box form {
   box-shadow: var(--shadow-premium-lg);
 }
@@ -1182,6 +1196,15 @@
     animation: none !important;
   }
   .token-after {
+    transform: none !important;
+    transition: none !important;
+  }
+  .claim-mark {
+    background-size: 100% 100% !important;
+    transition: none !important;
+  }
+  .claim-result {
+    opacity: 1 !important;
     transform: none !important;
     transition: none !important;
   }

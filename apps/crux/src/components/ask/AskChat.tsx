@@ -116,7 +116,8 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
   const [quote, setQuote] = useState<Quote | null>(null);
   /** The turn whose question is back in the box to be changed. */
   const [editing, setEditing] = useState<number | null>(null);
-  const [claiming, setClaiming] = useState(false);
+  /** "arrived": they came for it from the landing page, so it is brought into view. */
+  const [claiming, setClaiming] = useState<boolean | "arrived">(false);
   /** They came from the landing page with something already asked, so nothing is put in their way. */
   const [cameWith, setCameWith] = useState(false);
   const need = useNeed();
@@ -310,8 +311,12 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
   useIsoLayoutEffect(() => {
     const arrived = takeHandoff();
     if (!arrived) return;
-    const { row, text: typed, top, quote: carried } = arrived;
-    if (row || typed || carried) setCameWith(true);
+    const { row, text: typed, top, quote: carried, claim } = arrived;
+    if (row || typed || carried || claim) setCameWith(true);
+    if (claim && typedQuestions) {
+      setClaiming("arrived");
+      return;
+    }
     if (carried && typedQuestions) {
       setQuote(carried);
       input.current?.focus({ preventScroll: true });

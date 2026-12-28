@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useId, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
 import { Check, CircleDashed, CircleHelp, GitCompareArrows, Minus } from "lucide-react";
 import type { AgentClaim, ClaimResult } from "@/lib/ask/agent";
 import { useWords } from "@/lib/ask/words";
@@ -21,11 +21,13 @@ const RESULT_ICON: Record<ClaimResult, typeof Check> = {
 const MAX_CLAIM_TEXT = 2000;
 
 /** Paste what you were told. One box, one button. The line beside the button says what becomes of the text. */
-export function ClaimBox({ projects, onCheck, titleTag: Title = "h2", className }: {
+export function ClaimBox({ projects, onCheck, titleTag: Title = "h2", arrived = false, className }: {
   /** One project: it is about that one. Several: the reader picks. */
   projects: { id: string; name: string }[];
   onCheck: (text: string, project: { id: string; name: string }) => void;
   titleTag?: "h1" | "h2";
+  /** They came to the page for this box, so it is brought into view and takes the focus. */
+  arrived?: boolean;
   className?: string;
 }) {
   const t = useWords();
@@ -35,10 +37,19 @@ export function ClaimBox({ projects, onCheck, titleTag: Title = "h2", className 
   const project = projects.find((item) => item.id === picked);
   const saving = useContext(SavingContext);
   const privacy = saving === "yes" ? t.chats.pasted : saving === "no" ? t.claims.privacy : t.chats.pastedUnknown;
+  const box = useRef<HTMLElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!arrived) return;
+    // The title, not the text box: a phone would open its keyboard over the choice of project.
+    title.current?.focus({ preventScroll: true });
+    // On a small screen it is taller than the view, and its title must not be cut off.
+    box.current?.scrollIntoView({ block: box.current.offsetHeight > window.innerHeight * 0.85 ? "start" : "center" });
+  }, [arrived]);
   const ready = text.trim().length > 0 && project !== undefined;
   return (
-    <section aria-labelledby={`${id}-title`} className={cn("rounded-[var(--radius-panel)] border border-crux-border bg-crux-bg-primary p-5 sm:p-6", className)}>
-      <Title id={`${id}-title`} className="text-xl font-semibold text-crux-text-primary">{t.claims.title}</Title>
+    <section ref={box} aria-labelledby={`${id}-title`} className={cn("scroll-mt-16 rounded-[var(--radius-panel)] border border-crux-border bg-crux-bg-primary p-5 sm:p-6", className)}>
+      <Title ref={title} tabIndex={arrived ? -1 : undefined} id={`${id}-title`} className="outline-none text-xl font-semibold text-crux-text-primary">{t.claims.title}</Title>
       <p className="mt-1.5 max-w-[60ch] text-[15px] leading-6 text-crux-text-secondary">{t.claims.lead}</p>
       <form className="mt-4" onSubmit={(event) => { event.preventDefault(); if (ready) { onCheck(text.trim(), project); setText(""); } }}>
         {projects.length > 1 && (

@@ -48,7 +48,7 @@ const WINDOWS = [
 /** An example of a grade, drawn as the plan of a flat: seven rooms, one check in each. Grey rooms are the ones to ask about. */
 export default function ExampleReport() {
   return (
-    <section aria-labelledby="example-report" className="flex min-h-svh items-center bg-white py-6 text-crux-text-primary">
+    <section id="features" aria-labelledby="example-report" className="flex min-h-svh items-center bg-white py-6 text-crux-text-primary">
       <div className="@container mx-auto w-full max-w-[1200px] px-5 sm:px-10">
         <div className="@4xl:flex @4xl:items-end @4xl:justify-between @4xl:gap-10">
           <h2 id="example-report" className="text-[1.6875rem] font-bold leading-[1.08] tracking-[-0.035em] text-crux-ink @4xl:max-w-[17ch] @4xl:text-[2.75rem]">Seven things the sample flat can’t show you.</h2>
