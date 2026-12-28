@@ -570,8 +570,12 @@ export const gu: Words = {
     carpet: "યુનિટ દીઠ સરેરાશ કાર્પેટ એરિયા",
     price: "રેકોર્ડમાં ભાવ",
     pricePerSqft: ({ price }) => `${price}/ચોરસ ફૂટ કાર્પેટ`,
-    priceUnbooked: ({ date }) => `બુક ન થયેલા યુનિટની સરેરાશ, ${date}ની ફાઇલિંગ પરથી ગણેલી`,
-    priceBooked: ({ date }) => `બુક થયેલા યુનિટની સરેરાશ, ${date}ની ફાઇલિંગ પરથી ગણેલી`,
+    // TO CHECK: the words for homes below were added on 28 Dec 2026.
+    priceUnbooked: ({ date, homes }) => `બુક ન થયેલા ${homes ? "ઘરોની" : "યુનિટની"} સરેરાશ, ${date}ની ફાઇલિંગ પરથી ગણેલી`,
+    priceBooked: ({ date, homes }) => `બુક થયેલા ${homes ? "ઘરોની" : "યુનિટની"} સરેરાશ, ${date}ની ફાઇલિંગ પરથી ગણેલી`,
+    // TO CHECK: the next two were added on 28 Dec 2026 and wait for the founder's reading.
+    priceHomesOnly: "ફક્ત ઘરોનો ભાવ, દુકાનો સિવાય",
+    priceShopsOnly: "ફક્ત દુકાનો અને ઑફિસોનો ભાવ, ઘરો સિવાય",
 
     nearbyTitle: "આસપાસની જરૂરી જગ્યાઓ",
     shops: "દુકાનો",

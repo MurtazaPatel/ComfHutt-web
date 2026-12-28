@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { fetchPublicGrade } from "@/lib/fg1-server";
 import { fetchFactSheet, reportErrorHref, splitSheet } from "@/lib/fact-sheet";
+import { explainPrice } from "@/lib/fact-sheet-price";
 
 /**
  * D59 project fact sheet. Server-rendered; the backend decides whether this page exists
  * (feature flag or founder preview token) and 404s otherwise. The sheet text is the miner's
- * checked output; its last line is the source line and is shown exactly as stored.
+ * checked output; its last line is the source line and is shown exactly as stored. For a graded project the price sentence names
+ * both prices, sold-and-unsold and unsold only, because the grade page shows the second (lib/fact-sheet-price.ts).
  */
 
 export const dynamic = "force-dynamic";
@@ -44,6 +46,8 @@ export default async function FactSheetPage({ params, searchParams }: Props) {
   if (!sheet) notFound();
 
   const { paragraphs, source } = splitSheet(sheet.text);
+  const result = await fetchPublicGrade(entityId);
+  const gradePrice = result.kind === "graded" ? result.payload.facts?.price ?? null : null;
   const title = sheet.project_name ?? `Project ${sheet.entity_id}`;
   // The public grade page. "/score/<id>" always redirects to the search box, which is not what the link says.
   const gradeHref = sheet.grade ? `/p/${sheet.entity_id}` : null;
@@ -71,7 +75,7 @@ export default async function FactSheetPage({ params, searchParams }: Props) {
           <div className="mt-5 space-y-4">
             {paragraphs.map((p, i) => (
               <p key={i} className="max-w-[68ch] text-[15px] leading-relaxed text-crux-text-secondary">
-                {p}
+                {explainPrice(p, gradePrice)}
               </p>
             ))}
           </div>

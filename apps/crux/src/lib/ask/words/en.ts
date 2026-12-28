@@ -635,8 +635,12 @@ export const en = {
     carpet: "Average carpet area per unit",
     price: "Recorded price",
     pricePerSqft: ({ price }: { price: string }) => `${price}/sq ft carpet`,
-    priceUnbooked: ({ date }: { date: string }) => `Average for unsold units, worked out from the filing of ${date}`,
-    priceBooked: ({ date }: { date: string }) => `Average for booked units, worked out from the filing of ${date}`,
+    /** `homes` is true when the price leaves the shops of a mixed project out. */
+    priceUnbooked: ({ date, homes }: { date: string; homes: boolean }) => `Average for unsold ${homes ? "homes" : "units"}, worked out from the filing of ${date}`,
+    priceBooked: ({ date, homes }: { date: string; homes: boolean }) => `Average for booked ${homes ? "homes" : "units"}, worked out from the filing of ${date}`,
+    /** Said after the line above when a project has both homes and shops and the price leaves one kind out. */
+    priceHomesOnly: "Homes only, shops left out",
+    priceShopsOnly: "Shops and offices only, homes left out",
 
     nearbyTitle: "Nearby essentials",
     shops: "Shops",

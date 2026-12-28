@@ -158,7 +158,8 @@ function isFacts(value: unknown): boolean {
     (!isRecord(value.price) ||
       !isNumber(value.price.per_sqft) ||
       !isDateString(value.price.as_of) ||
-      (value.price.basis !== "unbooked" && value.price.basis !== "sold_out_booked"))
+      (value.price.basis !== "unbooked" && value.price.basis !== "sold_out_booked") ||
+      (value.price.covers !== undefined && value.price.covers !== "homes" && value.price.covers !== "commercial"))
   ) {
     return false;
   }
