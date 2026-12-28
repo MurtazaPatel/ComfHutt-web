@@ -144,7 +144,7 @@ export function GradeView({
           {moment && <div className="relative z-10"><div className="absolute inset-x-0 top-6">{moment}</div></div>}
           <div {...rest} className="grade-result">
           <div className="mt-6 flex flex-wrap items-end justify-between gap-5">
-            <div className="group/ask">
+            <div data-tour={payload.display_mode === "lettered" ? "grade" : undefined} className="group/ask">
               <div className="flex flex-wrap items-center gap-x-3">
               {payload.display_mode === "scorecard" ? (
                 <p className="grade-part text-2xl font-semibold tracking-tight text-crux-green-deep">

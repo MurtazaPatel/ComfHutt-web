@@ -662,6 +662,135 @@
 @keyframes askWord {
   from { opacity: 0; }
 }
+/* ── The first-time guide (components/ask/tour) ──
+   One glass card that glides between the real buttons. The card moves by transform; the shade is one flat layer with a
+   hole in it, and the hole is also what lets the tap through. */
+.tour {
+  --tour-glide: 0.52s cubic-bezier(0.32, 0.72, 0, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.tour-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background:
+    radial-gradient(120% 70% at 50% 110%, color-mix(in srgb, var(--color-crux-green-dark) 42%, transparent), transparent 70%),
+    linear-gradient(165deg, color-mix(in srgb, var(--color-crux-ink) 34%, transparent), color-mix(in srgb, var(--color-crux-ink) 56%, transparent));
+  animation: tourFade 0.4s ease-out both;
+  transition: opacity 0.3s ease-out;
+}
+/* A browser that cannot cut the hole must still let the button be tapped. */
+@supports not (clip-path: path("M0 0H1V1Z")) {
+  .tour-shade { pointer-events: none; opacity: 0.5; }
+}
+.tour-cover { position: absolute; inset: 0; pointer-events: auto; }
+.tour-cover[hidden] { display: none; }
+.tour-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-shadow: 0 0 22px 3px color-mix(in srgb, var(--color-crux-green-bright) 60%, transparent);
+  animation: tourFade 0.4s 0.44s ease-out both;
+}
+.tour-line { position: absolute; inset: 0; background: var(--color-crux-mint); }
+/* A slow breath around what can be tapped. */
+.tour-ring[data-tap="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid var(--color-crux-mint);
+  animation: tourPulse 1.9s 0.8s ease-out infinite both;
+}
+.tour-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  contain: layout paint style;
+  pointer-events: auto;
+  color: var(--color-crux-ink);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 26px;
+  background:
+    radial-gradient(90% 80% at 100% 0%, color-mix(in srgb, var(--color-crux-mint) 46%, transparent), transparent 72%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.88), color-mix(in srgb, var(--color-crux-green-tint) 72%, transparent));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 24px 56px -18px rgba(2, 44, 34, 0.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  backdrop-filter: blur(18px) saturate(1.6);
+  animation: tourFade 0.36s ease-out both;
+  transition: opacity 0.24s ease-out;
+}
+.tour-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+/* On a phone with little memory the glass is painted, not blurred, so the glide stays smooth. */
+.tour[data-light="true"] .tour-card {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: rgba(255, 255, 255, 0.95);
+}
+.tour[data-move="on"] :is(.tour-shade, .tour-line) { transition: clip-path var(--tour-glide), opacity 0.3s ease-out; }
+.tour[data-move="on"] .tour-card { transition: transform var(--tour-glide), height var(--tour-glide), width var(--tour-glide), opacity 0.24s ease-out; }
+/* While CRUX reads the records the screen is theirs. */
+.tour[data-away="true"] > * { opacity: 0 !important; pointer-events: none; animation: none; }
+.tour[data-away="true"] .tour-cover { display: none; }
+.tour[data-away="true"] :is(.tour-line, .tour-ring) { transition: none; }
+.tour-pane { position: absolute; inset: 0 0 auto; padding: 6px 20px 20px; }
+.tour-pane > h2 { font-size: 20px; font-weight: 700; line-height: 1.3; letter-spacing: -0.015em; outline: none; }
+.tour-pane > p { margin-top: 6px; font-size: 16px; line-height: 1.5; color: var(--color-crux-green-deep); }
+.tour-pane[data-pane="in"]:not([data-still="true"]) { animation: tourIn 0.44s 0.1s cubic-bezier(0.32, 0.72, 0, 1) both; }
+.tour-pane[data-pane="out"] { animation: tourOut 0.16s ease-out both; }
+.tour-pane[data-reverse="true"] { --tour-way: -1; }
+.tour-foot { margin-top: 20px; }
+.tour-big { min-height: 48px; font-size: 16px; }
+.tour-quiet {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--color-crux-green-deep);
+  touch-action: manipulation;
+}
+@media (hover: hover) { .tour-quiet:hover { background: rgba(255, 255, 255, 0.6); } }
+.tour-dot { position: relative; width: 20px; height: 4px; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, var(--color-crux-green-dark) 20%, transparent); }
+.tour-dot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--color-crux-green-mid); transform: translateX(-101%); transition: transform var(--tour-glide); }
+.tour-dot[data-on="true"]::after { transform: none; }
+.ask-shell .cite { transition: background-color 0.4s ease-out, box-shadow 0.4s ease-out; }
+.ask-shell:has(> .tour[data-step="source"]) [data-tour="source"] .cite { background: var(--color-crux-green-tint); box-shadow: 0 0 0 2px var(--color-crux-green); }
+.ask-shell[lang="gu"] .tour-pane > h2 { line-height: 1.45; letter-spacing: 0; }
+.ask-shell[lang="gu"] .tour-pane > p { line-height: 1.6; }
+@media (max-height: 480px) {
+  .tour-pane { padding: 0 20px 10px; }
+  .tour-foot { margin-top: 6px; }
+  .tour-pane > p { font-size: 15px; }
+}
+@keyframes tourFade { from { opacity: 0; } }
+@keyframes tourIn { from { opacity: 0; transform: translate3d(calc(var(--tour-way, 1) * 44px), 0, 0); } }
+@keyframes tourOut { to { opacity: 0; transform: translate3d(calc(var(--tour-way, 1) * -44px), 0, 0); } }
+@keyframes tourPulse { from { opacity: 0.9; transform: scale(1); } 70%, to { opacity: 0; transform: scale(1.07, 1.28); } }
+@media (prefers-reduced-transparency: reduce) {
+  .tour-card { -webkit-backdrop-filter: none; backdrop-filter: none; background: #fff; }
+}
+@media (forced-colors: active) {
+  .tour-ring { outline: 3px solid Highlight; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour *, .tour *::after { animation: none !important; transition: none !important; }
+  .tour-pane[data-pane="out"] { display: none; }
+}
+
 /* Words only a screen reader hears are not part of what someone copies or asks about. */
 [data-ask] .sr-only {
   user-select: none;

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useContext, useEffect, useState, type MouseEvent } from "react";
-import { Bookmark, ChevronDown, Columns3, FileText, LandPlot, ListChecks, LogOut, PanelLeftClose, Settings, SquarePen, X } from "lucide-react";
+import { Bookmark, ChevronDown, Columns3, Compass, FileText, LandPlot, ListChecks, LogOut, PanelLeftClose, Settings, SquarePen, X } from "lucide-react";
 import type { VisitProject } from "@/lib/ask/visit";
 import type { ChatList as Chats, ChatRow } from "@/lib/ask/chats";
 import type { KeptData } from "@/lib/ask/kept";
@@ -53,6 +53,8 @@ export interface SidebarProps {
   onNewCheck: () => void;
   onProject: (project: VisitProject) => void;
   onView: (view: OwnView) => void;
+  /** Shows the first-time guide again. */
+  onTour: () => void;
   /** Signing in from here is not about one project, so nothing is waiting to be finished. */
   onSignIn: () => void;
   /** Set only when someone is signed in. */
@@ -84,7 +86,7 @@ function SignOut({ signOut }: { signOut: NonNullable<Kept["signOut"]> }) {
   return <button {...button} className={ROW}><LogOut aria-hidden size={18} className="shrink-0" /><span aria-live="polite">{label}</span></button>;
 }
 
-function SidebarContent({ view, viewer, visit, kept, outcomes, openId, chats, openChatId, onChat, onChatOptions, onMoreChats, signInHref, onNewCheck, onProject, onView, onSignIn, signOut, onLanguage, onHide, hideLabel, HideIcon }: SidebarProps & {
+function SidebarContent({ view, viewer, visit, kept, outcomes, openId, chats, openChatId, onChat, onChatOptions, onMoreChats, signInHref, onNewCheck, onProject, onView, onTour, onSignIn, signOut, onLanguage, onHide, hideLabel, HideIcon }: SidebarProps & {
   onHide: () => void;
   hideLabel: string;
   HideIcon: typeof X;
@@ -133,11 +135,12 @@ function SidebarContent({ view, viewer, visit, kept, outcomes, openId, chats, op
           {chats && <ChatList list={chats} openId={openChatId} rowClassName={ROW} onOpen={onChat} onOptions={onChatOptions} onMore={onMoreChats} />}
         </div>
 
-        {useContext(OpenUsage) && (
-          <div className="shrink-0 border-t border-crux-line py-2">
+        <div className="shrink-0 border-t border-crux-line py-2">
+          {useContext(OpenUsage) && (
             <button type="button" onClick={() => onView("usage")} aria-current={view === "usage" ? "page" : undefined} className={ROW}><LandPlot aria-hidden size={18} className="shrink-0" /><span className="flex-1">{t.usage.title}</span></button>
-          </div>
-        )}
+          )}
+          <button type="button" onClick={onTour} className={ROW}><Compass aria-hidden size={18} className="shrink-0" /><span className="flex-1">{t.tour.replay}</span></button>
+        </div>
 
         {/* One height for both, so the list above never moves when the sign-in check finishes. */}
         <div className="flex min-h-[169px] shrink-0 flex-col justify-end border-t border-crux-line py-2">
@@ -221,6 +224,7 @@ export function SidebarDrawer({ open, onClose, ...props }: SidebarProps & { open
           onNewCheck={after(props.onNewCheck)}
           onProject={after(props.onProject)}
           onView={after(props.onView)}
+          onTour={after(props.onTour)}
           onChat={after(props.onChat)}
           onChatOptions={after(props.onChatOptions)}
           onHide={() => dialog.ref.current?.close()}

@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, vi } from "vitest";
 import { cleanup } from "@testing-library/react";
 import { forgetLanguage } from "./src/lib/ask/language";
+import { markTourSeen } from "./src/lib/ask/tour";
 import { forgetTexts } from "./src/lib/ask/texts";
 import { en } from "./src/lib/ask/words/en";
 
@@ -11,6 +12,9 @@ vi.mock("next/font/local", () => ({ default: () => ({ className: "", variable: "
 afterEach(() => cleanup());
 // As on a page made in English. Tests of the other language say so themselves.
 beforeEach(() => { forgetTexts(); forgetLanguage(en); });
+// The first-time guide opens by itself on a new device. Only its own tests are about one.
+// Remembered for the page only: storage starts empty, as the other tests expect.
+beforeEach(() => { markTourSeen(); window.localStorage.removeItem("crux-tour"); });
 
 Object.defineProperty(window, "matchMedia", {
   writable: true,

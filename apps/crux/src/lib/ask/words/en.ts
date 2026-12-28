@@ -673,7 +673,7 @@ export const en = {
     keepTitle: "Keep this project on your list",
     keepLead: "Save a notify request and we’ll keep your email private.",
   },
-  /** The checks being read out one by one, the first time a project is opened. */
+  /** The checks being read out one by one, each time a project is opened. */
   steps: {
     scored: ({ scored, total }: { scored: number; total: number }) => `${scored} of ${total} checks scored`,
     hide: "Hide checks",
@@ -904,6 +904,28 @@ export const en = {
     removeAll: "Delete all of this",
     removeAllTitle: "Delete all your answers and notes?",
     removeAllBody: "They are deleted from your account, on every device. They cannot be brought back. Your chats stay.",
+  },
+  /** The first-time guide (components/ask/tour). Short words and one idea a step. */
+  tour: {
+    name: "How to use CRUX",
+    replay: "How to use CRUX",
+    /** Under the title, once, for someone whose language is not known yet. */
+    otherTitle: "ઘર ખરીદવું છે? પહેલાં અહીં તપાસો.",
+    show: "Show me",
+    skip: "Skip",
+    back: "Back",
+    next: "Next",
+    start: "Start",
+    count: ({ step, of }: { step: number; of: number }) => `Step ${step} of ${of}`,
+    welcome: { title: "Buying a home? Check it here first.", body: "Let’s check one real project together. It takes about a minute. It is free, and you don’t need to sign in." },
+    pick: { title: "Tap this project", body: "You don’t need to type anything yet." },
+    grade: { title: "This letter is the grade", body: "CRUX reads the project’s public records and gives one grade. A+ is the best. D is the weakest." },
+    why: { title: "Want to know why? Tap here", body: "This one is free. It does not use up your daily questions." },
+    source: { title: "Every answer shows its source", body: "You can see where each fact came from, and check it yourself." },
+    yours: { title: "Now it’s your turn", body: "Type a project’s name, or ask anything about buying a home. It is like sending a message. No question is wrong." },
+    record: "Source: GujRERA public records",
+    question: "What should I check before booking?",
+    questionCost: "Uses one of today’s free questions.",
   },
 };
 

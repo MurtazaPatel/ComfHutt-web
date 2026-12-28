@@ -22,7 +22,9 @@ import { refFrom, type ProjectRef } from "@/lib/ask/project-ref";
 import { receiveQuotes, type Quote } from "@/lib/ask/quote";
 import { needChoice } from "@/lib/ask/starts";
 import { forgetVisit, getServerVisit, getVisit, recordProject, subscribeVisit } from "@/lib/ask/visit";
+import type { TourPlace } from "@/lib/ask/tour";
 import { usage } from "@/lib/ask/usage";
+import { live as chatLive } from "@/lib/live/live";
 import { useWords } from "@/lib/ask/words";
 import { payloadResultShort } from "@/lib/fg1/result";
 import { withReturn } from "@/lib/auth/return-path";
@@ -60,6 +62,7 @@ import { useOutcomes } from "./useOutcomes";
 import { useSince } from "./useSince";
 import { prefersReducedMotion, useThreadScroll } from "./useThreadScroll";
 import { useVisibleViewport } from "./useVisibleViewport";
+import { loadTour, useTour } from "./tour/useTour";
 import { chatFromPath, chatPath, isAccountView, isOpenView, reportFromPath, viewFromPath, type AskView, type OwnView } from "./views";
 
 /** Only for someone signed in, so nobody else downloads them. */
@@ -68,6 +71,9 @@ const AboutInvite = dynamic(() => import("./AboutInvite").then(({ AboutInvite })
 const AccountService = dynamic(() => import("@/components/auth/AccountService"), { ssr: false });
 /** Only in the browser and only once an account is confirmed, so nothing of it is ever in the page the server sends. */
 const AccountViews = dynamic(() => import("@/components/settings/AccountViews"), { ssr: false });
+
+/** The first-time guide. It is downloaded only when it is about to be shown (see useTour). */
+const AskTour = dynamic(loadTour, { ssr: false });
 
 export { homeChips } from "./chat-parts";
 
@@ -111,6 +117,8 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
   /** The turn whose question is back in the box to be changed. */
   const [editing, setEditing] = useState<number | null>(null);
   const [claiming, setClaiming] = useState(false);
+  /** They came from the landing page with something already asked, so nothing is put in their way. */
+  const [cameWith, setCameWith] = useState(false);
   const need = useNeed();
   const effort = useEffort();
   const outcomes = useOutcomes();
@@ -169,7 +177,9 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
   const atHome = view === "chat" && !(inChat && turns.length > 0);
   const chatting = view === "chat" && !atHome;
   const lastReply = last(turns);
-  const { scroller, lastTurn, onScroll, away, jump } = useThreadScroll({ active: chatting, lastId: lastReply?.id ?? null, openId, writing: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working", long: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working" && lastReply.reply.statements.some(({ section }) => section !== null && section !== "answer") });
+  const openReply = turns.find((turn) => turn.id === openId)?.reply;
+  const replay = openReply?.type === "project" ? openReply.replay ?? 0 : 0;
+  const { scroller, lastTurn, onScroll, away, jump } = useThreadScroll({ active: chatting, lastId: lastReply?.id ?? null, openId, replay, writing: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working", long: lastReply?.reply.type === "agent" && lastReply.reply.phase === "working" && lastReply.reply.statements.some(({ section }) => section !== null && section !== "answer") });
   useVisibleViewport(shell, true);
 
   useEffect(() => {
@@ -188,7 +198,9 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
 
   const { matches, setMatches, chips, source, setSource, indexDown, setIndexDown, starts, listed } = useHomeIndex({ provider, home, atHome, typedQuestions, turnCount: turns.length });
 
-  const [newer, setNewer] = useNewerGrade(subject, turns, busy);
+  const [found, setNewer] = useNewerGrade(subject, turns, busy);
+  // While another card plays its steps, what was found for the one before says nothing about it.
+  const newer = found && openReply?.type === "project" && openReply.projectId === found.project.project_id ? found : null;
 
   // A project joins "This visit" once its result is on screen, whatever that result is.
   useEffect(() => {
@@ -214,6 +226,23 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
   };
   const [since, setSince] = useSince({ turns, viewer, accountId, onSignedOut });
   const comeBack = useComeBack({ active: atHome, viewer, accountId, kept });
+
+  const tourPlace: TourPlace = view !== "chat" ? "away" : atHome ? "home"
+    : lastReply?.reply.type === "searching" ? "reading"
+    : lastReply?.reply.type === "answer" ? "answer"
+    : lastReply?.reply.type !== "project" ? "other"
+    : lastReply.reply.stage === "loading" || lastReply.reply.stage === "grading" ? "reading"
+    : lastReply.reply.stage === "graded" ? "grade"
+    : lastReply.reply.stage === "failed" ? "failed" : "other";
+  const letter = subject?.display_mode === "lettered" ? subject.grade_letter : null;
+  const tour = useTour({
+    place: tourPlace, lettered: letter !== null,
+    // Untouched: nothing typed, opened, asked or carried in.
+    calm: atHome && !cameWith && !talked && !drawer && text === "" && matches === null && !indexDown && quote === null && prompt === null && comeBack === null
+      && visit.projects.length === 0 && chips.some((chip) => "row" in chip),
+    beenHere: () => Boolean(visitsOf(viewer === "checking" ? "out" : viewer, accountId)?.get().length),
+  });
+  const answering = useSyncExternalStore(chatLive.subscribe, chatLive.get, chatLive.server).chat && typedQuestions;
 
   // Back and forward move between the first screen, the chat and the kept screens. All stay in memory.
   const onPopState = useEffectEvent((event: PopStateEvent) => {
@@ -282,6 +311,7 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
     const arrived = takeHandoff();
     if (!arrived) return;
     const { row, text: typed, top, quote: carried } = arrived;
+    if (row || typed || carried) setCameWith(true);
     if (carried && typedQuestions) {
       setQuote(carried);
       input.current?.focus({ preventScroll: true });
@@ -529,7 +559,8 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
   };
 
   // The records on screen come over together with the words, so nothing is left half in one language.
-  const onLanguage = (tag: LanguageTag) => switchLanguage(tag, loadSeenTexts).catch(() => setNotice({ text: t.language.failed }));
+  const changeLanguage = (tag: LanguageTag) => switchLanguage(tag, loadSeenTexts).then(() => true, () => false);
+  const onLanguage = async (tag: LanguageTag) => { if (!await changeLanguage(tag)) setNotice({ text: t.language.failed }); };
 
   const actions: ReplyActions = {
     onPick: (row) => enter(() => thread.openProject(row), true),
@@ -580,7 +611,6 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
     payload: about, openProjectId: subject?.project.project_id ?? null, nameOf, updated: newer !== null,
     gradeIdOf: (id) => (id === subject?.project.project_id ? subject.methodology.grade_id : null),
   };
-  const openReply = turns.find((turn) => turn.id === openId)?.reply;
   const showsHeading = openReply?.type === "project" && openReply.stage !== "loading";
   const projectId = subject?.project.project_id;
   const here = view === "chats" && opening ? chatPath(opening) : view !== "chat" ? `${CHAT_HOME}/${view}${reportId ? `/${reportId}` : ""}` : chatting && projectId ? `/p/${projectId}` : CHAT_HOME;
@@ -611,6 +641,7 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
     onNewCheck: newCheck,
     onProject: openRef,
     onView: (next) => openView(next),
+    onTour: () => tour.again(goHome),
     onSignIn: clearPending,
     signOut: leave,
     onLanguage,
@@ -688,7 +719,7 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
         <ChatNotice notice={notice} onClose={() => setNotice(null)} />
 
         {/* Over the page and not in it, so nothing on it moves when this comes. */}
-        {atHome && invitation}
+        {atHome && !tour.step && invitation}
         <main className={cn("flex min-h-0 flex-1 flex-col", atHome && "overflow-y-auto overscroll-contain")}>
           {view !== "chat" ? (
             isOpenView(view) ? <UsageView viewer={viewer} signInHref={signInHref} onSignIn={clearPending} />
@@ -802,6 +833,7 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
               onSaved={() => openView("saved")}
               onForget={forgetVisits}
               onFailed={onNotKept}
+              onTour={() => tour.again(goHome)}
             />
           )}
         </main>
@@ -809,6 +841,19 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
           {chatting ? announcement(lastReply, t) : matches === null ? "" : t.home.matches({ count: matches.length })}
         </p>
       </div>
+      {tour.step && (
+        <AskTour
+          step={tour.step}
+          letter={letter}
+          answered={lastReply?.reply.type === "answer"}
+          onStep={tour.setStep}
+          onReturn={() => enter(() => {})}
+          onHome={goHome}
+          onEnd={(write) => { tour.setStep(null); if (write || !coarse()) input.current?.focus({ preventScroll: true }); }}
+          onSay={answering ? actions.onSay : null}
+          onLanguage={changeLanguage}
+        />
+      )}
     </div>
     </OpenUsage>
     </SavingContext>
