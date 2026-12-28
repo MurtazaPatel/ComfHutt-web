@@ -84,7 +84,7 @@ function Row({ row: { project, payload, items }, onOpen, onRetry }: { row: HomeR
   const figures = payload && [
     { label: t.kept.rows.completion, value: payload.project.rera_completion_date ? formatDate(payload.project.rera_completion_date, t) : null },
     { label: t.mine.workDone, value: built === null ? null : t.mine.percent({ value: built }) },
-    { label: t.card.price, value: price ? t.card.pricePerSqft({ price: `₹${formatNumber(price.per_sqft)}` }) : null },
+    { label: price?.basis === "unbooked" ? t.mine.unsoldPrice : t.card.price, value: price ? t.card.pricePerSqft({ price: `₹${formatNumber(price.per_sqft)}` }) : null },
     { label: t.mine.toAsk, value: t.mine.openQuestions({ count: openAsks(items).length }) },
   ];
   return (

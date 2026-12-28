@@ -53,7 +53,7 @@ export default async function ProjectOpengraphImage({ params }: { params: Promis
         <div style={{ display: "flex", flexDirection: "column", flex: 1, minWidth: 0 }}>
           <div style={{ display: "flex", fontSize: 43, lineHeight: 1.14, fontWeight: 750, color: INK }}>{clip(name, 58)}</div>
           <div style={{ display: "flex", marginTop: 13, fontSize: 24, color: MUTED }}>{clip(place, 64)}</div>
-          <div style={{ display: "flex", marginTop: 26, fontSize: 23, lineHeight: 1.4, color: MUTED }}>{clip(summary, 145)}</div>
+          <div style={{ display: "flex", marginTop: 26, fontSize: 23, lineHeight: 1.4, color: MUTED }}>{clip(summary, 190)}</div>
           {checked && <div style={{ display: "flex", marginTop: 22, fontSize: 19, color: MUTED }}>{checked}</div>}
         </div>
 
