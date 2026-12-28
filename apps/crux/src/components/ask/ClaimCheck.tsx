@@ -43,11 +43,12 @@ export function ClaimBox({ projects, onCheck, titleTag: Title = "h2", arrived = 
     if (!arrived) return;
     // The title, not the text box: a phone would open its keyboard over the choice of project.
     title.current?.focus({ preventScroll: true });
-    box.current?.scrollIntoView({ block: "center" });
+    // On a small screen it is taller than the view, and its title must not be cut off.
+    box.current?.scrollIntoView({ block: box.current.offsetHeight > window.innerHeight * 0.85 ? "start" : "center" });
   }, [arrived]);
   const ready = text.trim().length > 0 && project !== undefined;
   return (
-    <section ref={box} aria-labelledby={`${id}-title`} className={cn("rounded-[var(--radius-panel)] border border-crux-border bg-crux-bg-primary p-5 sm:p-6", className)}>
+    <section ref={box} aria-labelledby={`${id}-title`} className={cn("scroll-mt-16 rounded-[var(--radius-panel)] border border-crux-border bg-crux-bg-primary p-5 sm:p-6", className)}>
       <Title ref={title} tabIndex={arrived ? -1 : undefined} id={`${id}-title`} className="outline-none text-xl font-semibold text-crux-text-primary">{t.claims.title}</Title>
       <p className="mt-1.5 max-w-[60ch] text-[15px] leading-6 text-crux-text-secondary">{t.claims.lead}</p>
       <form className="mt-4" onSubmit={(event) => { event.preventDefault(); if (ready) { onCheck(text.trim(), project); setText(""); } }}>

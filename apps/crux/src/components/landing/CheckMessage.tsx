@@ -25,14 +25,16 @@ const turn = (index: number, after = 0) => ({ transitionDelay: `${0.3 + index * 
 
 /** What a broker writes, set beside what the builder filed. The button opens the same check in the chat. */
 export default function CheckMessage() {
-  const { ref, play } = usePlayedOnce<HTMLElement>(0.35);
+  // Two halves, each played when it is seen: on a phone the results stand a screen below the message.
+  const { ref: message, play: marking } = usePlayedOnce<HTMLDivElement>(0.3);
+  const { ref: results, play: finding } = usePlayedOnce<HTMLDivElement>(0.2);
   return (
-    <section ref={ref} data-play={play} aria-labelledby="check-message" className="crux-frame bg-linear-to-b from-crux-green-tint to-white py-16 text-crux-text-primary md:py-24">
+    <section aria-labelledby="check-message" className="crux-frame bg-linear-to-b from-crux-green-tint to-white py-16 text-crux-text-primary md:py-24">
       <div className="crux-container grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.12fr)] lg:gap-16">
         <div>
           <h2 id="check-message" className="t-h2">The broker sent a message. Check it.</h2>
           <p className="t-lead mt-4 max-w-[44ch] text-crux-text-secondary">Paste it into CRUX. Each claim is put beside what the builder filed with RERA.</p>
-          <div className="mt-7 rounded-[var(--radius-panel)] bg-crux-green/15 p-4 sm:p-5">
+          <div ref={message} data-play={marking} className="mt-7 rounded-[var(--radius-panel)] bg-crux-green/15 p-4 sm:p-5">
             <div className="max-w-[380px] rounded-[4px_18px_18px_18px] bg-white px-4 pb-2.5 pt-3 shadow-[var(--shadow-premium-sm)]">
               <p className="text-[14px] font-semibold text-crux-text-secondary">Broker</p>
               <p className="mt-1 text-[17px] leading-[1.75] sm:text-[18px]">
@@ -50,7 +52,7 @@ export default function CheckMessage() {
           </div>
         </div>
         <div>
-          <div className="overflow-hidden rounded-[var(--radius-panel)] bg-white shadow-[var(--shadow-premium-lg)]">
+          <div ref={results} data-play={finding} className="overflow-hidden rounded-[var(--radius-panel)] bg-white shadow-[var(--shadow-premium-lg)]">
             <h3 className="surface-ink px-5 py-3.5 text-[16px] font-semibold sm:px-6">What CRUX found</h3>
             <ul role="list" className="divide-y divide-crux-line">
               {CLAIMS.map(({ told, result, label, answer }, index) => {
