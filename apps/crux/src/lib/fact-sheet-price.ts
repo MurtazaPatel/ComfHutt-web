@@ -42,9 +42,11 @@ export function explainPrice(paragraph: string, price: GradePrice | null): strin
       units = "homes and shops";
       split = ` (homes ${rupees(homes)}, shops ${rupees(shops)})`;
     }
+    // Records from contracts 2.1.8 on price the homes alone and say so; older ones mix homes and shops.
+    const unsold = price.covers === "homes" ? "homes" : price.covers === "commercial" ? "shops and offices" : units;
     const explained =
       `The average declared price is ${rupees(overall)} per sq ft over all ${units}, sold and unsold${split}. ` +
-      `For unsold ${units} only, it is ${rupees(price.per_sqft)}.`;
+      `For unsold ${unsold} only, it is ${rupees(price.per_sqft)}.`;
     // A function, so that nothing in the text is read as a replacement pattern.
     return paragraph.replace(sentence, () => explained);
   }

@@ -41,7 +41,9 @@ export interface PayloadFacts {
   booked_units: number | null;
   booked_share: number | null;
   unit_carpet_sqft: { min: number; max: number } | null;
-  price: { per_sqft: number; as_of: string; basis: "unbooked" | "sold_out_booked" } | null;
+  price: { per_sqft: number; as_of: string; basis: "unbooked" | "sold_out_booked";
+    /** Set when the project also has units of another kind that this price leaves out. Absent on records before contracts 2.1.8. */
+    covers?: "homes" | "commercial" } | null;
 }
 
 export interface GradePayload {

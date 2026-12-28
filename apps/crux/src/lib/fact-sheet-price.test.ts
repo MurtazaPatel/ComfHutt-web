@@ -26,6 +26,11 @@ describe("explainPrice", () => {
     expect(explainPrice(stored, unsold(price))).toBe(shown);
   });
 
+  it("says homes when the grade price leaves the shops out", () => {
+    expect(explainPrice(LIVE[4][1], { ...unsold(5900), covers: "homes" })).toBe(
+      "The average declared price is ₹6,132 per sq ft over all homes and shops, sold and unsold (homes ₹5,846, shops ₹11,298). For unsold homes only, it is ₹5,900.");
+  });
+
   const text = "The declared overall price is 3878.44 per square foot.";
   it("leaves the sheet as stored when there is no unsold price", () => {
     expect(explainPrice(text, null)).toBe(text);
