@@ -569,6 +569,9 @@ export const gu: Words = {
     pricePerSqft: ({ price }) => `${price}/ચોરસ ફૂટ`,
     priceUnbooked: ({ date }) => `ભાવ ${date} મુજબ · બુક ન થયેલા યુનિટ`,
     priceBooked: ({ date }) => `ભાવ ${date} મુજબ · બુક થયેલા યુનિટ`,
+    // TO CHECK: the next two were added on 28 Dec 2026 and wait for the founder's reading.
+    priceHomesOnly: "ફક્ત ઘરોનો ભાવ, દુકાનો સિવાય",
+    priceShopsOnly: "ફક્ત દુકાનો અને ઑફિસોનો ભાવ, ઘરો સિવાય",
 
     nearbyTitle: "આસપાસની જરૂરી જગ્યાઓ",
     shops: "દુકાનો",

@@ -633,6 +633,9 @@ export const en = {
     pricePerSqft: ({ price }: { price: string }) => `${price}/sq ft`,
     priceUnbooked: ({ date }: { date: string }) => `Price as of ${date} · Unbooked units`,
     priceBooked: ({ date }: { date: string }) => `Price as of ${date} · Booked units`,
+    /** Said after the line above when a project has both homes and shops and the price leaves one kind out. */
+    priceHomesOnly: "Homes only, shops left out",
+    priceShopsOnly: "Shops and offices only, homes left out",
 
     nearbyTitle: "Nearby essentials",
     shops: "Shops",

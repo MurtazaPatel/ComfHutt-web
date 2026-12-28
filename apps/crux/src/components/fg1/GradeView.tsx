@@ -249,6 +249,7 @@ export function GradeView({
                 <span className="t-num">{t.card.pricePerSqft({ price: `₹${formatNumber(facts.price.per_sqft)}` })}</span>
                 <span className="mt-1 block text-crux-text-secondary">
                   {(facts.price.basis === "unbooked" ? t.card.priceUnbooked : t.card.priceBooked)({ date: formatDate(facts.price.as_of, t) })}
+                  {facts.price.covers ? ` · ${facts.price.covers === "homes" ? t.card.priceHomesOnly : t.card.priceShopsOnly}` : null}
                 </span>
               </>
             ) : (
