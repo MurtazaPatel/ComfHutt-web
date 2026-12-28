@@ -4,9 +4,11 @@ const MARGIN = 12;
 const GAP = 14;
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(value, Math.max(low, high)));
 
+export const cardWidth = (wanted: number, view: Box): number => Math.min(wanted, view.w - 2 * MARGIN);
+
 /** Where the card goes: under what it points at, else above, else beside it, else at the far end of the screen. */
 export function placeCard(target: Box | null, size: { w: number; h: number }, view: Box): Box {
-  const w = Math.min(size.w, view.w - 2 * MARGIN);
+  const w = cardWidth(size.w, view);
   const h = Math.min(size.h, view.h - 2 * MARGIN);
   const left = view.x + MARGIN, right = view.x + view.w - MARGIN - w;
   const top = view.y + MARGIN, bottom = view.y + view.h - MARGIN - h;

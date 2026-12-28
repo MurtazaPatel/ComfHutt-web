@@ -741,7 +741,7 @@
   background-color: rgba(255, 255, 255, 0.95);
 }
 .tour[data-move="on"] :is(.tour-shade, .tour-line) { transition: clip-path var(--tour-glide), opacity 0.3s ease-out; }
-.tour[data-move="on"] .tour-card { transition: transform var(--tour-glide), height var(--tour-glide), width var(--tour-glide), opacity 0.24s ease-out; }
+.tour[data-move="on"] .tour-card { transition: transform var(--tour-glide), height var(--tour-glide), opacity 0.24s ease-out; }
 /* While CRUX reads the records the screen is theirs. */
 .tour[data-away="true"] > * { opacity: 0 !important; pointer-events: none; animation: none; }
 .tour[data-away="true"] .tour-cover { display: none; }
