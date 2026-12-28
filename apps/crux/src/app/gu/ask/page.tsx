@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/ask" },
-  openGraph: { type: "website", url: "/ask", title: `${title} — CRUX`, description, siteName: "CRUX by ComfHutt", locale: "gu_IN" },
+  openGraph: { type: "website", url: "/ask", title: `${title} — CRUX`, description, siteName: "CRUX by ComfHutt", locale: "gu_IN", images: ["/opengraph-image"] },
   twitter: { card: "summary_large_image", title: `${title} — CRUX`, description },
 };
 

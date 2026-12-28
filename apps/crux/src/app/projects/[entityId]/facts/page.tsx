@@ -28,7 +28,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const { entityId } = await params;
   const preview = previewToken((await searchParams).preview);
   const sheet = await fetchFactSheet(entityId, preview);
+  // Asked of the grade itself: the sheet does not always carry one for a graded project.
+  const graded = (await fetchPublicGrade(entityId)).kind === "graded";
   return {
+    // A graded project has a fuller page of its own; this sheet points there. Without a grade it stands for itself.
+    alternates: { canonical: graded ? `/p/${entityId}` : `/projects/${entityId}/facts` },
     title: sheet?.project_name ? `${sheet.project_name} — fact sheet` : "Project fact sheet",
     // A preview link is for founder review only: keep it out of every index.
     ...(preview ? { robots: { index: false, follow: false } } : {}),

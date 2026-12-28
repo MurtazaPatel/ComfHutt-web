@@ -85,8 +85,8 @@ describe("GradeView", () => {
     render(<GradeView payload={makeGradePayload("scorecard")} onSubmitNotify={vi.fn()} />);
 
     expect(screen.getByRole("heading", { name: "Property facts" })).toBeInTheDocument();
-    expect(screen.getByText("₹4,250/sq ft")).toBeInTheDocument();
-    expect(screen.getByText(/Price as of 15 Oct 2026/)).toBeInTheDocument();
+    expect(screen.getByText("₹4,250/sq ft carpet")).toBeInTheDocument();
+    expect(screen.getByText("Average for unsold units, worked out from the filing of 15 Oct 2026")).toBeInTheDocument();
     expect(screen.getByText("24")).toBeInTheDocument();
     expect(screen.getByText("18 min")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "What we couldn’t check yet and why" })).toBeInTheDocument();

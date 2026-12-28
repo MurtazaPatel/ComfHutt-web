@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 import { PageChange } from "@/components/PageChange";
 import { AskSelection } from "@/components/ask/AskSelection";
 import { ASK_CHAT_ENABLED, ASK_TYPED_ENABLED } from "@/config/ask";
+import { LEGAL } from "@/config/legal";
+import { SITE_URL } from "@/config/site";
 import { Analytics } from '@vercel/analytics/react';
 import NoticeBar from "@/components/site/NoticeBar";
 import Behaviour from "@/components/site/Behaviour";
@@ -33,27 +35,26 @@ const instrumentSerif = Instrument_Serif({
   preload: false,
 });
 
-const SITE_URL = "https://crux.comfhutt.com";
 // Metadata states only what CRUX does today: a letter grade for RERA-registered
 // projects in Ahmedabad. The previous copy promised any property in the country and
 // a live signal count nothing in the code supports — neither is true, and both
 // were the first thing a search result showed.
 // Title is the hero line (founder-approved 2026-11-09); the description keeps the
-// specific coverage statement.
+// specific coverage statement. The name goes in front for people who search for CRUX or ComfHutt;
+// a shared link keeps the line alone.
 const SITE_TITLE = "The CRUX of any property, in minutes";
+const NAMED_TITLE = `CRUX by ComfHutt: ${SITE_TITLE}`;
 const SITE_DESCRIPTION =
   "CRUX: free letter grades or Scorecards for RERA-registered projects in Ahmedabad, from stored public filings with named sources. No sign-in.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: SITE_TITLE,
+    default: NAMED_TITLE,
     template: "%s — CRUX",
   },
   description: SITE_DESCRIPTION,
-  alternates: {
-    canonical: "/",
-  },
+  // No canonical here: every page would inherit it and tell search engines it is a copy of the home page.
   icons: {
     icon: '/favicon.ico',
     shortcut: '/favicon.ico',
@@ -78,27 +79,39 @@ export const metadata: Metadata = {
   },
 };
 
+const ORGANIZATION_ID = `${SITE_URL}/#organization`;
+
 const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "ComfHutt Technologies",
+    "@id": ORGANIZATION_ID,
+    name: "ComfHutt",
+    legalName: LEGAL.companyName,
     url: "https://comfhutt.com",
     logo: `${SITE_URL}/comfhutt-logo.svg`,
+    // The accounts the company site already links to. They tell search engines which ComfHutt this is.
+    sameAs: ["https://www.linkedin.com/company/comfhutt/", "https://www.instagram.com/comfhutt/"],
   },
   {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "CRUX",
-    url: SITE_URL,
+    // "CRUX" alone is a common word, so the full name comes first and the short ones are alternatives.
+    name: "CRUX by ComfHutt",
+    alternateName: ["CRUX", "ComfHutt CRUX"],
+    url: `${SITE_URL}/`,
+    publisher: { "@id": ORGANIZATION_ID },
     // No SearchAction: it advertised a sitelinks search box at /?q=<term>, and
     // nothing on this site reads a `q` parameter. Declaring an entry point that
     // does not resolve is a false claim, just one made to a crawler.
   },
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: "CRUX",
+    "@type": "WebApplication",
+    name: "CRUX by ComfHutt",
+    url: `${SITE_URL}/`,
+    publisher: { "@id": ORGANIZATION_ID },
+    areaServed: { "@type": "City", name: "Ahmedabad" },
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     description: SITE_DESCRIPTION,

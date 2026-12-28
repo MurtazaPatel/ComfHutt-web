@@ -38,6 +38,17 @@ export function formatCarpet({ min, max }: { min: number; max: number }, words: 
   return words.format.carpet({ from, to: from === to ? null : to });
 }
 
+/** Shops and flats share one count, and one range of areas, in these projects. */
+export const countsShops = (projectType: string | null): boolean => /mixed/i.test(projectType ?? "");
+
+/** The completion date inside a registration number, when it is in another month than GujRERA’s own date field. */
+export function dateInNumber(registration: string | null, field: string | null): string | null {
+  const m = /\/\d{6}\/(\d{2})(\d{2})(\d{2})$/.exec((registration ?? "").trim());
+  if (!m || !field || Number(m[2]) < 1 || Number(m[2]) > 12 || Number(m[1]) < 1 || Number(m[1]) > 31) return null;
+  const date = `20${m[3]}-${m[2]}-${m[1]}`;
+  return date.slice(0, 7) === field.slice(0, 7) ? null : date;
+}
+
 export function safeHttpUrl(value: string | null): string | null {
   if (!value) return null;
   try {

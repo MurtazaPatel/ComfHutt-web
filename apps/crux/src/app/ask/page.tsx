@@ -6,13 +6,17 @@ import { en } from "@/lib/ask/words/en";
 import { ASK_CHAT_ENABLED, ASK_TYPED_ENABLED } from "@/config/ask";
 
 const { chatTitle: title, chatDescription: description } = en.page;
+/** What search results show. A shared link keeps the short title of the page. */
+const SEARCH_TITLE = "Check a RERA project in Ahmedabad, free";
+/** Naming openGraph here drops the picture of the layout, so it is named again. */
+const images = ["/opengraph-image"];
 
 export const metadata: Metadata = {
-  title,
+  title: SEARCH_TITLE,
   description,
   alternates: { canonical: "/ask" },
-  openGraph: { type: "website", url: "/ask", title: `${title} — CRUX`, description, siteName: "CRUX by ComfHutt", locale: "en_IN" },
-  twitter: { card: "summary_large_image", title: `${title} — CRUX`, description },
+  openGraph: { type: "website", url: "/ask", title: `${title} — CRUX`, description, siteName: "CRUX by ComfHutt", locale: "en_IN", images },
+  twitter: { card: "summary_large_image", title: `${title} — CRUX`, description, images },
 };
 
 export const revalidate = 3600;

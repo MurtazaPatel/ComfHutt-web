@@ -7,6 +7,8 @@ import type { CheckCode, GradePayload, PayloadCheck } from "../../lib/fg1/types"
 import {
   CHECK_ORDER,
   confidenceLabel,
+  countsShops,
+  dateInNumber,
   formatCarpet,
   formatDate,
   formatNumber,
@@ -121,9 +123,12 @@ export function GradeView({
       return null;
     }
     const months = facts.months_to_rera_date;
-    if (months > 0) return t.card.monthsLeft({ months: Math.round(months) });
+    if (months > 0) return t.card.monthsLeft({ months: Math.round(months), graded: formatDate(payload.graded_at, t) });
     return months < 0 ? t.card.monthsPast({ months: Math.abs(Math.round(months)) }) : t.card.dueNow;
   })();
+
+  const secondDate = project.gujrera_status?.toLowerCase() === "completed" ? null : dateInNumber(project.rera_registration, project.rera_completion_date);
+  const shops = countsShops(project.project_type);
 
   const rest = { className: "grade-part", "data-hidden": arriving, inert: arriving };
 
@@ -228,6 +233,7 @@ export function GradeView({
           <FactRow label={t.card.completion}>
             {formatDate(project.rera_completion_date, t)}
             {reraTiming && <span className="mt-1 block text-crux-text-secondary">{reraTiming}</span>}
+            {secondDate && <span className="mt-1 block text-crux-text-secondary">{t.card.otherDate({ date: formatDate(secondDate, t) })}</span>}
           </FactRow>
           <FactRow label={t.card.units}>
             {project.total_units === null && facts?.booked_units == null && facts?.booked_share == null
@@ -237,18 +243,20 @@ export function GradeView({
                   total: String(project.total_units ?? t.common.notAvailable),
                   percent: facts?.booked_share == null ? null : Math.round(facts.booked_share * 100),
                 })}
+            {shops && project.total_units !== null && <span className="mt-1 block text-crux-text-secondary">{t.card.shopsCounted}</span>}
           </FactRow>
           <FactRow label={t.card.carpet}>
             {facts?.unit_carpet_sqft
               ? formatCarpet(facts.unit_carpet_sqft, t)
               : t.common.notAvailable}
+            {shops && facts?.unit_carpet_sqft && <span className="mt-1 block text-crux-text-secondary">{t.card.carpetByType}</span>}
           </FactRow>
           <FactRow label={t.card.price}>
             {facts?.price ? (
               <>
                 <span className="t-num">{t.card.pricePerSqft({ price: `₹${formatNumber(facts.price.per_sqft)}` })}</span>
                 <span className="mt-1 block text-crux-text-secondary">
-                  {(facts.price.basis === "unbooked" ? t.card.priceUnbooked : t.card.priceBooked)({ date: formatDate(facts.price.as_of, t) })}
+                  {(facts.price.basis === "unbooked" ? t.card.priceUnbooked : t.card.priceBooked)({ date: formatDate(facts.price.as_of, t), homes: facts.price.covers === "homes" })}
                   {facts.price.covers ? ` · ${facts.price.covers === "homes" ? t.card.priceHomesOnly : t.card.priceShopsOnly}` : null}
                 </span>
               </>

@@ -34,6 +34,8 @@ export default function FooterCTA({ methodologyVersion, methodologyHash }: Foote
               <h2 className="t-eyebrow text-crux-text-muted">Product</h2>
               <ul className="mt-3 space-y-1">
                 <li><Link className={LINK_CLASS} href={gradeHref()}>Find a project</Link></li>
+                <li><Link className={LINK_CLASS} href="/projects">Graded projects</Link></li>
+                <li><Link className={LINK_CLASS} href="/guides">Buyer guides</Link></li>
                 <li><Link className={LINK_CLASS} href="/#how-it-works">How it works</Link></li>
                 <li><Link className={LINK_CLASS} href="/#pricing">Pricing</Link></li>
                 <li><Link className={LINK_CLASS} href="/methodology">Methodology</Link></li>

@@ -4,6 +4,7 @@ import HomeExperience from "@/components/free-grade/HomeExperience";
 import HeroSection from "@/components/landing/HeroSection";
 import BeforeAfterToken from "@/components/landing/BeforeAfterToken";
 import ExampleReport from "@/components/landing/ExampleReport";
+import BuyerQuestions from "@/components/landing/BuyerQuestions";
 import HowItWorks from "@/components/landing/HowItWorks";
 import SevenChecks from "@/components/landing/SevenChecks";
 import FeedbackSection from "@/components/free-grade/FeedbackSection";
@@ -15,15 +16,16 @@ import { ASK_CHAT_ENABLED } from "@/config/ask";
 export const revalidate = 3600;
 
 const LANDING_DESCRIPTION =
-  "See what the public records say about RERA-registered projects in Ahmedabad: seven checks, each with its reason and source. Free, no sign-in.";
+  "Check a RERA-registered project in Ahmedabad before you pay the token. CRUX by ComfHutt runs seven checks on public records and shows each source. Free, no sign-in.";
 
 export const metadata: Metadata = ASK_CHAT_ENABLED
   ? {
       description: LANDING_DESCRIPTION,
+      alternates: { canonical: "/" },
       openGraph: { type: "website", url: "/", siteName: "CRUX by ComfHutt", title: "The CRUX of any property, in minutes", description: LANDING_DESCRIPTION, locale: "en_IN" },
       twitter: { card: "summary_large_image", title: "The CRUX of any property, in minutes", description: LANDING_DESCRIPTION },
     }
-  : {};
+  : { alternates: { canonical: "/" } };
 
 export default function Home() {
   return (
@@ -34,6 +36,7 @@ export default function Home() {
           <>
             <BeforeAfterToken />
             <ExampleReport />
+            <BuyerQuestions />
           </>
         )}
         <HowItWorks />

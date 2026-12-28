@@ -1,41 +1,34 @@
 import type { MetadataRoute } from "next";
 
 import { ASK_CHAT_ENABLED, CHAT_HOME } from "@/config/ask";
+import { GUIDES } from "@/content/guides";
 import { LEGAL } from "@/config/legal";
+import { SITE_URL } from "@/config/site";
+import { listedProjects } from "@/lib/seo/projects";
 
-const BASE_URL = "https://crux.comfhutt.com";
+export const revalidate = 3600;
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  // Static marketing routes today. Programmatic /property/[slug] pages
-  // (per-project GujRERA corpus) get their own generated entries appended
-  // here once that corpus is live — see WS4 Phase B.
+/**
+ * The pages to find in a search. "Last changed" is given only where a real date is known: search engines stop
+ * trusting it when it moves by itself.
+ */
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const projects = await listedProjects();
   return [
-    {
-      url: BASE_URL,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1,
-    },
-    ...(ASK_CHAT_ENABLED
-      ? [{ url: `${BASE_URL}${CHAT_HOME}`, lastModified: new Date(), changeFrequency: "weekly" as const, priority: 0.9 }]
-      : []),
-    // The method. Ranked above the legal pages because it is the page the
-    // product's central claim depends on — "our method is published" is only
-    // true if this is reachable and indexable.
-    {
-      url: `${BASE_URL}/methodology`,
+    { url: SITE_URL },
+    ...(ASK_CHAT_ENABLED ? [{ url: `${SITE_URL}${CHAT_HOME}` }] : []),
+    // The graded projects: what a buyer types a name to find.
+    ...projects.map(({ id, payload }) => ({ url: `${SITE_URL}/p/${id}`, ...(payload ? { lastModified: new Date(payload.graded_at) } : {}) })),
+    { url: `${SITE_URL}/projects` },
+    { url: `${SITE_URL}/guides` },
+    ...GUIDES.map(({ slug, checkedOn }) => ({ url: `${SITE_URL}/guides/${slug}`, lastModified: new Date(checkedOn) })),
+    // The method: "our method is published" is only true if this can be reached and found.
+    // The legal pages are listed on purpose: the Disclaimer is what a developer served a grade should be able to
+    // find and read, and a page nobody can find is not a published correction process.
+    ...["/methodology", "/disclaimer", "/terms", "/privacy", "/dispute"].map((path) => ({
+      url: `${SITE_URL}${path}`,
       lastModified: new Date(LEGAL.effectiveDate),
-      changeFrequency: "monthly",
-      priority: 0.8,
-    },
-    // The legal pages. Indexable on purpose: the Disclaimer is what a developer
-    // served a grade should be able to find and read, and a page nobody can find
-    // is not a published correction process.
-    ...["/disclaimer", "/terms", "/privacy", "/dispute"].map((path) => ({
-      url: `${BASE_URL}${path}`,
-      lastModified: new Date(LEGAL.effectiveDate),
-      changeFrequency: "yearly" as const,
-      priority: 0.4,
     })),
+    { url: `${SITE_URL}/contact` },
   ];
 }

@@ -70,7 +70,7 @@ describe("what someone comes back to, on the chat home", () => {
     render(<AskChat typedQuestions />);
     expect(await main().findByRole("heading", { name: "Continue with DEMO One" })).toBeInTheDocument();
     expect(main().getByText("Since your visit on 3 Dec 2026")).toBeInTheDocument();
-    expect(main().getByText("Work done: 70%, now 73%")).toBeInTheDocument();
+    expect(main().getByText("Built, as the builder filed: 70%, now 73%")).toBeInTheDocument();
     expect(main().getByText("Records read 20 Dec 2026")).toBeInTheDocument();
     await userEvent.click(main().getByRole("button", { name: "Forget this" }));
     expect(main().queryByRole("heading", { name: /Continue with/ })).toBeNull();
@@ -136,7 +136,7 @@ describe("what someone comes back to, on the chat home", () => {
     grades["1"] = now;
     window.history.replaceState({}, "", "/p/1");
     render(<AskChat typedQuestions initial={{ projectId: "1", result: { kind: "graded", payload: now } }} />);
-    expect(await screen.findByText("Work done: 70%, now 73%")).toBeInTheDocument();
+    expect(await screen.findByText("Built, as the builder filed: 70%, now 73%")).toBeInTheDocument();
     expect(lastVisitsFor(null).get()[0]!.progressPct).toBe(73);
   });
 });
