@@ -25,11 +25,12 @@ describe("buyer guides", () => {
 
   it("shows the real project only while its record still has the point", async () => {
     const { default: RealExample } = await import("@/components/guides/RealExample");
-    const example = { project: "19180", point: "note:n1" };
+    const example = { project: "19180", point: "note:n1", about: "demo" };
     serve([POINT]);
     render(await RealExample(example));
     expect(screen.getByText("DEMO finding")).toBeInTheDocument();
     expect(screen.getByText(/Not a valuation/)).toBeInTheDocument();
+    expect(await RealExample({ ...example, about: "another subject" })).toBeNull();
     serve([]);
     expect(await RealExample(example)).toBeNull();
     serve([], 500);

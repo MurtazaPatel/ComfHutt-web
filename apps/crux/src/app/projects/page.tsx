@@ -28,7 +28,7 @@ const figures = ({ project, facts }: GradePayload) => [
   facts?.price && `₹${facts.price.per_sqft.toLocaleString("en-IN")}/sq ft`,
 ].filter(Boolean).join(" · ");
 
-/** Every project with a public grade. No letter stands beside a name here: a grade is read on its own page, with its reasons. */
+/** The projects with a public grade. No letter stands beside a name here: a grade is read on its own page, with its reasons. */
 export default async function ProjectsPage() {
   const projects = await listedProjects();
   return (

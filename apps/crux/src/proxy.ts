@@ -63,7 +63,7 @@ export default clerkMiddleware(
   async (auth, request) => {
     const { pathname } = request.nextUrl;
     const chatRoute = ASK_CHAT_ENABLED && (pathname === "/ask" || pathname.startsWith("/ask/"));
-    const fg1Route = pathname === "/" || pathname.startsWith("/p/") || chatRoute;
+    const fg1Route = pathname === "/" || pathname.startsWith("/p/") || pathname === "/projects" || pathname.startsWith("/guides") || pathname === "/llms.txt" || chatRoute;
     const siteLive = process.env.FG1_SITE_LIVE === "1" || (process.env.NODE_ENV === "development" && process.env.FG1_SITE_LIVE !== "0");
     if (fg1Route && !siteLive) {
       return NextResponse.rewrite(new URL("/preview-paused", request.url));

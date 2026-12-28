@@ -10,8 +10,8 @@ export interface Guide {
   description: string;
   answer: string;
   sections: readonly GuideSection[];
-  /** A point from a stored grade that shows the same thing on a real project. Shown only while the record still has it. */
-  example?: { project: string; point: string };
+  /** A point from a stored grade that shows the same thing on a real project. Shown only while the record still has it and it still speaks of `about`. */
+  example?: { project: string; point: string; about: string };
   sources: readonly { label: string; href: string }[];
   checkedOn: string;
 }
@@ -20,6 +20,7 @@ const ACT = { label: "Real Estate (Regulation and Development) Act, 2016 (Gazett
 const GUJRERA = { label: "GujRERA public records", href: "https://gujrera.gujarat.gov.in/" };
 const RULES = { label: "Gujarat development control regulations, 2017: building use permission", href: "https://www.legitquest.com/act/comprehensive-development-control-regulations-2017/FC38" };
 const AMC = { label: "Ahmedabad Municipal Corporation: town planning services", href: "https://ahmedabadcity.gov.in/StaticPage/town_planning" };
+const INDEX2 = { label: "Gujarat’s registration system: Index-2 copies (Department of Land Resources)", href: "https://cdnbbsr.s3waas.gov.in/s3d69116f8b0140cdeb1f99a4d5096ffe4/uploads/2024/09/202409122129666335.pdf" };
 const checkedOn = "2026-12-28";
 
 export const GUIDES: readonly Guide[] = [
@@ -33,7 +34,7 @@ export const GUIDES: readonly Guide[] = [
     answer: "Check five things first: the RERA registration, the completion date, the approved plan for your own floor, the builder’s earlier projects, and what the receipt says about a refund. A builder cannot take more than 10% of the price before you both sign a registered agreement for sale.",
     sections: [
       { heading: "Five checks, in this order", steps: [
-        "Find the project on GujRERA by its registration number. If the seller cannot give you the number, wait.",
+        "Ask for the RERA registration number and find the project on GujRERA. If there is no number, ask why. Some small or older projects do not need one.",
         "Read the completion date filed there. Compare it with the date you were told.",
         "Ask for the approved plan and find your own floor on it. Some floors can need one more permission.",
         "Look at the builder’s earlier projects. Were they finished, and how late?",
@@ -45,7 +46,7 @@ export const GUIDES: readonly Guide[] = [
       ] },
       { heading: "Get these in writing", list: ["Flat number, floor and carpet area", "Total price with every extra charge", "The possession date", "How much comes back if you cancel, and by when"] },
     ],
-    example: { project: "19180", point: "note:n1" },
+    example: { project: "19180", point: "note:n1", about: "approved plan" },
     sources: [ACT, GUJRERA], checkedOn,
   },
   {
@@ -75,7 +76,7 @@ export const GUIDES: readonly Guide[] = [
         "A small project may not need to register: the Act leaves out land of up to 500 square metres, or up to eight flats.",
       ] },
     ],
-    example: { project: "17012", point: "two_end_dates" },
+    example: { project: "17012", point: "two_end_dates", about: "completion date" },
     sources: [ACT, GUJRERA], checkedOn,
   },
   {
@@ -96,7 +97,7 @@ export const GUIDES: readonly Guide[] = [
       ] },
       { heading: "If possession is late", text: ["Section 18 of the RERA Act gives you a choice when the builder misses the date in your agreement. You can leave and ask for your money back with interest, or stay and get interest for every month of delay. So the date written in your agreement matters."] },
     ],
-    example: { project: "17012", point: "pace_fits" },
+    example: { project: "17012", point: "pace_fits", about: "progress" },
     sources: [ACT, GUJRERA], checkedOn,
   },
   {
@@ -117,7 +118,7 @@ export const GUIDES: readonly Guide[] = [
       { heading: "Why it matters", text: ["Gujarat’s building rules say this permission must come before anyone lives in or uses the building. Without it, use counts as unauthorised."] },
       { heading: "What it does not prove", text: ["BU permission says the building follows the approved plan. The rules say it does not confirm who owns the land, or that the structure is safe. Those need a lawyer and an engineer."] },
     ],
-    example: { project: "17090", point: "note:n1" },
+    example: { project: "17090", point: "note:n1", about: "(BU) permission" },
     sources: [RULES, AMC, GUJRERA], checkedOn,
   },
   {
@@ -130,15 +131,15 @@ export const GUIDES: readonly Guide[] = [
     answer: "Ask for six papers: the BU permission, the approved plan, the seller’s registered sale deed (dastavej), the Index-2 from the sub-registrar, the society’s no-dues letter, and the bank’s letter if there was a loan. Have a lawyer read them before you pay.",
     sections: [
       { heading: "What each paper tells you", list: [
-        "BU permission: the building may be lived in.",
-        "Approved plan: your flat was built as allowed.",
-        "Sale deed (dastavej): the seller owns the flat.",
+        "BU permission: the city allows the building to be used.",
+        "Approved plan: what was allowed. Compare it with the flat you see.",
+        "Sale deed (dastavej): how the seller got the flat, and in whose name.",
         "Index-2: what the sub-registrar has on record for it.",
-        "Society no-dues letter: no old maintenance bill comes to you.",
-        "Bank’s closure letter: no loan is left on the flat.",
+        "Society no-dues letter: the seller owes the society nothing on that date.",
+        "Bank’s closure letter: that bank’s loan is paid. Ask your lawyer to check for any other.",
       ] },
       { heading: "If you buy it new from the builder", text: ["Section 14 of the RERA Act makes the builder put right structural and workmanship defects that are reported within five years of possession, without further charge. Keep your possession letter: it starts the clock."] },
     ],
-    sources: [ACT, RULES], checkedOn,
+    sources: [RULES, ACT, INDEX2], checkedOn,
   },
 ];

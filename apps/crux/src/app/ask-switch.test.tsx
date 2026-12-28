@@ -13,6 +13,7 @@ const props = { params: Promise.resolve({ id: payload.project.project_id }) };
 describe("the chat switch", () => {
   beforeEach(() => {
     vi.resetModules();
+    vi.stubEnv("NEXT_PHASE", "phase-production-build"); // One stored answer stands for every project here, so the list of projects cannot be read.
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ status: "graded", display_mode: "lettered", payload }))));
   });
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });

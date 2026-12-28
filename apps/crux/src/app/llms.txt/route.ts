@@ -35,7 +35,7 @@ export async function GET(): Promise<Response> {
     "## Pages",
     "",
     ...(ASK_CHAT_ENABLED ? [`- [Check a project](${SITE_URL}${CHAT_HOME}): search by project, builder or area, and ask questions in English or Gujarati`] : []),
-    `- [Graded projects](${SITE_URL}/projects): every project with a public grade`,
+    `- [Graded projects](${SITE_URL}/projects): projects with a public grade`,
     `- [How the grade works](${SITE_URL}/methodology): the seven checks, the rules and their limits`,
     `- [Disclaimer](${SITE_URL}/disclaimer): what a grade is and is not`,
     `- [Dispute a grade](${SITE_URL}/dispute): how to report a mistake`,

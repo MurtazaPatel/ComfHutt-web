@@ -1,3 +1,4 @@
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import { formatDate } from "@/components/fg1/format";
 import { ASK_CHAT_ENABLED } from "@/config/ask";
 import { LAUNCH_PROJECTS } from "@/config/launch-projects";
@@ -39,13 +40,16 @@ export interface ListedProject {
 
 /**
  * The projects to name to search engines: those with a public grade. A project that is hidden or no longer graded
- * is left out. One that could not be read just now stays, without details, so a short outage does not take it off the list.
+ * is left out. When one cannot be read, nothing is made: the last good page stays, and a project hidden meanwhile can never be
+ * written back. Only a build goes on without the details, so that it does not need the backend.
  */
 export async function listedProjects(): Promise<ListedProject[]> {
   const results = await Promise.all(LAUNCH_PROJECTS.map(async ({ id }) => ({ id, result: await fetchPublicGrade(id) })));
   return results.flatMap(({ id, result }): ListedProject[] => {
     if (ASK_CHAT_ENABLED && isTrial(id)) return [];
     if (result.kind === "graded") return [{ id, payload: result.payload }];
-    return result.kind === "unavailable" ? [{ id, payload: null }] : [];
+    if (result.kind !== "unavailable") return [];
+    if (process.env.NEXT_PHASE !== PHASE_PRODUCTION_BUILD) throw new Error(`Project ${id} could not be read`);
+    return [{ id, payload: null }];
   });
 }

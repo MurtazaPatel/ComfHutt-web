@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const stored = "payload" in result ? result.payload : null;
   const payload = stored && trial ? markTrial(stored, en) : stored;
   const name = payload?.project.name || `Project ${id}`;
-  const letter = !trial && result.kind === "graded" && payload?.display_mode === "lettered" && payload.grade_letter ? ` · Grade ${payload.grade_letter}` : "";
+  const letter = !trial && result.kind === "graded" && payload && namedLetter(payload) ? ` · Grade ${namedLetter(payload)}` : "";
   const description = payload?.overall.summary || "From stored public records. Not a valuation.";
   // A search result and a shared link are read by different people: the one is looking for this project by name.
   const found = result.kind === "graded" && !trial ? result.payload : null;

@@ -20,9 +20,11 @@ describe("what search engines and AI tools are told", () => {
   beforeEach(() => { vi.resetModules(); vi.stubEnv("NEXT_PUBLIC_CRUX_CHAT", "1"); });
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
-  it("lists every graded project, drops one with no public grade, and keeps one that could not be read", async () => {
+  it("lists every graded project, drops one with no public grade, and keeps one a build could not read", async () => {
     serve((id) => (id === first ? 404 : id === second ? 500 : record(id)));
     const { default: sitemap } = await import("@/app/sitemap");
+    await expect(sitemap()).rejects.toThrow("could not be read");
+    vi.stubEnv("NEXT_PHASE", "phase-production-build");
     const entries = (await sitemap()).filter(({ url }) => url.includes("/p/"));
     expect(entries.map(({ url }) => url.split("/p/")[1])).toEqual([second, ...rest]);
     expect(entries[0].lastModified).toBeUndefined();
@@ -39,6 +41,8 @@ describe("what search engines and AI tools are told", () => {
     expect(JSON.stringify(projectJsonLd(provisional))).toContain("(provisional)");
     const { namedLetter, projectTitle } = await import("./projects");
     expect(projectTitle(provisional, namedLetter(provisional))).toContain("(provisional)");
+    const { generateMetadata } = await import("@/app/p/[id]/page");
+    expect((await generateMetadata({ params: Promise.resolve({ id: first }) })).openGraph?.title).toContain("(provisional)");
   });
 
   it("gives a grade as an opinion, never as a rating or review, and cannot be broken by a name", async () => {
