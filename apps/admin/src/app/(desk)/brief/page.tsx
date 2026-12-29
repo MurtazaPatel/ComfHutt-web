@@ -18,7 +18,7 @@ type Topic = "all" | "visitors" | "chat" | "projects" | "money";
 const TOPICS = [["all", "All"], ["visitors", "Visitors"], ["chat", "Chat"], ["projects", "Projects"], ["money", "Money"]] as const;
 const SPANS = [[1, "Yesterday"], [7, "7 days"], [30, "30 days"], [90, "90 days"]] as const;
 const PARTS = [["changed", "What changed"], ["reason", "A likely reason"], ["unknown", "What we cannot say yet"], ["try", "One thing to try"]] as const;
-const SURE: Record<Line["sure"], string> = { clear: "Clear", chance: "May be chance", few: "Too few to tell", new: "Nothing to compare with", guess: "A guess" };
+const SURE: Record<Line["sure"], string> = { clear: "Clear", chance: "No clear change", few: "Too few to tell", new: "Nothing to compare with", guess: "A guess" };
 const cents = (v: number) => (v === 0 ? "Free" : v < 0.01 ? "Under $0.01" : `$${v.toFixed(2)}`);
 const topicOf = (t: Topic) => t === "all" ? "Everything" : TOPICS.find(([k]) => k === t)![1];
 const spanOf = (b: Brief) => (b.days === 1 ? onDay(b.to) : `${b.days} days to ${onDay(b.to)}`);
