@@ -14,6 +14,7 @@ import { live } from "@/lib/live/live";
 import { forgetLanguage } from "@/lib/ask/language";
 import { gu } from "@/lib/ask/words/gu";
 import { resetVisit } from "@/lib/ask/visit";
+import { trackEvent } from "@/lib/fg1/analytics";
 import AskChat from "./AskChat";
 
 vi.mock("@clerk/nextjs", () => import("@/test/clerk"));
@@ -62,6 +63,7 @@ const line = async (index: number): Promise<Line> => { await waitFor(() => expec
 const open = () => render(<AskChat typedQuestions initial={initial} />);
 
 beforeEach(() => {
+  vi.mocked(trackEvent).mockClear();
   lines = [];
   answer = null;
   listedId = "1";
@@ -206,6 +208,8 @@ describe("a typed question", () => {
     expect(document.body).toHaveTextContent("DEMO half.");
     await userEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect((await line(1)).body).toMatchObject({ message: "Is the work late?", thread: null });
+    // The same question tried once more is one question, counted without a word of it.
+    expect(vi.mocked(trackEvent).mock.calls.filter(([name]) => name === "question_asked")).toEqual([["question_asked", { project_id: "1", tag: "medium" }]]);
   });
 
   it("changes the last question in place, without its old answer in the conversation", async () => {
@@ -469,6 +473,7 @@ describe("check what they told you", () => {
     await userEvent.click(within(section).getByRole("button", { name: "Check against the filing" }));
     const first = await line(0);
     expect(first.body).toMatchObject({ message: "DEMO claims", project_id: "1", mode: "check_claims" });
+    expect(vi.mocked(trackEvent).mock.calls.filter(([name]) => name === "claim_checked" || name === "question_asked")).toEqual([["claim_checked", { project_id: "1", tag: "medium" }]]);
     await first.send("claim", { id: "1", said: "DEMO ready soon", result: "differs", filed: "DEMO date 2029-04-30", source: "DEMO register", as_of: "2026-11-04", note: null, ask_builder: "DEMO which date?" });
     await first.send("claim", { id: "2", said: "DEMO no cases", result: "partly_checked", filed: "DEMO some courts", source: null, as_of: null, note: null, ask_builder: null });
     await first.send("done", DONE);

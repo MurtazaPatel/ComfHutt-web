@@ -66,6 +66,11 @@ export const PUBLIC_EVENT_NAMES = new Set<PublicEventName>([
   "offline_mode",
   "feedback_opened",
   "feedback_sent",
+  "question_asked",
+  "claim_checked",
+  "project_saved",
+  "checklist_used",
+  "compare_opened",
 ]);
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -445,6 +450,7 @@ export function sanitizePublicEvent(value: unknown): PublicEvent | null {
   if (isNumber(value.query_len) && Number.isInteger(value.query_len) && value.query_len >= 0 && value.query_len <= 200) {
     event.query_len = value.query_len;
   }
+  if (isString(value.event_id) && /^[A-Za-z0-9_-]{16,40}$/.test(value.event_id)) event.event_id = value.event_id;
   return event;
 }
 

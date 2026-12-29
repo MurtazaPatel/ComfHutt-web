@@ -22,6 +22,12 @@ describe("Behaviour", () => {
     expect(start).toHaveBeenCalledTimes(1);
   });
 
+  it("never starts in a browser our team marked", () => {
+    localStorage.setItem("crux.team", "1");
+    render(<Behaviour />);
+    expect(start).not.toHaveBeenCalled();
+  });
+
   it("the footer link stops the tool, is remembered, and can start it again", () => {
     const page = render(<><Behaviour /><BehaviourLink /></>);
     fireEvent.click(button("Turn off usage tracking"));

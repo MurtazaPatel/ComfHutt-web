@@ -3,6 +3,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { readChoice, setChoice, watchChoice } from "@/lib/behaviour/choice";
+import { isTeam } from "@/lib/team";
 import { pageChanged, startWatching, stopWatching } from "@/lib/behaviour/tool";
 
 const useChoice = () => useSyncExternalStore(watchChoice, readChoice, () => "unknown" as const);
@@ -11,9 +12,9 @@ const useChoice = () => useSyncExternalStore(watchChoice, readChoice, () => "unk
 export default function Behaviour() {
   const path = usePathname(), choice = useChoice();
   useEffect(() => {
-    if (choice === "yes") void startWatching().catch(() => {}); // Blocked or no connection: then nothing is seen, and nothing breaks.
+    if (choice === "yes" && !isTeam()) void startWatching().catch(() => {}); // Blocked or no connection: then nothing is seen, and nothing breaks.
     // Until the browser is asked the answer is not known. Stopping then would forget the number of an earlier page.
-    else if (choice === "no") stopWatching();
+    else if (choice === "no" || isTeam()) stopWatching();
   }, [choice]);
   useEffect(() => { pageChanged(path); }, [path]);
   return null;

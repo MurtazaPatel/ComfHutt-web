@@ -1,4 +1,5 @@
 import { publicApiEndpoint } from "@/lib/fg1/api";
+import { isTeam } from "@/lib/team";
 import type { BuyerNeed, CheckCode } from "@/lib/fg1/types";
 import { formatDate, safeHttpUrl } from "@/components/fg1/format";
 import { isPass, type Allowance, type HighMonth, type Limited } from "./allowance";
@@ -351,8 +352,8 @@ export async function askAgent(request: AgentRequest, options: { signal: AbortSi
   try {
     const { quote, need, mode, effort, lang, visitor, replaces, token } = request;
     // v=2 asks for the answer parts: views, tables and internet lines. facts=1 says that this page shows facts from the records
-    // while the AI thinks. An older server ignores either.
-    const response = await fetch(publicApiEndpoint("/ask?v=2&facts=1"), {
+    // while the AI thinks. team=1 keeps our own questions out of the counts. An older server ignores all three.
+    const response = await fetch(publicApiEndpoint(`/ask?v=2&facts=1${isTeam() ? "&team=1" : ""}`), {
       method: "POST",
       headers: { "content-type": "application/json", accept: "text/event-stream", ...(token ? { authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify({

@@ -37,7 +37,7 @@ describe("privacy-safe analytics", () => {
     expect(request?.keepalive).toBe(true);
     const events = JSON.parse(String(request?.body)) as Record<string, unknown>[];
     expect(events).toHaveLength(2);
-    expect(Object.keys(events[0] ?? {}).sort()).toEqual(["name", "query_len", "session_rand", "ts", "utm_source"]);
+    expect(Object.keys(events[0] ?? {}).sort()).toEqual(["event_id", "name", "query_len", "session_rand", "ts", "utm_source"]);
     expect(events[0]).toMatchObject({ name: "search", query_len: 14, session_rand: "tab_test_12345", utm_source: "esummit" });
     expect(events[1]).toMatchObject({ name: "page_view", project_id: "10038", utm_source: "esummit" });
     expect(String(request?.body)).not.toContain("private");
@@ -70,6 +70,36 @@ describe("privacy-safe analytics", () => {
     expect(data.type).toBe("application/json");
     expect(JSON.parse(await data.text())).toHaveLength(1);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("gives each action its own number, and keeps it when the action is sent again", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValueOnce(new Response(null, { status: 503 })).mockResolvedValue(new Response(null, { status: 202 }));
+    const analytics = new Fg1Analytics({ enabled: true, endpoint: "https://api.example.test/events", fetchFn: fetchMock });
+    clients.push(analytics);
+    analytics.trackEvent("question_asked", { project_id: "10038", tag: "medium" });
+    analytics.trackEvent("compare_opened");
+    await analytics.flush();
+    await analytics.flush();
+    const [first, second] = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)) as { event_id: string; name: string }[]);
+    expect(first).toHaveLength(2);
+    expect(second).toEqual(first);
+    expect(first![0]!.event_id).toMatch(/^[A-Za-z0-9_-]{16,40}$/);
+    expect(first![0]!.event_id).not.toBe(first![1]!.event_id);
+  });
+
+  it("sends nothing from a browser our team marked, until the mark is taken away", async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 202 }));
+    const analytics = new Fg1Analytics({ enabled: true, endpoint: "https://api.example.test/events", fetchFn: fetchMock });
+    clients.push(analytics);
+    window.history.replaceState({}, "", "/?team=1");
+    analytics.trackPageView();
+    window.history.replaceState({}, "", "/ask");
+    analytics.trackPageView();
+    expect(analytics.pendingCount).toBe(0);
+    window.history.replaceState({}, "", "/?team=0");
+    analytics.trackPageView();
+    expect(analytics.pendingCount).toBe(1);
+    expect(window.localStorage.length).toBe(0);
   });
 
   it("stays disabled by default under test/fixture conditions", async () => {
