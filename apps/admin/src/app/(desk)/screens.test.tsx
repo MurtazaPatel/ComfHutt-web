@@ -10,6 +10,7 @@ import History from "./history/page";
 import Notes from "./notes/page";
 import People from "./people/page";
 import Projects from "./projects/page";
+import Summary from "./summary/page";
 import Support from "./support/page";
 
 const me = vi.hoisted(() => ({ may: [] as string[] }));
@@ -38,10 +39,14 @@ const health = (full: boolean) => ({
 const outside = { connected: true, devices: [{ name: "Phone", people: 3 }], languages: [{ name: "gu", people: 1 }], sources: [], pages: [], returned: [{ after: 1, share: 0.4 }, { after: 7, share: null }], links: { recordings: "https://x.test/r", heatmaps: "https://x.test/h", funnels: "https://x.test/f" } };
 const steps = (n: number) => ({ visited: n, saw_grade: n, questions: n, sign_ups: n, saves: n });
 
+const summary = (n: number) => ({ from: "2026-12-18", to: "2026-12-20", at: T, since: { visits: "2026-12-18", questions: "2026-12-19" }, totals: { visitors: n, grade_viewers: n, questions: n, sign_ups: n, saves: n }, projects_graded: n, answered: { of: n, n },
+  days: ["2026-12-18", "2026-12-19", "2026-12-20"].map((d) => ({ day: d, visitors: n, questions: n })), languages: [], topics: [{ topic: "price", questions: n }] });
+
 const PAGES: [string, ComponentType, Record<string, unknown>, Record<string, unknown>][] = [
   ["overview", Overview,
     { "/overview": { days: [day(3, 1), day(4, 2)], before: [day(2, 1)], now: { visitors_hour: 1, questions_hour: 2, failed_hour: 0, chat_on: true }, money: { today: 1, limit: 5 }, alerts: [{ id: "a", level: "watch", text: "Look." }] } },
     { "/overview": { days: [], before: [], now: { visitors_hour: 0, questions_hour: 0, failed_hour: 0, chat_on: false }, money: null, alerts: [] } }],
+  ["investor summary", Summary, { "/summary": summary(3) }, { "/summary": { ...summary(0), since: { visits: null, questions: null }, projects_graded: null, days: [], topics: [] } }],
   ["behaviour", Behaviour,
     { "/behaviour": { own: { steps: steps(3), actions: [{ name: "search", n: 2, visitors: 1 }], sources: [{ source: "ad", visitors: 1 }], projects: [{ project_id: "1", name: null, visitors: 1 }] }, watched: outside } },
     { "/behaviour": { own: { steps: steps(0), actions: [], sources: [], projects: [] }, watched: { connected: false, why: "off" } } }],
@@ -93,6 +98,57 @@ it("shows an intern's overview without money", async () => {
   await settled();
   expect(container.textContent).not.toContain("AI money");
   clean(container);
+});
+
+it("sets whole days beside whole days, and claims no growth it cannot know", async () => {
+  const at = (d: string, n: number) => ({ ...day(n), day: d });
+  answers = { "/overview": { days: [at("2026-12-18", 0), at("2026-12-19", 9), at("2026-12-20", 1)], before: [], since: { visits: "2026-12-19", questions: null }, at: T,
+    compare: { days: 7, visitors: { now: 40, before: null }, questions: { now: 30, before: 20 }, sign_ups: { now: 9, before: 10 }, saves: { now: 4, before: 0 } },
+    now: { visitors_hour: 1, questions_hour: 1, failed_hour: 1, chat_on: true }, money: null, alerts: [] } };
+  const { container } = render(<Overview />);
+  await settled();
+  for (const said of ["Last 7 full days: too new to compare.", "▲ 50% on the 7 days before", "▼ 10% on the 7 days before", "None in the 7 days before.", "Counted since 19 Dec."])
+    expect(container.textContent).toContain(said);
+  // The day before counting began is not drawn as a day with nobody.
+  expect(screen.getByRole("table", { name: "Visits" }).querySelectorAll("tr")).toHaveLength(2);
+  expect(screen.getByRole("table", { name: "Questions" }).querySelectorAll("tr")).toHaveLength(3);
+  clean(container);
+});
+
+it("puts another number on the big chart, with its own whole days", async () => {
+  answers = { "/overview": { days: ["2026-12-18", "2026-12-19", "2026-12-20"].map((d) => ({ ...day(5), day: d })), before: [], since: { visits: null, questions: null }, at: T,
+    compare: { days: 7, visitors: { now: 40, before: 40 }, questions: { now: 30, before: 20 }, sign_ups: { now: 9, before: 10 }, saves: { now: 4, before: 0 } }, now: { visitors_hour: 1, questions_hour: 1, failed_hour: 1, chat_on: true }, money: null, alerts: [] } };
+  render(<Overview />);
+  await settled();
+  expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Visits");
+  fireEvent.click(screen.getByRole("button", { name: "Questions" }));
+  expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Questions");
+  expect(document.body.textContent).toContain("Last 7 full days: ▲ 50% on the 7 days before");
+});
+
+it("draws only full days and full weeks for investors", async () => {
+  const { bars } = await import("@/lib/weeks");
+  const days = (n: number) => Array.from({ length: n }, (_, i) => ({ day: new Date(Date.UTC(2026, 9, 1 + i)).toISOString().slice(0, 10), value: 1 }));
+  expect(bars(days(10), "2026-10-10")).toMatchObject({ each: "day", rows: { length: 9 } });
+  const long = bars(days(46), "2026-11-15");
+  expect([long.each, long.rows.length, new Set(long.rows.map((r) => r.value)), long.rows.at(-1)?.day]).toEqual(["week", 6, new Set([7]), "2026-11-08"]);
+  expect(bars([], "2026-10-10").rows).toEqual([]);
+});
+
+it("shows investors no money and no person, alone on the screen when asked, and comes back by Escape", async () => {
+  answers = { "/summary": summary(3) };
+  const { container } = render(<Summary />);
+  await settled();
+  expect(container.textContent).not.toMatch(/\$|@|AI money/);
+  fireEvent.click(screen.getByRole("button", { name: "Full screen" }));
+  expect(screen.getByRole("dialog")).toHaveTextContent("Home buyers ask");
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("never writes some as none", async () => {
+  const { percent } = await import("@/lib/words");
+  expect([percent(1, 1000), percent(999, 1000), percent(0, 10), percent(10, 10), percent(0, 0), percent(1, 4)]).toEqual(["Under 1%", "Over 99%", "0%", "100%", "Not known", "25%"]);
 });
 
 it("shows no look-up to somebody who may not look people up, and never asks", async () => {

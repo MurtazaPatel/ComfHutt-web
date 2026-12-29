@@ -2,39 +2,53 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ApiError, proof, type Loaded } from "@/lib/api";
-import { onDay } from "@/lib/words";
 
-export const Page = ({ title, lead, tools, children }: { title: string; lead?: string; tools?: ReactNode; children: ReactNode }) => (
-  <main className="mx-auto w-full max-w-[1120px] px-4 pb-16 pt-6 md:px-8 md:pt-10">
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div><h1 className="text-[26px] font-bold leading-tight tracking-[-0.025em]">{title}</h1>{lead && <p className="mt-1 max-w-[62ch] text-text-2">{lead}</p>}</div>
+export const Page = ({ title, lead, tools, children }: { title: string; lead?: ReactNode; tools?: ReactNode; children: ReactNode }) => (
+  <main className="mx-auto w-full max-w-[1160px] px-4 pb-16 pt-6 md:px-9 md:pt-8">
+    <header className="mb-5 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+      <div className="min-w-0"><h1 className="text-[26px] font-bold leading-tight tracking-[-0.03em]">{title}</h1>{lead && <p className="mt-1 max-w-[62ch] text-[14px] text-text-2">{lead}</p>}</div>
       {tools}
     </header>
-    <div className="space-y-6">{children}</div>
+    <div className="space-y-4">{children}</div>
   </main>
 );
 export const Section = ({ title, note, tools, children, flush = false }: { title: string; note?: string; tools?: ReactNode; children: ReactNode; /** For tables, which bring their own space. */ flush?: boolean }) => (
   <section className="card min-w-0 overflow-hidden">
-    <div className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4"><div><h2 className="text-[16px] font-semibold tracking-[-0.01em]">{title}</h2>{note && <p className="mt-0.5 max-w-[70ch] text-[13px] text-text-2">{note}</p>}</div>{tools}</div>
-    <div className={flush ? "relative mt-2 overflow-x-auto" : "p-4"}>{children}</div>
+    <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5"><div><h2 className="text-[16px] font-semibold tracking-[-0.015em]">{title}</h2>{note && <p className="mt-0.5 max-w-[70ch] text-[13px] text-text-2">{note}</p>}</div>{tools}</div>
+    <div className={flush ? "relative mt-2 overflow-x-auto" : "p-5"}>{children}</div>
   </section>
 );
+/** What a table or list says when it holds nothing. */
+export const Nothing = ({ children }: { children: ReactNode }) => <p className="px-5 pb-5 pt-2 text-[14px] text-text-2">{children}</p>;
 export const Say = ({ tone = "plain", children }: { tone?: "plain" | "problem" | "watch"; children: ReactNode }) => (
-  <p role={tone === "problem" ? "alert" : undefined} className={`rounded-control border px-4 py-3 text-[14px] ${tone === "problem" ? "border-danger-line bg-danger-tint text-danger" : tone === "watch" ? "border-warning-line bg-warning-tint text-warning" : "border-line bg-soft text-text-2"}`}>{children}</p>
+  <p role={tone === "problem" ? "alert" : undefined} className={`rounded-control border px-4 py-3 text-[14px] ${tone === "problem" ? "border-danger-line bg-danger-tint text-danger" : tone === "watch" ? "border-warning-line bg-warning-tint text-warning" : "border-line bg-side text-text-2"}`}>{children}</p>
+);
+const Waiting = () => (
+  <div role="status"><span className="sr-only">Loading</span>
+    <div aria-hidden className="animate-pulse space-y-4"><div className="h-64 rounded-card bg-soft" /><div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="h-28 rounded-card bg-soft" />)}</div></div></div>
 );
 /** Waiting, a problem, or the content. Old content stays under a problem. */
 export function Show<T>({ of, children }: { of: Loaded<T>; children: (data: T) => ReactNode }) {
   return (<>
     {of.error && <Say tone="problem">{of.error.message}{!of.error.gone && <button type="button" onClick={of.reload} className="ml-3 min-h-11 font-semibold underline underline-offset-4">Try again</button>}</Say>}
-    {of.data ? children(of.data) : !of.error && <p role="status" className="py-10 text-text-2">Loading</p>}
+    {of.data ? children(of.data) : !of.error && <Waiting />}
   </>);
 }
-export const Stat = ({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) => (
-  <div className="min-w-0 px-4 py-3.5"><p className="text-[13px] text-text-2">{label}</p><p className="mt-0.5 text-[24px] font-semibold tracking-[-0.02em]">{value}</p>{note && <p className="text-[12px] text-text-3">{note}</p>}</div>
+export const Stat = ({ label, value, note, children }: { label: string; value: ReactNode; note?: ReactNode; children?: ReactNode }) => (
+  <div className="card flex min-w-0 flex-col px-4 py-4 sm:px-[18px]"><p className="text-[13px] font-medium text-text-2">{label}</p><p className="mt-1 break-words text-[24px] font-semibold leading-tight tracking-[-0.03em]">{value}</p>{note && <p className="mt-1 text-[12.5px] text-text-2">{note}</p>}{children && <div className="mt-auto pt-3">{children}</div>}</div>
 );
-/** A row of numbers in one frame, divided by lines. */
-export const Stats = ({ children }: { children: ReactNode }) => <div className="card grid grid-cols-2 overflow-hidden *:shadow-[1px_1px_0_0_var(--color-line)] md:grid-cols-3 lg:grid-cols-4">{children}</div>;
+export const Stats = ({ children }: { children: ReactNode }) => <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">{children}</div>;
 
+/** A few choices side by side. Real radio buttons, so the arrow keys work. */
+export function Seg<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void }) {
+  const id = useId();
+  return (
+    <fieldset className="min-w-0 max-w-full overflow-x-auto rounded-[12px] bg-soft p-1"><legend className="sr-only">{label}</legend>
+      <div className="flex w-max min-w-full">{options.map(([v, text]) => <label key={String(v)} className="flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-[9px] px-3.5 text-[13px] font-medium text-text-2 hover:text-text has-checked:bg-white has-checked:font-semibold has-checked:text-text has-checked:shadow-[0_1px_3px_rgb(0_0_0/.12)] has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-green-mid">
+        <input type="radio" name={id} className="sr-only" checked={v === value} onChange={() => onChange(v)} />{text}</label>)}</div>
+    </fieldset>
+  );
+}
 export function Choice<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void }) {
   const id = useId();
   return <div><label htmlFor={id} className="mb-1 block text-[12px] font-semibold text-text-2">{label}</label>
@@ -42,31 +56,33 @@ export function Choice<T extends string | number>({ label, value, options, onCha
 }
 export const DAYS = [[1, "Today"], [7, "7 days"], [30, "30 days"], [90, "90 days"]] as const;
 
-/** One measure over days. The number under the pointer or the focused day is written above, and the same numbers are in a table for readers of the page. */
-export function DayBars({ title, rows, show }: { title: string; rows: { day: string; value: number }[]; show: (v: number) => string }) {
-  const [at, setAt] = useState<number | null>(null);
-  const max = Math.max(1e-9, ...rows.map((r) => r.value)), total = rows.reduce((s, r) => s + r.value, 0), picked = at === null ? null : rows[at];
-  return (
-    <figure className="min-w-0">
-      <figcaption className="flex items-baseline justify-between gap-3"><span className="text-[14px] font-semibold">{title}</span>
-        <span className="num text-[13px] text-text-2">{picked ? `${onDay(picked.day)}: ${show(picked.value)}` : `${show(total)} in all`}</span></figcaption>
-      <div aria-hidden className="mt-3 flex h-28 items-end gap-[2px] border-b border-line" onPointerLeave={() => setAt(null)}>
-        {rows.map((r, i) => <div key={r.day} className="flex h-full min-w-0 flex-1 items-end justify-center" onPointerEnter={() => setAt(i)} onPointerDown={() => setAt(i)}>
-          <div className={`w-full max-w-6 rounded-t-[4px] ${at === i ? "bg-green-dark" : "bg-green-mid"}`} style={{ height: r.value > 0 ? `max(2px, ${(r.value / max) * 100}%)` : 0 }} /></div>)}
-      </div>
-      <div aria-hidden className="mt-1 flex justify-between text-[12px] text-text-3"><span>{rows[0] && onDay(rows[0].day)}</span><span>{rows.length > 1 && onDay(rows.at(-1)!.day)}</span></div>
-      <table className="sr-only"><caption>{title}</caption><tbody>{rows.map((r) => <tr key={r.day}><th scope="row">{onDay(r.day)}</th><td>{show(r.value)}</td></tr>)}</tbody></table>
-    </figure>
-  );
-}
 /** Names with a count each, longest first as given. The bar only helps the eye: the number is written. */
 export const Ranked = ({ rows, empty, show = String }: { rows: { name: string; value: number; note?: string }[]; empty: string; show?: (v: number) => string }) => {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return rows.length === 0 ? <p className="text-[14px] text-text-2">{empty}</p> : (
     <ul className="space-y-2.5">{rows.map((r) => <li key={r.name}><div className="flex items-baseline justify-between gap-3 text-[14px]"><span className="min-w-0 break-words">{r.name}</span><span className="num shrink-0 font-semibold">{show(r.value)}{r.note && <span className="ml-2 font-normal text-text-2">{r.note}</span>}</span></div>
-      <div aria-hidden className="mt-1 h-1.5 rounded-full bg-soft"><div className="h-full rounded-full bg-green-mid" style={{ width: `${(r.value / max) * 100}%` }} /></div></li>)}</ul>
+      <div aria-hidden className="mt-1.5 h-1.5 rounded-full bg-soft"><div className="h-full rounded-full bg-green-mid" style={{ width: `${(r.value / max) * 100}%` }} /></div></li>)}</ul>
   );
 };
+
+/** The "•••" at the end of a line. The browser's own popover: it lies over everything and closes by Escape or a press beside it. */
+export function More({ label, items }: { label: string; items: { text: string; label: string; danger?: boolean; onDo: () => void }[] }) {
+  const id = useId(), list = useRef<HTMLDivElement>(null);
+  const place = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const r = e.currentTarget.getBoundingClientRect(), box = list.current;
+    if (!box) return;
+    const high = items.length * 44 + 14, below = r.bottom + high < window.innerHeight;
+    box.style.top = `${(below ? r.bottom + 4 : r.top - high - 4) + window.scrollY}px`;
+    box.style.left = `${Math.max(8, r.right - 232) + window.scrollX}px`;
+  };
+  return (<>
+    <button type="button" className="inline-grid size-11 cursor-pointer place-items-center rounded-control text-text-2 hover:bg-soft hover:text-text" aria-label={label} popoverTarget={id} onClick={place}>
+      <svg aria-hidden viewBox="0 0 20 20" className="size-5" fill="currentColor"><circle cx="4" cy="10" r="1.6" /><circle cx="10" cy="10" r="1.6" /><circle cx="16" cy="10" r="1.6" /></svg></button>
+    <div ref={list} id={id} popover="auto" className="card absolute inset-auto m-0 w-[232px] p-1.5 text-left shadow-xl">
+      {items.map((i) => <button key={i.text} type="button" aria-label={i.label} className={`flex min-h-11 w-full cursor-pointer items-center rounded-[9px] px-3 text-left text-[14px] font-medium hover:bg-soft ${i.danger ? "text-danger" : ""}`} onClick={() => { list.current?.hidePopover?.(); i.onDo(); }}>{i.text}</button>)}
+    </div>
+  </>);
+}
 
 /**
  * Asks why before a change, and stays open with the message when the change did not work. While the sign-in service asks who is there, this window is
@@ -103,8 +119,8 @@ export function Ask({ title, text, action, danger = false, children, ready = tru
     if (working.current) box.current?.showModal(); else onClose();
   };
   return (<>
-    <dialog ref={box} aria-labelledby={`${id}t`} onCancel={(e) => { if (working.current) e.preventDefault(); }} onClose={closed} className="card m-auto w-[min(480px,calc(100vw-32px))] p-0 backdrop:bg-ink/40">
-      <form onSubmit={go} className="space-y-4 p-5">
+    <dialog ref={box} aria-labelledby={`${id}t`} onCancel={(e) => { if (working.current) e.preventDefault(); }} onClose={closed} className="card m-auto w-[min(480px,calc(100vw-32px))] p-0 shadow-2xl backdrop:bg-ink/40">
+      <form onSubmit={go} className="space-y-4 p-6">
         <div><h2 id={`${id}t`} className="text-[18px] font-bold tracking-[-0.015em]">{title}</h2>{text && <p className="mt-1 text-[14px] text-text-2">{text}</p>}</div>
         {children}
         <div><label htmlFor={`${id}r`} className="mb-1 block text-[13px] font-semibold">Why</label>

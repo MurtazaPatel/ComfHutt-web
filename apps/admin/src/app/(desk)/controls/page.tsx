@@ -55,7 +55,7 @@ export default function ControlsPage() {
         {!up_to_date && <Say tone="problem">The settings could not be read just now. The site keeps the last good values{read_at ? ` of ${atTime(read_at)}` : ", which are the server's own"}.</Say>}
         {GROUPS.map(([title, mine]) => <Section key={title} title={title} flush>
           <ul className="divide-y divide-line border-t border-line">{controls.filter((c) => mine(c.key)).map((c) => (
-            <li key={c.key} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4">
+            <li key={c.key} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4">
               <div className="min-w-0 flex-1 basis-[300px]">
                 <h3 className="text-[15px] font-semibold">{c.label}</h3>
                 <p className="max-w-[62ch] text-[13px] text-text-2">{c.help}</p>
@@ -63,15 +63,17 @@ export default function ControlsPage() {
                 {c.ignored && <p className="mt-1 text-[13px] font-medium text-danger">The stored value is outside the limits, so the server uses the one shown here.</p>}
                 <p className="mt-1 break-words text-[12px] text-text-3">{c.version === 0 ? "Never changed here. This is the server's own value." : `Changed ${atTime(c.changed_at)} by ${c.changed_by}. ${c.reason}`}</p>
               </div>
-              <p className={`max-w-full break-words text-[15px] font-semibold ${c.kind === "switch" ? (c.value ? "text-green-dark" : "text-danger") : ""}`}>{said(c, c.value)}</p>
-              {may(c.write) && <div className="flex flex-wrap gap-2">
-                <button type="button" className="btn" onClick={() => setDoing({ what: "edit", control: c })} aria-label={`${c.kind === "switch" ? (c.value ? "Switch off" : "Switch on") : "Change"}: ${c.label}`}>{c.kind === "switch" ? (c.value ? "Switch off" : "Switch on") : "Change"}</button>
+              <p className={`max-w-full break-words text-[15px] sm:max-w-[300px] font-semibold ${c.kind === "switch" ? (c.value ? "text-green-dark" : "text-text-2") : ""}`}>{said(c, c.value)}</p>
+              {may(c.write) && <div className="flex flex-wrap items-center gap-2">
                 {c.version > 0 && <button type="button" className="btn" disabled={busy === c.key} onClick={() => void undo(c)} aria-label={`Undo the last change: ${c.label}`}>Undo</button>}
                 {c.from === "staff" && <button type="button" className="btn" onClick={() => setDoing({ what: "reset", control: c })} aria-label={`Back to the server's value: ${c.label}`}>Server value</button>}
+                {c.kind === "switch"
+                  ? <button type="button" className="group grid size-11 w-14 cursor-pointer place-items-center" onClick={() => setDoing({ what: "edit", control: c })} aria-label={`${c.value ? "Switch off" : "Switch on"}: ${c.label}`}><span aria-hidden className={`flex h-7 w-12 items-center rounded-full p-1 transition-colors ${c.value ? "justify-end bg-green-mid group-hover:bg-green-dark" : "justify-start bg-edge group-hover:bg-text-3"}`}><span className="size-5 rounded-full bg-white shadow" /></span></button>
+                  : <button type="button" className="btn" onClick={() => setDoing({ what: "edit", control: c })} aria-label={`Change: ${c.label}`}>Change</button>}
               </div>}
             </li>))}</ul>
         </Section>)}
-        <Say>How projects are scored cannot be changed here. The weights are shown under Projects and engine.</Say>
+        <Say>How projects are scored cannot be changed here. The weights are shown under Projects.</Say>
       </>)}</Show>
       {doing?.what === "edit" && <Edit control={doing.control} onClose={() => setDoing(null)} onDone={done} />}
       {doing?.what === "reset" && <Ask title={`Back to the server's value: ${doing.control.label}`} text={`It becomes: ${said(doing.control, doing.control.server_value)}`} action="Use it" onClose={() => setDoing(null)}

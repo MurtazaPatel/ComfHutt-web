@@ -14,19 +14,23 @@ interface Health {
 }
 const size = (bytes: number | null) => (bytes === null ? "Not known" : bytes >= 1024 ** 3 ? `${(bytes / 1024 ** 3).toFixed(1)} GB` : `${Math.round(bytes / 1024 ** 2)} MB`);
 
+const Light = ({ on }: { on: boolean }) => <span className={`flex items-center gap-2.5 ${on ? "" : "text-danger"}`}><i aria-hidden className={`size-2.5 rounded-full ${on ? "bg-green-mid" : "bg-danger"}`} />{on ? "Yes" : "No"}</span>;
+
 export default function HealthPage() {
   const health = useApi<Health>("/health", 30_000);
   return (
     <Page title="Health" lead="Read again every 30 seconds.">
       <Show of={health}>{({ server, database, settings_read_at, last_run, alerts }) => (<>
         <Alerts alerts={alerts} />
-        <Section title="Database" flush><div className="grid grid-cols-2 md:grid-cols-3">
-          <Stat label="Answers" value={database.answers ? "Yes" : "No"} /><Stat label="Time to answer" value={`${count(database.ms)} ms`} /><Stat label="Size" value={size(database.bytes)} />
-        </div></Section>
+        <h2 className="pt-2 text-[16px] font-semibold tracking-[-0.015em]">Database</h2>
         <Stats>
-          <Stat label="Server build" value={<span className="break-all">{server.build ?? "Not known"}</span>} />
+          <Stat label="Answers" value={<Light on={database.answers} />} /><Stat label="Time to answer" value={`${count(database.ms)} ms`} /><Stat label="Size" value={size(database.bytes)} />
+        </Stats>
+        <h2 className="pt-2 text-[16px] font-semibold tracking-[-0.015em]">Server and AI</h2>
+        <Stats>
+          <Stat label="Server build" value={<span className="break-all" title={server.build ?? undefined}>{server.build?.slice(0, 8) ?? "Not known"}</span>} />
           <Stat label="Server running since" value={atTime(server.started_at)} />
-          <Stat label="AI ready" value={server.ai.ready ? "Yes" : "No"} />
+          <Stat label="AI ready" value={<Light on={server.ai.ready} />} />
           <Stat label="AI provider" value={<span className="break-words">{server.ai.provider || "Not known"}</span>} />
           <Stat label="AI answering now" value={`${count(server.ai.answering)} of ${count(server.ai.places)}`} note="places in use" />
           <Stat label="Waiting for the AI" value={count(server.ai.waiting)} />
