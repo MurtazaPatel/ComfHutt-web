@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useMe } from "@/components/Desk";
-import { Ask, Page, Section, Show } from "@/components/ui";
+import { Ask, More, Page, Section, Show } from "@/components/ui";
 import { useApi, useChange, type Role } from "@/lib/api";
 import { MEANS } from "@/lib/permissions";
-import { atTime, capital, onDay } from "@/lib/words";
+import { atTime, capital, onDay, who } from "@/lib/words";
 
 interface Person { email: string; role: Role; active: boolean; added_by: string; created_at: string; last_seen_at: string | null }
 interface Answer { staff: Person[]; roles: { role: Role; may: string[] }[]; permissions: string[] }
@@ -20,11 +20,12 @@ export default function PeoplePage() {
   return (
     <Page title="People" lead="Who may open this site. A person also needs an account with this address, confirmed." tools={<button type="button" className="btn btn-main" onClick={() => start({ kind: "add" })} disabled={!answer.data}>Add a person</button>}>
       <Show of={answer}>{({ staff, roles, permissions }) => (<>
-        <Section title="Staff" flush><table className="table"><thead><tr><th scope="col">Address</th><th scope="col">Role</th><th scope="col">Last here</th><th scope="col">Added</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+        <Section title="Staff" flush><table className="table"><thead><tr><th scope="col">Address</th><th scope="col">Role</th><th scope="col">Last here</th><th scope="col">Added</th><th scope="col" className="act"><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>{staff.map((p) => <tr key={p.email} className={p.active ? "" : "text-text-3"}>
-            <td className="font-medium">{p.email}{p.email === me.email && <span className="font-normal text-text-2"> (you)</span>}</td><td>{p.active ? capital(p.role) : `Removed (was ${p.role})`}</td><td className="whitespace-nowrap">{atTime(p.last_seen_at)}</td><td className="whitespace-nowrap">{onDay(p.created_at)} by {p.added_by}</td>
-            <td><div className="flex justify-end gap-2">{p.active ? <><button type="button" className="btn" onClick={() => start({ kind: "role", person: p })} aria-label={`Change the role of ${p.email}`}>Role</button><button type="button" className="btn btn-danger" onClick={() => start({ kind: "remove", person: p })} aria-label={`Remove ${p.email}`}>Remove</button></>
-              : <button type="button" className="btn" onClick={() => start({ kind: "return", person: p })} aria-label={`Let ${p.email} in again`}>Let in again</button>}</div></td></tr>)}</tbody></table></Section>
+            <td className="font-medium">{p.email}{p.email === me.email && <span className="font-normal text-text-2"> (you)</span>}</td><td>{p.active ? capital(p.role) : `Removed (was ${p.role})`}</td><td className="whitespace-nowrap">{atTime(p.last_seen_at)}</td><td className="whitespace-nowrap">{onDay(p.created_at)} by {who(p.added_by)}</td>
+            <td className="act"><More label={`Actions for ${p.email}`} items={p.active
+              ? [{ text: "Change the role", label: `Change the role of ${p.email}`, onDo: () => start({ kind: "role", person: p }) }, { text: "Remove", label: `Remove ${p.email}`, danger: true, onDo: () => start({ kind: "remove", person: p }) }]
+              : [{ text: "Let in again", label: `Let ${p.email} in again`, onDo: () => start({ kind: "return", person: p }) }]} /></td></tr>)}</tbody></table></Section>
         <Section title="What each role may do" note="Fixed in the code and checked by the server at every request." flush><table className="table"><thead><tr><th scope="col">May</th>{roles.map((r) => <th scope="col" key={r.role}>{capital(r.role)}</th>)}</tr></thead>
           <tbody>{permissions.map((p) => <tr key={p}><th scope="row" className="min-w-[220px]">{MEANS[p] ?? p}</th>{roles.map((r) => <td key={r.role} className={r.may.includes(p) ? "font-semibold text-green-dark" : "text-text-3"}>{r.may.includes(p) ? "Yes" : "No"}</td>)}</tr>)}</tbody></table></Section>
         {doing?.kind === "add" && <Ask title="Add a person" text="They can enter at once after signing in with this address." action="Add" ready={/^[a-z0-9._+-]+$/i.test(name)} onClose={() => setDoing(null)} onDo={(reason) => save(`${name.toLowerCase()}@comfhutt.com`, role, true, reason)}>

@@ -1,8 +1,8 @@
 "use client";
 
-import { Page, Say, Section, Show } from "@/components/ui";
+import { Nothing, Page, Say, Section, Show } from "@/components/ui";
 import { useOlder } from "@/lib/older";
-import { atTime, capital } from "@/lib/words";
+import { atTime, capital, who } from "@/lib/words";
 
 interface Line { id: number; at: string; who: string; role: string; action: string; target: string | null; before: unknown; after: unknown; reason: string | null }
 
@@ -16,7 +16,7 @@ function said(v: unknown, setting: boolean): string {
   if (v === null || v === undefined) return setting ? "server value" : "none";
   if (typeof v === "boolean") return v ? "on" : "off";
   if (typeof v === "object") return Object.entries(v).map(([k, x]) => `${k.replaceAll("_", " ")}: ${x === "" ? "empty" : said(x, false)}`).join(", ");
-  return String(v);
+  return typeof v === "string" && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v) ? atTime(v) : String(v);
 }
 function changed(l: Line): string {
   const setting = l.action === "setting.change", none = (v: unknown) => v === null || v === undefined;
@@ -30,14 +30,14 @@ export default function HistoryPage() {
     <Page title="History" lead="Lines can never be changed or removed.">
       <Show of={history.first}>{() => (
         <Section title="Changes and looks" flush>
-          {history.rows.length === 0 ? <p className="px-4 py-4 text-[14px] text-text-2">Nothing yet.</p> : (
+          {history.rows.length === 0 ? <Nothing>Nothing yet.</Nothing> : (
             <table className="table min-w-[860px]">
               <thead><tr><th scope="col">Time</th><th scope="col">Who</th><th scope="col">What</th><th scope="col">On what</th><th scope="col">Before → after</th><th scope="col">Why</th></tr></thead>
               <tbody>{history.rows.map((l) => <tr key={l.id}>
                 <td className="whitespace-nowrap">{atTime(l.at)}</td>
-                <td><p className="break-all">{l.who}</p><p className="text-[12px] text-text-3">{capital(l.role)}</p></td>
+                <td><p className="font-medium" title={l.who}>{who(l.who)}</p><p className="text-[12px] text-text-3">{capital(l.role)}</p></td>
                 <td>{ACTIONS[l.action] ?? l.action}</td>
-                <td className="max-w-[200px] break-all">{l.target ?? "Nothing named"}</td>
+                <td className="min-w-[150px] max-w-[200px] [overflow-wrap:anywhere]" title={l.target ?? undefined}>{l.target ? who(l.target) : "Nothing named"}</td>
                 <td className="max-w-[260px] break-words">{changed(l)}</td>
                 <td className="max-w-[260px] break-words">{l.reason ?? "Not given"}</td>
               </tr>)}</tbody>

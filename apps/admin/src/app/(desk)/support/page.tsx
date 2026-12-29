@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useMay } from "@/components/Desk";
-import { Page, Say, Section, Show } from "@/components/ui";
+import { Nothing, Page, Say, Section, Show } from "@/components/ui";
 import { useChange } from "@/lib/api";
 import { useOlder } from "@/lib/older";
 import { atTime, capital, count } from "@/lib/words";
@@ -53,13 +53,13 @@ function FeedbackList() {
   return (<>
     <Show of={feedback.first}>{() => (
       <Section title="Feedback" note="What people wrote in the feedback box. Their address is not shown." flush>
-        {feedback.rows.length === 0 ? <p className="px-4 py-4 text-[14px] text-text-2">No feedback yet.</p> : (
+        {feedback.rows.length === 0 ? <Nothing>No feedback yet.</Nothing> : (
           <table className="table min-w-[760px]">
             <thead><tr><th scope="col">Time</th><th scope="col">Reaction</th><th scope="col">Page</th><th scope="col">Project</th><th scope="col">Text</th><th scope="col">Left an address</th></tr></thead>
             <tbody>{feedback.rows.map((f) => <tr key={f.id}>
               <td className="whitespace-nowrap">{atTime(f.created_at)}</td>
               <td>{capital(f.reaction)}</td>
-              <td className="max-w-[180px] break-all">{f.page}</td>
+              <td className="min-w-[90px] max-w-[180px] [overflow-wrap:anywhere]">{f.page}</td>
               <td className="num">{f.project_id ?? "None"}</td>
               <td className="min-w-[220px] max-w-[360px] whitespace-pre-wrap break-words">{f.text || "No text"}</td>
               <td>{yes(f.has_email)}</td>

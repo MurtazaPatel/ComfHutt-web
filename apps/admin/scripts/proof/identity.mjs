@@ -152,7 +152,7 @@ async function run(size, width, height) {
   said("People: added once", posts.length === 3 && posts[2][1].role === "support", JSON.stringify(posts));
 
   await page.goto(`${SITE}/projects`);
-  await start(() => page.getByRole("button", { name: /^Hide/ }).first().click(), "The builder disputes it");
+  await start(async () => { await page.getByRole("button", { name: /^Actions for/ }).first().click(); await page.getByRole("button", { name: /^Hide/ }).first().click(); }, "The builder disputes it");
   await ours.getByRole("button", { name: "Hide", exact: true }).click(); await theirs.waitFor();
   said("Projects: their window is on top", await onTop(code));
   proven = true; await code.fill("1"); await page.keyboard.press("Enter"); await theirs.waitFor({ state: "detached" });

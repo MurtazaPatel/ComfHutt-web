@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Choice, DAYS, Page, Ranked, Say, Section, Show, Stat, Stats } from "@/components/ui";
+import { DAYS, Page, Ranked, Say, Section, Seg, Show, Stat, Stats } from "@/components/ui";
 import { useApi } from "@/lib/api";
 import { capital, CHAT_LANG, count } from "@/lib/words";
 
@@ -46,7 +46,7 @@ function Outside({ watched }: { watched: Behaviour["watched"] }) {
 export default function BehaviourPage() {
   const [days, setDays] = useState<number>(7), behaviour = useApi<Behaviour>(`/behaviour?days=${days}`);
   return (
-    <Page title="Behaviour" lead="What people do on the site. A visit is one browser tab, not one person." tools={<Choice label="Period" value={days} options={DAYS} onChange={setDays} />}>
+    <Page title="Behaviour" lead="What people do on the site. A visit is one browser tab, not one person." tools={<Seg label="Period" value={days} options={DAYS} onChange={setDays} />}>
       <Show of={behaviour}>{({ own, watched }) => (<>
         <Section title="From a visit to a saved project" note="Counts of the same days, not the same people: we do not follow anyone from step to step.">
           <Ranked empty="Nothing yet." show={count} rows={[
@@ -57,7 +57,7 @@ export default function BehaviourPage() {
         <Section title="What people do" note="How many times, and in how many visits.">
           <Ranked empty="Nothing yet." show={count} rows={own.actions.map((a) => ({ name: ACTIONS[a.name] ?? capital(a.name), value: a.n, note: `${count(a.visitors)} visits` }))} />
         </Section>
-        <div className="grid gap-6 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2">
           <Section title="Where they come from" note="Visits by the source named in the link."><Ranked empty="Nothing yet." show={count} rows={own.sources.map((s) => ({ name: s.source, value: s.visitors }))} /></Section>
           <Section title="Projects they open" note="Visits for each project."><Ranked empty="Nothing yet." show={count} rows={own.projects.map((p) => ({ name: p.name ? `${p.name} (${p.project_id})` : `Project ${p.project_id}`, value: p.visitors }))} /></Section>
         </div>
