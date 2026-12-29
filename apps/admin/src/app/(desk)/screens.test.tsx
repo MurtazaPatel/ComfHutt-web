@@ -228,3 +228,11 @@ it("writes a brief only when asked, opens the number behind each piece, and mark
   expect(sent[1]).toEqual(["/api/briefs/4/try", {}]);
   clean(container);
 });
+
+it("still lists a brief that code wrote, after the page is opened again", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ briefs: [brief({ id: 9, by_ai: false, usd: 0, measure: null }), brief({ id: 8, by_ai: true })], money: purse, ai: true }))));
+  render(<Brief />);
+  const [code, ai] = await screen.findAllByRole("button", { name: /^Everything, 7 days/ });
+  expect(code).toHaveTextContent("written by code, Free");
+  expect(ai).toHaveTextContent("written by AI, $0.01");
+});

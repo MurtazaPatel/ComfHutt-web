@@ -10,7 +10,7 @@ type Sure = "clear" | "chance" | "few" | "new";
 interface Fact { id: string; name: string; now: string; before: string | null; change: string | null; sure: Sure; page: string }
 interface Line { kind: "changed" | "reason" | "unknown" | "try"; parts: { text: string; fact?: string }[]; facts: string[]; sure: Sure | "guess" }
 type Score = { state: "waiting"; until: string } | { state: "worked" | "no_change" | "other_way" | "too_few"; before: number; after: number };
-interface Brief { id: number | null; at: string; who: string; topic: Topic; days: number; to: string; lines: Line[]; facts: Fact[]; usd: number; measure: string | null; tried_at: string | null; score: Score | null }
+interface Brief { id: number | null; at: string; who: string; topic: Topic; days: number; to: string; lines: Line[]; facts: Fact[]; usd: number; measure: string | null; tried_at: string | null; score: Score | null; /** Not sent by an older server. */ by_ai?: boolean }
 interface Briefs { briefs: Brief[]; money: { today: number; limit: number; most: number }; ai: boolean }
 interface Answer { brief: Brief; by_ai: boolean; reused: boolean; note: string | null }
 type Topic = "all" | "visitors" | "chat" | "projects" | "money";
@@ -73,7 +73,7 @@ export default function BriefPage() {
       <Show of={all}>{({ briefs }) => { const rest = briefs.filter((b) => b.id !== now?.id); return (
         <Section title="Earlier briefs" note="And whether the things we tried helped." flush>
           {rest.length === 0 ? <p className="px-5 pb-5 text-[14px] text-text-2">None yet.</p> : <ul>{rest.map((b) => { const open = shown === b.id; return <li key={b.id} className="border-t border-line first:border-t-0">
-            <button type="button" aria-expanded={open} onClick={() => setShown(open ? null : b.id)} className="flex min-h-11 w-full cursor-pointer flex-wrap items-baseline justify-between gap-x-5 gap-y-1 px-5 py-3.5 text-left text-[14px] hover:bg-page"><span className="font-medium">{topicOf(b.topic)}, {spanOf(b)}</span><span className="text-text-2">{atTime(b.at)}, {who(b.who)}, {cents(b.usd)}</span></button>
+            <button type="button" aria-expanded={open} onClick={() => setShown(open ? null : b.id)} className="flex min-h-11 w-full cursor-pointer flex-wrap items-baseline justify-between gap-x-5 gap-y-1 px-5 py-3.5 text-left text-[14px] hover:bg-page"><span className="font-medium">{topicOf(b.topic)}, {spanOf(b)}</span><span className="text-text-2">{atTime(b.at)}, {who(b.who)}, {b.by_ai === false ? "written by code" : "written by AI"}, {cents(b.usd)}</span></button>
             {b.score && !open && <div className="px-5 pb-3.5"><Mark b={b} /></div>}
             {open && <div className="px-5 pb-5"><Sheet b={b} onTried={all.reload} /></div>}</li>; })}</ul>}
         </Section>); }}</Show>
