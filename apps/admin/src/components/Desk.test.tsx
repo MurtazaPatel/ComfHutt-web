@@ -13,13 +13,13 @@ afterEach(() => { vi.unstubAllGlobals(); nav.path = "/"; });
 
 const ALL = ["overview.read", "money.read", "behaviour.read", "chat.read", "projects.read", "projects.write", "controls.read", "controls.write", "money.write", "staff.manage", "history.read", "health.read", "numbers.export", "person.read", "feedback.read", "notes.use"];
 const ROLES: Record<string, { may: string[]; screens: string[] }> = {
-  owner: { may: ALL, screens: ["Overview", "Investor summary", "Behaviour", "Chat", "Projects", "Controls", "Health", "Support", "Notes", "People", "History"] },
-  admin: { may: ALL.filter((p) => !["money.write", "staff.manage", "person.read"].includes(p)), screens: ["Overview", "Investor summary", "Behaviour", "Chat", "Projects", "Controls", "Health", "Support", "Notes", "History"] },
-  analyst: { may: ["overview.read", "money.read", "behaviour.read", "chat.read", "projects.read", "health.read", "numbers.export", "notes.use"], screens: ["Overview", "Investor summary", "Behaviour", "Chat", "Projects", "Health", "Notes"] },
+  owner: { may: ALL, screens: ["Overview", "Brief", "Investor summary", "Behaviour", "Visits", "Chat", "Projects", "Controls", "Health", "Support", "Notes", "People", "History"] },
+  admin: { may: ALL.filter((p) => !["money.write", "staff.manage", "person.read"].includes(p)), screens: ["Overview", "Brief", "Investor summary", "Behaviour", "Visits", "Chat", "Projects", "Controls", "Health", "Support", "Notes", "History"] },
+  analyst: { may: ["overview.read", "money.read", "behaviour.read", "chat.read", "projects.read", "health.read", "numbers.export", "notes.use"], screens: ["Overview", "Brief", "Investor summary", "Behaviour", "Visits", "Chat", "Projects", "Health", "Notes"] },
   support: { may: ["person.read", "feedback.read", "notes.use"], screens: ["Support", "Notes"] },
-  intern: { may: ["overview.read", "behaviour.read", "chat.read", "notes.use"], screens: ["Overview", "Investor summary", "Behaviour", "Chat", "Notes"] },
+  intern: { may: ["overview.read", "behaviour.read", "chat.read", "notes.use"], screens: ["Overview", "Investor summary", "Behaviour", "Visits", "Chat", "Notes"] },
 };
-const HREF: Record<string, string> = { "/": "Overview", "/summary": "Investor summary", "/behaviour": "Behaviour", "/chat": "Chat", "/projects": "Projects", "/controls": "Controls", "/people": "People", "/history": "History", "/health": "Health", "/support": "Support", "/notes": "Notes" };
+const HREF: Record<string, string> = { "/": "Overview", "/summary": "Investor summary", "/behaviour": "Behaviour", "/brief": "Brief", "/visits": "Visits", "/chat": "Chat", "/projects": "Projects", "/controls": "Controls", "/people": "People", "/history": "History", "/health": "Health", "/support": "Support", "/notes": "Notes" };
 
 const serve = (body: unknown, status = 200) => vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(body), { status })));
 const open = () => render(<Desk><p>the screen itself</p></Desk>);

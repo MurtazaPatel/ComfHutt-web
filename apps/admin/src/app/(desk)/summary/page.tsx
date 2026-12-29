@@ -31,7 +31,7 @@ function Sheet({ s }: { s: Summary }) {
         <section><h3 className="mb-4 text-[16px] font-semibold tracking-[-0.01em]">What buyers ask about</h3><Ranked rows={s.topics.map((t) => ({ name: topicName(t.topic), value: t.questions }))} empty="No topics yet." show={count} /></section>
       </div>
       <footer className="mt-auto flex flex-wrap justify-between gap-x-8 gap-y-1 pt-8 text-[12.5px] text-text-3">
-        <p>{s.answered.of > 0 && `${percent(s.answered.n, s.answered.of)} of finished questions got an answer. `}A visit is one browser tab, not one person. Visits and questions include our own team.</p><p>crux.comfhutt.com</p></footer>
+        <p>{s.answered.of > 0 && `${percent(s.answered.n, s.answered.of)} of finished questions got an answer. `}A visit is one browser tab, not one person.{s.since.visits && s.since.visits > s.from && ` Visits are counted since ${longDay(s.since.visits)}.`}{asked && asked > s.from && ` Questions are counted since ${longDay(asked)}.`}</p><p>crux.comfhutt.com</p></footer>
     </article>
   );
 }

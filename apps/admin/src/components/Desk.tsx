@@ -9,14 +9,14 @@ import { Say } from "./ui";
 
 /** The screens, in the order of the menu. `needs` only hides: the server refuses by itself. */
 export const SCREENS = [
-  ["/", "Overview", "overview.read"], ["/summary", "Investor summary", "overview.read"], ["/behaviour", "Behaviour", "behaviour.read"], ["/chat", "Chat", "chat.read"],
+  ["/", "Overview", "overview.read"], ["/brief", "Brief", "money.read"], ["/summary", "Investor summary", "overview.read"], ["/behaviour", "Behaviour", "behaviour.read"], ["/visits", "Visits", "behaviour.read"], ["/chat", "Chat", "chat.read"],
   ["/projects", "Projects", "projects.read"], ["/controls", "Controls", "controls.read"], ["/health", "Health", "health.read"],
   ["/support", "Support", "feedback.read"], ["/notes", "Notes", "notes.use"], ["/people", "People", "staff.manage"], ["/history", "History", "history.read"],
 ] as const;
 type Href = (typeof SCREENS)[number][0];
-const GROUPS: [string, Href[]][] = [["Numbers", ["/", "/summary", "/behaviour", "/chat"]], ["Run CRUX", ["/projects", "/controls", "/health"]], ["Team", ["/support", "/notes", "/people", "/history"]]];
+const GROUPS: [string, Href[]][] = [["Numbers", ["/", "/brief", "/summary", "/behaviour", "/visits", "/chat"]], ["Run CRUX", ["/projects", "/controls", "/health"]], ["Team", ["/support", "/notes", "/people", "/history"]]];
 const ICONS: Record<Href, string> = {
-  "/": "M3 12l9-8 9 8v8H3z", "/summary": "M4 20V10M10 20V4M16 20v-7M22 20H2", "/behaviour": "M4 4l7 16 2-7 7-2z", "/chat": "M4 5h16v11H9l-5 4z",
+  "/": "M3 12l9-8 9 8v8H3z", "/summary": "M4 20V10M10 20V4M16 20v-7M22 20H2", "/behaviour": "M4 4l7 16 2-7 7-2z", "/brief": "M5 4h14v16H5zM8.5 9h7M8.5 13h4", "/visits": "M6 5v14M6 5a1.5 1.5 0 100-.1M6 12h6a3 3 0 013 3v1M15 19a1.5 1.5 0 100-.1", "/chat": "M4 5h16v11H9l-5 4z",
   "/projects": "M5 21V4h9v17M14 9h5v12M8 8h3M8 12h3M8 16h3", "/controls": "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", "/health": "M3 12h4l3-7 4 14 3-7h4",
   "/support": "M12 3a9 9 0 100 18 9 9 0 000-18zM9.5 9.5a2.5 2.5 0 115 .2c0 1.8-2.5 2-2.5 3.8M12 17v.1", "/notes": "M5 3h14v18H5zM9 8h6M9 12h6M9 16h3",
   "/people": "M8 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20c0-4 3-6 6-6s6 2 6 6M17 11a3 3 0 100-5M17 14c3 0 5 2 5 6", "/history": "M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18z",

@@ -2,12 +2,15 @@
 
 import { Page, Section, Show, Stat, Stats } from "@/components/ui";
 import { useApi } from "@/lib/api";
-import { atTime, capital, count } from "@/lib/words";
+import { atTime, capital, count, percent } from "@/lib/words";
 import { Alerts, type Alert } from "@/components/Alerts";
 
 interface Health {
   server: { build: string | null; started_at: string; ai: { ready: boolean; provider: string; answering: number; waiting: number; places: number }; copies: number | null };
   database: { answers: boolean; ms: number; bytes: number | null };
+  traffic?: { requests: number; errors: number; p50_ms: number | null; p95_ms: number | null; minutes: number };
+  sites?: { name: string; answers: boolean; ms: number | null; status: number | null; at: string }[];
+  last_action_at?: string | null; last_question_at?: string | null;
   settings_read_at: string | null;
   last_run: { status: string; started_at: string; finished_at: string | null; failed: number | null } | null;
   alerts: Alert[];
@@ -20,8 +23,19 @@ export default function HealthPage() {
   const health = useApi<Health>("/health", 30_000);
   return (
     <Page title="Health" lead="Read again every 30 seconds.">
-      <Show of={health}>{({ server, database, settings_read_at, last_run, alerts }) => (<>
+      <Show of={health}>{({ server, database, settings_read_at, last_run, alerts, traffic, sites, last_action_at, last_question_at }) => (<>
         <Alerts alerts={alerts} />
+        <h2 className="pt-2 text-[16px] font-semibold tracking-[-0.015em]">What visitors get</h2>
+        <Stats>
+          {sites?.map((s) => <Stat key={s.name} label={`${s.name} answers`} value={<Light on={s.answers} />} note={`${s.ms === null ? "No answer" : `${count(s.ms)} ms`}${s.status && !s.answers ? `, code ${s.status}` : ""}, looked ${atTime(s.at)}`} />)}
+          <Stat label="Last move on the site" value={last_action_at ? atTime(last_action_at) : "Not known"} /><Stat label="Last question in the chat" value={last_question_at ? atTime(last_question_at) : "Not known"} />
+        </Stats>
+        {traffic && <><h2 className="pt-2 text-[16px] font-semibold tracking-[-0.015em]">Requests, last {traffic.minutes < 60 ? `${count(traffic.minutes)} minutes` : "hour"}</h2>
+          <Stats>
+            <Stat label="Requests" value={count(traffic.requests)} note="To this copy of the server only" />
+            <Stat label="Server errors" value={<span className={traffic.errors > 0 ? "text-danger" : ""}>{count(traffic.errors)}</span>} note={traffic.requests > 0 ? `${percent(traffic.errors, traffic.requests)} of requests` : undefined} />
+            <Stat label="Half answered within" value={traffic.p50_ms === null ? "Not known" : `${count(traffic.p50_ms)} ms`} note="Chat answers are not in it" /><Stat label="19 of 20 answered within" value={traffic.p95_ms === null ? "Not known" : `${count(traffic.p95_ms)} ms`} />
+          </Stats></>}
         <h2 className="pt-2 text-[16px] font-semibold tracking-[-0.015em]">Database</h2>
         <Stats>
           <Stat label="Answers" value={<Light on={database.answers} />} /><Stat label="Time to answer" value={`${count(database.ms)} ms`} /><Stat label="Size" value={size(database.bytes)} />
@@ -44,6 +58,7 @@ export default function HealthPage() {
           <li>Backups: Azure makes them every day and keeps them for 35 days. Look in the Azure portal, at the database.</li>
           <li>The AI provider&apos;s own quota: look in the Azure portal.</li>
           <li>Website builds: look in Vercel.</li>
+          <li>The nightly record collection: it runs in Azure and reports by email. This page cannot see it.</li>
         </ul>
       </Section>
     </Page>

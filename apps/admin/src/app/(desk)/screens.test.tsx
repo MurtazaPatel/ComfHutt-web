@@ -3,6 +3,7 @@ import type { ComponentType } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Overview from "./page";
 import Behaviour from "./behaviour/page";
+import Brief from "./brief/page";
 import Chat from "./chat/page";
 import Controls from "./controls/page";
 import Health from "./health/page";
@@ -12,6 +13,7 @@ import People from "./people/page";
 import Projects from "./projects/page";
 import Summary from "./summary/page";
 import Support from "./support/page";
+import Visits from "./visits/page";
 
 const me = vi.hoisted(() => ({ may: [] as string[] }));
 vi.mock("@/components/Desk", () => ({ useMay: () => (p: string) => me.may.includes(p), useMe: () => ({ email: "a@comfhutt.com", role: "owner", may: me.may }) }));
@@ -33,11 +35,18 @@ const project = (full: boolean) => ({ project_id: "123", name: "Green Homes", bu
 const chat = (n: number) => ({ questions: n, answered: n, declined: n, failed: n, left: n, rested: n, claim_checks: n, from_store: n, usd: n, lines_shown: n, lines_refused: n });
 const health = (full: boolean) => ({
   server: { build: full ? "abc" : null, started_at: T, ai: { ready: full, provider: full ? "azure" : "", answering: 0, waiting: 0, places: full ? 4 : 0 }, copies: null },
-  database: { answers: full, ms: 0, bytes: full ? 5 * 1024 ** 3 : null }, settings_read_at: full ? T : null,
+  database: { answers: full, ms: 0, bytes: full ? 5 * 1024 ** 3 : null }, traffic: { requests: full ? 90 : 0, errors: 0, p50_ms: full ? 30 : null, p95_ms: full ? 90 : null, minutes: full ? 60 : 0 },
+  sites: [{ name: "Website", answers: full, ms: full ? 80 : null, status: full ? 200 : null, at: T }], last_action_at: full ? T : null, last_question_at: null, settings_read_at: full ? T : null,
   last_run: full ? { status: "running", started_at: T, finished_at: null, failed: null } : null, alerts: full ? [{ id: "a", level: "act", text: "Look." }] : [],
 });
 const outside = { connected: true, devices: [{ name: "Phone", people: 3 }], languages: [{ name: "gu", people: 1 }], sources: [], pages: [], returned: [{ after: 1, share: 0.4 }, { after: 7, share: null }], links: { recordings: "https://x.test/r", heatmaps: "https://x.test/h", funnels: "https://x.test/f" } };
-const steps = (n: number) => ({ visited: n, saw_grade: n, questions: n, sign_ups: n, saves: n });
+const own = (n: number) => ({ visits: n, one_action: n, seconds_p50: n || null, steps: { visited: n, saw_grade: n, deeper: n, serious: n }, signals: { serious: n, deeper: n, comparing: n, again: n, doubting: n, hesitating: n, lost: n, left_at_grade: n },
+  after_grade: { n, p50: n || null, p75: n || null }, last: [], actions: [], sources: [], pages: [], projects: [], feedback: { useful: n, confusing: 0, wrong: 0 } });
+const visit = (id: number, signals: string[] = []) => ({ visit: id, began: T, actions: 2, seconds: 95, source: null, grades: 1, asked: 0, last_name: "grade_viewed", signals });
+const fact = { id: "F1", name: "Visits", now: "120", before: "80", change: "40 more than before", sure: "clear", page: "/" };
+const brief = (more: object = {}) => ({ id: 4, at: T, who: "a@comfhutt.com", topic: "all", days: 7, to: "2026-12-19", facts: [fact], usd: 0.011, measure: "questions", tried_at: null, score: null,
+  lines: [{ kind: "changed", parts: [{ text: "Visits: " }, { text: "120", fact: "F1" }, { text: "." }], facts: ["F1"], sure: "clear" }, { kind: "reason", parts: [{ text: "This may be the new guide." }], facts: ["F1"], sure: "guess" }, { kind: "try", parts: [{ text: "Link the chat from the guide." }], facts: ["F1"], sure: "clear" }], ...more });
+const purse = { today: 0.01, limit: 0.5, most: 0.04 };
 
 const summary = (n: number) => ({ from: "2026-12-18", to: "2026-12-20", at: T, since: { visits: "2026-12-18", questions: "2026-12-19" }, totals: { visitors: n, grade_viewers: n, questions: n, sign_ups: n, saves: n }, projects_graded: n, answered: { of: n, n },
   days: ["2026-12-18", "2026-12-19", "2026-12-20"].map((d) => ({ day: d, visitors: n, questions: n })), languages: [], topics: [{ topic: "price", questions: n }] });
@@ -48,8 +57,10 @@ const PAGES: [string, ComponentType, Record<string, unknown>, Record<string, unk
     { "/overview": { days: [], before: [], now: { visitors_hour: 0, questions_hour: 0, failed_hour: 0, chat_on: false }, money: null, alerts: [] } }],
   ["investor summary", Summary, { "/summary": summary(3) }, { "/summary": { ...summary(0), since: { visits: null, questions: null }, projects_graded: null, days: [], topics: [] } }],
   ["behaviour", Behaviour,
-    { "/behaviour": { own: { steps: steps(3), actions: [{ name: "search", n: 2, visitors: 1 }], sources: [{ source: "ad", visitors: 1 }], projects: [{ project_id: "1", name: null, visitors: 1 }] }, watched: outside } },
-    { "/behaviour": { own: { steps: steps(0), actions: [], sources: [], projects: [] }, watched: { connected: false, why: "off" } } }],
+    { "/behaviour": { own: { ...own(3), actions: [{ name: "search", n: 2, visits: 1 }], last: [{ name: "search", visits: 1 }], sources: [{ source: "ad", visits: 1 }], pages: [{ page: "guide first-home", visits: 1 }], projects: [{ project_id: "1", name: null, visits: 1, saw_grade: 1, saved: 0 }] }, watched: outside } },
+    { "/behaviour": { own: own(0), watched: { connected: false, why: "off" } } }],
+  ["visits", Visits, { "/visits": { page_size: 25, found: 2, visits: [visit(9, ["serious", "a_new_sign"]), visit(8)] } }, { "/visits": { page_size: 25, found: 0, visits: [] } }],
+  ["brief", Brief, { "/briefs": { briefs: [brief({ tried_at: T, score: { state: "worked", before: 40, after: 90 } }), brief({ id: 3 })], money: purse, ai: true } }, { "/briefs": { briefs: [], money: { ...purse, today: 0 }, ai: false } }],
   ["chat", Chat,
     { "/chat": { ...chat(2), parts: [part("effort", "high", 1200), part("lang", "gu", null)], topics: [{ topic: "price", questions: 2, unanswered: 0 }], failures: [{ failure: "time_out", n: 1 }], projects: [{ project_id: "1", name: null, questions: 1 }] } },
     { "/chat": { ...chat(0), parts: [], topics: [], failures: [], projects: [] } }],
@@ -174,3 +185,46 @@ it.each([["an account", { account: "acc_1", since: T, plan: null, setup_done: nu
     fireEvent.change(email, { target: { value: "c@example.com" } });
     expect(screen.queryByText(shown)).toBeNull();
   });
+
+it("shows the steps of a visit when it is tapped, and marks a long pause", async () => {
+  const step = (n: number, at_second: number, name: string, tag: string | null = null) => ({ n, at_second, name, tag, project_id: "1", project: "Green Homes" });
+  answers = { "/visits": { page_size: 25, found: 1, visits: [visit(9, ["hesitating"])] }, "/visits/9": { visit: 9, began: T, actions: 3, steps: [step(1, 0, "grade_viewed"), step(2, 95, "check_expanded", "L"), step(3, 100, "question_asked", "high")] } };
+  render(<Visits />);
+  fireEvent.click(await screen.findByRole("button", { name: /2 actions, 1 min 35 s/ }));
+  await screen.findByText("after a pause of 1 min 35 s");
+  const steps = (await screen.findAllByRole("listitem")).slice(1).map((li) => li.textContent);
+  expect(steps).toEqual(["StartSaw a grade, Green Homes", "1 min 35 sOpened one check, Legal, Green Homesafter a pause of 1 min 35 s", "1 min 40 sAsked a question, High answer, Green Homes"]);
+});
+
+it("reads older visits after the last one, and shows none twice", async () => {
+  const page = Array.from({ length: 25 }, (_, i) => visit(100 - i));
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => new Response(JSON.stringify({ page_size: 25, found: 27, visits: url.includes("before=76") ? [visit(75), visit(74)] : page }))));
+  render(<Visits />);
+  fireEvent.click(await screen.findByRole("button", { name: "Older" }));
+  await waitFor(() => expect(screen.getAllByRole("button", { expanded: false })).toHaveLength(27));
+  expect(screen.queryByRole("button", { name: "Older" })).toBeNull();
+});
+
+it("writes a brief only when asked, opens the number behind each piece, and marks what is tried", async () => {
+  const sent: [string, unknown][] = [];
+  let tried = false, written = false;
+  vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => {
+    if (init?.method === "POST") sent.push([url, JSON.parse(String(init.body))]);
+    if (url.endsWith("/try")) { tried = true; return new Response('{"ok":true}'); }
+    if (init?.method === "POST") { written = true; return new Response(JSON.stringify({ brief: brief(), by_ai: true, reused: false, note: null })); }
+    return new Response(JSON.stringify({ briefs: written ? [brief(tried ? { tried_at: T, score: { state: "waiting", until: "2026-12-28" } } : {})] : [], money: purse, ai: true }));
+  }));
+  const { container } = render(<Brief />);
+  await screen.findByText(/At most \$0.04 for one brief/);
+  expect(sent).toEqual([]);
+  fireEvent.click(screen.getByRole("radio", { name: "Chat" }));
+  fireEvent.click(screen.getByRole("radio", { name: "30 days" }));
+  fireEvent.click(screen.getByRole("button", { name: "Write it" }));
+  expect(await screen.findByRole("link", { name: "120" })).toHaveAttribute("href", "/");
+  expect(sent).toEqual([["/api/briefs", { topic: "chat", days: 30 }]]);
+  expect(container.textContent).toContain("A guess");
+  fireEvent.click(screen.getByRole("button", { name: "We are trying this" }));
+  expect(await screen.findByText(/The result comes on 28 Dec/)).toBeInTheDocument();
+  expect(sent[1]).toEqual(["/api/briefs/4/try", {}]);
+  clean(container);
+});
