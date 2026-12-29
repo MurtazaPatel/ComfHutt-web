@@ -46,20 +46,20 @@ function Outside({ watched }: { watched: Behaviour["watched"] }) {
 export default function BehaviourPage() {
   const [days, setDays] = useState<number>(7), behaviour = useApi<Behaviour>(`/behaviour?days=${days}`);
   return (
-    <Page title="Behaviour" lead="What visitors do on the site." tools={<Choice label="Period" value={days} options={DAYS} onChange={setDays} />}>
+    <Page title="Behaviour" lead="What people do on the site. A visit is one browser tab, not one person." tools={<Choice label="Period" value={days} options={DAYS} onChange={setDays} />}>
       <Show of={behaviour}>{({ own, watched }) => (<>
         <Section title="From a visit to a saved project" note="Counts of the same days, not the same people: we do not follow anyone from step to step.">
           <Ranked empty="Nothing yet." show={count} rows={[
-            { name: "Visited", value: own.steps.visited }, { name: "Saw a grade", value: own.steps.saw_grade }, { name: "Asked a question", value: own.steps.questions },
+            { name: "Visited", value: own.steps.visited }, { name: "Saw a grade", value: own.steps.saw_grade }, { name: "Questions asked", value: own.steps.questions },
             { name: "Made an account", value: own.steps.sign_ups }, { name: "Saved a project", value: own.steps.saves },
           ]} />
         </Section>
-        <Section title="What people do" note="How many times, and by how many visitors.">
-          <Ranked empty="Nothing yet." show={count} rows={own.actions.map((a) => ({ name: ACTIONS[a.name] ?? capital(a.name), value: a.n, note: `${count(a.visitors)} visitors` }))} />
+        <Section title="What people do" note="How many times, and in how many visits.">
+          <Ranked empty="Nothing yet." show={count} rows={own.actions.map((a) => ({ name: ACTIONS[a.name] ?? capital(a.name), value: a.n, note: `${count(a.visitors)} visits` }))} />
         </Section>
         <div className="grid gap-6 md:grid-cols-2">
-          <Section title="Where they come from" note="Visitors by the source named in the link."><Ranked empty="Nothing yet." show={count} rows={own.sources.map((s) => ({ name: s.source, value: s.visitors }))} /></Section>
-          <Section title="Projects they open" note="Visitors for each project."><Ranked empty="Nothing yet." show={count} rows={own.projects.map((p) => ({ name: p.name ? `${p.name} (${p.project_id})` : `Project ${p.project_id}`, value: p.visitors }))} /></Section>
+          <Section title="Where they come from" note="Visits by the source named in the link."><Ranked empty="Nothing yet." show={count} rows={own.sources.map((s) => ({ name: s.source, value: s.visitors }))} /></Section>
+          <Section title="Projects they open" note="Visits for each project."><Ranked empty="Nothing yet." show={count} rows={own.projects.map((p) => ({ name: p.name ? `${p.name} (${p.project_id})` : `Project ${p.project_id}`, value: p.visitors }))} /></Section>
         </div>
         <Outside watched={watched} />
       </>)}</Show>

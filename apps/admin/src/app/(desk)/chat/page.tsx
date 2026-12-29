@@ -73,7 +73,7 @@ export default function ChatPage() {
           </Section>
           <Section title="Topics" note="One question can have more than one topic." flush={c.topics.length > 0}>
             {c.topics.length === 0 ? <p className="text-[14px] text-text-2">No topics in this time.</p> : (
-              <table className="table"><thead><tr><th scope="col">Topic</th><th scope="col" className="r">Questions</th><th scope="col" className="r">Not answered</th></tr></thead>
+              <table className="table"><thead><tr><th scope="col">Topic</th><th scope="col" className="r">Questions</th><th scope="col" className="r">Not answered or left</th></tr></thead>
                 <tbody>{c.topics.map((t) => <tr key={t.topic}><th scope="row">{capital(t.topic)}</th><td className="r">{count(t.questions)}</td><td className="r">{count(t.unanswered)}</td></tr>)}</tbody></table>)}
           </Section>
           <div className="grid gap-6 md:grid-cols-2">

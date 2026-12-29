@@ -95,6 +95,26 @@ it("shows an intern's overview without money", async () => {
   clean(container);
 });
 
+it("sets whole days beside whole days, and claims no growth it cannot know", async () => {
+  const at = (d: string, n: number) => ({ ...day(n), day: d });
+  answers = { "/overview": { days: [at("2026-12-18", 0), at("2026-12-19", 9), at("2026-12-20", 1)], before: [], since: { visits: "2026-12-19", questions: null }, at: T,
+    compare: { days: 7, visitors: { now: 40, before: null }, questions: { now: 30, before: 20 }, sign_ups: { now: 9, before: 10 }, saves: { now: 4, before: 0 } },
+    now: { visitors_hour: 1, questions_hour: 1, failed_hour: 1, chat_on: true }, money: null, alerts: [] } };
+  const { container } = render(<Overview />);
+  await settled();
+  for (const said of ["Last 7 full days: 40. Not counted long enough to compare.", "Last 7 full days: 30. 50% more than the 7 days before.", "Last 7 full days: 9. 10% less than the 7 days before.", "Last 7 full days: 4. None in the 7 days before.", "Counted since 19 Dec."])
+    expect(container.textContent).toContain(said);
+  // The day before counting began is not drawn as a day with nobody.
+  expect(screen.getByRole("table", { name: "Visits" }).querySelectorAll("tr")).toHaveLength(2);
+  expect(screen.getByRole("table", { name: "Questions" }).querySelectorAll("tr")).toHaveLength(3);
+  clean(container);
+});
+
+it("never writes some as none", async () => {
+  const { percent } = await import("@/lib/words");
+  expect([percent(1, 1000), percent(999, 1000), percent(0, 10), percent(10, 10), percent(0, 0), percent(1, 4)]).toEqual(["Under 1%", "Over 99%", "0%", "100%", "Not known", "25%"]);
+});
+
 it("shows no look-up to somebody who may not look people up, and never asks", async () => {
   me.may = ["feedback.read"];
   answers = { "/feedback": { feedback: [] } };

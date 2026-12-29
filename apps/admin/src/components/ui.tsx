@@ -43,7 +43,7 @@ export function Choice<T extends string | number>({ label, value, options, onCha
 export const DAYS = [[1, "Today"], [7, "7 days"], [30, "30 days"], [90, "90 days"]] as const;
 
 /** One measure over days. The number under the pointer or the focused day is written above, and the same numbers are in a table for readers of the page. */
-export function DayBars({ title, rows, show }: { title: string; rows: { day: string; value: number }[]; show: (v: number) => string }) {
+export function DayBars({ title, rows, show, since }: { title: string; /** The first counted day, said when it lies inside the period. */ since?: string | null; rows: { day: string; value: number }[]; show: (v: number) => string }) {
   const [at, setAt] = useState<number | null>(null);
   const max = Math.max(1e-9, ...rows.map((r) => r.value)), total = rows.reduce((s, r) => s + r.value, 0), picked = at === null ? null : rows[at];
   return (
@@ -55,6 +55,7 @@ export function DayBars({ title, rows, show }: { title: string; rows: { day: str
           <div className={`w-full max-w-6 rounded-t-[4px] ${at === i ? "bg-green-dark" : "bg-green-mid"}`} style={{ height: r.value > 0 ? `max(2px, ${(r.value / max) * 100}%)` : 0 }} /></div>)}
       </div>
       <div aria-hidden className="mt-1 flex justify-between text-[12px] text-text-3"><span>{rows[0] && onDay(rows[0].day)}</span><span>{rows.length > 1 && onDay(rows.at(-1)!.day)}</span></div>
+      {since && rows[0]?.day === since && <p className="text-[12px] text-text-3">Counted since {onDay(since)}.</p>}
       <table className="sr-only"><caption>{title}</caption><tbody>{rows.map((r) => <tr key={r.day}><th scope="row">{onDay(r.day)}</th><td>{show(r.value)}</td></tr>)}</tbody></table>
     </figure>
   );
