@@ -1,3 +1,4 @@
+import CountVisit from "@/components/site/CountVisit";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import FooterCTA from "@/components/landing/FooterCTA";
@@ -8,6 +9,7 @@ import { jsonLdText } from "@/lib/seo/structured-data";
 export default function ReadingPage({ data, children }: { data: unknown; children: ReactNode }) {
   return (
     <>
+      <CountVisit />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdText(data) }} />
       <header className="border-b border-crux-line bg-white">
         <div className="crux-container flex min-h-16 items-center justify-between">

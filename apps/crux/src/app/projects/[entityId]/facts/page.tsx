@@ -1,3 +1,4 @@
+import CountVisit from "@/components/site/CountVisit";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -54,6 +55,7 @@ export default async function FactSheetPage({ params, searchParams }: Props) {
 
   return (
     <div className="min-h-dvh bg-crux-bg-primary">
+      <CountVisit />
       <header className="border-b border-black/5 bg-white">
         <div className="mx-auto flex h-16 max-w-[900px] items-center px-5">
           <Link

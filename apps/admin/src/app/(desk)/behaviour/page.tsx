@@ -28,7 +28,7 @@ const people = (rows: Count[], name: (v: string) => string = (v) => v) => rows.m
 function Outside({ watched }: { watched: Behaviour["watched"] }) {
   if (!watched.connected) return (
     <Section title="Clicks, recordings and returning visitors">
-      <Say>{watched.why === "off" ? "Not switched on. CRUX's privacy page says no outside tool watches how people use the site. It can start only with new privacy wording and a choice for each visitor." : "PostHog did not answer. Try again in a few minutes."}</Say>
+      <Say>{watched.why === "off" ? "This page is not connected to PostHog. That says nothing about the website itself: whether PostHog runs there is set apart from this page, and the public privacy page says what it does." : "PostHog did not answer. Try again in a few minutes."}</Say>
     </Section>
   );
   const list = (title: string, rows: { name: string; value: number }[]) => <div className="min-w-0"><h3 className="mb-3 text-[14px] font-semibold">{title}</h3><Ranked rows={rows} empty="Nothing yet." show={count} /></div>;

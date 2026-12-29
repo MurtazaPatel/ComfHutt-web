@@ -1,3 +1,4 @@
+import CountVisit from "@/components/site/CountVisit";
 import { gradeHref } from "@/config/ask";
 import Link from "next/link";
 import type { Inline, LegalBlock, LegalDoc, Rich } from "@/content/legal/types";
@@ -169,6 +170,7 @@ export default function LegalDocument({
 
   return (
     <>
+      <CountVisit />
       <header className="sticky top-0 z-50 w-full border-b border-crux-border bg-white/80 backdrop-blur-xl">
         {/* max-w-6xl to match the landing nav. It was pinned to the text column's
             36rem, which left the wordmark and the CTA stranded mid-screen on any
