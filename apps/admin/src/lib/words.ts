@@ -18,6 +18,11 @@ export const seconds = (ms: number | null | undefined) => (ms === null || ms ===
 export const onDay = (v: string) => day.format(new Date(v.length === 10 ? `${v}T12:00:00+05:30` : v));
 export const longDay = (v: string) => long.format(new Date(`${v}T12:00:00+05:30`));
 export const atTime = (v: string | null | undefined) => (v ? time.format(new Date(v)) : "Never");
+/** How long ago, set against the server's own clock when it is given. */
+export const ago = (v: string, now?: string) => {
+  const s = Math.max(0, Math.round(((now ? Date.parse(now) : Date.now()) - Date.parse(v)) / 1000));
+  return s < 60 ? "Just now" : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86_400 ? `${Math.floor(s / 3600)} h ago` : time.format(new Date(v));
+};
 export const CHAT_LANG: Record<string, string> = { en: "English", gu: "Gujarati", hi: "Hindi" };
 export const capital = (v: string) => v.charAt(0).toUpperCase() + v.slice(1).replaceAll("_", " ");
 /** The chat's own names for what a question is about, in words for a reader. */

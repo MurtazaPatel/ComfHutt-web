@@ -172,7 +172,8 @@ export interface PublicStats {
 export type PublicEventName =
   | "page_view" | "search" | "search_no_result" | "chip_used" | "surprise_me"
   | "animation_completed" | "animation_skipped" | "grade_viewed" | "check_expanded"
-  | "share" | "notify_signup" | "city_vote" | "offline_mode" | "feedback_opened" | "feedback_sent";
+  | "share" | "notify_signup" | "city_vote" | "offline_mode" | "feedback_opened" | "feedback_sent"
+  | "question_asked" | "claim_checked" | "project_saved" | "checklist_used" | "compare_opened";
 
 export interface PublicEvent {
   ts: string;
@@ -182,4 +183,6 @@ export interface PublicEvent {
   tag?: string;
   utm_source?: string;
   query_len?: number;
+  /** Made once for each action, so one that is sent twice is stored once. */
+  event_id?: string;
 }

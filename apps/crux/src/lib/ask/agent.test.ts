@@ -50,6 +50,13 @@ describe("asking the answering service", () => {
     expect(JSON.parse(String(fetchMock.mock.calls[1]![1]?.body))).toMatchObject({ effort: "high", need: "living", mode: "check_claims", quote: { text: "DEMO words", about: { type: "check", check_id: "L" }, project_id: null } });
   });
 
+  it("marks a question as ours in a browser our team marked", async () => {
+    localStorage.setItem("crux.team", "1");
+    fetchMock.mockResolvedValue(stream([DONE]));
+    await ask({ effort: "medium" }).finally(() => localStorage.removeItem("crux.team"));
+    expect(fetchMock.mock.calls[0]![0]).toBe("/api/cgm21/public/ask?v=2&facts=1&team=1");
+  });
+
   it("reads events split anywhere, even inside a letter or a line ending", async () => {
     const text = `: still here\r\n\r\n${line("status", { text: "Reading the land check…" }).replace(/\n/g, "\r\n")}${line("statement", { kind: "record", label: null, text: "ગુજરાત ₹4,423", project_id: "1", sources: [{ name: "DEMO register", dated: "2026-11-04", url: "https://example.com/a" }] })}${DONE}`;
     const all = bytes(text);

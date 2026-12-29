@@ -44,7 +44,7 @@ export function Seg<T extends string | number>({ label, value, options, onChange
   const id = useId();
   return (
     <fieldset className="min-w-0 max-w-full overflow-x-auto rounded-[12px] bg-soft p-1"><legend className="sr-only">{label}</legend>
-      <div className="flex w-max min-w-full">{options.map(([v, text]) => <label key={String(v)} className="flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-[9px] px-3.5 text-[13px] font-medium text-text-2 hover:text-text has-checked:bg-white has-checked:font-semibold has-checked:text-text has-checked:shadow-[0_1px_3px_rgb(0_0_0/.12)] has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-green-mid">
+      <div className="flex w-max min-w-full">{options.map(([v, text]) => <label key={String(v)} className="flex min-h-10 flex-1 cursor-pointer items-center justify-center whitespace-nowrap rounded-[9px] px-2.5 text-[13px] sm:px-3.5 font-medium text-text-2 hover:text-text has-checked:bg-white has-checked:font-semibold has-checked:text-text has-checked:shadow-[0_1px_3px_rgb(0_0_0/.12)] has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-green-mid">
         <input type="radio" name={id} className="sr-only" checked={v === value} onChange={() => onChange(v)} />{text}</label>)}</div>
     </fieldset>
   );

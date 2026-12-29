@@ -78,6 +78,9 @@ const landed = (letter: RegExp) => waitFor(() => {
   expect(shown.closest("[inert]")).toBeNull();
 }, { timeout: 4000 });
 
+/** The times one kind of action was sent to our own count. */
+const counted = (name: string) => vi.mocked(trackEvent).mock.calls.filter(([event]) => event === name);
+
 describe("the chat", () => {
   it("asks which phase, grades the pick without sign-in and keeps the address in step", async () => {
     render(<AskChat />);
@@ -246,6 +249,7 @@ describe("the journey around the chat", () => {
   });
 
   it("finishes the tapped save after signing in, once", async () => {
+    vi.mocked(trackEvent).mockClear();
     const view = render(<AskChat initial={initial} />);
     await userEvent.click(screen.getByRole("button", { name: /^Save/ }));
     view.unmount();
@@ -254,6 +258,7 @@ describe("the journey around the chat", () => {
     expect(await screen.findByText("Saved DEMO Heights Phase 1 on this device. It will be sent to your account.", {}, { timeout: 4000 })).toBeInTheDocument();
     expect(accountStore("user_demo").get().projects.map((project) => project.id)).toEqual(["1"]);
     expect(accountStore("someone_else").get().projects).toEqual([]);
+    expect(counted("project_saved")).toEqual([["project_saved", { project_id: "1" }]]);
     back.unmount();
     render(<AskChat initial={initial} />);
     expect(screen.queryByText("Saved DEMO Heights Phase 1 on this device. It will be sent to your account.")).toBeNull();
@@ -282,26 +287,31 @@ describe("the journey around the chat", () => {
   it("compares saved projects, says which are not scored and names no winner", async () => {
     service.signedIn("user_demo");
     await accountStore("user_demo").save([ref("1"), ref("4")]);
+    vi.mocked(trackEvent).mockClear();
     render(<AskChat initialView="compare" />);
     const table = await screen.findByRole("table");
     await waitFor(() => expect(within(table).getAllByRole("columnheader")).toHaveLength(3));
     expect(within(table).getAllByText("Not scored").length).toBeGreaterThan(0);
     expect(within(table).getAllByText("Not graded yet")).toHaveLength(2); // the result, and the day it was graded
     expect(screen.queryByText(/\bbest\b|recommended/i)).toBeNull();
+    expect(counted("compare_opened")).toHaveLength(1);
   });
 
   it("keeps ticks and notes on a checklist, and shows the progress", async () => {
+    vi.mocked(trackEvent).mockClear();
     service.signedIn("user_demo");
     render(<AskChat initial={initial} />);
     await userEvent.click(screen.getByRole("button", { name: /^Checklist/ }));
     expect(await screen.findByRole("heading", { name: "My checklist" })).toBeInTheDocument();
     const [box1] = await screen.findAllByRole("checkbox");
+    expect(counted("checklist_used")).toEqual([]); // looked at, not used
     await userEvent.click(box1!);
     expect(await screen.findByText(/^1 of \d+ done$/)).toBeInTheDocument();
     await userEvent.click(screen.getAllByRole("button", { name: /^Add a note/ })[0]!);
     await userEvent.type(screen.getByRole("textbox", { name: /^Note for/ }), "Will email it");
     const [kept] = accountStore("user_demo").get().checklists["1"]!.items;
     expect(kept).toMatchObject({ done: true, note: "Will email it" });
+    expect(counted("checklist_used")).toEqual([["checklist_used", { project_id: "1" }]]);
   });
 
   it("explains a kept screen to someone signed out and leads back to it", () => {

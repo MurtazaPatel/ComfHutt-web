@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Check, Columns3, ListChecks, RotateCw, Trash2 } from "lucide-react";
 import { CHECK_ORDER, formatDate } from "@/components/fg1/format";
 import { buildChecklist, mergeChecklist, progress, type ChecklistItem } from "@/lib/ask/checklist";
@@ -14,6 +14,7 @@ import { storedPayload } from "@/lib/ask/shown";
 import { withReturn } from "@/lib/auth/return-path";
 import { useWords } from "@/lib/ask/words";
 import type { Words } from "@/lib/ask/words/en";
+import { trackEvent } from "@/lib/fg1/analytics";
 import { cn } from "@/lib/utils";
 import { AskAbout } from "./AskAbout";
 import { useGrades } from "./useGrades";
@@ -221,6 +222,9 @@ export function CompareView({ kept: all, place, picked, onPick, onCheck }: {
     const state = grade(project.id);
     return state.status === "ready" ? [{ project, payload: state.payload }] : [];
   });
+  // A comparison is two records side by side. The same set counts once, however often the screen is drawn.
+  const beside = ready.length > 1 ? ready.map(({ project }) => project.id).sort().join() : "";
+  useEffect(() => { if (beside) trackEvent("compare_opened"); }, [beside]);
   const rows = buildComparison(ready.map(({ payload }) => payload), t);
 
   return (
@@ -322,6 +326,7 @@ function ProjectChecklist({ project, kept, store, onOpen, onRemove, onFailed }: 
   const state = grade(project.id);
   const payload = state.status === "ready" ? state.payload : null;
   const list = kept.checklists[project.id];
+  const used = useRef(false);
 
   // Built from the present record, and brought up to date once each time it is opened.
   useEffect(() => {
@@ -343,7 +348,12 @@ function ProjectChecklist({ project, kept, store, onOpen, onRemove, onFailed }: 
     const now = store.get().checklists[project.id];
     if (!now) return;
     const items = now.items.map((item) => (item.key === key ? { ...item, ...update } : item));
-    void store.putChecklist(project, items).then((ok) => { if (!ok) onFailed(); });
+    void store.putChecklist(project, items).then((ok) => {
+      if (!ok) return onFailed();
+      // Once for each opening: a note is saved at every letter, and that is still one use.
+      if (!used.current) trackEvent("checklist_used", { project_id: project.id });
+      used.current = true;
+    });
   };
 
   const trouble = state.status === "failed" ? t.kept.checklistStale : state.status === "absent" ? state.reason : null;

@@ -422,8 +422,8 @@ export function useAskThread(options: {
     return () => { leaving.current = setTimeout(() => { running.current?.line.abort(); running.current = null; }, 0); };
   }, []);
 
-  /** `replaces` is the saved answer whose place this one takes. */
-  const runAgent = async (id: number, ask: AgentAsk, replaces: string | null = null) => {
+  /** `replaces` is the saved answer whose place this one takes. `again` is the same question tried once more, which is not a new one. */
+  const runAgent = async (id: number, ask: AgentAsk, replaces: string | null = null, again = false) => {
     const line = new AbortController();
     const press = ++presses.current;
     let asked = false, ended = false;
@@ -468,6 +468,7 @@ export function useAskThread(options: {
       const session = await store?.token() ?? null;
       if (running.current?.line !== line) return;
       asked = true;
+      if (!again) trackEvent(ask.mode === "check_claims" ? "claim_checked" : "question_asked", { project_id: ask.project?.id, tag: ask.effort });
       const done = await askAgent({
         token: session, replaces: chat.current && replaces,
         // Someone who writes in Gujarati is answered in it, whatever language the screen is in. A pasted message is not theirs.
@@ -553,7 +554,7 @@ export function useAskThread(options: {
       halt();
       if (turn.id === latest.current) token.current = tokenBefore.current.get(turn.id) ?? NONE;
       setTurns((current) => current.map((item) => (item.id === turn.id ? { ...item, kept: null } : item)));
-      void runAgent(turn.id, reply.ask, savedAs(turn));
+      void runAgent(turn.id, reply.ask, savedAs(turn), true);
     } else if (reply.type === "project") void loadProject(turn.id, reply.projectId, reply.name, !turn.old && !(initial && turn.id === 1));
     else if (reply.type === "unreachable") void search(turn.id, reply.query);
     else if (reply.type === "stopped") {

@@ -42,6 +42,13 @@ describe("the way to the server", () => {
     expect((await post({ ...JSON_TYPE, "sec-fetch-site": "same-origin" })).status).toBe(200);
     expect(server.mock.calls[0][1]).toMatchObject({ method: "POST", body: '{"v":1}' });
   });
+  it("waits longer for a brief than for anything else", async () => {
+    const wait = vi.spyOn(AbortSignal, "timeout");
+    await POST(new Request("https://site.test/api/briefs", { method: "POST", headers: JSON_TYPE, body: "{}" }), at(["briefs"]));
+    await get(["briefs"]); await post(JSON_TYPE);
+    expect(wait.mock.calls.map(([ms]) => ms)).toEqual([58_000, 15_000, 15_000]);
+    wait.mockRestore();
+  });
   it("passes on no cookie or other header of the browser", async () => {
     const browser = { cookie: "__session=secret", "x-forwarded-for": "1.2.3.4", "user-agent": "B", authorization: "Bearer mine", origin: "https://site.test" };
     await post({ ...browser, ...JSON_TYPE, "sec-fetch-site": "same-origin" });

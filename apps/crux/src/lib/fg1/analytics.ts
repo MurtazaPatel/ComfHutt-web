@@ -1,3 +1,4 @@
+import { isTeam } from "@/lib/team";
 import { publicApiEndpoint } from "./api";
 import type { PublicEvent, PublicEventName } from "./types";
 import { sanitizePublicEvent } from "./validation";
@@ -125,7 +126,7 @@ export class Fg1Analytics {
   }
 
   trackEvent(name: PublicEventName, details: TrackEventDetails = {}): void {
-    if (!this.enabled) return;
+    if (!this.enabled || isTeam()) return;
     const candidate = {
       ts: new Date(this.now()).toISOString(),
       name,
@@ -134,6 +135,7 @@ export class Fg1Analytics {
       tag: details.tag,
       query_len: details.query_len,
       utm_source: this.utmSource,
+      event_id: randomSessionId(),
       // Do not add path, query, email, user, IP or arbitrary metadata here.
     };
     const event = sanitizePublicEvent(candidate);

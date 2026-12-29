@@ -5,6 +5,8 @@ import { auth } from "@clerk/nextjs/server";
  * the server's address, and the server needs no opening for this site. Whether the person may do it is decided over there, at every request.
  */
 const NOT_FOUND = () => Response.json({ error: "Not found" }, { status: 404, headers: { "Cache-Control": "no-store" } });
+/** Writing a brief waits for the AI, which gets up to 45 seconds over there. Cut off sooner, it would be paid for and never seen. */
+export const maxDuration = 60;
 const PART = /^[a-z0-9._-]{1,60}$/i;
 
 async function pass(request: Request, { params }: { params: Promise<{ path: string[] }> }): Promise<Response> {
@@ -18,7 +20,7 @@ async function pass(request: Request, { params }: { params: Promise<{ path: stri
   if (!token) return NOT_FOUND();
   try {
     const answer = await fetch(`${backend}/api/admin/${path.join("/")}${new URL(request.url).search}`, {
-      method: request.method, body: change ? await request.text() : undefined, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(15_000),
+      method: request.method, body: change ? await request.text() : undefined, cache: "no-store", redirect: "error", signal: AbortSignal.timeout(change && path.join("/") === "briefs" ? 58_000 : 15_000),
       headers: { authorization: `Bearer ${token}`, ...(change && { "content-type": "application/json" }) },
     });
     return new Response(await answer.text(), { status: answer.status, headers: { "Content-Type": "application/json", "Cache-Control": "private, no-store" } });

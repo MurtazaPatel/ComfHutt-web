@@ -8,7 +8,7 @@ import { capital, CHAT_LANG, count, percent, seconds, topicName, usd } from "@/l
 
 interface Part { kind: "effort" | "lang"; name: string; questions: number; usd?: number; first_p50: number | null; first_p95: number | null; total_p50: number | null; total_p95: number | null }
 interface Chat {
-  questions: number; answered: number; declined: number; failed: number; left: number; rested: number; claim_checks: number; from_store: number; usd?: number; lines_shown: number; lines_refused: number;
+  questions: number; team_questions?: number; team_usd?: number; answered: number; declined: number; failed: number; left: number; rested: number; claim_checks: number; from_store: number; usd?: number; lines_shown: number; lines_refused: number;
   parts: Part[]; topics: { topic: string; questions: number; unanswered: number }[]; failures: { failure: string; n: number }[]; projects: { project_id: string; name: string | null; questions: number }[];
 }
 const EFFORTS = [["", "All levels"], ["instant", "Instant"], ["medium", "Medium"], ["high", "High"]] as const;
@@ -48,16 +48,16 @@ export default function ChatPage() {
       </div>
       {problem && <Say tone="problem">{problem}</Say>}
       <Show of={chat}>{(c) => {
-        const money = c.usd !== undefined, levels = c.parts.filter((p) => p.kind === "effort"), languages = c.parts.filter((p) => p.kind === "lang");
+        const money = c.usd !== undefined, ended = c.answered + c.declined + c.failed, levels = c.parts.filter((p) => p.kind === "effort"), languages = c.parts.filter((p) => p.kind === "lang");
         return (<>
           <Stats>
-            <Stat label="Questions" value={count(c.questions)} />
-            <Stat label="Answered" value={count(c.answered)} note={c.questions > 0 ? `${percent(c.answered, c.questions)} of all questions` : undefined} />
-            <Stat label="Failed" value={count(c.failed)} note={c.questions > 0 ? `${percent(c.failed, c.questions)} of all questions` : undefined} />
+            <Stat label="Questions" value={count(c.questions)} note={c.team_questions ? `And ${count(c.team_questions)} of our own team, not in these numbers` : undefined} />
+            <Stat label="Answered" value={count(c.answered)} note={ended > 0 ? `${percent(c.answered, ended)} of finished questions` : undefined} />
+            <Stat label="Failed" value={count(c.failed)} note={ended > 0 ? `${percent(c.failed, ended)} of finished questions` : undefined} />
             <Stat label="Declined" value={count(c.declined)} />
-            <Stat label="Left before the end" value={count(c.left)} />
+            <Stat label="Left before the end" value={count(c.left)} note={c.questions > 0 ? `${percent(c.left, c.questions)} of all questions` : undefined} />
             <Stat label="From the records only" value={count(c.rested)} note="Answered while the AI rested" />
-            {money && <Stat label="AI money" value={usd(c.usd)} />}
+            {money && <Stat label="AI money" value={usd(c.usd)} note={c.team_usd ? `And ${usd(c.team_usd)} for our own team` : undefined} />}
             <Stat label="Lines the checks refused" value={count(c.lines_refused)} note={c.lines_shown + c.lines_refused > 0 ? `${percent(c.lines_refused, c.lines_shown + c.lines_refused)} of all lines` : "No lines yet"} />
           </Stats>
           <Section title="By level" note="p50: half of people waited less than this. p95: 19 of 20 people waited less than this." flush={levels.length > 0}>

@@ -491,6 +491,7 @@ export default function AskChat({ initial, initialView, initialReport, initialCh
       return;
     }
     if (action === "save") {
+      trackEvent("project_saved", { project_id: first.id });
       // Said as it is: in the account only once the account has answered.
       const inAccount = await keeper.settled(ANSWER_MS);
       setNotice({ text: (inAccount ? t.notice.savedAccount : t.notice.saved)({ project: first.name }), action: { label: t.notice.seeSaved, run: () => openView("saved") } });

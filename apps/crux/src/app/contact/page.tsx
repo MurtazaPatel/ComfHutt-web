@@ -1,3 +1,4 @@
+import CountVisit from "@/components/site/CountVisit";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Mail, ShieldQuestion, Wrench } from "lucide-react";
@@ -10,6 +11,7 @@ export const metadata: Metadata = { title: "Contact", description: "Contact CRUX
 export default function ContactPage() {
   return (
     <>
+      <CountVisit />
       <main className="flex-1">
         <div className="crux-container py-12 md:py-20">
           <Link href="/" className="inline-flex min-h-11 items-center text-[22px] font-bold tracking-[-0.03em]">CRUX</Link>

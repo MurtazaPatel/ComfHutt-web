@@ -1,3 +1,4 @@
+import CountVisit from "@/components/site/CountVisit";
 import { gradeHref } from "@/config/ask";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -25,6 +26,7 @@ function PageLink({ href, children }: { href: string; children: React.ReactNode 
 export default function MethodologyPage() {
   return (
     <>
+      <CountVisit />
       <main data-ask="" className="flex-1">
         <header className="border-b border-crux-line bg-white">
           <div className="crux-container flex min-h-16 items-center justify-between">
